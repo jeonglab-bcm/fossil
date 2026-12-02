@@ -47,7 +47,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1955447/>
 | Table 3, non-coverage in the 8 cells that converged in 56-94% of data sets (48 values) | partly | 43 of 48 fields as printed |
 | Table 4, % bias, non-coverage and % converged at prevalence 0.10, 0.34 and 0.45 (54 values) | partly | 33 of 54 fields as printed |
 | Table 5, % converged of the eight non-normal models in 9 cells each (72 values) | partly | 71 of 72 fields as printed |
-| Table 5, % relative bias (432 values) | partly | 396 of 432 fields as printed |
+| Table 5, % relative bias (432 values) | partly | 394 of 432 fields as printed |
 | Table 5, % non-coverage (432 values) | partly | 403 of 432 fields as printed |
 | Convergence: 56% to 100% by cell; 80.4/99.3/99.9% by group size, 87.7/93.8/98.1% by number of groups, 89.2/94.5/95.9% by ICC; no negative variances | partly | 8 of 13 fields as printed |
 | Converged against non-converged data sets: prevalence 30.4% vs 30.0%; z mean and SD 0.01 and 1.01 vs 0.02 and 1.00; x 0.00 and 1.00 vs 0.00 and 1.00 | partly | 5 of 10 fields as printed |
@@ -58,7 +58,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1955447/>
 | Variance components: overall bias 6.9% (σ0) and 5.0% (σ1); σ0 21.2% at σ0 0.36 (21%, 0.5%, 0.1% by ICC); σ1 4-6% by ICC; below 4% at 100 x 50; positive at group size 5, negative at 30 and 50 | partly | 10 of 11 fields as printed |
 | Non-coverage: fixed effects 5-6% by number of groups (4-6% in Table 2, 3-7% by cell); variance components 7-11% (11% and 10% at 30 groups, 9% and 7% at 100; 7-17% by cell); σ1 rises with group size, σ0 falls with ICC | partly | 14 of 15 fields as printed, 1 paper errors |
 | Prevalence: 10% gives the largest bias and the lowest convergence; non-coverage 5-6% (fixed) and 8-11% (random); largest bias 12% and 50% with groups of 5, 9% and 15% with 30 groups ('data not shown') | partly | 7 of 11 fields as printed |
-| Non-normal models against model 1 (Discussion): convergence with groups of 5 higher for models 3, 6, 7, 8 and lower for 4, 5; no difference in fixed effects; variances underestimated for models 6-8; random-effect coverage lower for models 6 and 7 | partly | 18 of 19 fields as printed, 1 paper errors |
+| Non-normal models against model 1 (Discussion): convergence with groups of 5 higher for models 3, 6, 7, 8 and lower for 4, 5; no difference in fixed effects; variances underestimated for models 6-8; random-effect coverage lower for models 6 and 7 | partly | 16 of 19 fields as printed, 1 paper errors |
 | Main claim (Abstract, Conclusion): fixed effects unbiased with 100 groups of 50, variance components slightly biased there, severe bias with groups of 5, fixed-effect SEs right and variance-component SEs too small, low prevalence needs larger samples | partly | 4 of 9 fields as printed |
 | Claims and pooled values recomputed from the paper's own tables (Table 2 from Tables 1 and 3; the text from Tables 1-5) | agrees | 123 of 139 statements and pooled values follow from the paper's own tables. Not: methods_design: sigma0 = sqrt(2.0) (1.42 against 1.4142); text_convergence: % converged, size 5 (80.4 against 81.1111); text_fixed_bias_cells: g01: the largest bias of the 27 cells is at 30 groups x 5, ICC 0.04 (yes against no); text_fixed_bias_cells: g11: the largest bias of the 27 cells is at 30 groups x 5, ICC 0.04 (yes against no); text_fixed_bias_cells: every fixed-effect bias 1% or less at 100 groups x 30 (yes against no); text_random_bias: overall % bias σ0 (6.9 against 7.5363); text_random_bias: overall % bias σ1 (5.0 against 5.2064); text_random_bias: % bias σ0 at σ0 = 0.36 (ICC 0.04) (21.2 against 22.7106); text_random_bias: % bias σ0, ICC 0.04 (21 against 22.7106); text_random_bias: % bias σ0, ICC 0.17 (0.5 against 0.6467); text_random_bias: % bias σ0, ICC 0.38 (0.1 against 0.1746); text_random_bias: lowest % bias σ1 over the ICCs (4 against 4.6512); text_noncoverage: lowest variance-component non-coverage of a cell (%) (7 against 3.0); text_robustness: model 7 against model 1, convergence with groups of 5 (p < 0.01) (more likely against no difference); text_robustness: model 8 against model 1, convergence with groups of 5 (p < 0.01) (more likely against no difference); text_robustness: no model differs from model 1 in convergence with groups of 30 or 50 (yes against no). |
 | mlagq's likelihood and maxima against direct numerical integration | agrees | mlagq's adaptive quadrature log-likelihood against a dense-grid integral on 9 data sets of 30 groups x 5 and x 30 (all ICCs): every relative difference below 1e-4; at 9 interior maxima no step of 1e-4 in any parameter raises the dense-grid log-likelihood by 1e-5 or more |
@@ -72,13 +72,13 @@ combined Monte Carlo standard errors ([figure-reproduction/README.md](figure-rep
 No simulated item can be "exact": the paper gives no seeds, and three of its unstated settings were found by testing
 against its tables.
 
-**What came back.** 1,294 of the 1,395 printed values of Tables 1-5 (all but Table 2's p-values) came back within Monte Carlo error.
+**What came back.** 1,292 of the 1,395 printed values of Tables 1-5 (all but Table 2's p-values) came back within Monte Carlo error.
 In the 19 designs where 98-100% of fits converged, every bias and non-coverage cell of Tables 1 and 3 came back
 (114 of 114 and 114 of 114), and so did 33 of Table 4's 36 biases and non-coverage rates. The
 pattern of convergence came back: fits fail with few small groups and a small random intercept.
 
 **What did not.** Which fits count as converged is NLMIXED's verdict. Our NLMIXED-like optimizer converges in
-55, 77, 82% of data sets of 30 groups of 5 (paper 56, 68, 76), so the group-size-5 rows of Tables 1 and 3, Table 4's
+55, 76, 81% of data sets of 30 groups of 5 (paper 56, 68, 76), so the group-size-5 rows of Tables 1 and 3, Table 4's
 convergence and the t3 models of Table 5 differ where they depend on which fits are kept. σ0's interval covers more
 often than the paper's where the random intercept is small. Each gap has its tested hypotheses in `results.json`.
 

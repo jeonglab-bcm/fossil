@@ -146,7 +146,7 @@ def facts_of(run):
     f["t4_best_gap"] = f1(best["mean_gap"])
     f["t4_best_conv"] = ", ".join(f"{x:.0f}" for x in best["converged_pct"])
     f["t4_subsets"] = H["table4_design_subsets"]["subsets_tried"]
-    t1m = [x["name"].split(":")[0] + " " + x["name"].split("bias ")[1] for x in T["table1_lowconv"]["fields"] if not x["within"]]
+    t1m = [x["name"].split(":")[0] for x in T["table1_lowconv"]["fields"] if not x["within"]]
     f["t1low_misses"] = "; ".join(t1m)
     f["t1low_nmiss"] = len(t1m)
     V = sim["variants"]
@@ -188,6 +188,14 @@ def facts_of(run):
                                  for p in ("g00", "g01", "g10", "g11"))
     cn = cl["text_normality"]["counts"]
     f.update({"norm_100x5": cn["100x5"][0], "norm_50x30": cn["50x30"][0], "norm_100x50": cn["100x50"][0]})
+    rtm = [x for x in cl["text_robustness"]["fields"][:7] if x["observed"] != x["expected"]]
+    f["rt_miss_models"] = ", ".join(x["name"].split(" ")[1] for x in rtm) or "none"
+    f["rt_miss_detail"] = "; ".join(
+        f"model {x['name'].split(' ')[1]} {rtc['5'][x['name'].split(' ')[1]]['pct']:.0f}% against {rtc['5'][x['name'].split(' ')[1]]['model1_pct']:.0f}%, p {rtc['5'][x['name'].split(' ')[1]]['p']:.3f}"
+        for x in rtm)
+    f["rt_miss_n"] = len(rtm)
+    c30 = [x for x in cells if x.startswith("J30_n5_")]
+    f["conv_30x5_range"] = f"{min(cells[c]['converged_pct'] for c in c30):.0f}-{max(cells[c]['converged_pct'] for c in c30):.0f}"
     f["nc_wald_both"] = f1(nc["both_significant_pct"])
     f["nc_lrt_both"] = f1(nc["lrt"]["both_significant_pct"])
     f["nc_by_cell"] = ", ".join(str(v["datasets"]) for v in nc["by_cell"].values())

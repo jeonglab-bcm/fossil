@@ -5,7 +5,7 @@ Usage: update_readmes.py PAPER_DIR
 PAPER_DIR/README.md gets the summary line and a short table (item, verdict, measure) between
 <!--RESULTS-SUMMARY--> markers; figure-reproduction/README.md gets the full table (with the causes)
 between <!--RESULTS-TABLE--> markers; package/README.md gets the checks between <!--CHECKS--> markers; the
-repository README gets the paper's status between <!--PMC1955447-STATUS--> markers. Every number comes from
+front page's row (PMC1955447/index.json) gets its verdict and note. Every number comes from
 results.json or the committed outputs. Run it after results.json changes; never edit those parts by hand.
 """
 import json
@@ -51,17 +51,12 @@ put(paper / "README.md", "CLAIMS-LINE", claim_line)
 put(paper / "figure-reproduction" / "README.md", "DETAILS", fill(N["readme"]["details"], facts).strip())
 put(paper / "README.md", "SUMMARY-PROSE", fill(N["readme"]["summary_prose"], facts).strip())
 put(paper / "package" / "README.md", "CHECKS", fill(N["readme"]["package_checks"], facts), inline=True)
-status = (f"{sm['exact']} exact, {sm['agrees']} agree, {sm['partly']} partly, {sm['differs']} differ, {sm['not_attempted']} not attempted "
-          f"(`results.json`): " + fill(N["readme"]["status"], facts) + f"; main claim {mv}")
-put(paper.parent / "README.md", f"{paper.name}-STATUS", status, inline=True)
-
-# The front page's stamp: agrees when every attempted item is exact or agrees, partly otherwise.
+# The front page's row (PMC…/index.json, built into site/index.html by tools/build_index.py): the verdict is
+# agrees when every attempted item is exact or agrees, partly otherwise; the note comes from the run.
 att = [i["verdict"] for i in R["items"] if i["verdict"] != "not_attempted"]
 v = "agrees" if all(x in ("exact", "agrees") for x in att) else "partly"
-icon = {"agrees": '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.4l2.7 2.7L14.2 7.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        "partly": '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.4A8.6 8.6 0 0 0 10 18.6Z" fill="currentColor"/></svg>'}[v]
-word = {"agrees": "Agrees", "partly": "Partly agrees"}[v]
-note = fill(N["readme"]["front_note"], facts)
-put(paper.parent / "site" / "index.html", f"{paper.name}-VERDICT",
-    f'<span class="verdict" data-v="{v}">{word}{icon}</span><span class="verdict-note">{note}</span>', inline=True)
+idx_path = paper / "index.json"
+idx = json.loads(idx_path.read_text())
+idx["verdict"] = {"v": v, "note": fill(N["readme"]["front_note"], facts)}
+idx_path.write_text(json.dumps(idx, indent=2, ensure_ascii=False) + "\n")
 print("READMEs updated:", summary)

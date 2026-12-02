@@ -76,7 +76,7 @@ that give the paper's tables back best:
 
 ## Checks
 
-<!--CHECKS-->The package is implemented from the paper's text and checked against the paper's printed tables (1,294 of 1,395 printed values of Tables 1-5, all but Table 2's p-values, within Monte Carlo error) and its likelihood against direct numerical integration (the example data, and the cross-check of the reproduction).<!--/CHECKS-->
+<!--CHECKS-->The package is implemented from the paper's text and checked against the paper's printed tables (1,292 of 1,395 printed values of Tables 1-5, all but Table 2's p-values, within Monte Carlo error) and its likelihood against direct numerical integration (the example data, and the cross-check of the reproduction).<!--/CHECKS-->
 
 ## Licence
 
