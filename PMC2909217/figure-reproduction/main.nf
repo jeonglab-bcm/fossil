@@ -22,6 +22,9 @@ params.python = 'python3'
 params.sources = null
 params.jobs = 4
 params.update = false
+// Networks with BioGRID's genetic interactions added (pipeline/genetic.py), run through the same
+// experiments as the Methods' network and drawn on Figs 2-5 next to it.
+params.networks = 'genetic_other,genetic_other_no_tong_pairs'
 
 params.pipe = "${projectDir}/pipeline"
 params.committed = "${projectDir}/output"
@@ -62,6 +65,34 @@ process FEATURES {
     """
     PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/features.py ${inputs} features
     cp features/network.json network.json
+    """
+}
+
+process FEATURES_NET {
+    publishDir "${params.outdir}", mode: 'copy', pattern: 'network_*.json'
+    input:
+    path inputs
+    val net
+    output:
+    tuple val(net), path("features_${net}"), emit: features
+    path "network_${net}.json", emit: network
+    script:
+    """
+    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/features.py ${inputs} features_${net} --network ${net}
+    cp features_${net}/network.json network_${net}.json
+    """
+}
+
+process EXPERIMENTS_NET {
+    cpus params.jobs
+    publishDir "${params.outdir}", mode: 'copy'
+    input:
+    tuple val(net), path(features)
+    output:
+    path "roc_${net}.json"
+    script:
+    """
+    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/experiments.py ${features}/features.npz roc_${net}.json --jobs ${params.jobs}
     """
 }
 
@@ -110,12 +141,13 @@ process FIGURES {
     input:
     path roc
     path densities
+    path net_rocs
     output:
     path 'comparison.json', emit: comparison
     path 'figures', emit: figures
     script:
     """
-    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/figures.py ${projectDir}/published ${params.pipe}/calibration.json ${roc} ${densities} .
+    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/figures.py ${projectDir}/published ${params.pipe}/calibration.json ${roc} ${densities} . roc_*.json
     """
 }
 
@@ -126,11 +158,12 @@ process CLAIMS {
     path table
     path inputs
     path features
+    path net_rocs
     output:
     path 'claims.json'
     script:
     """
-    ${params.python} ${params.pipe}/claims.py ${roc} ${table} ${inputs}/counts.json ${features}/network.json ${params.pipe}/published_values.json claims.json
+    ${params.python} ${params.pipe}/claims.py ${roc} ${table} ${inputs}/counts.json ${features}/network.json ${params.pipe}/published_values.json claims.json roc_*.json
     """
 }
 
@@ -157,6 +190,8 @@ process RESULTS {
     path figures
     path claims
     path package_json
+    path net_rocs
+    path net_networks
     output:
     path 'results.json', emit: results
     path 'page.json'
@@ -166,6 +201,7 @@ process RESULTS {
     """
     mkdir run
     cp ${inputs}/counts.json ${features}/network.json ${roc} ${table} ${densities} ${hypotheses} ${comparison} ${claims} ${package_json} run/
+    cp ${net_rocs} ${net_networks} run/
     cp -r ${figures} run/figures
     ${params.python} ${params.pipe}/build_results.py run ${projectDir}/results_notes.json results.json
     cp run/page.json page.json
@@ -182,8 +218,11 @@ workflow {
     roc = EXPERIMENTS(ft)
     ks = KS(ft)
     hy = HYPOTHESES(inp, ft)
-    fg = FIGURES(roc, ks.densities)
-    cl = CLAIMS(roc, ks.table, inp, ft)
+    nets = channel.fromList(params.networks.tokenize(','))
+    fn = FEATURES_NET(inp, nets)
+    nroc = EXPERIMENTS_NET(fn.features).collect()
+    fg = FIGURES(roc, ks.densities, nroc)
+    cl = CLAIMS(roc, ks.table, inp, ft, nroc)
     pk = PACKAGE()
-    RESULTS(inp, ft, roc, ks.table, ks.densities, hy, fg.comparison, fg.figures, cl, pk)
+    RESULTS(inp, ft, roc, ks.table, ks.densities, hy, fg.comparison, fg.figures, cl, pk, nroc, fn.network.collect())
 }

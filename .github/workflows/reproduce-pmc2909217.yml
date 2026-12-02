@@ -5,7 +5,8 @@ name: Reproduce PMC2909217
 # archive and checked by SHA-256, the networks and features rebuilt, the cross-validation of Figs 2-5
 # (5 repeats, SVM grid searches included), Table 1 and Fig. 6, the hypothesis tests, the figures scored
 # against the published ones, the package checked from a fresh install, check_results.py on the fresh
-# results.json, and the fresh run against the committed output/ (compare_runs.py). About 15 minutes.
+# results.json, and the fresh run against the committed output/ (compare_runs.py). The same experiments
+# also run on two networks with BioGRID's genetic interactions added (pipeline/genetic.py). About 25 minutes.
 on:
   workflow_dispatch:
   pull_request:
@@ -28,7 +29,7 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 

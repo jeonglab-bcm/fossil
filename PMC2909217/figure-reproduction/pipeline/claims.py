@@ -1,6 +1,8 @@
 """The paper's claims in the text, computed from our run, and the arithmetic check on its own tables.
 
-    python claims.py ROC.json TABLE1.json COUNTS.json NETWORK.json PUBLISHED_VALUES.json OUT.json
+    python claims.py ROC.json TABLE1.json COUNTS.json NETWORK.json PUBLISHED_VALUES.json OUT.json [NAME=ROC.json | roc_NAME.json ...]
+
+NAME=ROC.json also computes the claims about Figs 2-5 for another network, as "text.<claim>.<NAME>".
 
 Every comparison is computed here; build_results.py only copies the fields.
 """
@@ -10,6 +12,8 @@ from __future__ import annotations
 import json
 import math
 import sys
+
+from pathlib import Path
 
 import numpy as np
 from scipy.special import kolmogorov
@@ -48,18 +52,13 @@ def p_field(name, printed, observed):
     return {"name": name, "expected": s, "observed": f"{observed:.6g}"}
 
 
-def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p):
-    roc = json.load(open(roc_p))["curves"]
-    t1 = {r["id"]: r for r in json.load(open(t1_p))["rows"]}
-    counts = json.load(open(counts_p))
-    net = json.load(open(net_p))
-    pub = json.load(open(pub_p))
-    grid = np.array(json.load(open(roc_p))["fpr_grid"])
+def roc_claims(roc, grid, pub):
+    """The claims about Figs 2-5, computed from one network's ROC curves."""
+    out = {}
 
     def tpr(key):
         return np.array(roc[key]["tpr_at_fpr_mean"])
 
-    out = {}
     # 1. operating point: the best SSL TPR at FPR 0.09 over the experiments ("at a maximum")
     i09 = int(np.argmin(abs(grid - 0.09)))
     best = max((tpr(k)[i09], k) for k in roc if "/ssl/weighted" in k)
@@ -92,7 +91,7 @@ def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p):
     out["text.small_training"] = {"fields": [
         {"name": "Fig. 4: SSL area under the ROC curve above SVM's by more than 0.05", "expected": "yes",
          "observed": yn(gap["unlabelled80"] > 0.05)},
-        {"name": "SSL's lead over SVM larger at 80% than at 20% unlabelled", "expected": "yes",
+        {"name": "SSL minus SVM area under the ROC curve larger at 80% than at 20% unlabelled", "expected": "yes",
          "observed": yn(gap["unlabelled80"] > gap["unlabelled20"])}],
         "detail": {k: round(v, 4) for k, v in gap.items()}}
 
@@ -105,6 +104,25 @@ def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p):
          "expected": "yes", "observed": yn(share >= 0.9), "share": round(share, 3)},
         {"name": "Weighted FGN area under the ROC curve above the binary network's", "expected": "yes",
          "observed": yn(roc["unlabelled50/ssl/weighted"]["auc_mean"] > roc["unlabelled50/ssl/binary"]["auc_mean"])}]}
+
+    return out
+
+
+def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p, *variants):
+    roc = json.load(open(roc_p))["curves"]
+    t1 = {r["id"]: r for r in json.load(open(t1_p))["rows"]}
+    counts = json.load(open(counts_p))
+    net = json.load(open(net_p))
+    pub = json.load(open(pub_p))
+    grid = np.array(json.load(open(roc_p))["fpr_grid"])
+
+    out = {}
+    out.update(roc_claims(roc, grid, pub))
+    for v in variants:
+        name, _, path = v.partition("=") if "=" in v else (Path(v).stem[len("roc_"):], "", v)
+        vr = json.load(open(path))
+        for k, val in roc_claims(vr["curves"], np.array(vr["fpr_grid"]), pub).items():
+            out[f"{k}.{name}"] = val
 
     # 6. Discussion: KS significant for all, SGI higher average degree and closeness, weighted P smaller
     ours_sig = all(t1[k][n]["P"] < 0.05 for k in t1 for n in ("binary", "weighted"))
@@ -185,4 +203,4 @@ def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:7])
+    main(*sys.argv[1:])

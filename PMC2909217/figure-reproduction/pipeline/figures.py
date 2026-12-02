@@ -1,6 +1,8 @@
 """Draw our Figs 2-6 on the published figures' pixel grids, overlay them and score them.
 
-    python figures.py PUBLISHED_DIR CALIBRATION.json ROC.json DENSITIES.json OUT_DIR
+    python figures.py PUBLISHED_DIR CALIBRATION.json ROC.json DENSITIES.json OUT_DIR [NAME=ROC.json | roc_NAME.json ...]
+
+NAME=ROC.json adds Figs 2-5 for another network (genetic.py), drawn and scored the same way.
 
 For each figure: a copy of the published JPEG with its coloured traces removed and ours drawn in the
 published colours and styles (fig*_ours.png); an overlay with the published figure in the red channel
@@ -159,7 +161,7 @@ ROC_FIGS = {
 }
 
 
-def roc_figure(pub_dir, cal, roc, out_dir, fig_id):
+def roc_figure(pub_dir, cal, roc, out_dir, fig_id, suffix=""):
     fname, blue_key, red_key, red_marker = ROC_FIGS[fig_id]
     pub = np.asarray(Image.open(pub_dir / fname).convert("RGB"))
     l, t, r, b = cal["roc"]["box"][fname]
@@ -197,8 +199,8 @@ def roc_figure(pub_dir, cal, roc, out_dir, fig_id):
     ):
         _, m = render(bp, rp)
         controls.append({"name": name, "kind": kind, "score": min(score(pmask, m, region))})
-    Image.fromarray(img).save(out_dir / f"{fig_id}_ours.png")
-    Image.fromarray(overlay(pub, img)).save(out_dir / f"{fig_id}_overlay.png")
+    Image.fromarray(img).save(out_dir / f"{fig_id}{suffix}_ours.png")
+    Image.fromarray(overlay(pub, img)).save(out_dir / f"{fig_id}{suffix}_overlay.png")
     # area under each published curve, read from the figure: the top-most trace pixel of the colour in
     # each pixel column of the box (legend masked), linearly filled across empty columns
     pub_auc = {}
@@ -214,6 +216,9 @@ def roc_figure(pub_dir, cal, roc, out_dir, fig_id):
         pub_auc[c] = round(float(np.trapezoid(np.maximum.accumulate(ys), xs)), 3)
     return {"tolerance_px": TOL, "published_near_ours": s_pub, "ours_near_published": s_ours,
             "threshold": mark(controls), "controls": controls, "published_auc_read": pub_auc,
+            "ours_auc": {"blue": roc["curves"][blue_key]["auc_mean"], "red": roc["curves"][red_key]["auc_mean"]},
+            "ours_tpr_at_0.09": {"blue": roc["curves"][blue_key]["tpr_at_fpr_mean"][9],
+                                 "red": roc["curves"][red_key]["tpr_at_fpr_mean"][9]},
             "curves": {"blue": blue_key, "red": red_key}, "size": [pub.shape[1], pub.shape[0]]}
 
 
@@ -285,7 +290,20 @@ def fig6(pub_dir, cal, dens, out_dir):
     return result
 
 
-def main(pub_dir, cal_path, roc_path, dens_path, out):
+def auc_fields(comp, suffix):
+    """Area under each of our curves against the area read from the published curve (2 decimals)."""
+    names = {"fig2": ("SSL", "SVM"), "fig3": ("SSL", "SVM"), "fig4": ("SSL", "SVM"), "fig5": ("SSL weighted", "SSL binary")}
+    fields = []
+    for fid, (bl, rd) in names.items():
+        c = comp[f"{fid}{suffix}"]
+        for colour, lab in (("blue", bl), ("red", rd)):
+            fields.append({"name": f"Fig. {fid[3:]}, {lab}", "expected": f"{c['published_auc_read'][colour]:.2f}",
+                           "observed": f"{c['ours_auc'][colour]:.2f}"})
+    return {"fields": fields}
+
+
+def main(pub_dir, cal_path, roc_path, dens_path, out, *variants):
+    """variants: NAME=ROC.json for networks other than the Methods' (drawn as figN_NAME_*.png)."""
     pub_dir, od = Path(pub_dir), Path(out)
     (od / "figures").mkdir(parents=True, exist_ok=True)
     cal = json.loads(Path(cal_path).read_text())
@@ -294,13 +312,20 @@ def main(pub_dir, cal_path, roc_path, dens_path, out):
     comp = {}
     for fid in ROC_FIGS:
         comp[fid] = roc_figure(pub_dir, cal, roc, od / "figures", fid)
+    comp["auc_methods"] = auc_fields(comp, "")
+    for v in variants:
+        name, _, path = v.partition("=") if "=" in v else (Path(v).stem[len("roc_"):], "", v)
+        vroc = json.loads(Path(path).read_text())
+        for fid in ROC_FIGS:
+            comp[f"{fid}_{name}"] = roc_figure(pub_dir, cal, vroc, od / "figures", fid, f"_{name}")
+        comp[f"auc_{name}"] = auc_fields(comp, f"_{name}")
     comp.update(fig6(pub_dir, cal, dens, od / "figures"))
     (od / "comparison.json").write_text(json.dumps(comp, indent=1) + "\n")
-    for k, v in comp.items():
+    for k, v in ((k, v) for k, v in comp.items() if "published_near_ours" in v):
         print(f"{k:8s} {min(v['published_near_ours'], v['ours_near_published']):.3f} "
               f"(pub {v['published_near_ours']:.3f}, ours {v['ours_near_published']:.3f}) mark {v['threshold']}  "
               + "; ".join(f"{c['name']} {c['score']:.3f}" for c in v["controls"]))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:])

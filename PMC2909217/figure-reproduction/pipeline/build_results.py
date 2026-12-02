@@ -25,7 +25,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOURCES = ["hypotheses", "roc", "claims", "comparison", "table1", "counts", "network", "package"]  # + verdict, summary for the page
+SOURCES = ["hypotheses", "roc", "claims", "comparison", "table1", "counts", "network", "package",
+           "roc_genetic_other", "roc_genetic_other_no_tong_pairs"]  # + verdict, summary for the page
 
 
 def lookup(ctx, path):

@@ -20,7 +20,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXPECTED = ["counts.json", "network.json", "roc.json", "table1.json", "densities.json", "hypotheses.json",
             "comparison.json", "claims.json", "page.json", "package.json",
-            *[f"figures/fig{n}_{k}.png" for n in (2, 3, 4, 5, 6) for k in ("ours", "overlay")]]
+            *[f"figures/fig{n}_{k}.png" for n in (2, 3, 4, 5, 6) for k in ("ours", "overlay")],
+            *[f for net in ("genetic_other", "genetic_other_no_tong_pairs")
+              for f in [f"roc_{net}.json", f"network_{net}.json",
+                        *[f"figures/fig{n}_{net}_{k}.png" for n in (2, 3, 4, 5) for k in ("ours", "overlay")]]]]
 # package.json holds timings and temporary paths (its pass/fail is in results.json, which is compared).
 IGNORE = ["package.json", "report.md"]
 

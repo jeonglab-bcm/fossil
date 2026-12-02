@@ -21,6 +21,15 @@ for key, v in roc["curves"].items():
     results.append({"id": f"tpr09.{key}", "label": f"TPR at FPR 0.09, {key} (paper's best SSL: 0.92)",
                     "file": "roc.json", "path": f"curves.{key}.tpr_at_fpr_mean.9",
                     "expected": v["tpr_at_fpr_mean"][9], "tolerance": {"abs": 1e-6}})
+for net in ("genetic_other", "genetic_other_no_tong_pairs"):
+    path = c / f"roc_{net}.json"
+    if not path.exists():
+        continue
+    vroc = json.load(open(path))
+    for key, v in vroc["curves"].items():
+        results.append({"id": f"roc_{net}.{key}", "label": f"Area under the ROC curve, {key}, network + genetic interactions ({net})",
+                        "file": f"roc_{net}.json", "path": f"curves.{key}.auc_mean", "expected": v["auc_mean"],
+                        "tolerance": {"abs": 1e-6}})
 for key in ("fig2", "fig3", "fig4", "fig5"):
     for side in ("published_near_ours", "ours_near_published"):
         results.append({"id": f"{key}.{side}", "label": f"{key}: {side.replace('_', ' ')} within 2 px",

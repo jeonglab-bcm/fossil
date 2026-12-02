@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 esc = html.escape
 STAMP = {"exact": ("agrees", "Exact"), "agrees": ("agrees", "Agrees"), "partly": ("partly", "Partly agrees"),
          "inconclusive": ("partly", "Inconclusive"), "differs": ("differs", "Differs")}
+NETWORKS = {"genetic_other": "+ genetic interactions", "genetic_other_no_tong_pairs": "+ genetic, Tong pairs removed"}
 FIGS = {"2": "fig2.", "3": "fig3.", "4": "fig4.", "5": "fig5.", "6": "fig6."}
 CAPTIONS = {
     "2": "Fig. 2. ROC curves of SSL (blue) and SVM (red) with 20% of the gene pairs unlabelled (5-fold cross-validation).",
@@ -100,18 +101,28 @@ def main(results, figs, pub, out):
                and i["method"] in ("pixels", "values")]
         if not its:
             continue
-        v = worst([i["verdict"] for i in its])
+        def group(net):
+            return [i for i in its if (net is None and not any(k in i["id"] for k in NETWORKS)) or
+                    (net is not None and i["id"].endswith("." + net))]
+
+        def stats_of(g):
+            return "".join(f"<div><dt>{esc(i['label'])}</dt><dd>{esc(measure(i))} · {esc(STAMP[i['verdict']][1] if i['verdict'] in STAMP else '')}</dd></div>"
+                           .replace(" · ", ", ") for i in g)
+
+        def note_of(g):
+            causes = []
+            for i in g:
+                c = (i.get("cause") or {}).get("summary")
+                if c and c not in causes:
+                    causes.append(c)
+            return " ".join(causes)
+
+        main = group(None)
+        v = worst([i["verdict"] for i in main])  # the stamp: the network the Methods describe
         pf = Path(pub) / f"figure-{n}.png"
         psrc, (w, h) = b64(pf if pf.exists() else Path(pub) / f"figure-{n}.jpg")
         osrc, _ = b64(next(p for p in (Path(figs) / d / f"fig{n}_ours.png" for d in ("figures", ".")) if p.exists()))
-        stats = "".join(f"<div><dt>{esc(i['label'])}</dt><dd>{esc(measure(i))} · {esc(STAMP[i['verdict']][1] if i['verdict'] in STAMP else '')}</dd></div>"
-                        .replace(" · ", ", ") for i in its)
-        causes = []
-        for i in its:
-            c = (i.get("cause") or {}).get("summary")
-            if c and c not in causes:
-                causes.append(c)
-        note = " ".join(causes)
+        stats, note = stats_of(main), note_of(main)
         stations.append(
             f'<section class="station surface" id="fig-{n}" aria-labelledby="fig-{n}-head">'
             f'<header class="station-head"><h2 id="fig-{n}-head">Fig. {n}</h2><p class="caption">{esc(CAPTIONS[n])}</p>{stamp(v)}</header>'
@@ -119,7 +130,16 @@ def main(results, figs, pub, out):
             f'<figure class="plate"><figcaption>Published</figcaption><img src="{psrc}" alt="Figure {n} as published" width="{w}" height="{h}"></figure>'
             f'<figure class="plate"><figcaption>Our run</figcaption><img src="{osrc}" alt="Figure {n} redrawn from our run" width="{w}" height="{h}"></figure>'
             f'</div></div><div class="station-foot"><dl class="dose">{stats}</dl><p class="note">{esc(note)}</p></div></section>')
-        figjs.append({"id": n, "w": w, "h": h})
+        entry = {"id": n, "w": w, "h": h}
+        variants = []
+        for net, lab in NETWORKS.items():
+            g = group(net)
+            img = Path(figs) / "figures" / f"fig{n}_{net}_ours.png"
+            if g and img.exists():
+                variants.append({"label": lab, "ours": b64(img)[0], "note": note_of(g), "stats": stats_of(g)})
+        if variants:
+            entry["variants"] = [{"label": "Network as in the Methods", "note": note, "stats": stats}] + variants
+        figjs.append(entry)
 
     rows = []
     for i in items:

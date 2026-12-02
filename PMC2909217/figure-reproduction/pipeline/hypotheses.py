@@ -17,6 +17,10 @@ scored by the pooled area under the ROC curve and the TPR at FPR 0.09:
                      become edges
   genetic_other_no_tong_pairs   the same with every Tong SGI pair removed from the added edges
   genetic_all        our network plus every genetic interaction, Tong 2004 included
+  genetic_other_settings   on the genetic_other network, why SVM stays ahead of SSL: SSL with sigma =
+                     the median distance, SSL with alpha = 0.5, and both classifiers on 4 features only
+                     (average and absolute difference of the weighted degree, mutual neighbours and
+                     the hop count), the reviewer's quick test
   gene_identity      SVM and SSL on one-hot gene identity (which genes form the pair), no network
   weight_scale       Fig. 6 scale: median edge weight and the 99th percentile of the SGI pairs'
                      weighted-degree difference, with expression as is and standardized per gene
@@ -106,29 +110,26 @@ def variant(args):
         return name, evaluate(d["X_weighted"][idx], lab, 0, sigma_mode="median")
     if name == "alpha_0.5":
         return name, evaluate(d["X_weighted"][idx], lab, 0, alpha=0.5)
+    if name == "genetic_other_settings":
+        import genetic
+        genes, Xe, Ee, added = genetic.extend(list(d["genes"]), X, E, ind, "genetic_other")
+        lab_ = fgn.dcca(Xe)
+        we = fgn.edge_weights(Xe, lab_, Ee)
+        Fw = network_features(len(genes), Ee, we, pairs)
+        Fb = network_features(len(genes), Ee, we, pairs, weighted=False)
+        F4 = np.column_stack([Fw[:, 0], Fw[:, 8], Fw[:, 17], Fb[:, 16]])
+        return name, {"median_sigma": evaluate(Fw, lab, 0, sigma_mode="median"),
+                      "alpha_0.5": evaluate(Fw, lab, 0, alpha=0.5),
+                      "four_features": evaluate(F4, lab, 0)}
     if name.startswith("genetic_"):
-        genes = list(d["genes"])
-        idx = {g: i for i, g in enumerate(genes)}
-        add = [tuple(l.split("\t")) for l in (ind / "genetic_other.tsv").read_text().splitlines() if l]
-        if name == "genetic_all":
-            add += [tuple(l.split("\t")) for l in (ind / "sgi_pairs.tsv").read_text().splitlines() if l]
-        if name == "genetic_other_no_tong_pairs":
-            tong = {frozenset(l.split("\t")) for l in (ind / "sgi_pairs.tsv").read_text().splitlines() if l}
-            add = [e for e in add if frozenset(e) not in tong]
-        for a, b in add:
-            for g in (a, b):
-                if g not in idx:
-                    idx[g] = len(genes)
-                    genes.append(g)
-        Xe = np.vstack([X, np.repeat(X.mean(0, keepdims=True), len(genes) - n, axis=0)])
-        Ee = np.unique(np.sort(np.vstack([E, np.array([(idx[a], idx[b]) for a, b in add if a != b])]), axis=1), axis=0)
+        import genetic
+        genes, Xe, Ee, added = genetic.extend(list(d["genes"]), X, E, ind, name)
         lab_ = fgn.dcca(Xe)
         we = fgn.edge_weights(Xe, lab_, Ee)
         F = network_features(len(genes), Ee, we, pairs)
         out = evaluate(F, lab, 0)
         out["edges"] = int(len(Ee))
         out["genes"] = int(len(np.unique(Ee)))
-        added = {frozenset(e) for e in add}
         out["sample_sgi_pairs_that_are_edges"] = int(sum(frozenset((genes[a], genes[b])) in added for a, b in pairs[lab == 1]))
         out["sample_nonsgi_pairs_that_are_edges"] = int(sum(frozenset((genes[a], genes[b])) in added for a, b in pairs[lab == 0]))
         return name, out
@@ -170,7 +171,7 @@ def variant(args):
 
 
 VARIANTS = ("baseline", "random_negatives", "ppi_all", "inverse_weights", "no_log", "median_sigma",
-            "alpha_0.5", "gene_identity", "genetic_other", "genetic_other_no_tong_pairs", "genetic_all",
+            "alpha_0.5", "gene_identity", "genetic_other", "genetic_other_no_tong_pairs", "genetic_all", "genetic_other_settings",
             "weight_scale")
 
 

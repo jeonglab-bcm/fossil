@@ -1,6 +1,6 @@
 """Build the weighted FGN and the binary network, and the 18 features of every gene pair we use.
 
-    python features.py INPUTS OUT_DIR
+    python features.py INPUTS OUT_DIR [--network VARIANT]
 
 INPUTS is the folder prepare_inputs.py wrote. Writes OUT_DIR/features.npz with, for the weighted
 and the binary network, the features of every Tong 2004 SGI pair and every tested non-SGI pair
@@ -18,7 +18,7 @@ import numpy as np
 from fgnssl import fgn, network as N
 
 
-def main(inputs: str, out: str) -> None:
+def main(inputs: str, out: str, variant: str | None = None) -> None:
     ind, od = Path(inputs), Path(out)
     od.mkdir(parents=True, exist_ok=True)
     genes = ind.joinpath("genes.txt").read_text().split()
@@ -52,6 +52,15 @@ def main(inputs: str, out: str) -> None:
     pairs = np.array([(index[a], index[b]) for a, b in pos + neg], dtype=np.int64)
     y = np.r_[np.ones(len(pos), dtype=np.int8), np.zeros(len(neg), dtype=np.int8)]
 
+    # The pairs are always those of the network the Methods describe, so a variant network scores the
+    # same pairs (and experiments.py draws the same samples). A variant adds BioGRID's genetic
+    # interactions (genetic.py) and rebuilds clusters and weights on the extended gene set.
+    if variant:
+        import genetic
+        genes, X, E, _ = genetic.extend(genes, X, E, ind, variant)
+        labels = fgn.dcca(X)
+        w = fgn.edge_weights(X, labels, E)
+        n = len(genes)
     result = {"pairs": pairs, "y": y}
     sizes = {}
     for name, weights in (("weighted", w), ("binary", None)):
@@ -65,7 +74,7 @@ def main(inputs: str, out: str) -> None:
     result["clusters"] = labels
     np.savez_compressed(od / "features.npz", **result)
     sizes = {
-        "network_genes": int(in_net.sum()), "network_interactions": int(len(E)), "clusters": int(labels.max() + 1),
+        "network": variant or "methods", "network_genes": int(len(np.unique(E))), "network_interactions": int(len(E)), "clusters": int(labels.max() + 1),
         "edge_weight_median": float(np.median(w)), "sgi_pairs_in_network": len(pos),
         "nonsgi_pairs_in_network": len(neg), "queries_in_network": len(queries), "array_in_network": len(array),
         "feature_names": list(N.FEATURE_NAMES),
@@ -75,4 +84,10 @@ def main(inputs: str, out: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    args = sys.argv[1:]
+    variant = None
+    if "--network" in args:
+        i = args.index("--network")
+        variant = args[i + 1]
+        del args[i:i + 2]
+    main(args[0], args[1], variant)
