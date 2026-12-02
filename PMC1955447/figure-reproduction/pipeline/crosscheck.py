@@ -10,6 +10,10 @@ For 12 data sets (two from each ICC of 30 groups x 5 and 30 groups x 30, drawn a
    the dense-grid log-likelihood by more than 1e-5 (the quadrature itself, with the points NLMIXED's rule picks,
    is accurate to about 1e-5 relative), so the estimate is the maximum of the exact likelihood too.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import cpu_features  # noqa: E402,F401  (before NumPy: the same arithmetic on every processor)
 import json
 import sys
 

@@ -9,6 +9,10 @@ every estimate and standard error must be within 1e-5 (absolute plus relative) o
 records keep 8 significant digits; a fit that creeps to a variance of zero can stop a few iterations apart on
 another processor). Exit 1 otherwise.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import cpu_features  # noqa: E402,F401  (before NumPy: the same arithmetic on every processor)
 import json
 import math
 import multiprocessing as mp
@@ -26,6 +30,7 @@ TOL = 1e-5
 
 
 def main():
+    cpu_features.check()
     rec_dir, out = Path(sys.argv[1]), sys.argv[2]
     reps = int(sys.argv[sys.argv.index("--reps") + 1]) if "--reps" in sys.argv else 3
     jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 1

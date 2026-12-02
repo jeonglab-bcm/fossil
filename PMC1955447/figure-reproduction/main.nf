@@ -97,7 +97,8 @@ process SIM_CHECK {
     path 'sim_check.json'
     script:
     """
-    ${params.python} ${params.pipe}/sim_check.py ${records} sim_check.json --reps ${params.check_reps} --jobs ${params.jobs}
+    # its pass or fail is CHECK's (check_reproduction.py), so the report reaches the results either way
+    ${params.python} ${params.pipe}/sim_check.py ${records} sim_check.json --reps ${params.check_reps} --jobs ${params.jobs} || true
     """
 }
 

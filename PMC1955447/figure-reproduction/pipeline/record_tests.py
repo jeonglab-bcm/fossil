@@ -20,6 +20,10 @@ Usage: record_tests.py RECORDS_DIR OUT.json [--jobs N]
    relative error is lower than model 1's. Coverage: Fisher's exact test of the
    non-coverage counts, pooled over the nine cells (random components) or per cell (fixed effects).
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import cpu_features  # noqa: E402,F401  (before NumPy: the same arithmetic on every processor)
 import json
 import multiprocessing as mp
 import sys

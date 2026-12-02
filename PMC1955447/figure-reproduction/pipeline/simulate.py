@@ -7,6 +7,10 @@ STUDY is main (Tables 1-3), prevalence (Table 4) or robustness (Table 5). Each r
 stream (base seed, study, cell, replicate), so any subset of replicates gives the same records as the full run.
 The output is a gzipped CSV (written with mtime 0, so the same records give the same bytes).
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import cpu_features  # noqa: E402,F401  (before NumPy: the same arithmetic on every processor)
 import argparse
 import csv
 import gzip
@@ -40,6 +44,7 @@ def _job(args):
 
 
 def main():
+    cpu_features.check()
     ap = argparse.ArgumentParser()
     ap.add_argument("study", choices=["main", "prevalence", "robustness"])
     ap.add_argument("out")
