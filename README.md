@@ -4,16 +4,19 @@ Independent reproductions of published computational papers. Each folder is one 
 PubMed Central ID. Each folder holds our code, our data, and our results. We do not redistribute the
 papers or their supplements.
 
-| Folder | Paper | Status |
-| --- | --- | --- |
-| [`PMC1847688`](PMC1847688/) | Mantini D, Petrucci F, Pieragostino D, et al. LIMPIC: a computational method for the separation of protein MALDI-TOF-MS signals from noise. *BMC Bioinformatics* 8:101 (2007). [doi:10.1186/1471-2105-8-101](https://doi.org/10.1186/1471-2105-8-101) | Figs 2, 3, 4c, 5, 6a–d, 7 and 8 reproduced; Figs 9a–b close; Tables 1–3 differ |
-| [`PMC4247685`](PMC4247685/) | Curry EWJ. A framework for generalized subspace pattern mining in high-dimensional datasets. *BMC Bioinformatics* 15:355 (2014). [doi:10.1186/s12859-014-0355-5](https://doi.org/10.1186/s12859-014-0355-5) | Fig. 5 reproduced, Fig. 2 rerun, Figs 3 and 4 reconstructed from TCGA; implementation analysis |
-| [`PMC2349296`](PMC2349296/) | Pyysalo S, Airola A, Heimonen J, et al. Comparative analysis of five protein-protein interaction corpora. *BMC Bioinformatics* 9(Suppl 3):S6 (2008). [doi:10.1186/1471-2105-9-S3-S6](https://doi.org/10.1186/1471-2105-9-S3-S6) | Co-occurrence and Table 3 identical on HPRD50, IEPA and LLL; RelEx rebuilt (AIMed at the published values); Figs 1 and 2 redrawn; main claim holds; 4 of 8 text claims differ, from BioInfer (later corpus version) and the RelEx rebuild |
-| [`PMC4081639`](PMC4081639/) | Yu P, Shaw CA. An efficient algorithm for accurate computation of the Dirichlet-multinomial log-likelihood function. *Bioinformatics* 30(11):1547–1554 (2014). [doi:10.1093/bioinformatics/btu079](https://doi.org/10.1093/bioinformatics/btu079) | Figs 2, 4, 5, 6 and Table 1 reproduced; implementation analysis |
-| [`PMC2735674`](PMC2735674/) | Bleakley K, Yamanishi Y. Supervised prediction of drug–target interactions using bipartite local models. *Bioinformatics* 25(18):2397–2403 (2009). [doi:10.1093/bioinformatics/btp433](https://doi.org/10.1093/bioinformatics/btp433) | Fig. 1 reproduced on all four networks; Tables 1 to 5 partly (29 of 96 printed values exact, 78 within one point); Table 5's ten pairs all in our top ten; the method rebuilt as the Python package blmdti |
-| [`PMC4426843`](PMC4426843/) | Bleazard T, Lamb JA, Griffiths-Jones S. Bias in microRNA functional enrichment analysis. *Bioinformatics* 31(10):1592–1598 (2015). [doi:10.1093/bioinformatics/btv023](https://doi.org/10.1093/bioinformatics/btv023) | miRanda predictions regenerated (99.87% of the published target lists); Fig. 1 and Table 1 reproduced; Table 2 basic algorithm reproduced, multi-hit counts differ; Table 3 (rice) not reproducible |
-| [`PMC4015815`](PMC4015815/) | Liu B, Xu J, Zou Q, Xu R, Wang X, Chen Q. Using distances between Top-n-gram and residue pairs for protein remote homology detection. *BMC Bioinformatics* 15(Suppl 2):S3 (2014). [doi:10.1186/1471-2105-15-S2-S3](https://doi.org/10.1186/1471-2105-15-S2-S3) | 1 exact, 11 agree, 6 partly, 2 inconclusive, 4 differ, 3 not attempted (`results.json`): SVM-DR ROC, Fig. 3 (9 of 10 points) and Figs 4B, 5C–D reproduced; ROC50 not reproduced as defined (explained); SVM-DT re-measured on rebuilt profiles (family 2.5.1.3 back, mean ROC 0.01 high); Gist 2.3 ported |
-| [`PMC2666661`](PMC2666661/) | Meng YA, Yu Y, Cupples LA, Farrer LA, Lunetta KL. Performance of random forest when SNPs are in linkage disequilibrium. *BMC Bioinformatics* 10:78 (2009). [doi:10.1186/1471-2105-10-78](https://doi.org/10.1186/1471-2105-10-78) | 11 exact, 7 agree, 10 partly, 1 differs, 5 not attempted (`results.json`): revised Random Forests rebuilt (`rfld`, checked against the Fortran original); Table 1 and Figs 1-3 reproduced (Fig. 2 with two series the paper swaps); main claim holds except for H1M1; haplotype Figs 4-6 low-r² gap open; Tables 2-4 need unavailable TGen data |
+The list of papers, with each one's status, results page and code, is the front page of the site:
+<https://jeonglab-bcm.github.io/fossil/>. This README does not list them, and neither does any shared
+file: each paper's row is its own `PMC…/index.json`, which `tools/build_index.py` turns into the front
+page when the site deploys ([`site/index.html`](site/index.html) is the template). A pull request that
+adds or updates a paper touches only its own folder and its own workflow.
+
+```sh
+python3 tools/build_index.py                          # check every PMC…/index.json
+python3 tools/build_index.py --out _site/index.html   # build the front page to look at it
+python3 tools/index_row_to_json.py --ref origin/BRANCH PMC…   # move a branch's hand-written row into PMC…/index.json
+```
+
+The fields of `index.json` are listed at the top of `tools/build_index.py`.
 
 Other analyses:
 
@@ -27,9 +30,9 @@ Other analyses:
 
 Figures for the papers are in [`figures/`](figures/).
 
-Site: <https://jeonglab-bcm.github.io/fossil/>
-
-The workflows `.github/workflows/reproduce.yml` (PMC4081639), `.github/workflows/reproduce-pmc4247685.yml` and `.github/workflows/reproduce-pmc1847688.yml` rerun a reproduction with Nextflow when started by hand from the Actions tab, and check the run against its `results.json`. `.github/workflows/reproduce-pmc2349296.yml` reruns its reproduction on changes to its figure-reproduction files or workflow, or when started by hand. `.github/workflows/reproduce-pmc4426843.yml` does the same for PMC4426843 from its committed miRanda predictions, resampling three of its 22 empirical nulls (all of them when started by hand with `rerun = all`). `.github/workflows/reproduce-pmc4015815.yml` reruns PMC4015815 at dMAX 10–200 on changes to its figure-reproduction files or workflow, reading the slow dMAX = 0 points and the PSI-BLAST profiles from the committed outputs (dMAX = 0 too when started by hand with `dmax_zero`). `.github/workflows/reproduce-pmc2666661.yml` reruns PMC2666661 on changes to its figure-reproduction or package files, rerunning four simulation replicates from scratch and the rest from the committed per-replicate statistics (the port check against the Fortran program too when started by hand with `port_check`). `.github/workflows/reproduce-pmc2735674.yml` does the same for PMC2735674 from its committed score matrices, recomputing the nuclear-receptor ones (all four datasets when started by hand with `full = true`).
+Each paper's `.github/workflows/reproduce-pmc….yml` (`reproduce.yml` for PMC4081639) reruns its
+reproduction and checks the run against its `results.json`. What it reruns, and when, is in the
+comments at the top of the workflow file.
 
 ## Results check
 
@@ -69,8 +72,8 @@ it in `PMC…/figure-reproduction/results.json`. Sessions write it with the skil
 fails when a pull request adds a paper, or changes a paper's `results.json`, without a block whose
 version is a `paper2repro-v…` tag of Paper2Repro.
 
-The same job checks that the front page's Paper2Repro column matches each paper's block. The
-column is written by `tools/site_versions.py --write`, never by hand.
+The same job checks that every paper's block gives the front page's Paper2Repro column, and that
+the front page builds. The column is written by `tools/build_index.py` from the block, never by hand.
 
 ```sh
 python3 tools/check_skill.py --all                 # every paper
@@ -82,3 +85,32 @@ item by a field), from CSV (`"column"`, `"where"`, `"agg"`), or as a file's SHA-
 (`"digest": "sha256"`). Paths are those of the pipeline's output directory; `"committed_paths"`
 maps them to the committed layout where the two differ. A tolerance is `{"abs": …}`, `{"rel": …}` or both. Without one, the value
 must be equal. Timings and other values that depend on the machine are left out.
+
+## Ready for review
+
+A reproduction pull request (one that adds or changes a `PMC…/results.json`) is opened as a draft and
+stays one while the work goes on. `.github/workflows/ready-gate.yml` runs `tools/ready_gate.py` on every
+push and when the PR is marked ready for review. Once the other checks have finished, it keeps one comment
+on the PR that lists each condition:
+
+- CI is green on the head commit, and the branch is up to date with `main` and has no conflicts, so CI ran
+  on the current `main`;
+- the results check finds the paper's `results.json`;
+- a paper with a package shows the Install block (`tools/site_install.py`) on its results page;
+- the AI review in the results-check comment is for the head commit and marks no item ⚠️;
+- the PR body holds every row (item, verdict, measure) of `check_results.py --markdown`, so it was
+  regenerated from `results.json` after the last change;
+- every `review` block the PR adds or changes has a `reason` with a `kind` and a `text`. One already on
+  `main` without a reason only gets a note until it is backfilled.
+
+When a condition fails and the PR is not a draft, the gate moves it back to a draft. The gate never marks
+a PR ready. A PR that changes no `results.json` is held only to the CI conditions.
+
+```sh
+python3 tools/ready_gate.py --pr 118 --dry-run   # what the gate would say (needs gh, signed in)
+python3 tools/test_ready_gate.py                 # the gate's own tests
+```
+
+Run workflow on the Ready gate workflow, with "move open PRs to draft" set, moves every open, non-draft
+reproduction PR to a draft with a comment that explains the gate. It is a dry run unless "dry run" is
+turned off.
