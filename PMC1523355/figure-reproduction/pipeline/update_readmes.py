@@ -17,7 +17,6 @@ from pathlib import Path
 paper = Path(sys.argv[1]).resolve()
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
-from check_results import field_matches  # noqa: E402
 
 r = subprocess.run([sys.executable, here / "check_results.py", paper / "results.json", "--markdown", "--root", paper],
                    capture_output=True, text=True, check=True)
@@ -38,22 +37,4 @@ def put(path, tag, body, inline=False):
 put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
 put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
 
-R = json.load(open(paper / "results.json"))
-by = {i["id"]: i for i in R["items"]}
-
-
-def hits(i):
-    v = by[i]["values"]
-    return sum(field_matches(x, v.get("tolerance")) for x in v["fields"]), len(v["fields"])
-
-
-sm = R["summary"]
-parts = [f"{sm[k]} {k.replace('_', ' ')}" for k in ("exact", "agrees", "partly", "inconclusive", "differs", "not_attempted") if sm.get(k)]
-h1, n1 = hits("table1.power")
-pw = [hits(t) for t in ("table2", "table3", "table4", "table5", "fig1b")]
-status = (", ".join(parts) + f"; {sm['open_causes']} open causes (`results.json`): the lost simulation rebuilt as `stratpower` "
-          f"and every setting rerun; Fig. 1A on the published axes; Table 1's powers and AUROC {h1} of {n1}; "
-          f"Tables 2-5 and Fig. 1B {sum(h for h, _ in pw)} of {sum(n for _, n in pw)} values within tolerance, "
-          f"most misses higher than the paper's; main claim holds")
-put(paper.parent / "README.md", f"{paper.name}-STATUS", status, inline=True)
 print("READMEs updated:", summary)
