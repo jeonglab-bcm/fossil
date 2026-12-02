@@ -3,10 +3,12 @@
 
 Usage:
   build_index.py                  check every PMC…/index.json and that the page builds
-  build_index.py --out FILE       write the built front page to FILE (the deploy writes _site/index.html)
+  build_index.py --out FILE       write the built front page to FILE (the deploy writes _site/index.html),
+                                  and each paper's footer thumbnail beside it in assets/thumbs/ (needs Pillow)
 
 site/index.html is the template. Its <tbody> holds <!--PAPER-ROWS--> and its footer links hold
-<!--PAPER-LINKS-->; this fills both, and the data-count numbers, from the papers. No pull request edits
+<!--PAPER-LINKS-->; this fills both (the footer as a gallery of cards, each with the first figure on the
+paper's results page as its thumbnail), and the data-count numbers, from the papers. No pull request edits
 the rows by hand, so two paper pull requests never touch the same file (issue #129).
 
 PMC…/index.json, one per paper:
@@ -29,7 +31,9 @@ paper's skill block (tools/site_versions.py), never from index.json.
 
 Pipelines change their own index.json with set_fields() (for instance the verdict after a rerun).
 """
+import base64
 import html
+import io
 import json
 import re
 import sys
@@ -43,6 +47,9 @@ TEMPLATE = ROOT / "site" / "index.html"
 GITHUB = "https://github.com/jeonglab-bcm/fossil/tree/main/"
 ROWS_MARK = "<!--PAPER-ROWS-->"
 LINKS_MARK = "<!--PAPER-LINKS-->"
+THUMBS = "assets/thumbs"  # under the built page's folder
+THUMB_WIDTH = 640  # twice the widest card
+FIRST_IMG = re.compile(r'<img\b[^>]*?\bsrc="data:image/(?:png|jpeg|webp);base64,([^"]+)"')
 
 _C = '<circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
 VERDICTS = {  # design.md: a word with its icon to the right; never red or amber
@@ -150,6 +157,45 @@ def row(d):
 """
 
 
+def first_figure(paper):
+    """The bytes of the first image on the paper's results page, or None when it has none."""
+    m = FIRST_IMG.search((ROOT / "site" / paper / "index.html").read_text(encoding="utf-8"))
+    return base64.b64decode(m.group(1)) if m else None
+
+
+def tile(d):
+    """One card of the footer gallery: the paper's first figure, its footer name, first author and year."""
+    e = html.escape
+    p = d["pmcid"]
+    if first_figure(p):
+        pic = f'<img src="{THUMBS}/{p}.jpg" alt="" loading="lazy" decoding="async">'
+    else:
+        pic = f'<span class="tile-blank">{p}</span>'
+    who = d["journal"].split(",")[0].split(" et al")[0].split(" and ")[0].strip()
+    return (f'      <li><a class="tile" href="{p}/"><span class="tile-pic">{pic}</span>'
+            f'<span class="tile-name">{e(d["footer"])}</span>'
+            f'<span class="tile-meta">{e(who)} {d["published"][:4]}</span></a></li>\n')
+
+
+def write_thumbs(folder, entries):
+    """Each footer card's thumbnail: the paper's first figure, THUMB_WIDTH wide, as a JPEG on white."""
+    from PIL import Image  # only the deploy needs it
+    folder.mkdir(parents=True, exist_ok=True)
+    for d in entries:
+        data = first_figure(d["pmcid"])
+        if not d.get("footer") or not data:
+            continue
+        im = Image.open(io.BytesIO(data))
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+            bg = Image.new("RGBA", im.size, "white")
+            im = Image.alpha_composite(bg, im)
+        im = im.convert("RGB")
+        if im.width > THUMB_WIDTH:
+            im = im.resize((THUMB_WIDTH, round(im.height * THUMB_WIDTH / im.width)), Image.LANCZOS)
+        im.save(folder / f'{d["pmcid"]}.jpg', "JPEG", quality=82, optimize=True, progressive=True)
+
+
 def count_text(key, n, cap):
     t = str(n) if "year" in key or n > 20 else WORDS[n]
     return t[:1].upper() + t[1:] if cap else t
@@ -172,7 +218,7 @@ def build():
     newest = sorted(entries, key=lambda d: (d["analyzed"], d["pmcid"]), reverse=True)
     oldest = sorted(entries, key=lambda d: (d["analyzed"], d["pmcid"]))
     rows = "".join(row(d) for d in newest)
-    links = "".join(f'      <a href="{d["pmcid"]}/">{html.escape(d["footer"])}</a>\n' for d in oldest if d.get("footer"))
+    links = "".join(tile(d) for d in oldest if d.get("footer"))
     page = re.sub(r"[ \t]*" + re.escape(ROWS_MARK) + r"\n?", lambda m: rows, page)
     page = re.sub(r"[ \t]*" + re.escape(LINKS_MARK) + r"\n?", lambda m: links, page)
     # The numbers the page's script also counts, so the page is right without the script.
@@ -219,6 +265,7 @@ def main():
         out = Path(args[1])
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding="utf-8")
+        write_thumbs(out.parent / THUMBS, [load(p)[0] for p in papers()])
         print(f"wrote {out}: {n} papers")
     else:
         print(f"every PMC…/index.json is good; the front page builds with {n} papers")
