@@ -7,7 +7,8 @@ Usage: check_reproduction.py RUN_DIR PAPER_DIR OUT_JSON REPORT_MD
    (a score that crosses a pass mark or a control changes a verdict and fails here).
 3. compare_runs.py: every committed file under figure-reproduction/output equals the fresh one (numbers
    within 1e-9, images by decoded pixels); package.json (timings) is left out.
-4. The fresh results page equals the committed site/PMC3196500/index.html (text, and embedded images as pixels).
+4. The fresh results page equals the committed site/PMC3196500/index.html (text, and embedded images as pixels),
+   install block included: build_page.py writes it as tools/site_install.py does.
 Exits 1 if any check fails.
 """
 import json
@@ -37,6 +38,7 @@ r = subprocess.run([sys.executable, here / "compare_runs.py", run / "output", pa
                     "--ignore", "package.json"], capture_output=True, text=True)
 report["compare_runs"] = {"passed": r.returncode == 0, "output": r.stdout.strip().splitlines()}
 
+# build_page.py writes the install block (tools/site_install.py) itself, so the pages compare as they are.
 r = subprocess.run([sys.executable, here / "compare_runs.py", run / "site", site], capture_output=True, text=True)
 report["page"] = {"passed": r.returncode == 0 and (site / "index.html").exists(), "output": r.stdout.strip().splitlines()}
 
