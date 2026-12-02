@@ -54,6 +54,21 @@ table.cells td small { color: var(--color-muted); }
 </style>"""
 
 
+def with_install_block(page):
+    """The repository's "Install" block (tools/site_install.py, from package/README.md), placed as that
+    tool places it, so the page built here equals the committed one."""
+    tools = HERE.parents[2] / "tools"
+    if not (tools / "site_install.py").is_file():
+        return page
+    sys.path.insert(0, str(tools))
+    import site_install
+    want = site_install.block(HERE.parents[1].name)
+    page = site_install.BLOCK.sub("", page)
+    if want and site_install.ANCHOR in page:
+        page = page.replace(site_install.ANCHOR, site_install.ANCHOR + "    " + want, 1)
+    return page
+
+
 def b64(path):
     im = Image.open(path).convert("RGB")
     if im.width > MAXW:
@@ -224,6 +239,7 @@ def main(results, outdir, pubdir, out):
                  "CLOSING": esc(N["closing"])}.items():
         page = page.replace(f"<!--__{k}__-->", v)
     page = page.replace("/*__FIGS__*/[]", json.dumps(figjs))
+    page = with_install_block(page)
     outp = Path(out) / "index.html"
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(page)
