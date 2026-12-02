@@ -16,13 +16,13 @@ The authors released the method only as the RCT Tagger web service, which no lon
 pip install "git+https://github.com/jeonglab-bcm/fossil#subdirectory=PMC4457112/package"
 ```
 
+Python 3.10 or later, with NumPy, SciPy and `liblinear-official`.
+
 Or with uv:
 
 ```bash
 uv pip install "git+https://github.com/jeonglab-bcm/fossil#subdirectory=PMC4457112/package"
 ```
-
-Python 3.10 or later, with NumPy, SciPy and `liblinear-official`.
 
 ## Use
 
