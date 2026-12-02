@@ -20,6 +20,22 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from check_results import field_matches  # noqa: E402
 
+
+def with_install_block(page):
+    """The repository's "Install" block (tools/site_install.py, from package/README.md), placed as that
+    tool places it, so the page the pipeline writes equals the committed one (as PMC2430201 and PMC3196500 do)."""
+    tools = HERE.parents[2] / "tools"
+    if not (tools / "site_install.py").is_file():
+        return page
+    sys.path.insert(0, str(tools))
+    import site_install
+
+    want = site_install.block(HERE.parents[1].name)
+    page = site_install.BLOCK.sub("", page)
+    if want and site_install.ANCHOR in page:
+        page = page.replace(site_install.ANCHOR, site_install.ANCHOR + "    " + want, 1)
+    return page
+
 esc = html.escape
 STAMP = {"exact": ("agrees", "Exact"), "agrees": ("agrees", "Agrees"), "partly": ("partly", "Partly agrees"),
          "inconclusive": ("partly", "Inconclusive"), "differs": ("differs", "Differs")}
@@ -47,11 +63,16 @@ def b64(path):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(), im.size
 
 
-def stamp(v):
+def stamp(v, small=""):
     if v == "not_attempted":
         return '<span class="stamp" data-v="running">Not attempted</span>'
     cls, word = STAMP[v]
-    return f'<span class="stamp" data-v="{cls}">{esc(word)}</span>'
+    return f'<span class="stamp" data-v="{cls}">{esc(word)}' + (f"<small>{esc(small)}</small>" if small else "") + "</span>"
+
+
+def reviewed(its):
+    """'on review' when a reviewer set the verdict of any of these items (their review block), as in PMC522806."""
+    return "on review" if any((i.get("review") or {}).get("verdict") == i.get("verdict") for i in its) else ""
 
 
 def worst(vs):
@@ -152,7 +173,7 @@ def main(results, figs, pub, out):
                      f"{100 * hyp:.1f}% of bar tops within {its[0]['pixels']['tolerance_px']} px</dd></div>") if hyp is not None else ""
         stations.append(
             f'<section class="station surface" id="fig-{n}" aria-labelledby="fig-{n}-head">'
-            f'<header class="station-head"><h2 id="fig-{n}-head">Fig. {n}</h2><p class="caption">{esc(CAPTIONS[n])}</p>{stamp(v)}</header>'
+            f'<header class="station-head"><h2 id="fig-{n}-head">Fig. {n}</h2><p class="caption">{esc(CAPTIONS[n])}</p>{stamp(v, reviewed(its))}</header>'
             f'<div class="stage"><div class="pair">'
             f'<figure class="plate"><figcaption>Published</figcaption><img src="{psrc}" alt="Figure {n} as published" width="{w}" height="{h}"></figure>'
             f'<figure class="plate"><figcaption>Our run</figcaption><img src="{osrc}" alt="Figure {n} drawn from our run" width="{w}" height="{h}"></figure>'
@@ -168,7 +189,7 @@ def main(results, figs, pub, out):
         h, n_, _ = hits(it)
         grids.append(f'<section class="station surface" id="{tid}" aria-labelledby="{tid}-head"><header class="station-head">'
                      f'<h2 id="{tid}-head">{esc(it["label"])}</h2><p class="caption">Paper above, ours below; shaded where ours is outside the tolerance. '
-                     f'{h} of {n_} cells within.</p>{stamp(it["verdict"])}</header>{cell_grid(it)}'
+                     f'{h} of {n_} cells within.</p>{stamp(it["verdict"], reviewed([it]))}</header>{cell_grid(it)}'
                      f'<div class="station-foot"><p class="note">{esc((it.get("cause") or {}).get("summary", ""))}</p></div></section>')
     tables = (f'<section class="container after-bench" aria-labelledby="tables-head" id="tables"><h2 id="tables-head">The tables</h2>'
               f'<p class="caption">{esc(N["tables_caption"])}</p><div class="cellgrid">{"".join(grids)}</div></section>')
@@ -181,7 +202,7 @@ def main(results, figs, pub, out):
                 f"<li>{esc(f['name'])}: paper {esc(fmt(f['expected']))}, ours <strong>{esc(fmt(f['observed'], f['expected']))}</strong></li>"
                 for f in i["values"]["fields"]) + "</ul>"
         cause = (i.get("cause") or {}).get("summary", "")
-        rows.append(f"<tr><td>{esc(i['label'])}</td><td>{stamp(i['verdict'])}</td><td>{esc(measure(i))}{fields}</td><td>{esc(cause)}</td></tr>")
+        rows.append(f"<tr><td>{esc(i['label'])}</td><td>{stamp(i['verdict'], reviewed([i]))}</td><td>{esc(measure(i))}{fields}</td><td>{esc(cause)}</td></tr>")
     extra = (tables + f'<section class="container after-bench" aria-labelledby="items-head"><div class="station surface" id="items">'
              f'<header class="station-head"><h2 id="items-head">Every result</h2><p class="caption">{esc(N["items_caption"])}</p></header>'
              f'<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Result</th><th scope="col">Verdict</th>'
@@ -202,6 +223,7 @@ def main(results, figs, pub, out):
                  "CLOSING": esc(N["closing"])}.items():
         page = page.replace(f"<!--__{k}__-->", v)
     page = page.replace("/*__FIGS__*/[]", json.dumps(figjs))
+    page = with_install_block(page)
     outp = Path(out) / "index.html"
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(page)
