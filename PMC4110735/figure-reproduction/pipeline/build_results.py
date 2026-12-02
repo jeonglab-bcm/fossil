@@ -129,10 +129,16 @@ def main():
             it["check"] = {"passed": passed, "detail": (
                 f"Average row: {av_exact} of {len(av)} exact, {av_close} within one unit in the last digit; improvements from the row means: "
                 f"{im_exact} of {len(im)} exact, {im_close} within one unit (from the printed averages {sum(f['expected'] == f['observed'] for f in a['improvement_from_printed_averages'])} of 9). "
-                f"The table itself has GeCON best in {39 - not_best} of 39 dataset-score cells (not: " +
-                ", ".join(f"{d} {k.upper()}" for k, v in a["gecon_best"].items() for d in v) +
-                f"), against \"in all cases\". \"More than 200 times better\" in AUPR is {a['aupr_times']['aracne']} times (269.72%).")}
+                "The two text claims about Table 2 are separate items: \"in all cases\" and \"more than 200 times\".")}
             it["arithmetic"] = a
+        elif iid == "text.all_cases":
+            nb = sum(len(v) for v in claims["arithmetic"]["gecon_best"].values())
+            fields = [{"name": "GeCON best in every dataset-score cell of Table 2", "expected": "yes", "observed": yn(nb == 0)}]
+            it["paper_table"] = {"cells_where_gecon_is_not_best": claims["arithmetic"]["gecon_best"], "cells": 39}
+        elif iid == "text.200_times":
+            fields = [{"name": "GeCON's mean AUPR over ARACNE's, as a factor", "expected": "200",
+                       "observed": round(claims["arithmetic"]["aupr_times"]["aracne"], 2)}]
+            it["paper_table"] = {"factor_over": claims["arithmetic"]["aupr_times"]}
         elif iid == "text.outperforms":
             o = claims["ours"]["gecon_best"]
             fields = [{"name": f"GeCON best on every dataset, {k.upper()}", "expected": "yes", "observed": yn(len(o[k]) == 13)} for k in ("aupr", "auroc", "f")]

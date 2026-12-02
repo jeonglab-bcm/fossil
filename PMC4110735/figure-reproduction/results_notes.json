@@ -396,7 +396,11 @@
     "computed": "partly",
     "by": "hyunhwan-bcm",
     "url": "https://github.com/jeonglab-bcm/fossil/pull/61#pullrequestreview-5921880769",
-    "note": "Review card \"Table 3\": Partly to Agrees. The cause below stays as written: the reviewer accepts the gap it describes."
+    "note": "Review card \"Table 3\": Partly to Agrees. The cause below stays as written: the reviewer accepts the gap it describes.",
+    "reason": {
+     "kind": "accepted_gap",
+     "text": "Gene counts come back; the sample counts differ only because the public files are later or smaller versions (17 conditions, not 18; GEO's GDS825 has 4 samples, not 8). The reviewer accepts that gap."
+    }
    }
   },
   "table4": {
@@ -426,7 +430,11 @@
     "computed": "partly",
     "by": "hyunhwan-bcm",
     "url": "https://github.com/jeonglab-bcm/fossil/pull/61#pullrequestreview-5909089873",
-    "note": "Review card \"Table 4\": Partly to Differs."
+    "note": "Review card \"Table 4\": Partly to Differs.",
+    "reason": {
+     "kind": "too_few_terms",
+     "text": "Our modules recover 4 of the 10 GO terms we could test, compared in kind only (GeneMANIA's and FuncAssociate's 2014 data are gone). The reviewer judges that too few to count as partial agreement."
+    }
    }
   },
   "table5": {
@@ -446,14 +454,49 @@
     "computed": "partly",
     "by": "hyunhwan-bcm",
     "url": "https://github.com/jeonglab-bcm/fossil/pull/61#pullrequestreview-5909089873",
-    "note": "Review card \"Table 5\": Partly to Differs."
+    "note": "Review card \"Table 5\": Partly to Differs.",
+    "reason": {
+     "kind": "too_few_terms",
+     "text": "Our modules recover 3 of the 7 GO terms we could test, compared in kind only (GeneMANIA's and FuncAssociate's 2014 data are gone). The reviewer judges that too few to count as partial agreement."
+    }
    }
   },
   "text.arithmetic": {
-   "label": "Claims recomputed from the paper's own Table 2",
+   "label": "Table 2's Average row and improvements recomputed from its own rows",
    "kind": "code_check",
    "source": "papers_data",
    "method": "check"
+  },
+  "text.all_cases": {
+   "label": "\"In all cases GeCON exhibits superior performance\" (Fig. 4), checked against the paper's own Table 2",
+   "kind": "value",
+   "source": "papers_data",
+   "method": "values",
+   "cause": {
+    "category": "paper_error",
+    "summary": "The paper's own Table 2 has GeCON below MRNET in D13 AUROC (0.52 against 0.55), so GeCON is best in 38 of its 39 dataset-score cells, not all.",
+    "evidence": [
+     "figure-reproduction/output/claims.json"
+    ],
+    "status": "explained"
+   }
+  },
+  "text.200_times": {
+   "label": "\"In terms of AUPR, GeCON achieves more than 200 times better performance\", checked against the paper's own Table 2",
+   "kind": "value",
+   "source": "papers_data",
+   "method": "values",
+   "tolerance": {
+    "printed": true
+   },
+   "cause": {
+    "category": "paper_error",
+    "summary": "The paper's own Table 2 gives 269.72% better, that is 3.7 times; the text appears to read the percentage as a factor.",
+    "evidence": [
+     "figure-reproduction/output/claims.json"
+    ],
+    "status": "explained"
+   }
   },
   "text.outperforms": {
    "label": "\"GeCON outperforms all other algorithms ... on all three scores\" (Fig. 4, Table 2)",
@@ -548,7 +591,7 @@
   "table2": {
    "category": "unknown",
    "status": "open",
-   "summary": "GeCON as the paper describes it ranks pairs no better than chance on these data (mean AUPR 0.203, the share of true pairs is 0.203; mean AUROC 0.485), while minet's methods reach AUPR 0.275 to 0.291 and AUROC 0.535 to 0.61. At theta 0.5 and tau 20 it connects 84% to 100% of all pairs, because on positive values almost every edge angle of Eq. (5) sits near 45 or 135 degrees. No variant we tried brings GeCON's mean scores near the paper's (best mean AUPR 0.255 against 0.633); the few single cells that fall within printed precision are not counted as agreement. The comparators' values differ too, so the authors' simulations and scoring cannot be recovered. The paper's GeCON columns follow each network's share of true pairs p: a network that connects every pair, scored as one precision-recall point with a straight line from (0, 1), gets (1 + p) / 2, and the paper's GeCON AUROC averages 0.603 against 0.601 for that formula (r 0.97, 12 of 13 datasets within 0.05). This suggests the paper scored a nearly complete network in a way that rewards density, but it matches only 5 of 13 values at printed precision, so it stays a hypothesis.",
+   "summary": "GeCON as the paper describes it ranks pairs no better than chance on these data (mean AUPR 0.203, the share of true pairs is 0.203; mean AUROC 0.485), while minet's methods reach AUPR 0.275 to 0.291 and AUROC 0.535 to 0.61. At theta 0.5 and tau 20 it connects 84% to 100% of all pairs, because on positive values almost every edge angle of Eq. (5) sits near 45 or 135 degrees. No variant we tried brings GeCON's mean scores near the paper's (best mean AUPR 0.255 against 0.633). One cell of our main run falls within printed precision (D4 GeCON AUROC 0.528 against 0.53), which is why Table 2 AUROC reads partly; with GeCON at chance, that cell is a coincidence, not a sign of agreement. The comparators' values differ too, so the authors' simulations and scoring cannot be recovered. The paper's GeCON columns follow each network's share of true pairs p: a network that connects every pair, scored as one precision-recall point with a straight line from (0, 1), gets (1 + p) / 2, and the paper's GeCON AUROC averages 0.603 against 0.601 for that formula (r 0.97, 12 of 13 datasets within 0.05). This suggests the paper scored a nearly complete network in a way that rewards density, but it matches only 5 of 13 values at printed precision, so it stays a hypothesis.",
    "evidence": [
     "figure-reproduction/output/dream.json",
     "figure-reproduction/output/datasets.json",
