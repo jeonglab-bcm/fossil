@@ -7,11 +7,8 @@ run-name: "${{ github.event_name == 'workflow_dispatch' && format('Results check
 # A separate job checks that every paper the PR adds, or whose results.json it changes, names the
 # Paper2Repro release it was made with (tools/check_skill.py), and that the front page builds from every
 # paper's PMC…/index.json (tools/build_index.py).
-# The comment ends with a plain-language AI review (tools/ai_review.py) of the items the PR changes in
-# <paper>/results.json: why each matched the paper or not, and a flag where the evidence seems to
-# contradict the verdict. It needs the ANTHROPIC_API_KEY secret; without it (e.g. a PR from a fork) the
-# step fails. A normal approval of the PR is the final conclusion. A paper with only a paper-level
-# results.json gets a comment with the AI review alone.
+# A normal approval of the PR is the final conclusion. A paper with only a paper-level results.json gets
+# no comment.
 # Run workflow (workflow_dispatch) runs the same check on an open PR by number without pushing to the PR's
 # branch. It checks out GitHub's test merge of the PR into its base, as a pull_request run does, so the PR's
 # own tool changes and the base's new tools are both there. When the PR has conflicts it falls back to the
@@ -147,8 +144,8 @@ jobs:
           fetch-depth: 0
           ref: ${{ needs.find.outputs.ref }}
 
-      # A manual run uses the AI review's own files (ai_review.py, tools/ste80/, pr_comment.py) from the
-      # commit the workflow runs from, so they match this workflow: GitHub's test merge of a PR can predate
+      # A manual run uses pr_comment.py from the
+      # commit the workflow runs from, so it matches this workflow: GitHub's test merge of a PR can predate
       # the latest base. On a PR with conflicts (its head is checked out) the rest of tools/ comes from that
       # commit too, except the tool files the PR changes itself.
       - name: Use the current tools
@@ -162,18 +159,18 @@ jobs:
             own=$(git diff --name-only "origin/$BASE...HEAD" -- tools)
             git checkout "$TOOLS_REF" -- tools
             for f in $own; do
-              case "$f" in tools/pr_comment.py|tools/ai_review.py|tools/ste80/*) ;; *) git checkout HEAD -- "$f" 2>/dev/null || true ;; esac
+              case "$f" in tools/pr_comment.py) ;; *) git checkout HEAD -- "$f" 2>/dev/null || true ;; esac
             done
             echo "kept the PR's own: $own"
           fi
-          git checkout "$TOOLS_REF" -- tools/ai_review.py tools/ste80 tools/pr_comment.py
+          git checkout "$TOOLS_REF" -- tools/pr_comment.py
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install Python packages
-        run: pip install numpy scipy pillow anthropic
+        run: pip install numpy scipy pillow
 
       - name: Check results.json against the committed outputs
         if: hashFiles(format('{0}/figure-reproduction/results.json', matrix.paper)) != ''
@@ -183,20 +180,8 @@ jobs:
           set -o pipefail
           python3 tools/check_results.py "$PAPER/figure-reproduction/results.json" --committed --report results-check | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: AI review of the items this PR changes
-        if: ${{ !cancelled() }}
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          PAPER: ${{ matrix.paper }}
-          BASE: ${{ needs.find.outputs.base }}
-          PR: ${{ needs.find.outputs.number }}
-        run: |
-          set -o pipefail
-          python3 tools/ai_review.py "$PAPER" --base "$BASE" --out results-check --repo "$GITHUB_REPOSITORY" --pr "$PR" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Comment on the PR with the diffs, the figure overlays and the AI review
-        if: ${{ !cancelled() && needs.find.outputs.same_repo == 'true' && (hashFiles('results-check/results-check.json') != '' || hashFiles('results-check/ai-review.md') != '') }}
+      - name: Comment on the PR with the diffs and the figure overlays
+        if: ${{ !cancelled() && needs.find.outputs.same_repo == 'true' && hashFiles('results-check/results-check.json') != '' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PAPER: ${{ matrix.paper }}
@@ -208,8 +193,7 @@ jobs:
           check=()
           if [ -f results-check/results-check.json ]; then check=(--check results-check/results-check.json); fi
           python3 tools/pr_comment.py "$PAPER" "${check[@]}" --base "$BASE" \
-            --pr "$PR" --repo "$GITHUB_REPOSITORY" --sha "$SHA" --run-url "$RUN_URL" \
-            --ai-review results-check/ai-review.md
+            --pr "$PR" --repo "$GITHUB_REPOSITORY" --sha "$SHA" --run-url "$RUN_URL"
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

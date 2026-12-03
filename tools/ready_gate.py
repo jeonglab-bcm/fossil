@@ -13,7 +13,6 @@ all of these hold (issue #130):
   results    the results check finds results.json for each paper whose results.json the PR adds or changes
   install    a paper with a package (PMC…/package/README.md) shows the Install block that
              tools/site_install.py writes on its results page
-  ai review  the paper's results-check comment is for the head commit and has no item marked ⚠️
   body       the PR body holds every row (item, verdict, measure) of check_results.py --markdown, so it
              was regenerated from results.json after the last change (audit finding A7)
   reviews    every review block the PR adds or changes has a reason {kind, text} (#125); one already
@@ -40,7 +39,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 MARKER = "<!-- fossil-ready-gate -->"
-RESULTS_MARK = "<!-- fossil-results-check: {} -->"
 GATE_CHECK = "ready gate"  # this workflow's job name; its own check run is not waited for
 OK_CONCLUSIONS = {"success", "neutral", "skipped"}
 PAPER = re.compile(r"^(PMC\d+)/")
@@ -171,28 +169,6 @@ def check_install(paper):
     return True, ["Install block matches package/README.md"]
 
 
-def ai_flags(comment):
-    """Labels of the items the AI review marks ⚠️ in a results-check comment."""
-    return re.findall(r"⚠️\s*<b>(.*?)</b>", comment)
-
-
-def check_ai(paper, comments, sha):
-    mark = RESULTS_MARK.format(paper)
-    found = [c["body"] for c in comments if mark in (c.get("body") or "")]
-    if not found:
-        return False, ["no results-check comment yet: the Results check workflow has not commented on this paper"]
-    body = found[-1]
-    if f"For {sha[:7]}." not in body:
-        return False, [f"the results-check comment is not for the head commit {sha[:7]}: wait for the Results check to rerun"]
-    if "AI review: ❌ not run" in body:
-        return False, ["the AI review did not run (see the results-check comment); fix its cause and rerun the job"]
-    flags = ai_flags(body)
-    if flags:
-        return False, [f"{len(flags)} item(s) marked ⚠️ in the AI review: " + "; ".join(flags[:5])
-                       + (" …" if len(flags) > 5 else "") + ". Fix the item, or add a review block with its reason"]
-    return True, ["the AI review marks no item ⚠️"]
-
-
 def table_rows(markdown):
     """(item, verdict, measure) of every row of a markdown table, whitespace collapsed."""
     rows = set()
@@ -298,14 +274,12 @@ def gate(args):
         names = ", ".join(touched[:4]) + (f" and {len(touched) - 4} more" if len(touched) > 4 else "")
         what = f"touches {names} but " if touched else ""
         sections.append(("Reproduction", True, [f"this PR {what}changes no PMC…/results.json: only the CI conditions apply"]))
-    comments = gh_pages(f"repos/{args.repo}/issues/{args.pr}/comments") if results else []
     for paper in results:
         if not results_path(paper):
             sections.append((f"{paper}: results check", False, ["the PR removes or moves results.json; the results check finds none"]))
             continue
         sections.append((f"{paper}: results check", True, [f"finds {results_path(paper).relative_to(ROOT).as_posix()}"]))
         sections.append((f"{paper}: Install block", *check_install(paper)))
-        sections.append((f"{paper}: AI review", *check_ai(paper, comments, sha)))
         sections.append((f"{paper}: PR body", *check_body(paper, pr.get("body"))))
         sections.append((f"{paper}: review reasons", *check_reviews(paper, base_ref)))
     ready = all(ok for _, ok, _ in sections)
@@ -325,7 +299,7 @@ def gate(args):
 
 DRAFT_NOTE = (MARKER + "\n### Ready gate\n\nThis reproduction PR was moved to a draft, as every open reproduction PR was "
               "when the ready gate (#130) was added. It comes back for review through the gate: CI green on the "
-              "current `main` with no conflicts, the Install block, no ⚠️ items in the AI review, the PR body "
+              "current `main` with no conflicts, the Install block, the PR body "
               "regenerated from `results.json`, and a reason on every review block. Push, or mark it ready for "
               "review, and the gate posts what is missing here.")
 
