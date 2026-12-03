@@ -97,7 +97,6 @@ on the PR that lists each condition:
   on the current `main`;
 - the results check finds the paper's `results.json`;
 - a paper with a package shows the Install block (`tools/site_install.py`) on its results page;
-- the AI review in the results-check comment is for the head commit and marks no item ⚠️;
 - the PR body holds every row (item, verdict, measure) of `check_results.py --markdown`, so it was
   regenerated from `results.json` after the last change;
 - every `review` block the PR adds or changes has a `reason` with a `kind` and a `text`. One already on
