@@ -66,9 +66,9 @@ paper's own tables contradict are kept in `results.json` as paper errors and not
 | Fig. 4, DNAbinder(dimension 21) ROC curve | differs | 3.31% within 2.0 px (pass 75.0%, best control 22.2%) | Our AvePscore and Pscore curves lie above the published ones, as their AUCs in Table 2 do (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). The paper's implementations are known only by citation. |
 | Fig. 4, DNAbinder(dimension 400) ROC curve | differs | 13.78% within 2.0 px (pass 75.0%, best control 25.2%); computed inconclusive, reviewer differs | Our AvePscore and Pscore curves lie above the published ones, as their AUCs in Table 2 do (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). The paper's implementations are known only by citation. |
 | Fig. 5, PSSM-DT ROC curve | differs | 13.32% within 2.0 px (pass 75.0%, best control 20.0%) | On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). No identity threshold for the homology filter brings it back: AUC stays between 74.4 and 76.0 for thresholds of 25 to 99%, and only training on the unfiltered benchmark, which shares 42 chains with PDB186, reaches 81.49 (87.46 with UniRef90 PSSMs). The paper does not report how many chains its filter removed. |
-| Fig. 5, DBPPred ROC curve | agrees | 97.44% within 2.0 px (pass 75.0%, best control 38.4%); computed agrees, reviewer agrees |  |
-| Fig. 5, DNABIND ROC curve | agrees | 78.09% within 2.0 px (pass 75.0%, best control 22.7%); computed agrees, reviewer agrees |  |
-| Fig. 5, DNAbinder ROC curve | agrees | 82.22% within 2.0 px (pass 75.0%, best control 16.3%); computed agrees, reviewer agrees |  |
+| Fig. 5, DBPPred ROC curve | agrees | 97.44% within 2.0 px (pass 75.0%, best control 38.4%) |  |
+| Fig. 5, DNABIND ROC curve | agrees | 78.09% within 2.0 px (pass 75.0%, best control 22.7%) |  |
+| Fig. 5, DNAbinder ROC curve | agrees | 82.22% within 2.0 px (pass 75.0%, best control 16.3%) |  |
 | Fig. 4, DNA-Prot and iDNA-Prot ROC curves | not attempted | not attempted | The DNA-Prot and iDNA-Prot curves come from the authors' in-house versions of those predictors, which were not rebuilt (Table 3). |
 | Fig. 5, DNA-Prot and iDNA-Prot ROC curves | not attempted | not attempted | The DNA-Prot and iDNA-Prot curves come from the authors' in-house versions of those predictors, which were not rebuilt (Table 3). |
 | Fig. 6, the web server's home page | not attempted | not attempted | A screenshot of the web server, which no longer answers. |
@@ -78,7 +78,7 @@ paper's own tables contradict are kept in `results.json` as paper errors and not
 | PSSM-DT as in the authors' later toolkit (BioSeq-Analysis2.0) | agrees | pssmdt.pssm_dt equals the transliterated BioSeq-Analysis2.0 loops on 127 PSSMs (largest relative difference 0.0e+00) |  |
 | Python package pssmdt and its tutorial | agrees | pssmdt 0.1.0: wheel installed in a fresh environment and imported from it; tests 6 passed; tutorial 7 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync |  |
 
-2 exact, 7 agrees, 4 partly, 2 inconclusive, 13 differs, 6 not attempted; 18 open causes; 12 verdicts set by a reviewer.
+2 exact, 7 agrees, 4 partly, 2 inconclusive, 13 differs, 6 not attempted; 18 open causes; 9 verdicts set by a reviewer.
 
 ## Claims
 
