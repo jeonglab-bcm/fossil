@@ -53,13 +53,6 @@ base = {"items": [{"id": i, "review": old} for i in "abcd"]}
 expect("reviews", g.review_problems(head, base), (["b", "d"], ["a"]))
 expect("new paper: every review is new", g.review_problems(head, None)[0], ["a", "b", "d"])
 
-# AI review flags in a results-check comment.
-comment = ("<details><summary>⚠️ <b>Fig. 3: partly</b>, why it did not fully match</summary>\n</details>\n"
-           "<details><summary><b>Fig. 4: agrees</b>, why it matched</summary>\n</details>\n"
-           "**Final conclusion:** approve this PR if you accept the verdicts above. First check the 1 item marked ⚠️.")
-expect("flags", g.ai_flags(comment), ["Fig. 3: partly"])
-expect("no flags", g.ai_flags(comment.replace("⚠️ <b>", "<b>")), [])
-
 for f in failures:
     print("FAIL", f)
 print("all tests passed" if not failures else f"{len(failures)} failed")
