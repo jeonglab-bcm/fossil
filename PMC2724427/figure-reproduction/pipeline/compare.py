@@ -820,9 +820,12 @@ claims["c6"] = {"result": "holds" if all(ok6) else "partly" if any(ok6) else "fa
                 "detail": f"median minus our population's coefficient {med_gap[100]:.3f} at n = 100, {med_gap[1000]:.3f} at n = 1000; "
                           f"share beyond the whiskers {osh[100]:.3f} and {osh[1000]:.3f}"}
 cvx, cvz = cv_size("x"), cv_size("z")
-claims["c7"] = {"result": "holds" if cvx is not None and (cvz is None or cvz > cvx) else "fails",
+cvx5, cvz5 = cv_size("x", 0.2), cv_size("z", 0.2)  # sensitivity: a fifth in place of a quarter
+c7_ok = lambda a_, b_: a_ is not None and (b_ is None or b_ > a_)  # noqa: E731
+claims["c7"] = {"result": "holds" if c7_ok(cvx, cvz) else "fails",
                 "detail": f"smallest n with SD of the estimates at most a quarter of the coefficient: continuous {cvx}, "
-                          f"discrete {cvz if cvz else 'beyond 1500'}"}
+                          f"discrete {cvz if cvz else 'beyond 1500'}; at a fifth: continuous {cvx5 if cvx5 else 'beyond 1500'}, "
+                          f"discrete {cvz5 if cvz5 else 'beyond 1500'} (holds at a fifth: {yn(c7_ok(cvx5, cvz5))})"}
 or_ok = [math.exp(b0x + b1x / 100) > math.exp(b0x) > 1, math.exp(b0z + b1z / 100) < math.exp(b0z) < 1]
 claims["c8"] = {"result": "holds" if signs and all(every) and all(or_ok) else "partly" if signs else "fails",
                 "detail": claims["c1"]["detail"] + f"; odds ratios at n = 100 away from one: {yn(or_ok[0])} and {yn(or_ok[1])}"}
@@ -856,7 +859,8 @@ worst = {k: max(v.values()) for k, v in ratio.items()}
 claims["c10"] = {"result": "holds" if max(worst.values()) <= 0.5 else "partly" if min(worst.values()) <= 0.5 else "fails",
                  "detail": "largest |b1|/n over the SD of the estimates at n = 100 to 1000: "
                            + "; ".join(f"{k} {v:.2f}" for k, v in worst.items())
-                           + f" (continuous {ratio['continuous']['100']:.2f} at n = 100, {ratio['continuous']['1000']:.2f} at n = 1000)"}
+                           + f" (continuous {ratio['continuous']['100']:.2f} at n = 100, {ratio['continuous']['1000']:.2f} at n = 1000)"
+                           + f"; at most a third in place of half: holds {yn(max(worst.values()) <= 1 / 3)}"}
 tables["bias_against_sd"] = ratio
 
 (out / "tables.json").write_text(json.dumps(tables, indent=1, ensure_ascii=False) + "\n")
