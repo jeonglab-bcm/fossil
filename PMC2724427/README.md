@@ -32,24 +32,25 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC2724427/>
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-3 exact, 4 agrees, 5 partly, 6 differs, 1 not attempted; 7 open causes.
+3 exact, 5 agrees, 5 partly, 1 inconclusive, 5 differs, 1 not attempted; 8 open causes.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
 | Table 1, continuous variable (intercept and n⁻¹: estimate, SE, t, p) | partly | 2 of 8 fields as printed, 1 more within noise |
 | Table 1, discrete variable (intercept and n⁻¹: estimate, SE, t, p) | partly | 1 of 8 fields as printed, 1 more within noise |
 | Text: R² of the OLS fit, 0.963 (continuous) and 0.836 (discrete) | partly | 0 of 2 fields as printed, 1 more within noise |
-| Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the intercepts against the coefficients of populations of its design) | differs | 6 of 7 come back from the paper's own numbers; not back: Table 1, discrete Intercept: SE = estimate / t (paper 0.00065, recomputed 0.00066) |
-| The paper against itself: Fig. 2's headings and Table 1's curve 2.011 + 23.9/n | differs | 1 of 6 Fig. 2 headings lie within 2 SE of Table 1's curve 2.011 + 23.9/n; n=100 2.262 against 2.250 (2 SE 0.049), n=150 2.129 against 2.170 (2 SE 0.034), n=300 2.051 against 2.091 (2 SE 0.022), n=500 2.019 against 2.059 (2 SE 0.017), n=750 2.011 against 2.043 (2 SE 0.014), n=1000 2.003 against 2.035 (2 SE 0.011) |
+| Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the text's R² from Table 1's t and the 281 sizes) | differs | 4 of 7 come back from the paper's own numbers; not back: Table 1, discrete Intercept: SE = estimate / t (paper 0.00065, recomputed 0.00066); not back: Text: R² of the continuous fit from Table 1's t (86.48) and the 281 sizes the Methods state, R² = t² / (t² + 279) (paper 0.963, recomputed 0.964); not back: Text: R² of the discrete fit from Table 1's t (-37.92) and the 281 sizes the Methods state, R² = t² / (t² + 279) (paper 0.836, recomputed 0.838) |
+| Methods: Table 1's intercept is an unbiased estimate of the population value (the paper's intercepts against the coefficients of populations of Additional file 1's design) | agrees | 0 of 2 fields as printed, 2 more within noise |
+| The paper against itself: Fig. 2's headings against Table 1's curve 2.011 + 23.9/n, and Fig. 3's medians against Fig. 2's densities | differs | 1 of 6 Fig. 2 headings lie within 2 SE of Table 1's curve 2.011 + 23.9/n; n=100 2.262 against 2.250 (2 SE 0.049), n=150 2.129 against 2.170 (2 SE 0.034), n=300 2.051 against 2.091 (2 SE 0.022), n=500 2.019 against 2.059 (2 SE 0.017), n=750 2.011 against 2.043 (2 SE 0.014), n=1000 2.003 against 2.035 (2 SE 0.011). 1 of 6 Fig. 3 medians lie within 2 SE of the medians of the Fig. 2 densities; n=1000 2.069 against 1.996 (7.4 SE of the difference) |
 | Additional file 1: P(x>2.5) = 0.2375, in our population | agrees | 0 of 1 fields as printed, 1 more within noise |
-| Abstract and Results: estimates biased away from zero, odds ratios away from one | partly | 5 of 6 fields as printed |
+| Abstract and Results: estimates biased away from zero, odds ratios away from one | partly | 7 of 8 fields as printed |
 | Results: the fit is better for the continuous than for the discrete variable | exact | 1 of 1 fields as printed |
 | Results and Fig. 2: the sampling distribution is skewed at small n and grows symmetric | exact | 2 of 2 fields as printed |
 | Results and Fig. 3: extreme estimates become rarer as n grows | exact | 3 of 3 fields as printed |
 | Methods: kernel regression derivatives confirm the convergence rate | partly | 2 of 4 fields as printed |
 | Discussion: maximum likelihood is risky under n = 100 and adequate above 500 (Long 1997) | not attempted | not attempted |
-| Fig. 1, continuous variable | differs | 0.22% within 2 px (pass 28.8%, best control 28.3%) |
-| Fig. 1, discrete variable | differs | 0.00% within 2 px (pass 1.2%, best control 0.7%) |
+| Fig. 1, continuous variable | inconclusive | 13.03% within 2 px (pass 18.4%, best control 17.9%) |
+| Fig. 1, discrete variable | differs | 0.46% within 2 px (pass 3.7%, best control 3.2%) |
 | Fig. 2, densities at n = 100, 150, 300, 500, 750 and 1000 | differs | 13.11% within 2 px (pass 17.7%, best control 17.2%) |
 | Fig. 2, the mean in each panel heading | agrees | 0 of 6 fields as printed, 6 more within noise |
 | Fig. 3, box plots at the same six sizes | differs | 39.96% within 2 px (pass 47.5%, best control 47.0%) |
@@ -58,7 +59,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC2724427/>
 <!--/RESULTS-SUMMARY-->
 
 <!--CLAIMS-LINE-->
-The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and the sampling distribution is skewed at small n and grows symmetric; the discrete mean lies farther from zero at 257 of 281 sizes, and the 24 others are within 2 Monte Carlo SEs of the population value. Table 1's slopes and SEs, the discrete R squared and the figures' spreads do not come back (the continuous R squared is within noise); those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's; the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.
+The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and skewness falls with n; the discrete mean lies farther from zero at 257 of 281 sizes and, pooled over all sizes, by 21 Monte Carlo SEs, and the 24 other sizes are within 2 Monte Carlo SEs of the population value. The means approach the population value only in part: the distance shrinks with n, but the limits of our curves lie 3.7 and 9.3 SEs from our population's coefficients. Table 1's slopes and SEs, the discrete R squared, Fig. 1 and the figures' spreads do not come back (the continuous R squared, 0.963 against our 0.940, is within the width of our populations' range, though above all 21 of them); those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's; the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.
 <!--/CLAIMS-LINE-->
 
 ## Kept local, not in the repository
