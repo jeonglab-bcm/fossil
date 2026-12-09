@@ -659,7 +659,7 @@
    },
    "cause": {
     "category": "data_differs",
-    "summary": "Same sites as Table 1: 1,442 ligands against 1,492, short mostly in Zn4 cysteines (625 against 663), which the missing chains would hold.",
+    "summary": "Same sites as Table 1: 1,442 ligands against 1,492, short mostly in Zn4 cysteines (625 against 663), which the 9 chains missing from Additional file 1 may hold (untested: those chains cannot be identified).",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
@@ -950,7 +950,7 @@
    "assumptions": [],
    "cause": {
     "category": "data_differs",
-    "summary": "The not-covered bars come back within 4; the covered bars are short by the sites missing from Table 1 (Zn4 215 against 227).",
+    "summary": "The not-covered bars come back within 4; the covered bars are short as Table 1 is (Zn4 215 against 227).",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
@@ -1058,7 +1058,7 @@
    ],
    "cause": {
     "category": "data_differs",
-    "summary": "Within 2 of every bar except the covered ones overall (253 against 261) and in Zn4 (160 against 168), where the missing Zn4 chains are.",
+    "summary": "Within 2 of every bar except the covered ones overall (253 against 261) and in Zn4 (160 against 168), where Table 1 is short too (whether the 9 missing chains hold these sites is untested).",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
@@ -1840,7 +1840,7 @@
    "method": "none",
    "cause": {
     "category": "data_unavailable",
-    "summary": "Needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which is only in that paper's paywalled Supporting Information (HTTP 403 to a scripted client). Additional file 3 gives only yes or no.",
+    "summary": "Needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which that paper gives in its Supporting Information on the publisher's (ACS) site. This session could not retrieve it: the publisher answered HTTP 403 to our scripted client and we have no subscription access. The data may well exist; a person with ACS access can fetch the file and rerun this item. Additional file 3 gives only yes or no.",
     "evidence": [
      "https://doi.org/10.1021/pr050361j"
     ],
@@ -2070,11 +2070,24 @@
    },
    "cause": {
     "category": "data_differs",
-    "summary": "Additional file 1 lists only chains with at least one C, H, D or E residue that passed the profile filter (its README says so), so it has fewer chains than the text: 296 and 2,162 against 305 and 2,369.",
+    "summary": "Additional file 1 has fewer chains than the text: 296 and 2,162 against 305 and 2,369. Its README says the chains actually used vary 'because of the filtering procedure', but no count shows that the filter removes 9 and 207 chains, so the cause is open.",
     "evidence": [
+     "figure-reproduction/output/sites/dataset.json",
      "Additional file 1, README: 'the number of chains and residues within each chain actually employed in the procedure vary because of the filtering procedure'"
     ],
-    "status": "explained"
+    "hypotheses": [
+     {
+      "hypothesis": "The missing chains are redundant chains that the leave-one-out set leaves out anyway",
+      "test": "The LOO set is short by the same 9 zinc chains (221 against 230) and by 193 of the 207 metal-free chains (1,756 against 1,949), so the missing chains are almost all in the non-redundant set",
+      "result": "rejected"
+     },
+     {
+      "hypothesis": "Additional file 1 leaves out chains none of whose C, H, D or E residues passed the profile filter (relative weight 0.015, and Pr(D)+Pr(E) >= 0.8 for D and E)",
+      "test": "Needs the 2005 profiles of the missing chains, which are not identified; with our 2010 profiles every chain of Additional file 1 keeps at least one candidate, which neither confirms nor rules it out",
+      "result": "inconclusive"
+     }
+    ],
+    "status": "open"
    }
   },
   {
@@ -2313,9 +2326,9 @@
       "observed_from": "evaluation/evaluation.json:claims.loo_gated_auc_above_local"
      },
      {
-      "name": "LOO, AUC difference larger than the two SEs",
+      "name": "LOO, paired DeLong test of gated against local AUC, p < 0.05",
       "expected": "yes",
-      "observed_from": "evaluation/evaluation.json:claims.loo_auc_difference_significant"
+      "observed_from": "evaluation/evaluation.json:claims.loo_delong_gated_above_local_p_below_0.05"
      },
      {
       "name": "LOO, gated above local on C",
@@ -2343,9 +2356,19 @@
       "observed_from": "evaluation/evaluation.json:claims.cv_gated_auc_above_local"
      },
      {
-      "name": "CV, AUC difference larger than the two SEs",
+      "name": "CV, paired DeLong test of gated against local AUC, p < 0.05",
       "expected": "yes",
-      "observed_from": "evaluation/evaluation.json:claims.cv_auc_difference_significant"
+      "observed_from": "evaluation/evaluation.json:claims.cv_delong_gated_above_local_p_below_0.05"
+     },
+     {
+      "name": "CV, gated above local on C",
+      "expected": "yes",
+      "observed_from": "evaluation/evaluation.json:claims.cv_gated_above_local_on_C"
+     },
+     {
+      "name": "CV, gated above local on H",
+      "expected": "yes",
+      "observed_from": "evaluation/evaluation.json:claims.cv_gated_above_local_on_H"
      }
     ]
    },
@@ -2361,9 +2384,9 @@
      "sensitivity": "Trapezoid and fold-averaged AURPC differ from it by at most 0.002 on our curves."
     },
     {
-     "what": "'Significant' read as the two AUCs differing by more than the sum of their standard errors (the paper gives the SEs as its evidence)",
+     "what": "'Significantly improves' read as a paired DeLong test of the gated against the local AUC on the same residues (all LOO residues; the five CV test folds pooled), two-sided, at 0.05 (the paper names no level)",
      "source": "our_choice",
-     "sensitivity": "A paired test would be stricter in the other direction; not run."
+     "sensitivity": "LOO z = 5.71, p = 1.1e-8; CV z = 7.09, p = 1.3e-12 (evaluation.json delong). The AUC gaps also exceed the sum of the two Hanley-McNeil SEs (a description only: 0.020 against 0.014 in LOO, 0.026 against 0.014 in CV)."
     }
    ]
   },
@@ -2619,6 +2642,11 @@
       "name": "ADAM-TS: mean probability of the third histidine of HX3HX5H",
       "expected": "0.32",
       "observed_from": "proteome/proteome.json:adamts.third_h_mean"
+     },
+     {
+      "name": "ADAM-TS: the first two histidines of HX3HX5H above 0.7 in all chains",
+      "expected": "yes",
+      "observed_from": "proteome/proteome.json:adamts.first_two_h_above_0.7_in_all"
      }
     ]
    },
@@ -2662,13 +2690,13 @@
   },
   {
    "id": "text.reliability",
-   "label": "Text, the 350 and 100 previously known chains not retrieved; 53% and 76%",
+   "label": "Text, the 350 and 100 previously known chains not retrieved",
    "kind": "value",
    "source": "none",
    "method": "none",
    "cause": {
     "category": "data_unavailable",
-    "summary": "These counts need the per-protein reliability levels of Andreini et al. 2006 (as Fig. 7).",
+    "summary": "These counts need the per-protein reliability levels of Andreini et al. 2006, as Fig. 7 does; this session could not retrieve them (HTTP 403 to our scripted client, no subscription access). The text's 53% and 76% are background cited from that paper (ref. 9), not results of this one, and are not scored.",
     "evidence": [
      "https://doi.org/10.1021/pr050361j"
     ],
@@ -2715,6 +2743,111 @@
    "check_from": "package.json:",
    "outputs": [
     "package/tutorial/TUTORIAL.md"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "c1",
+   "text": "Experimental results based on strong non-redundancy tests prove that (1) zinc-binding residues can be predicted and (2) modelling the correlation between the binding state of nearby residues significantly improves performance.",
+   "where": "Abstract; Results, Tables 4 and 5 text",
+   "items": [
+    "text.main_claim",
+    "text.loo",
+    "text.cv",
+    "fig3.a",
+    "fig4.a"
+   ],
+   "test": "(1) the gated AUC's 95% interval (1.96 Hanley-McNeil SE) above 0.5, and (2) a paired DeLong test of gated against local AUC on the same residues at p < 0.05, each in leave-one-out and in CV",
+   "result_from": [
+    "evaluation/evaluation.json:claims.loo_gated_auc_above_chance",
+    "evaluation/evaluation.json:claims.cv_gated_auc_above_chance",
+    "evaluation/evaluation.json:claims.loo_delong_gated_above_local_p_below_0.05",
+    "evaluation/evaluation.json:claims.cv_delong_gated_above_local_p_below_0.05"
+   ]
+  },
+  {
+   "id": "c2",
+   "text": "Figure 3 reports full recall-precision curves, showing that the gating network consistently outperforms the local predictor.",
+   "where": "Results, Fig. 3",
+   "items": [
+    "fig3.a",
+    "fig3.b",
+    "fig3.c"
+   ],
+   "test": "gated AURPC above local on C and H together, on C alone and on H alone, in leave-one-out (Fig. 3) and in CV (Fig. 4)",
+   "result_from": [
+    "evaluation/evaluation.json:claims.loo_gated_aurpc_above_local",
+    "evaluation/evaluation.json:claims.loo_gated_above_local_on_C",
+    "evaluation/evaluation.json:claims.loo_gated_above_local_on_H",
+    "evaluation/evaluation.json:claims.cv_gated_aurpc_above_local",
+    "evaluation/evaluation.json:claims.cv_gated_above_local_on_C",
+    "evaluation/evaluation.json:claims.cv_gated_above_local_on_H"
+   ]
+  },
+  {
+   "id": "c3",
+   "text": "The present results were in good agreement with the outcomes of previous, highly manually curated, efforts for the identification of human zinc-binding proteins.",
+   "where": "Abstract; Results, Fig. 7 text ('the distribution of the chains retrieved by the SPCH-SVM is in agreement with the results of the previously published work')",
+   "items": [
+    "text.proteome"
+   ],
+   "test": "share of the 3,207 previously identified proteins that our predictor confirms (stratified sample estimate, 95% interval) not below the paper's own (3,207 - 965) / 3,207 = 69.9%",
+   "result_from": [
+    "proteome/proteome.json:claims.confirmed_share_not_below_paper"
+   ]
+  },
+  {
+   "id": "c4",
+   "text": "Some unprecedented zinc-binding sites could be identified, and were further validated through structural modelling.",
+   "where": "Abstract; Results, Figs 8 and 9",
+   "items": [
+    "fig8.probabilities",
+    "fig9.probabilities"
+   ],
+   "test": "our predictor calls the two example proteins zinc-binding (at least three residues above 0.7): NP_060357.1 (Fig. 8) and XP_374396.2 (Fig. 9)",
+   "result_from": [
+    "proteome/proteome.json:claims.fig8_protein_called",
+    "proteome/proteome.json:claims.fig9_protein_called"
+   ]
+  },
+  {
+   "id": "c5",
+   "text": "Histidines participate to both Zn4 and Zn3 sites with similar frequency, aspartic and glutamic acids are much more common in catalytic sites.",
+   "where": "Results, Table 2 text",
+   "items": [
+    "table2"
+   ],
+   "test": "on our sites: fs of H in Zn4 and in Zn3 within a factor 1.25; fa of D and of E in Zn3 more than twice that in Zn4",
+   "result_from": [
+    "sites/tables.json:claims.h_similar_in_zn4_and_zn3",
+    "sites/tables.json:claims.de_much_more_common_in_zn3"
+   ]
+  },
+  {
+   "id": "c6",
+   "text": "Most structural sites consist of two semi-patterns whose distance ranges between 8 and 29.",
+   "where": "Results, Table 3 text",
+   "items": [
+    "table3",
+    "fig2.a",
+    "fig2.b"
+   ],
+   "test": "on our sites: more than half of the Zn4 sites are SLS (two short semi-patterns) with 8 to 29 residues between them",
+   "result_from": [
+    "sites/tables.json:claims.most_zn4_sites_sls_with_gap_8_29"
+   ]
+  },
+  {
+   "id": "c7",
+   "text": "The results obtained employing the SPCHDE-SVM are very similar to those of the SPCH-SVM.",
+   "where": "Results, Human proteome",
+   "items": [
+    "text.proteome"
+   ],
+   "test": "the SPCHDE-SVM's estimate of the number of human zinc proteins, on the same sample, within 10% of the SPCH-SVM's",
+   "result_from": [
+    "proteome/proteome.json:claims.spchde_very_similar_to_spch"
    ]
   }
  ],

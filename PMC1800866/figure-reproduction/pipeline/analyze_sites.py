@@ -248,9 +248,29 @@ def main(sup, struct, out, donors="side_chain"):
             for d, pr, co, cr, nb in fig1(seqs, bound, rs, offset=off):
                 f.write(f"{name}\t{d}\t{pr:.5f}\t{co:.5f}\t{cr:.5f}\t{nb:.5f}\n")
 
+    # The text's statements about Tables 2 and 3, tested on our sites (claims in results.json).
+    zn4 = [s for _, _, s in sites if len(s) >= 4]
+    sls_gaps = []
+    for s in zn4:
+        pos = sorted(s)
+        gaps = [b - a - 1 for a, b in zip(pos, pos[1:])]
+        if all(a in "CHDE" for a in s.values()) and len(gaps) == 3 and gaps[0] <= 7 and gaps[1] > 7 and gaps[2] <= 7:
+            sls_gaps.append(gaps[1])
+    in_range = sum(8 <= g <= 29 for g in sls_gaps)
+    h4, h3 = table2["H"]["Zn4"]["fs"], table2["H"]["Zn3"]["fs"]
+    yn = lambda b: "yes" if b else "no"
+    claims = {
+        "h_zn4_zn3_fs": [h4, h3],
+        "h_similar_in_zn4_and_zn3": yn(max(h4, h3) / min(h4, h3) <= 1.25),
+        "de_fa_ratio_zn3_to_zn4": {a: round(table2[a]["Zn3"]["fa"] / table2[a]["Zn4"]["fa"], 2) for a in "DE"},
+        "de_much_more_common_in_zn3": yn(all(table2[a]["Zn3"]["fa"] > 2 * table2[a]["Zn4"]["fa"] for a in "DE")),
+        "zn4_sites": len(zn4), "zn4_sls_sites": len(sls_gaps), "zn4_sls_gap_8_29": in_range,
+        "sls_gap_range": [min(sls_gaps), max(sls_gaps)] if sls_gaps else None,
+        "most_zn4_sites_sls_with_gap_8_29": yn(in_range > len(zn4) / 2),
+    }
     res = {"zinc_chains_in_supplement": len(zinc_chains), "zinc_chains_with_sites": len(types_by_chain),
            "table1": table1, "table2": table2, "table3": table3, "fig2": fig2,
-           "supplement_check": dict(check)}
+           "supplement_check": dict(check), "claims": claims}
     json.dump(res, open(out / "tables.json", "w"), indent=1)
     print(json.dumps({k: res[k] for k in ("zinc_chains_in_supplement", "zinc_chains_with_sites", "table1", "fig2", "supplement_check")}, indent=None))
     for r in table3:

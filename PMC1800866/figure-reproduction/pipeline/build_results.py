@@ -8,6 +8,9 @@ its JSON (list items by index). ``"observed_map"`` turns an observed number into
 "yes"/"no" by a comparison: {"op": ">", "than_from": "FILE:PATH"} or {"op": ">", "than": 0.5}.
 A check item gives ``"check_from"`` for its ``passed`` and ``detail``; a figure gives ``"layout_from"``
 for its ``layout`` (results-json.md, Layout).
+A claim (top-level ``claims`` of the notes) gives ``"result_from"``: a list of FILE:PATH refs to
+"yes"/"no" answers our code computed; its ``result`` is holds when all are yes, fails when none is,
+partly otherwise, and ``observed`` lists each answer.
 
 Usage: build_results.py RUN_DIR OUT_JSON
 """
@@ -90,6 +93,19 @@ def main(run, out):
             c = lookup(run, it.pop("check_from"))
             it["check"] = {"passed": bool(c["passed"]), "detail": c["detail"]}
         res["items"].append(it)
+    claims = []
+    for c in notes.get("claims", []):
+        c = copy.deepcopy(c)
+        answers = [(ref, lookup(run, ref)) for ref in c.pop("result_from")]
+        bad = [ref for ref, a in answers if a not in ("yes", "no")]
+        if bad:
+            raise ValueError(f"claim {c['id']}: {bad} must be yes or no")
+        yes = sum(a == "yes" for _, a in answers)
+        c["result"] = "holds" if yes == len(answers) else ("fails" if yes == 0 else "partly")
+        c["observed"] = {ref: a for ref, a in answers}
+        claims.append(c)
+    if claims:
+        res["claims"] = claims
     Path(out).write_text(json.dumps(res, indent=1) + "\n")
     root = HERE.parent.parent  # the paper folder, for the outputs' paths
     rc = subprocess.run([sys.executable, str(HERE / "check_results.py"), out, "--write", "--root", str(root), "--skip-files"]).returncode

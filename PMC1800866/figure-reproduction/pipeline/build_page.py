@@ -53,16 +53,12 @@ def worst(vs):
 
 
 def measure(it):
-    if it["method"] == "values":
-        f = it["values"]["fields"]
-        from check_results import field_matches
-        hits = sum(field_matches(x, it["values"].get("tolerance")) for x in f)
-        return f"{hits} of {len(f)} values"
-    if it["method"] == "pixels":
-        p = it["pixels"]
-        s = min(p["published_near_ours"], p["ours_near_published"])
-        return f"{100 * s:.1f}% within {p['tolerance_px']} px"
-    return ""
+    """The checker's own measure (check_results.verdict_of), so the page counts as it does."""
+    if it["method"] not in ("values", "pixels"):
+        return ""
+    import copy
+    from check_results import verdict_of
+    return verdict_of(copy.deepcopy(it), [])[1]
 
 
 def fmt(v):

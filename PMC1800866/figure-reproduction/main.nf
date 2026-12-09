@@ -8,7 +8,8 @@
 // Default (CI): reads the committed PSI-BLAST profiles (output/profiles), the parsed PDB chains
 // (output/struct) and the leave-one-out predictions (output/predictions/loo_*.tsv); recomputes the site
 // analysis, Figs 1 and 2, the five-fold CV of both models, Figs 3-6, the proteome sample scan, the
-// package check and results.json, and compares the run with the committed outputs.
+// sensitivity tests (the five-fold CV and the proteome examples again under each choice the paper
+// leaves open), the package check and results.json, and compares the run with the committed outputs.
 // --full also downloads the 2,314 PDB entries (about 1 GB) and parses them again. Two slow steps run
 // outside this pipeline, on the cluster: the PSI-BLAST profiles (run_profiles.sbatch, about 60 CPU
 // hours) and the leave-one-out (run_loo.sbatch, 3,843 SVM fits, about 30 CPU hours), whose outputs
@@ -157,6 +158,35 @@ process PROTEOME {
     """
 }
 
+process SENSITIVITY_CV {
+    cpus 1
+    input:
+    path svm
+    path sites
+    path published_curves
+    each variant
+    output:
+    path "sens_${variant}.json"
+    script:
+    """
+    ${params.python} ${pipe}/sensitivity.py cv ${svm} ${variant} ${committed}/profiles/human_profiles.npz ${committed}/proteome/proteome_sample.tsv ${sites}/sites.tsv ${published_curves} sens_${variant}.json > /dev/null
+    """
+}
+
+process SENSITIVITY {
+    publishDir "${params.outdir}", mode: 'copy'
+    input:
+    path variants
+    path loo
+    output:
+    path 'sensitivity'
+    script:
+    """
+    mkdir sensitivity
+    ${params.python} ${pipe}/sensitivity.py summarize . sensitivity/sensitivity.json ${variants} > /dev/null
+    """
+}
+
 process PACKAGE {
     publishDir "${params.outdir}", mode: 'copy'
     output:
@@ -178,6 +208,7 @@ process RESULTS {
     path evaluation
     path predictions
     path proteome
+    path sensitivity
     path package_json
     output:
     path 'results.json', emit: results
@@ -185,7 +216,7 @@ process RESULTS {
     path 'site', emit: site
     script:
     """
-    mkdir run && cp -r ${struct} ${sites} ${figures12} ${evaluation} ${predictions} ${proteome} run/ && cp ${published_curves} ${package_json} run/
+    mkdir run && cp -r ${struct} ${sites} ${figures12} ${evaluation} ${predictions} ${proteome} ${sensitivity} run/ && cp ${published_curves} ${package_json} run/
     ${params.python} ${pipe}/build_results.py run results.json
     ${params.python} ${pipe}/check_reproduction.py results.json run ${committed} report.md ${params.full ? '--full' : ''}
     ${params.python} ${pipe}/build_page.py results.json run ${published} site/index.html
@@ -204,6 +235,8 @@ workflow {
     loo = LOO_COMMITTED()
     ev = EVALUATE(dl, sv, cv.collect(), loo, si, pub.curves)
     pr = PROTEOME(dl, sv)
+    sens_variants = Channel.of('base', 'class_weight', 'info_unit', 'entropy', 'class_weight+entropy', 'class_weight+info_unit')
+    sens = SENSITIVITY(SENSITIVITY_CV(sv, si, pub.curves, sens_variants).collect(), loo)
     pk = PACKAGE()
-    RESULTS(pub.figures, pub.curves, st, si, f12, ev.figures, ev.predictions, pr, pk)
+    RESULTS(pub.figures, pub.curves, st, si, f12, ev.figures, ev.predictions, pr, sens, pk)
 }

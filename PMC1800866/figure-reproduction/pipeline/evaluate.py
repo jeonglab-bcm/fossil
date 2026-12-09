@@ -18,6 +18,7 @@ Usage: evaluate.py PRED_DIR SITES_TSV PUBLISHED_CURVES_JSON PAPER_PDF OUT_DIR
 """
 import csv
 import json
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -54,6 +55,30 @@ def residue_metrics(rows, score):
     auc, se = spsvm.auc_with_se(s, y)
     return {"aurpc_ap": spsvm.aurpc(s, y, "average_precision"), "aurpc_trapezoid": spsvm.aurpc(s, y, "trapezoid"),
             "auc": auc, "auc_se": se, "n": len(y), "positives": int(sum(y))}
+
+
+def delong(rows, score_a, score_b):
+    """Paired DeLong test of two AUCs on the same residues (DeLong et al. 1988).
+
+    Returns (auc_a, auc_b, z, two-sided p) for the difference auc_b - auc_a."""
+    from scipy.stats import norm
+
+    y = np.array([r["label"] for r in rows])
+    s = np.array([[r[score_a] for r in rows], [r[score_b] for r in rows]], dtype=float)
+    pos, neg = s[:, y == 1], s[:, y == 0]
+    m, n = pos.shape[1], neg.shape[1]
+
+    def placements(x, ref):  # share of ref below x, ties half
+        srt = np.sort(ref)
+        return (np.searchsorted(srt, x, "left") + np.searchsorted(srt, x, "right")) / (2.0 * len(ref))
+
+    v10 = np.array([placements(pos[k], neg[k]) for k in range(2)])        # per positive
+    v01 = np.array([1 - placements(neg[k], pos[k]) for k in range(2)])    # per negative
+    auc = v10.mean(axis=1)
+    cov = np.cov(v10) / m + np.cov(v01) / n
+    var = cov[0, 0] + cov[1, 1] - 2 * cov[0, 1]
+    z = (auc[1] - auc[0]) / math.sqrt(var)
+    return float(auc[0]), float(auc[1]), float(z), float(2 * norm.sf(abs(z)))
 
 
 def residue_curve(rows, score):
@@ -192,12 +217,20 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         m = res["residue"][f"CH_{s_}_a"]
         claims[f"{s_}_gated_aurpc_above_local"] = yn(m["gated"]["aurpc_ap"] > m["local"]["aurpc_ap"])
         claims[f"{s_}_gated_auc_above_local"] = yn(m["gated"]["auc"] > m["local"]["auc"])
-        # "significant": the two AUCs are further apart than the sum of their standard errors
+        # The two AUCs further apart than the sum of their standard errors (a description), and the
+        # paired DeLong test on the same residues at the 0.05 level (the significance call).
         claims[f"{s_}_auc_difference_significant"] = yn(m["gated"]["auc"] - m["local"]["auc"] > m["gated"]["auc_se"] + m["local"]["auc_se"])
+        R = rows[("CH", s_)]
+        al, ag, z, pval = delong(R, "p_local", "p_gated")
+        res.setdefault("delong", {})[s_] = {"auc_local": round(al, 4), "auc_gated": round(ag, 4), "z": round(z, 2), "p": pval}
+        claims[f"{s_}_delong_gated_above_local_p_below_0.05"] = yn(ag > al and pval < 0.05)
+        # "Zinc-binding residues can be predicted": the gated AUC's 95% interval above chance.
+        claims[f"{s_}_gated_auc_above_chance"] = yn(m["gated"]["auc"] - 1.96 * m["gated"]["auc_se"] > 0.5)
         for aa in "CH":
             k = "b" if aa == "C" else "c"
             mm = res["residue"][f"CH_{s_}_{k}"]
             claims[f"{s_}_gated_above_local_on_{aa}"] = yn(mm["gated"]["aurpc_ap"] > mm["local"]["aurpc_ap"])
+            claims[f"{s_}_gated_auc_above_local_on_{aa}"] = yn(mm["gated"]["auc"] > mm["local"]["auc"])
         claims[f"{s_}_cysteines_better_than_histidines"] = yn(res["residue"][f"CH_{s_}_b"]["gated"]["aurpc_ap"] > res["residue"][f"CH_{s_}_c"]["gated"]["aurpc_ap"])
         fig = "fig5" if s_ == "loo" else "fig6"
         areas = {t: res["protein"][f"{fig}.b.{t}.area"] for t in ("Zn4", "Zn3", "Zn2", "Zn1")}

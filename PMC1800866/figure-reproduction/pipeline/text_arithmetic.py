@@ -63,6 +63,19 @@ def main(tables, sup, s3, out):
     add("Text: 'half of [DE] residues binding zinc are contained in Zn3 sites'", "about half", f"{100 * de3 / de:.1f}%", 0.4 <= de3 / de <= 0.6)
     add("Text: 'cysteines are mainly involved in structural sites' (fs of C in Zn4)", "mainly", t2["C"]["Zn4"][2] + "%", float(t2["C"]["Zn4"][2]) > 50)
 
+    h4, h3 = float(t2["H"]["Zn4"][2]), float(t2["H"]["Zn3"][2])
+    add("Text: 'histidines participate to both Zn4 and Zn3 sites with similar frequency' (fs of H, within a factor 1.25)",
+        "similar", f"{h4}% and {h3}%", max(h4, h3) / min(h4, h3) <= 1.25)
+    ratios = {a: float(t2[a]["Zn3"][1]) / float(t2[a]["Zn4"][1]) for a in "DE"}
+    add("Text: 'aspartic and glutamic acids are much more common in catalytic sites' (fa in Zn3 over fa in Zn4, above 2)",
+        "much more common", ", ".join(f"{a} {r:.1f}x" for a, r in ratios.items()), all(r > 2 for r in ratios.values()))
+    from analyze_sites import TABLE3
+    sls = next(n for key, _, n, _ in TABLE3 if key == "SLS")
+    add("Text: 'most structural sites consist of two semi-patterns' (SLS sites of Table 3 over the Zn4 sites of Table 1, above half)",
+        "most", f"{sls} of {t1['Zn4']['sites']} ({100 * sls / int(t1['Zn4']['sites']):.0f}%)", sls > int(t1["Zn4"]["sites"]) / 2)
+    # 'whose distance ranges between 8 and 29' needs the separations of single sites, which the paper
+    # does not print; it is tested on our sites only (tables.json claims).
+
     f2 = t["fig2"]
     for kind, col in (("sites", "sites"), ("chains", "chains")):
         for k, (cov, nc) in f2[kind].items():
@@ -81,9 +94,11 @@ def main(tables, sup, s3, out):
     add("Text: about 600 proteins not detected in [9] are predicted (Additional file 3)", "about 600", flags[("-", "X")], abs(flags[("-", "X")] - 600) <= 50)
 
     passed = all(c["agrees"] for c in checks)
-    good = sum(c["agrees"] for c in checks)
-    slip = " (Table 2 fa has one rounding slip: C in Zn4, 663/956 = 69.35%, printed 69.3)" if any(c.get("paper_error") for c in checks) else ""
-    json.dump({"passed": passed, "detail": f"{good} of {len(checks)} claims come back from the paper's own tables and Additional file 3{slip}",
+    exact = sum(c["agrees"] and not c.get("paper_error") for c in checks)
+    slips = sum(bool(c.get("paper_error")) for c in checks)
+    slip = (f", plus {slips} with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3)"
+            if slips else "")
+    json.dump({"passed": passed, "detail": f"{exact} of {len(checks)} claims come back exactly from the paper's own tables and Additional file 3{slip}",
                "checks": checks}, open(out / "arithmetic.json", "w"), indent=1)
 
     # Chain counts of Additional file 1.

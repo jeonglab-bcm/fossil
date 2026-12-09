@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PARTS = ["struct", "sites", "figures12", "evaluation", "predictions", "proteome", "published_curves.json"]
+PARTS = ["struct", "sites", "figures12", "evaluation", "predictions", "proteome", "sensitivity", "published_curves.json"]
 # package.json holds timings and temporary paths; its pass/fail is in results.json, which is compared.
 # proteome_sample.* are committed inputs of the run (the sample is drawn by sample_proteome.py from the
 # full proteome, which --full fetches), not outputs.
