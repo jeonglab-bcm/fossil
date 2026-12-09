@@ -13,11 +13,14 @@ overlays OUT_DIR/fig*_overlay.png, OUT_DIR/controls/*_overlay.png, OUT_DIR/hypot
 Pixels: ink is grey below 170. Figs 2 and 3: inside each published panel box (shrunk by 3 px to
 leave out the frame; in Fig. 2 the reference line at 2 and in Fig. 3 the line at 2 are masked), the
 score is the smaller of two shares: published ink within 2 px of ours, and ours within 2 px of the
-published. Fig. 2 pools its six panels and is also scored panel by panel. Fig. 1 is compared in
-data units: in each column of the published panel the median ink row (the centre of the cloud of
-means and the curve through them), against the fitted curve of ours at that column's n, not
-clipped to the axes; the score is the share of columns within 2 px. Each control is scored the same
-way; the pass mark is 0.005 above the best control.
+published. Fig. 2 pools its six panels and is also scored panel by panel. Fig. 1 is scored the same
+two ways on each panel (the ink of the means and the curve); it is also compared in data units, kept
+under its own key (data_units): in each column of the published panel the median ink row (the
+centre of the cloud of means and the curve through them), against the fitted curve of ours at that
+column's n, not clipped to the axes, as the share of columns within 2 px, the median offset and the
+RMS distance; the same for each control, and for each of our 20 other populations (the panel's
+noise band, not a control). Each control is scored the same way as ours; the pass mark is 0.005
+above the best control.
 
 Layout: compare_figure.py (copied from the Paper2Repro skill) on each panel, with the frame lines
 found in both pictures, gives the panel-size difference and the ink outside the picture; the axis
@@ -349,7 +352,7 @@ items["fig2.headings"] = {"method": "values", "values": {"fields": [
 
 # ---------------------------------------------------------------- figures
 CONTROLS = {
-    "fig1": [("other_population", "wrong_input", "the fitted curve of another population of the same design (seed 1)"),
+    "fig1": [("other_exposure", "wrong_input", "the other exposure's per-size means and curve, put on this exposure's scale (times the ratio of the two fitted intercepts)"),
              ("no_bias", "near_miss", "per-size means with the fitted bias b1/n taken out"),
              ("every_fit_kept", "near_miss", "every fit kept, separated samples included"),
              ("warning_rule", "near_miss", "only the fits R warns about left out"),
@@ -368,7 +371,7 @@ CONTROLS = {
              ("spread_x0.9", "near_miss", "spread around the median ×0.9"),
              ("spread_x1.1", "near_miss", "spread around the median ×1.1")],
 }
-HYPS = {"fig1": ["population", "xsd1"], "fig2": ["xsd1"], "fig3": ["xsd1"]}
+HYPS = {"fig1": ["population", "xsd1", "seed1"], "fig2": ["xsd1"], "fig3": ["xsd1"]}
 fig2_ids = [f"fig2.n{n}" for n in SIZES]
 PANELS = {"fig1.continuous": ("fig1", ["fig1.continuous"], []),
           "fig1.discrete": ("fig1", ["fig1.discrete"], []),
@@ -403,13 +406,21 @@ def pixel_item(ps, ctrls, extra=None):
     return d | (extra or {})
 
 
-# Fig. 1 in data units: the published centre line against our fitted curves (ours and each control)
+# Fig. 1: scored both ways on the ink of each panel (ours, each control); and, under its own key, in
+# data units: the published centre line against our fitted curves (ours, each control, the paper's
+# own curve, the hypothesis runs) and against the curve of each of our 20 other populations (the
+# noise band of the population draw, never a control)
 def curve_coef(table, term):
     return row(table, term, "intercept")["estimate"], row(table, term, "inv_n")["estimate"]
 
 
+def du_score(v, centre, tol):
+    dlt = v - centre
+    return {"share_within_2px": round(float((np.abs(dlt) <= tol).mean()), 4),
+            "median_offset": round(float(np.median(dlt)), 5), "rms": round(float(np.sqrt((dlt ** 2).mean())), 5)}
+
+
 fig1_data = {}
-other_pop = next(s_ for s_ in spread if s_["seed"] == 1)
 for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     c = calib[pid]
     n_col, centre, _ = dg.centre_line(P["fig1"], c)
@@ -419,14 +430,15 @@ for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     span = c["y"]["usr"][1] - c["y"]["usr"][0]
     t = fit["table1"]
     b0, b1 = curve_coef(t["means"], term)
+    other = "z" if term == "x" else "x"
+    o0, o1 = curve_coef(t["means"], other)
     curves = {"ours": b0 + b1 / n_col, "no_bias": b0 + 0 * n_col, "bias_x1.1": b0 + 1.1 * b1 / n_col,
               "bias_x0.9": b0 + 0.9 * b1 / n_col, "shift_up": b0 + b1 / n_col + 0.01 * span,
-              "shift_down": b0 + b1 / n_col - 0.01 * span}
+              "shift_down": b0 + b1 / n_col - 0.01 * span,
+              "other_exposure": b0 + (b0 / o0) * o1 / n_col}  # wrong input: the other exposure on this scale
     for k, v in (("warning_rule", "means_warning_rule"), ("every_fit_kept", "means_every_fit_kept")):
         a0, a1 = curve_coef(t[v], term)
         curves[k] = a0 + a1 / n_col
-    o0, o1 = curve_coef(other_pop["table1"]["means"], term)  # wrong input: another population (seed 1)
-    curves["other_population"] = o0 + o1 / n_col
     paper0, paper1 = {"x": (2.011, 23.9), "z": (-0.898, -9.524)}[term]
     curves["table1_curve"] = paper0 + paper1 / n_col  # the paper's own curve: shows the measure can pass
     # hypothesis curves (never agreement): ours moved to Table 1's intercept; the population with x of SD 1
@@ -434,31 +446,37 @@ for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     if hyp_xsd1:
         h0, h1 = curve_coef(hyp_xsd1["table1"]["means"], term)
         curves["hypothesis_xsd1"] = h0 + h1 / n_col
-    sc = {}
-    for k, v in curves.items():
-        dlt = v - centre
-        sc[k] = {"share_within_2px": round(float((np.abs(dlt) <= tol).mean()), 4),
-                 "median_offset": round(float(np.median(dlt)), 5), "rms": round(float(np.sqrt((dlt ** 2).mean())), 5)}
+    sc = {k: du_score(v, centre, tol) for k, v in curves.items()}
     bins = {}
     for lo, hi in ((100, 200), (200, 400), (400, 700), (700, 1000), (1000, 1500)):
         m = (n_col >= lo) & (n_col < hi if hi < 1500 else n_col <= hi)
         bins[f"{lo}-{hi}"] = {"published_centre": round(float(np.median(centre[m])), 4),
                               "ours_curve": round(float(np.median(curves["ours"][m])), 4)}
-    # every population of the seed spread, scored the same way (the population draw as a hypothesis)
+    # every population of the seed spread, scored the same way: the panel's noise band
     seed_sc = {}
     for s_ in spread:
         a0, a1 = curve_coef(s_["table1"]["means"], term)
-        dlt = a0 + a1 / n_col - centre
-        seed_sc[str(s_["seed"])] = {"share_within_2px": round(float((np.abs(dlt) <= tol).mean()), 4),
-                                    "median_offset": round(float(np.median(dlt)), 5)}
+        seed_sc[str(s_["seed"])] = {**du_score(a0 + a1 / n_col, centre, tol), "intercept": round(a0, 4), "b1": round(a1, 3)}
+    band = {k: [min(v[k] for v in seed_sc.values()), max(v[k] for v in seed_sc.values())]
+            for k in ("share_within_2px", "median_offset", "rms")}
+    rms_all = [sc["ours"]["rms"]] + [v["rms"] for v in seed_sc.values()]
+    noise_band = {"populations": len(seed_sc), "what": "our 20 other populations of the same design (seeds 1 to 20), "
+                                                       "each its own curve against the published centre line",
+                  **band, "best": max(seed_sc, key=lambda k: seed_sc[k]["share_within_2px"]),
+                  "ours_rms_rank_of_21": 1 + sum(r < sc["ours"]["rms"] for r in rms_all[1:])}
     fig1_data[pid] = {"columns": int(keep.sum()), "tolerance_data_units": tol, "scores": sc, "by_n": bins,
-                      "seed_spread_scores": seed_sc}
-    s = sc["ours"]["share_within_2px"]
-    ctrls = [{"name": label, "kind": kind, "score": sc[name]["share_within_2px"]} for name, kind, label in CONTROLS["fig1"]]
+                      "seed_spread_scores": seed_sc, "noise_band": noise_band}
     ink = score(P["fig1"], O["fig1"], [pid], [])
-    items[pid] = {"method": "pixels", "pixels": pixel_item((s, s), ctrls), "outputs": outputs("fig1"),
-                  "data_units": fig1_data[pid], "ink_overlap": {"published_near_ours": round(ink[0], 4),
-                                                                 "ours_near_published": round(ink[1], 4)}}
+    ctrls = []
+    for name, kind, label in CONTROLS["fig1"]:
+        ca, cb = score(P["fig1"], gray(figs / "controls" / f"fig1_{name}.png"), [pid], [])
+        ctrls.append({"name": label, "kind": kind, "score": round(min(ca, cb), 4)})
+    du = {"measure": "in each column of the published panel, the median ink row against our fitted curve at that n, "
+                     "not clipped to the axes: the share of columns within 2 px, the median offset and the RMS distance "
+                     "(data units)",
+          "ours": sc["ours"], "controls": {label: sc[name] for name, _, label in CONTROLS["fig1"]},
+          "table1_curve": sc["table1_curve"], "noise_band": noise_band}
+    items[pid] = {"method": "pixels", "pixels": pixel_item(ink, ctrls), "outputs": outputs("fig1"), "data_units": du}
 
 # Figs 2 and 3 by ink overlap; Fig. 2 also panel by panel
 for item in ("fig2", "fig3"):
@@ -548,6 +566,7 @@ for item, (f, panels, _) in PANELS.items():
 hyp_scores = {}
 for name, f, item in (("population", "fig1", "fig1.continuous"), ("population", "fig1", "fig1.discrete"),
                       ("xsd1", "fig1", "fig1.continuous"), ("xsd1", "fig1", "fig1.discrete"),
+                      ("seed1", "fig1", "fig1.continuous"), ("seed1", "fig1", "fig1.discrete"),
                       ("xsd1", "fig2", "fig2"), ("xsd1", "fig3", "fig3")):
     pth = figs / "hypotheses" / f"{f}_{name}.png"
     if pth.exists():

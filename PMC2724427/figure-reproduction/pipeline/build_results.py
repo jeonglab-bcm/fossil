@@ -56,6 +56,8 @@ for n in notes["items"]:
         it["outputs"] = outs
     if "layout" in c:
         it["layout"] = c["layout"]
+    if "data_units" in c:  # Fig. 1's comparison in data units, a measure of its own beside the pixel score
+        it["data_units"] = c["data_units"]
     items.append(it)
 
 # The paper's conclusions (written in the notes), each with the result of its test on our run

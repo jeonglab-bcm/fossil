@@ -79,7 +79,7 @@ figure-reproduction/
 │   ├── hypotheses.R          the study with samples fitted as lrm fits them (hypothesis run)
 │   ├── checks.R              the port check and the kernel-derivative check
 │   ├── calibrate.py          the published axes, fitted to their tick marks
-│   ├── other_population.py   Table 1's curve of seed 1's population, for Fig. 1's wrong-input control
+│   ├── other_population.py   seed 1's per-size means and curve, for Fig. 1's noise-band picture
 │   ├── figures.R             Figs 1 to 3 on the published pixel grid, the controls, the hypothesis renders
 │   ├── compare.py            Table 1, the claims, the figure scores and layout; tables.json for the page
 │   ├── digitize.py           Fig. 2's densities and Fig. 3's boxes read off the published figures

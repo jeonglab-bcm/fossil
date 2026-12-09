@@ -3,7 +3,7 @@
 # Writes OUTDIR/per_n.csv (per sample size and coefficient), OUTDIR/samples_fig.csv (every
 # estimate at the six sizes of Figs 2 and 3) and OUTDIR/fit.json (Table 1 both ways, the
 # population fit, the analytic first-order bias, the separation counts). With --light only
-# fit.json is written, named seed_<S>.json (the seed-spread runs), or <TAG>_seed_<S>.json for a
+# fit.json (with each size's mean coefficient, per_n_means) is written, named seed_<S>.json (the seed-spread runs), or <TAG>_seed_<S>.json for a
 # hypothesis test that changes the population (--x-sd: standard deviation of x).
 suppressPackageStartupMessages(library(logitbias))
 args <- commandArgs(TRUE)
@@ -90,6 +90,9 @@ if (!light) {
 }
 if (light) {
   res$six_sizes <- six[, c("n", "term", "mean", "sd", "median", "q1", "q3", "skewness")]
+  # every size's mean coefficient (the points Fig. 1 draws), so a population of the spread can be
+  # drawn as ours is: means and curve
+  res$per_n_means <- s[, c("n", "term", "mean")]
   writeLines(tojson(res), file.path(out, sprintf("%sseed_%d.json", if (nzchar(tag)) paste0(tag, "_") else "", seed)))
 } else {
   writeLines(tojson(res), file.path(out, "fit.json"))

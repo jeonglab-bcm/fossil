@@ -1,12 +1,14 @@
 # Redraw Figs 1-3 of Nemes et al. (2009) on the published pixel grid, and the negative controls.
 #   Rscript figures.R CALIB_CSV PER_N_CSV SAMPLES_CSV OUTDIR [HYP_PER_N_CSV HYP_SAMPLES_CSV [OTHER_POP_CSV]]
-# OTHER_POP_CSV (term, intercept, inv_n): Table 1's curve of another population of the same design
-# (seed 1), drawn as Fig. 1's wrong-input control (its curve only: the light seed runs keep no
-# per-size means).
+# OTHER_POP_CSV (term, n, mean, intercept, inv_n): the per-size means and Table 1's curve of another
+# population of the same design (seed 1), drawn as hypotheses/fig1_seed1.png: the population draw,
+# which is Fig. 1's noise band, not a control.
 # Each panel's plot region is put on the published panel box, with the axis limits fitted to the
 # published tick marks (calibrate.py), so a value lands on the pixel where the paper drew it.
 # Writes OUTDIR/fig1_ours.png, fig2_ours.png, fig3_ours.png, fig1_own_range.png (Fig. 1 on our own
-# y range), and OUTDIR/controls/<fig>_<name>.png;
+# y range), and OUTDIR/controls/<fig>_<name>.png (Fig. 1's wrong input, other_exposure, is the other
+# exposure's means and curve put on this exposure's scale: multiplied by the ratio of the two fitted
+# intercepts, so each panel shows the other condition's relative bias);
 # OUTDIR/axes_ours.csv (each panel's axis limits as drawn, par("usr")) and fig3_groups.txt (the box
 # names in their order), for the items' layout.
 # Hypothesis renders (scored by compare.py, never as agreement) go to OUTDIR/hypotheses/:
@@ -56,7 +58,7 @@ fig1_series <- function(variant = "ours") {
     lim <- cal[cal$id == if (tm == "x") "fig1.continuous" else "fig1.discrete", ]
     span <- lim$yusr1 - lim$yusr0
     m <- switch(variant,
-      ours = m, other_population = m,
+      ours = m, seed1 = m, other_exposure = m,
       no_bias = m - b1 / d$n,
       every_fit_kept = d$mean_all,
       warning_rule = d$mean_warning,
@@ -68,10 +70,17 @@ fig1_series <- function(variant = "ours") {
     k <- switch(variant, no_bias = 0, bias_x1.1 = 1.1, bias_x0.9 = 0.9, 1)
     sh <- switch(variant, shift_up = 0.01 * span, shift_down = -0.01 * span,
                  population = paper_b0[[tm]] - b0, 0)
-    if (variant == "other_population") {
+    if (variant == "seed1") {
       o <- other[other$term == tm, ]
-      m <- rep(NA_real_, length(m))
+      o <- o[match(d$n, o$n), ]
+      m <- o$mean
       cv <- o$intercept + o$inv_n / d$n
+    } else if (variant == "other_exposure") {
+      to <- if (tm == "x") "z" else "x"
+      d_o <- s[s$term == to, ]
+      k_o <- b0 / coef_of(to, "intercept")
+      m <- k_o * d_o$mean[match(d$n, d_o$n)]
+      cv <- b0 + k_o * coef_of(to, "inv_n") / d$n
     } else if (variant %in% c("every_fit_kept", "warning_rule")) {
       d2 <- d; d2$mean <- m
       f2 <- fit_bias_curve(d2, "means")
@@ -111,7 +120,7 @@ fig1 <- function(file, ser, own_range = FALSE) {
   invisible(dev.off())
 }
 fig1(file.path(out, "fig1_ours.png"), fig1_series("ours"))
-for (v in c(if (!is.null(other)) "other_population", "no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down")) {
+for (v in c("other_exposure", "no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down")) {
   fig1(file.path(out, "controls", paste0("fig1_", v, ".png")), fig1_series(v))
 }
 
@@ -198,6 +207,7 @@ write.csv(data.frame(id = ids, t(sapply(ids, function(i) setNames(get(i, envir =
 logging <- FALSE
 fig1(file.path(out, "fig1_own_range.png"), fig1_series("ours"), own_range = TRUE)
 fig1(file.path(out, "hypotheses", "fig1_population.png"), fig1_series("population"))
+if (!is.null(other)) fig1(file.path(out, "hypotheses", "fig1_seed1.png"), fig1_series("seed1"))
 if (length(a) >= 6) {
   s <- read.csv(a[5])
   smp <- read.csv(a[6])
