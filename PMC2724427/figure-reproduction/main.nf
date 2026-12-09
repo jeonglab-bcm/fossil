@@ -13,9 +13,10 @@
 // compare with Table 1, the text and the figures; check the package; write results.json and the
 // results page; check the run against the committed outputs.
 //
-// Without --full, the seed spread (20 more populations) and the hypothesis run (x with SD 1)
-// are taken from the committed output/seeds, except seed 1, which is rerun and must equal its
-// committed copy. With --full all 21 extra studies run (about 50 minutes on 4 cores).
+// Without --full, the seed spread (20 more populations) and the hypothesis runs (x with SD 1 and
+// 1.2; samples fitted as the Design library's lrm does) are taken from the committed output/seeds,
+// except seed 1, which is rerun and must equal its committed copy. With --full all of them run
+// (about 60 minutes on 4 cores).
 
 params.outdir = 'results'
 params.python = 'python3'
@@ -69,6 +70,9 @@ process SEEDS {
         """
         for s in \$(seq 1 20); do Rscript ${params.pipe}/simulate.R seeds --seed \$s --light --cores ${params.jobs}; done
         Rscript ${params.pipe}/simulate.R seeds/xsd1 --seed ${params.seed} --x-sd 1 --cores ${params.jobs}
+        Rscript ${params.pipe}/simulate.R seeds --seed ${params.seed} --light --x-sd 1.2 --tag xsd1.2 --cores ${params.jobs}
+        mv seeds/xsd1.2_seed_${params.seed}.json seeds/hyp_xsd1.2.json
+        Rscript ${params.pipe}/hypotheses.R seeds/hyp_lrm.json --fitter lrm --seed ${params.seed} --cores ${params.jobs}
         """
     else
         """
@@ -79,7 +83,7 @@ process SEEDS {
 }
 
 process FIGURES {
-    publishDir "${params.outdir}/figs", mode: 'copy', pattern: 'ours/*', saveAs: { f -> file(f).name }
+    publishDir "${params.outdir}", mode: 'copy', pattern: 'figs'
     input:
     path per_n
     path samples
@@ -110,6 +114,9 @@ process COMPARE {
     path 'cmp/comparison.json', emit: comparison
     path 'cmp/tables.json', emit: tables
     path 'cmp/fig*_overlay.png', emit: overlays
+    path 'cmp/controls'
+    path 'cmp/hypotheses'
+    path 'cmp', emit: cmpdir
     script:
     """
     mkdir -p r && cp ${per_n} ${samples} ${fit} ${checks} r/
@@ -171,7 +178,7 @@ process CHECK {
     path results
     path site
     path 'r/*'
-    path 'c/*'
+    path cmpdir
     path figs
     path pkgjson
     path seeds
@@ -180,7 +187,7 @@ process CHECK {
     script:
     """
     mkdir -p fresh/run fresh/figs fresh/cmp
-    cp r/* fresh/run/ && cp c/* fresh/cmp/ && cp ${figs}/fig*_ours.png fresh/figs/ && cp -r ${seeds} fresh/seeds
+    cp r/* fresh/run/ && cp -r ${cmpdir}/. fresh/cmp/ && cp -r ${figs}/. fresh/figs/ && cp -r ${seeds} fresh/seeds
     cp ${pkgjson} ${results} fresh/
     ${params.python} ${params.pipe}/check_reproduction.py fresh ${params.committed} ${projectDir}/.. check.json
     """
@@ -197,5 +204,5 @@ workflow {
     res = RESULTS(cmp.comparison, pk, notes)
     pg = PAGE(res, cmp.tables, fg.figs, cmp.overlays, Channel.fromPath(params.notes))
     CHECK(res, pg.site, sim.per_n.mix(sim.samples, sim.fit, sim.checks).collect(),
-          cmp.comparison.mix(cmp.tables, cmp.overlays.flatten()).collect(), fg.figs, pk, sd)
+          cmp.cmpdir, fg.figs, pk, sd)
 }
