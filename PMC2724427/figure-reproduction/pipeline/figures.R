@@ -2,11 +2,16 @@
 #   Rscript figures.R CALIB_CSV PER_N_CSV SAMPLES_CSV OUTDIR [HYP_PER_N_CSV HYP_SAMPLES_CSV]
 # Each panel's plot region is put on the published panel box, with the axis limits fitted to the
 # published tick marks (calibrate.py), so a value lands on the pixel where the paper drew it.
-# Writes OUTDIR/fig1_ours.png, fig2_ours.png, fig3_ours.png, and OUTDIR/controls/<fig>_<name>.png.
+# Writes OUTDIR/fig1_ours.png, fig2_ours.png, fig3_ours.png, fig1_own_range.png (Fig. 1 on our own
+# y range), and OUTDIR/controls/<fig>_<name>.png;
+# OUTDIR/axes_ours.csv (each panel's axis limits as drawn, par("usr")) and fig3_groups.txt (the box
+# names in their order), for the items' layout.
 # Hypothesis renders (scored by compare.py, never as agreement) go to OUTDIR/hypotheses/:
 # fig1_population.png, our series moved by the difference between Table 1's intercepts and ours
 # (the population draw); and, given a second run, fig*_xsd1.png from it (x with SD 1).
-# Text (titles, labels) is drawn for the reader only; compare.py scores the ink inside the boxes.
+# Titles, axis titles and tick labels are placed where the published ones are (sizes and margin
+# lines measured on the published figures, element by element, to within 1 to 3 px); compare.py
+# scores the ink inside the boxes.
 suppressPackageStartupMessages(library(logitbias))
 a <- commandArgs(TRUE)
 cal <- read.csv(a[1])
@@ -16,10 +21,15 @@ out <- a[4]
 dir.create(file.path(out, "controls"), showWarnings = FALSE, recursive = TRUE)
 dir.create(file.path(out, "hypotheses"), showWarnings = FALSE, recursive = TRUE)
 font <- "Liberation Sans"
+# The axis limits each panel of the main renders was drawn with, read back from par("usr"), for the
+# items' layout in results.json (written to OUTDIR/axes_ours.csv)
+USR <- new.env()
+logging <- TRUE
+usr_log <- function(id) if (logging) assign(id, par("usr"), envir = USR)
 
-dev_open <- function(file, id) {
+dev_open <- function(file, id, pointsize = 12) {
   r <- cal[cal$id == id, ]
-  png(file, width = r$W, height = r$H, type = "cairo", family = font, res = 72, pointsize = 12,
+  png(file, width = r$W, height = r$H, type = "cairo", family = font, res = 72, pointsize = pointsize,
       bg = "white")
   plot.new()
 }
@@ -64,15 +74,28 @@ fig1_series <- function(variant = "ours") {
     list(n = d$n, m = m, curve = cv)
   })
 }
-fig1 <- function(file, ser) {
-  dev_open(file, "fig1.continuous")
+# Text sizes and positions measured on the published figure (element bounding boxes): the published
+# margins are 18 px a line, so pointsize 15 at 72 dpi gives R's default line positions.
+ST1 <- list(pointsize = 15, cex.main = 1.59, cex.lab = 1.58, cex.axis = 1.2, tcl = -0.5, main_line = NA,
+            xtick_line = 1.11, ytick_line = 0.9, xlab_line = 3.11, ylab_line = 2.89)
+fig1 <- function(file, ser, own_range = FALSE) {
+  dev_open(file, "fig1.continuous", ST1$pointsize)
   for (tm in c("x", "z")) {
     id <- if (tm == "x") "fig1.continuous" else "fig1.discrete"
     p <- panel(id)
-    plot(ser[[tm]]$n, ser[[tm]]$m, xlim = p$xlim, ylim = p$ylim, cex = 0.8,
-         main = if (tm == "x") "Continuous variable" else "Discrete variable",
-         xlab = "Sample Size", ylab = if (tm == "x") "Log Odds Ratio" else "",
-         cex.main = 1.6, cex.lab = 1.75, cex.axis = 1.35)
+    if (own_range) {  # the y axis spans our own series (most of it lies outside the published axes)
+      r <- range(ser[[tm]]$m, ser[[tm]]$curve)
+      p$ylim <- r + c(-0.04, 0.04) * diff(r)
+    }
+    plot(ser[[tm]]$n, ser[[tm]]$m, xlim = p$xlim, ylim = p$ylim, cex = 0.8, axes = FALSE, ann = FALSE)
+    box()
+    axis(1, cex.axis = ST1$cex.axis, mgp = c(3, ST1$xtick_line, 0), tcl = ST1$tcl)
+    axis(2, cex.axis = ST1$cex.axis, mgp = c(3, ST1$ytick_line, 0), tcl = ST1$tcl)
+    title(main = if (tm == "x") "Continuous variable" else "Discrete variable", cex.main = ST1$cex.main,
+          line = ST1$main_line)
+    title(xlab = "Sample Size", cex.lab = ST1$cex.lab, line = ST1$xlab_line)
+    if (tm == "x") title(ylab = "Log Odds Ratio", cex.lab = ST1$cex.lab, line = ST1$ylab_line)
+    usr_log(id)
     lines(ser[[tm]]$n, ser[[tm]]$curve, lwd = 2)
   }
   invisible(dev.off())
@@ -86,8 +109,12 @@ for (v in c("no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9
 sizes <- c(100, 150, 300, 500, 750, 1000)
 neighbour <- c(`100` = 150, `150` = 100, `300` = 500, `500` = 300, `750` = 1000, `1000` = 750)
 est_at <- function(n) { v <- smp[smp$n == n & smp$status == "ok", "x"]; v }
+# Measured on the published figure: 12.7 px a margin line, as R's mfrow = c(2, 3) gives at
+# pointsize 16 (cex 0.66)
+ST2 <- list(pointsize = 11.2, cex = 1, cex.main = 1.15, cex.lab = 1.15, cex.axis = 1.18, tcl = -0.5, main_line = 1.95,
+            xtick_line = 1, ytick_line = 0.82, xlab_line = 2.95, ylab_line = 2.75)
 fig2 <- function(file, variant = "ours") {
-  dev_open(file, "fig2.n100")
+  dev_open(file, "fig2.n100", ST2$pointsize)
   for (k in seq_along(sizes)) {
     n <- sizes[k]
     id <- paste0("fig2.n", n)
@@ -98,9 +125,16 @@ fig2 <- function(file, variant = "ours") {
     span <- diff(p$xlim)
     if (variant == "shift_right") d$x <- d$x + 0.01 * span
     if (variant == "shift_left") d$x <- d$x - 0.01 * span
-    plot(d, xlim = p$xlim, ylim = p$ylim, main = bquote(beta * "= " * .(as.character(round(mean(est_at(n)), 3)))),
-         xlab = paste0("n=", n), ylab = if (k %in% c(1, 4)) "Density" else "",
-         cex.main = 1.05, font.main = 1, cex.lab = 1.0, cex.axis = 1.0)
+    par(cex = ST2$cex)
+    plot(d, xlim = p$xlim, ylim = p$ylim, axes = FALSE, ann = FALSE)
+    box()
+    axis(1, cex.axis = ST2$cex.axis, mgp = c(3, ST2$xtick_line, 0), tcl = ST2$tcl)
+    axis(2, cex.axis = ST2$cex.axis, mgp = c(3, ST2$ytick_line, 0), tcl = ST2$tcl)
+    title(main = bquote(beta * "= " * .(as.character(round(mean(est_at(n)), 3)))), font.main = 1,
+          cex.main = ST2$cex.main, line = ST2$main_line)
+    title(xlab = paste0("n=", n), cex.lab = ST2$cex.lab, line = ST2$xlab_line)
+    if (k %in% c(1, 4)) title(ylab = "Density", cex.lab = ST2$cex.lab, line = ST2$ylab_line)
+    if (variant == "ours") usr_log(id)
     abline(v = 2)
   }
   invisible(dev.off())
@@ -111,8 +145,11 @@ for (v in c("neighbour_n", "bw_x1.25", "bw_x0.8", "shift_right", "shift_left")) 
 }
 
 # ---- Fig. 3: box plots of the continuous coefficient at the six sample sizes ----------------
+# Measured on the published figure: 18 px a margin line (pointsize 15 at 72 dpi)
+ST3 <- list(pointsize = 15, cex.main = 1.29, cex.lab = 1.29, cex.axis = 1.2, tcl = -0.5, main_line = NA,
+            xtick_line = 1.2, ytick_line = 1, ylab_line = 3)
 fig3 <- function(file, variant = "ours") {
-  dev_open(file, "fig3")
+  dev_open(file, "fig3", ST3$pointsize)
   p <- panel("fig3")
   span <- diff(p$ylim)
   vals <- lapply(sizes, function(n) {
@@ -124,9 +161,15 @@ fig3 <- function(file, variant = "ours") {
     v
   })
   names(vals) <- paste0("n=", sizes)
-  boxplot(vals, xlim = p$xlim, ylim = p$ylim, main = "Study Size and Bias when Modelling Odds Ratio",
-          ylab = "Log Odds Ratio", cex.main = 1.3, cex.lab = 1.35, cex.axis = 1.35, las = 1,
-          col = "white", lwd = 1, medlwd = 3)
+  boxplot(vals, xlim = p$xlim, ylim = p$ylim, axes = FALSE, ann = FALSE, col = "white", lwd = 1, medlwd = 3)
+  box()
+  axis(1, at = seq_along(vals), labels = names(vals), cex.axis = ST3$cex.axis, mgp = c(3, ST3$xtick_line, 0),
+       tcl = ST3$tcl)
+  axis(2, cex.axis = ST3$cex.axis, mgp = c(3, ST3$ytick_line, 0), tcl = ST3$tcl)
+  title(main = "Study Size and Bias when Modelling Odds Ratio", cex.main = ST3$cex.main, line = ST3$main_line)
+  title(ylab = "Log Odds Ratio", cex.lab = ST3$cex.lab, line = ST3$ylab_line)
+  if (variant == "ours") usr_log("fig3")
+  if (variant == "ours" && logging) writeLines(names(vals), file.path(out, "fig3_groups.txt"))
   abline(h = 2)
   invisible(dev.off())
 }
@@ -134,6 +177,11 @@ fig3(file.path(out, "fig3_ours.png"))
 for (v in c("neighbour_n", "shift_up", "shift_down", "spread_x0.9", "spread_x1.1")) {
   fig3(file.path(out, "controls", paste0("fig3_", v, ".png")), v)
 }
+ids <- sort(ls(USR))
+write.csv(data.frame(id = ids, t(sapply(ids, function(i) setNames(get(i, envir = USR), c("x0", "x1", "y0", "y1"))))),
+          file.path(out, "axes_ours.csv"), row.names = FALSE)
+logging <- FALSE
+fig1(file.path(out, "fig1_own_range.png"), fig1_series("ours"), own_range = TRUE)
 fig1(file.path(out, "hypotheses", "fig1_population.png"), fig1_series("population"))
 if (length(a) >= 6) {
   s <- read.csv(a[5])
