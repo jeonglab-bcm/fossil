@@ -33,5 +33,6 @@ a data frame with columns y, x and z.
 \description{
 Runs the R lines of the paper's Additional file 1, in their order: x is normal, z is
 Bernoulli with a probability that depends on whether x exceeds a cut, and y is 1 when a
-uniform draw falls below plogis(theta). With the defaults, this is the paper's population.
+uniform draw falls below plogis(theta). With the defaults, this is the paper's design (its population
+itself was never deposited, and its seed is not given).
 }
