@@ -134,7 +134,7 @@
           },
           {
             "hypothesis": "More than 1,000 samples per size, or more than 281 sizes, behind Table 1",
-            "test": "The printed R squared, b1 and SE imply 290 and 284 points (R² = b1² / (b1² + SE² (N - 2)); 281 sizes from 100 to 1500 by 5, 1,401 by 1). More samples per size would shrink both SEs alike, but the paper's discrete SE is 0.91 times its continuous SE while every population of Additional file 1's design gives a discrete SD 1.15 to 1.28 times the continuous at n = 1000 (tables.json, seed_spread.sd_ratio_z_over_x_at_1000), where no sample is left out",
+            "test": "Read as ordinary R², the printed R², b1 and SE imply 290 and 284 points (R² = b1² / (b1² + SE² (N - 2)); 281 sizes from 100 to 1500 by 5, 1,401 by 1); read as the adjusted R² cut to three decimals they come back at exactly 281 points (text.arithmetic). More samples per size would shrink both SEs alike, but the paper's discrete SE is 0.91 times its continuous SE while every population of Additional file 1's design gives a discrete SD 1.15 to 1.28 times the continuous at n = 1000 (tables.json, seed_spread.sd_ratio_z_over_x_at_1000), where no sample is left out",
             "result": "rejected"
           },
           {
@@ -254,7 +254,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Ours 0.940 and 0.034 against 0.963 and 0.836. Over 20 populations the continuous R squared runs 0.926 to 0.955: the paper's 0.963 lies above that range, but within its width (0.029) of our value, so it is within noise. The discrete runs 0.04 to 0.22, and 0.836 is not within noise. The R squared of the fit to all estimates is 0.015 and below 0.001, so the paper fitted the means. Our per-size means scatter more around the curve than the paper's, most for the discrete coefficient, and the scatter at sizes where no sample is left out already exceeds the paper's. Under R's warning rule the discrete R squared is 0.759, so the discrete value depends strongly on the rule for separated samples. A population with x of SD 1 gives 0.960 and 0.566. Follows table1.",
+        "summary": "Ours 0.940 and 0.034 against 0.963 and 0.836. Over 20 populations the continuous R squared runs 0.926 to 0.955: the paper's 0.963 lies above that range, but within its width (0.029) of our value, so it is within noise. The discrete runs 0.04 to 0.22, and 0.836 is not within noise. The R squared of the fit to all estimates is 0.015 and below 0.001, so the paper fitted the means. Our per-size means scatter more around the curve than the paper's, most for the discrete coefficient, and the scatter at sizes where no sample is left out already exceeds the paper's. Under R's warning rule the discrete R squared is 0.759, so the discrete value depends strongly on the rule for separated samples. A population with x of SD 1 gives 0.960 and 0.566. The paper's values are its adjusted R², cut to three decimals (text.arithmetic); our adjusted R² differs from ours by less than 0.001. Follows table1.",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json"
         ],
@@ -301,17 +301,46 @@
     },
     {
       "id": "text.arithmetic",
-      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the intercepts against the coefficients of populations of its design)",
+      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the text's R² from Table 1's t and the 281 sizes)",
       "kind": "code_check",
       "source": "papers_data",
       "cause": {
         "category": "paper_error",
-        "summary": "In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded). The other three SEs and P(x>2.5) come back. The Methods say the intercept is an unbiased estimate of the population parameter value; that parameter is the coefficient of the paper's own population of 100,000, which was never deposited and differs from the generating values 2 and -0.9 by the population draw (Table 1's SE leaves the draw out: 2.011 is 15.3 of its SEs from 2, -0.898 is 3.1 from -0.9). Both intercepts lie among the coefficients of our 21 populations of the same design (continuous 1.964 to 2.023, discrete -0.939 to -0.840), so those two statements come back.",
+        "summary": "Recomputed from the paper's own numbers alone, 4 of 7 come back. In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded); the other three SEs and P(x>2.5) come back. The text's R² values do not come back from Table 1's t and the 281 sizes the Methods state: R² = t² / (t² + 279) gives 0.964 (t 86.48) and 0.838 (t -37.92) against the printed 0.963 and 0.836. Read as ordinary R², they would imply 290 and 284 points. The adjusted R² (what R's summary.lm prints beside R²) cut to three decimals, as the discrete intercept's SE is cut, gives 0.963 and 0.836 exactly: the paper printed the adjusted R², cut, and labelled it R². The statement that Table 1's intercept estimates the population value uses our run, so it is now a value item of its own (text.intercept_population).",
         "evidence": [
-          "figure-reproduction/output/cmp/comparison.json"
+          "figure-reproduction/output/cmp/comparison.json",
+          "figure-reproduction/output/cmp/tables.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The printed R² is the adjusted R², cut (not rounded) to three decimals",
+            "test": "1 - (1 - R²)(N - 1)/(N - 2) with R² = t²/(t² + 279), N = 281: 0.963907 and 0.836918, cut to 0.963 and 0.836 (comparison.json, text.arithmetic.arithmetic)",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The printed R² is the ordinary R², rounded or cut",
+            "test": "0.964036 and 0.837500: rounded 0.964 and 0.838, cut 0.964 and 0.837, against 0.963 and 0.836",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Table 1 rests on more than the 281 sizes the Methods state",
+            "test": "Read as ordinary R², the printed R², b1 and SE imply 290 and 284 points, not one number; the adjusted-R² reading needs no extra points",
+            "result": "rejected"
+          }
         ],
         "status": "explained"
       }
+    },
+    {
+      "id": "text.intercept_population",
+      "label": "Methods: Table 1's intercept is an unbiased estimate of the population value (the paper's intercepts against the coefficients of populations of Additional file 1's design)",
+      "kind": "value",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "seed",
+        "glm"
+      ],
+      "note": "The paper's population of 100,000 was never deposited, so its coefficient is unknown. Each field sets Table 1's intercept against our population's logistic coefficient, with the range of the coefficients of our 21 populations of the same design as its noise band: the paper's intercept lies inside that range for both exposures (continuous 1.964 to 2.023, discrete -0.939 to -0.840). That shows the intercept is a value the design's populations take; it cannot show that it equals the paper's own population's coefficient. In Table 1's own SEs, which leave the population draw out, 2.011 lies 15.3 SE from the generating value 2 and -0.898 lies 3.1 SE from -0.9 (comparison.json, against_generating_value). Claim c9 tests the same statement on our run: our curve's intercept lies 3.7 and 9.3 SE from our population's coefficient."
     },
     {
       "id": "text.figures_vs_table1",
@@ -799,7 +828,8 @@
           "text.away_from_null",
           "text.fit_better_continuous",
           "text.skewness",
-          "text.extremes"
+          "text.extremes",
+          "text.intercept_population"
         ]
       ]
     ],

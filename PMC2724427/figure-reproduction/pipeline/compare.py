@@ -202,21 +202,19 @@ for term in ("x", "z"):
 pgt = 0.5 * math.erfc((2.5 - 2) / 0.7 / math.sqrt(2))
 arith.append({"claim": "Additional file 1: P(x>2.5) for x ~ N(2, 0.7)", "paper": "0.2375",
               "recomputed": f"{pgt:.4f}", "holds": f"{pgt:.4f}" == "0.2375"})
-# Methods: "the intercept corresponds to unbiased estimate of the population parameter value". The
-# parameter is the coefficient of the paper's own population of 100,000, which was never deposited;
-# it differs from the generating value (2, -0.9) by the population draw. Table 1's intercept can
-# only be checked against the coefficients that populations of Additional file 1's design have: the
-# logistic fit to each of our 21 populations (ours and seeds 1 to 20). How far it lies from the
-# generating value, in Table 1's own SEs, is kept beside it (gap_from_generating_value).
-pop_coef = {t: [fit["population"]["glm"][t]] + [s_["population"]["glm"][t] for s_ in spread] for t in ("x", "z")}
-for term, popv in (("x", 2.0), ("z", -0.9)):
-    est, se = PAPER[term]["intercept"][:2]
-    k = (float(est) - popv) / float(se)
-    lo, hi = min(pop_coef[term]), max(pop_coef[term])
-    arith.append({"claim": f"Methods: Table 1's {NAMES[term]} intercept lies among the population coefficients of "
-                           f"Additional file 1's design (the logistic fit to each of our 21 populations of 100,000)",
-                  "paper": est, "recomputed": f"populations {lo:.3f} to {hi:.3f}", "holds": lo <= float(est) <= hi,
-                  "gap_from_generating_value": f"{k:+.1f} SE of Table 1 from {popv:g}"})
+# R² in the text against Table 1's t and the 281 points the Methods state: for a straight-line fit on
+# N points R² = t² / (t² + N - 2). Kept beside it: the adjusted R² (what R's summary.lm prints next to
+# R²) cut, not rounded, to the printed digits, as the discrete intercept's SE is cut.
+N_POINTS = 281
+for term, r2p in (("x", "0.963"), ("z", "0.836")):
+    t = float(PAPER[term]["inv_n"][2])
+    r2 = t * t / (t * t + N_POINTS - 2)
+    adj = 1 - (1 - r2) * (N_POINTS - 1) / (N_POINTS - 2)
+    arith.append({"claim": f"Text: R² of the {NAMES[term]} fit from Table 1's t ({PAPER[term]['inv_n'][2]}) and the "
+                           f"{N_POINTS} sizes the Methods state, R² = t² / (t² + {N_POINTS - 2})",
+                  "paper": r2p, "recomputed": fmt(r2, r2p), "holds": fmt(r2, r2p) == r2p,
+                  "unrounded": round(r2, 6), "adjusted_r2": round(adj, 6),
+                  "adjusted_r2_cut_to_printed": f"{math.floor(adj * 1000) / 1000:.3f}"})
 n_hold = sum(a["holds"] for a in arith)
 items["text.arithmetic"] = {"method": "check", "check": {
     "passed": n_hold == len(arith),
@@ -224,6 +222,24 @@ items["text.arithmetic"] = {"method": "check", "check": {
                + "".join(f"; not back: {a['claim']} (paper {a['paper']}, recomputed {a['recomputed']})"
                          for a in arith if not a["holds"]))},
     "arithmetic": arith}
+# Methods: "the intercept corresponds to unbiased estimate of the population parameter value". The
+# parameter is the coefficient of the paper's own population of 100,000, which was never deposited;
+# it differs from the generating value (2, -0.9) by the population draw. Table 1's intercept can
+# only be set against the coefficients that populations of Additional file 1's design have: the
+# logistic fit to each of our 21 populations (ours and seeds 1 to 20). That uses our run, so it is
+# a value item of its own, not part of the arithmetic above. How far Table 1's intercept lies from
+# the generating value, in Table 1's own SEs, is kept beside it.
+pop_coef = {t: [fit["population"]["glm"][t]] + [s_["population"]["glm"][t] for s_ in spread] for t in ("x", "z")}
+gen_gap = {}
+for term, popv in (("x", 2.0), ("z", -0.9)):
+    est, se = PAPER[term]["intercept"][:2]
+    gen_gap[NAMES[term]] = {"generating_value": popv, "gap_in_table1_se": round((float(est) - popv) / float(se), 2),
+                            "populations": [round(min(pop_coef[term]), 4), round(max(pop_coef[term]), 4)],
+                            "inside_range": min(pop_coef[term]) <= float(est) <= max(pop_coef[term])}
+items["text.intercept_population"] = {"method": "values", "values": {"fields": [
+    {"name": f"{NAMES[t].capitalize()}: Table 1's intercept against our population's coefficient", "expected": PAPER[t]["intercept"][0],
+     "observed": f"{fit['population']['glm'][t]:.3f}", "noise": {"runs": [round(v, 10) for v in pop_coef[t]]}}
+    for t in ("x", "z")], "tolerance": {"printed": True}}, "against_generating_value": gen_gap}
 # The number of points behind Table 1: R² = b1² / (b1² + SE² (N - 2)) for a fit on N points
 implied_points = {NAMES[t]: round(float(PAPER[t]["inv_n"][0]) ** 2 * (1 - r2) / (r2 * float(PAPER[t]["inv_n"][1]) ** 2) + 2)
                   for t, r2 in (("x", 0.963), ("z", 0.836))}
@@ -695,6 +711,8 @@ tables = {
     "hypotheses": hyps,
     "dropped": {k: v for k, v in fit["dropped"].items() if k != "by_n"},
     "arithmetic": arith, "implied_points_behind_table1": implied_points,
+    "intercepts_against_populations": {"populations": {NAMES[t]: [round(v, 6) for v in pop_coef[t]] for t in pop_coef},
+                                       "against_generating_value": gen_gap},
     "skewness": sk, "skewness_steps": sk_steps, "outlier_share": osh, "outlier_steps": os_steps,
     "kernel_loglog_slope": {"x": kx["loglog_slope"], "z": kz["loglog_slope"]},
     "kernel_other_rules": items["text.kernel"]["other_rules"],
