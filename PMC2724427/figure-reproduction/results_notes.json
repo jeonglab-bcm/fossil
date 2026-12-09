@@ -91,7 +91,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The intercept is the population draw: 2.011 lies inside the range of our 21 populations (1.962 to 2.023; ours 1.966), so that field is within noise. The n⁻¹ slope and both SEs are not: b1 is 26.7 to 30.0 over 20 populations (ours 29.0) against 23.9, and the SEs are about 1.6 times the paper's because our per-size means scatter more. That scatter comes from sizes where no sample is left out: from n > 370 alone our residual variance is already 1.21 times the whole of the paper's, so no rule for separated samples can close it. For comparison, the analytic first-order bias of our population (not a number from our run) is 23.8 for the continuous and -10.7 for the discrete coefficient; our simulated b1 of 29.0 lies well above that analytic value, because of the higher-order terms at small n. A population with x of SD 1 comes closer (b1 25.2, SE 0.307) but contradicts Additional file 1's SD 0.7 and its P(x>2.5) = 0.2375.",
+        "summary": "The intercept is the population draw: 2.011 lies inside the range of our 21 populations (1.962 to 2.023; ours 1.966), so that field is within noise. The n⁻¹ slope and both SEs are not: b1 is 26.7 to 30.0 over 20 populations (ours 29.0) against 23.9, and the SEs are about 1.6 times the paper's because our per-size means scatter more. That scatter comes from sizes where no sample is left out: from n > 370 alone our residual variance is already 1.21 times the whole of the paper's, so no rule for separated samples can close it. Nor can any population of Additional file 1's design: the information bound at n = 1000 is an SD of 0.250 for our population (0.248 to 0.256 for 20 more), our sample SD is 0.253, and the published Fig. 2 spread of 0.177 needs 2.0 times that information. For comparison, the analytic first-order bias of our population (not a number from our run) is 23.8 for the continuous and -10.7 for the discrete coefficient, and our simulated b1 of 29.0 lies above it. A 1/n² term does not account for the excess: with b2/n² added, b1 is 28.8 (SE 1.4) and b2 is 24 (SE 172). Fitted on the larger sizes only, b1 is 27.6 (SE 1.3) from n > 370 and 25.4 (SE 1.7) from n > 500, within 1 SE of 23.9; so the excess comes from the sizes below 500, but its form is not a 1/n² term. A population with x of SD 1 comes closer (b1 25.2, SE 0.307) but contradicts Additional file 1's SD 0.7 and its P(x>2.5) = 0.2375.",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/run/fit.json"
@@ -136,6 +136,21 @@
             "hypothesis": "More than 1,000 samples per size, or more than 281 sizes, behind Table 1",
             "test": "The printed R squared, b1 and SE imply 290 and 284 points (R² = b1² / (b1² + SE² (N - 2)); 281 sizes from 100 to 1500 by 5, 1,401 by 1). More samples per size would shrink both SEs alike, but the paper's discrete SE is 0.91 times its continuous SE while every population of Additional file 1's design gives a discrete SD 1.15 to 1.28 times the continuous at n = 1000 (tables.json, seed_spread.sd_ratio_z_over_x_at_1000), where no sample is left out",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Higher-order terms at small n lift our b1 above the analytic first-order value (23.8)",
+            "test": "The curve refitted with a b2/n² term (tables.json, higher_order): b1 28.8 (SE 1.4), b2 24 (SE 172), so no 1/n² term is found; refitted on n > 370 and n > 500 only: b1 27.6 (SE 1.3) and 25.4 (SE 1.7)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "One setting of Additional file 1 read another way gives the paper's spreads: the intercept -0.1 (the text layer of its equation drops minus signs, as it drops the one of -0.9), or y = 1 when u > P(y = 1) (its prose; its R line is the reverse)",
+            "test": "The information bound at n = 1000 for each (tables.json, information): SD 0.236 with intercept -0.1 and 0.250 with the reversed rule, against 0.177 read off Fig. 2; the reversed rule also flips the signs of the coefficients (x -1.97, z +0.84) against Table 1's",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Some population of Additional file 1's design, fitted by maximum likelihood, gives the paper's smaller spreads (and so its SEs)",
+            "test": "The information bound at n = 1000 (simulate.R; tables.json, information): the large-sample SD of the continuous coefficient is 0.250 for our population and 0.248 to 0.256 for 20 more populations of the design, and our sample SD is 0.253, on the bound. The SD read off the published Fig. 2 at n = 1000, 0.177, needs 2.0 times the information of any of them, so no maximum likelihood fit, rule for separated samples or seed of this design reaches it",
+            "result": "rejected"
           }
         ],
         "status": "open",
@@ -160,7 +175,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The intercept is the population draw: -0.898 lies inside the range of our 21 populations (-0.956 to -0.855), so that field is within noise. The slope does not come back: -1.9 here and -2.4 to -5.7 over 20 populations against -9.524, with SEs 2 to 3 times the paper's. Leaving out separated samples pulls the small-n means of the discrete coefficient toward zero; keeping the fits R does not warn about pushes them far away (b1 -67). The SEs cannot come back by any such rule: from the sizes where no sample is left out (n > 370) alone our residual variance is 2.26 times the whole of the paper's, and every population of the stated design gives a discrete SD above the continuous one (1.15 to 1.28 times at n = 1000) where the paper's SEs imply 0.91 times. The analytic first-order bias of our population is -10.7 (not a number from our run).",
+        "summary": "The intercept is the population draw: -0.898 lies inside the range of our 21 populations (-0.956 to -0.855), so that field is within noise. The slope does not come back: -1.9 here and -2.4 to -5.7 over 20 populations against -9.524, with SEs 2 to 3 times the paper's. Leaving out separated samples pulls the small-n means of the discrete coefficient toward zero; keeping the fits R does not warn about pushes them far away (b1 -67). The SEs cannot come back by any such rule: from the sizes where no sample is left out (n > 370) alone our residual variance is 2.26 times the whole of the paper's, and every population of the stated design gives a discrete SD above the continuous one (1.15 to 1.28 times at n = 1000) where the paper's SEs imply 0.91 times. The analytic first-order bias of our population is -10.7 (not a number from our run). Fitted on the larger sizes only, where separated samples no longer act, the discrete b1 is -13.6 (SE 1.4) from n > 370 and -11.6 (SE 2.0) from n > 500, near the paper's -9.524 and the analytic -10.7 (tables.json, higher_order); the flat slope over all sizes comes from the small sizes. The information bound at n = 1000 gives a discrete SD of 0.304, 1.22 times the continuous 0.250, for our population (tables.json, information).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/run/fit.json"
@@ -205,6 +220,16 @@
             "hypothesis": "More than 1,000 samples per size, or more than 281 sizes, behind Table 1",
             "test": "The printed R squared, b1 and SE imply 290 and 284 points (R² = b1² / (b1² + SE² (N - 2)); 281 sizes from 100 to 1500 by 5, 1,401 by 1). More samples per size would shrink both SEs alike, but the paper's discrete SE is 0.91 times its continuous SE while every population of Additional file 1's design gives a discrete SD 1.15 to 1.28 times the continuous at n = 1000 (tables.json, seed_spread.sd_ratio_z_over_x_at_1000), where no sample is left out",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The small sizes, where separated samples are left out, flatten the discrete slope",
+            "test": "The curve refitted on n > 370 and n > 500 only (tables.json, higher_order): b1 -13.6 (SE 1.4) and -11.6 (SE 2.0), against -1.9 over all sizes and the paper's -9.524; the SEs stay above the paper's",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "One setting of Additional file 1 read another way (intercept -0.1, or the prose's reversed rule for y) gives the paper's discrete spread below the continuous one",
+            "test": "Information bound at n = 1000 (tables.json, information): discrete SD 0.284 against continuous 0.236 with intercept -0.1, and 0.304 against 0.250 with the reversed rule; both keep the discrete spread above the continuous, where the paper's SEs imply 0.91 times",
+            "result": "rejected"
           }
         ],
         "status": "open",
@@ -229,7 +254,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Ours 0.940 and 0.034 against 0.963 and 0.836; over 20 populations 0.926 to 0.955 and 0.04 to 0.22, so the continuous value is within noise and the discrete is not. The R squared of the fit to all estimates is 0.015 and below 0.001, so the paper fitted the means. Our per-size means scatter more around the curve than the paper's, most for the discrete coefficient, and the scatter at sizes where no sample is left out already exceeds the paper's. Under R's warning rule the discrete R squared is 0.759, so the discrete value depends strongly on the rule for separated samples. A population with x of SD 1 gives 0.960 and 0.566. Follows table1.",
+        "summary": "Ours 0.940 and 0.034 against 0.963 and 0.836. Over 20 populations the continuous R squared runs 0.926 to 0.955: the paper's 0.963 lies above that range, but within its width (0.029) of our value, so it is within noise. The discrete runs 0.04 to 0.22, and 0.836 is not within noise. The R squared of the fit to all estimates is 0.015 and below 0.001, so the paper fitted the means. Our per-size means scatter more around the curve than the paper's, most for the discrete coefficient, and the scatter at sizes where no sample is left out already exceeds the paper's. Under R's warning rule the discrete R squared is 0.759, so the discrete value depends strongly on the rule for separated samples. A population with x of SD 1 gives 0.960 and 0.566. Follows table1.",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json"
         ],
@@ -276,12 +301,12 @@
     },
     {
       "id": "text.arithmetic",
-      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1)",
+      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the intercepts against the coefficients of populations of its design)",
       "kind": "code_check",
       "source": "papers_data",
       "cause": {
         "category": "paper_error",
-        "summary": "In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded). The paper's statement that the intercept is an unbiased estimate of the population value does not hold at Table 1's own precision: 2.011 lies 15.3 SEs from 2 and -0.898 lies 3.1 SEs from -0.9. The intercept also carries the population draw, which Table 1's SE leaves out (over our 21 populations the continuous intercept spans 1.962 to 2.023), so the gap does not by itself show a bias. The other three SEs and P(x>2.5) come back.",
+        "summary": "In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded). The other three SEs and P(x>2.5) come back. The Methods say the intercept is an unbiased estimate of the population parameter value; that parameter is the coefficient of the paper's own population of 100,000, which was never deposited and differs from the generating values 2 and -0.9 by the population draw (Table 1's SE leaves the draw out: 2.011 is 15.3 of its SEs from 2, -0.898 is 3.1 from -0.9). Both intercepts lie among the coefficients of our 21 populations of the same design (continuous 1.964 to 2.023, discrete -0.939 to -0.840), so those two statements come back.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json"
         ],
@@ -295,7 +320,7 @@
       "source": "papers_data",
       "cause": {
         "category": "paper_error",
-        "summary": "Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. Fig. 2 and Table 1 do not agree within their Monte Carlo error. Fig. 3's medians, read off the published boxes, are also higher than the medians of the published Fig. 2 densities (2.069 against 1.996 at n = 1000, about 7 SEs of the difference of two medians), so Fig. 3 does not draw the estimates Fig. 2 draws.",
+        "summary": "Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. Fig. 2 and Table 1 do not agree within their Monte Carlo error. Fig. 3's medians, read off the published boxes, are also higher than the medians of the published Fig. 2 densities (2.069 against 1.996 at n = 1000, about 7 SEs of the difference of two medians), so Fig. 3's medians do not match Fig. 2's densities. No comparison of Fig. 3 with Table 1 is made here.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/cmp/tables.json",
@@ -344,8 +369,8 @@
         "ols_means"
       ],
       "cause": {
-        "category": "undocumented_setting",
-        "summary": "The continuous mean is farther from zero than our population's coefficient (1.971) at all 281 sizes; it is above the paper's population value 2 at 156 of 281. Both slopes b1 point away from zero, and the fitted odds ratios at n = 100 lie farther from one than at large n for both exposures. The discrete mean is farther from zero than our population's -0.840 at 257 of 281 sizes; it is closer at n = 100 to 120, where leaving out separated samples pulls it toward zero, and at 19 larger sizes (170 and 535 to 1500). Each of those 24 gaps is within 2 Monte Carlo SEs of the mean. Under R's warning rule n = 100 to 120 move away from zero, but 19 sizes (305, and the same 18 from 535 up) stay closer to zero, within noise of the population value, so the 'every size' field fails under that rule as well.",
+        "category": "nondeterminism",
+        "summary": "The continuous mean is farther from zero than our population's coefficient (1.971) at all 281 sizes; it is above the paper's population value 2 at 156 of 281. Both slopes b1 point away from zero, and the fitted odds ratios at n = 100 lie farther from one than at large n for both exposures. The discrete mean is farther from zero than our population's -0.840 at 257 of 281 sizes; it is closer at n = 100 to 120, where leaving out separated samples pulls it toward zero, and at 19 larger sizes (170 and 535 to 1500). Each of those 24 gaps is within 2 Monte Carlo SEs of the mean. Under R's warning rule n = 100 to 120 move away from zero, but 19 sizes (305, and the same 18 from 535 up) stay closer to zero, within noise of the population value, so the 'every size' field fails under that rule as well. Every one of the 24 sizes is within Monte Carlo noise of the population value, so with 1,000 samples per size the 'every size' field cannot be resolved: it depends on the noise of single sizes, not on a setting.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/run/per_n.csv"
@@ -477,19 +502,25 @@
         "fig1_measure"
       ],
       "cause": {
-        "category": "unknown",
-        "summary": "The panel does not come back. Compared in data units, our fitted curve lies within 2 px of the published centre line in 0.2% of columns, below a wrong input (the bias ×1.1 control, 1.3%); its median offset is -0.039, and from n = 400 on our curve runs 0.035 to 0.043 below the published one, so 162 of our 281 means (all below) fall outside the published axes. The paper's own Table 1 curve scores 39% on the same measure. Our curve sits lower because our population's coefficient is lower (intercept 1.966 against 2.011) and its slope differs (29.0 against 23.9). Moving our series to Table 1's intercept scores 7.5%; the population with x of SD 1 scores 26% (median offset -0.0006). These are hypothesis runs, not agreement, and SD 1 is not the setting Additional file 1 states.",
+        "category": "nondeterminism",
+        "summary": "The panel does not come back from our population, and its level is set by the population draw. Compared in data units, our fitted curve lies within 2 px of the published centre line in 0.2% of columns. That is below a wrong input, the curve of another population of the same design (seed 1, 28%), and below a near miss (bias b1/n ×1.1, 1.3%). Its median offset is -0.039: from n = 400 on our curve runs 0.035 to 0.043 below the published one, so 162 of our 281 means (all below) fall outside the published axes. Over our 21 populations the score runs from 0% to 31% (seed 14, intercept 2.009, b1 27.8), above the pass mark of 28.8%; the paper's own Table 1 curve scores 39%. Moving only our curve to Table 1's intercept raises the score to 7.5% (hypothesis run), so a shift of the intercept alone does not close it; the whole curve of another population does. The population with x of SD 1 scores 26% (median offset -0.0006); it is a hypothesis run, not agreement, and SD 1 is not the setting Additional file 1 states.",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json",
+          "figure-reproduction/output/figs/controls/fig1_other_population.png",
           "figure-reproduction/output/figs/hypotheses/fig1_population.png",
           "figure-reproduction/output/figs/hypotheses/fig1_xsd1.png"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The population draw shifts the curve",
+            "hypothesis": "The population draw sets the level of the curve",
+            "test": "The fitted curve of each of our 20 other populations scored the same way (tables.json, fig1_data_units, seed_spread_scores): 0% to 31%; seed 14 scores 31%, above the pass mark of 28.8%, and seed 9 23%; ours 0.2%",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "A shift of our curve to Table 1's intercept alone closes the gap",
             "test": "Our curve moved to Table 1's intercept (output/figs/hypotheses/fig1_population.png): 7.5% of columns within 2 px, median offset +0.006",
-            "result": "inconclusive"
+            "result": "rejected"
           },
           {
             "hypothesis": "The published population had a wider x than Additional file 1 states (SD 1 in place of 0.7)",
@@ -498,18 +529,19 @@
           },
           {
             "hypothesis": "The separation rule changes the curve",
-            "test": "Controls with R's warning rule and with every fit kept: 0.9% and 0.9% of columns, against 0.2% for ours",
+            "test": "Near-miss controls with R's warning rule and with every fit kept: 0.9% and 0.9% of columns, against 0.2% for ours",
             "result": "rejected"
           }
         ],
-        "status": "open",
+        "status": "explained",
         "checklist": {
           "wayback": "The paper gives one URL beyond its DOI, the pre-publication history (biomedcentral.com/1471-2288/9/56/prepub); the Wayback Machine refused connections from this session (connection reset), so someone with access should search it. The same history is on Springer's peer-review page, whose reviewer reports and author responses we read: the authors wrote Additional file 1 after the first review, at a reviewer's request for the simulation settings, and no manuscript version, code or data file is linked there",
           "references": "Additional file 1 points to Harrell's Design library; its lrm fitting (Newton-Raphson, at most 12 iterations, converged when -2 log L changes by less than 0.025) was tried as a hypothesis (tables.json, hypotheses.lrm_fitting). The other cited references (Firth, Cordeiro and McCullagh) give the analytic first-order bias, which we compute (analytic_b1)",
           "leakage": "n/a: nothing is trained, tuned or selected; the study simulates its own data",
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
-      }
+      },
+      "note": "Fig. 1 is scored in data units, one way: the share of published columns whose median ink row lies within 2 px of our fitted curve. Both pixels fields (published_near_ours and ours_near_published) carry that one score. The two-way ink overlap of the render is kept in comparison.json (ink_overlap) and is not scored. The renders are drawn at 72 dpi on the published pixel size (pixels.dpi)."
     },
     {
       "id": "fig1.discrete",
@@ -525,14 +557,19 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The panel does not come back. In data units no column of our fitted curve lies within 2 px of the published centre line (median offset +0.054); 267 of our 281 means fall outside the published axes, 14 above them near n = 100 to 500. Our population's discrete coefficient is -0.840 (Table 1 -0.898) and our means have almost no 1/n trend (see table1.discrete). Moving our series to Table 1's intercept, or the population with x of SD 1, also scores 0%. The README shows our series on its own range (output/figs/fig1_own_range.png).",
+        "summary": "The panel does not come back. In data units no column of our fitted curve lies within 2 px of the published centre line (median offset +0.054). All 267 of our means outside the published axes lie above its upper limit (-0.891); the 14 that stay inside are at n = 125 to 480. Our population's discrete coefficient is -0.840 (Table 1 -0.898) and our means have almost no 1/n trend (see table1.discrete). Over our 21 populations the score runs from 0% to 8.9% (seed 7); 3 of 20 pass the 1.2% mark, and the paper's own Table 1 curve scores 40%. Moving our series to Table 1's intercept, or the population with x of SD 1, also scores 0%. The README shows our series on its own range (output/figs/fig1_own_range.png).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The population draw shifts the curve",
+            "hypothesis": "The population draw sets the level of the curve",
+            "test": "The fitted curve of each of our 20 other populations (tables.json, fig1_data_units, seed_spread_scores): 0% to 8.9%, 3 of 20 above the 1.2% pass mark, none near the 40% of the paper's own curve",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "A shift of our curve to Table 1's intercept closes the gap",
             "test": "Our curve moved to Table 1's intercept: 0% of columns within 2 px, median offset +0.011",
             "result": "rejected"
           },
@@ -543,7 +580,7 @@
           },
           {
             "hypothesis": "The separation rule changes the small-n points",
-            "test": "Controls with R's warning rule and with every fit kept: 0.7% and 0.2% of columns",
+            "test": "Near-miss controls with R's warning rule and with every fit kept: 0.7% and 0.2% of columns",
             "result": "rejected"
           }
         ],
@@ -554,7 +591,8 @@
           "leakage": "n/a: nothing is trained, tuned or selected; the study simulates its own data",
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
-      }
+      },
+      "note": "Fig. 1 is scored in data units, one way: the share of published columns whose median ink row lies within 2 px of our fitted curve. Both pixels fields (published_near_ours and ours_near_published) carry that one score. The two-way ink overlap of the render is kept in comparison.json (ink_overlap) and is not scored. The renders are drawn at 72 dpi on the published pixel size (pixels.dpi)."
     },
     {
       "id": "fig2",
@@ -571,7 +609,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Our densities are wider and lower. Read off the published panels, the SD of the published density at n = 1000 is 0.177 (peak 2.31) against 0.252 for ours (peak 1.68), and 1.3 to 1.5 times wider at every size; over 21 populations our sample SD at n = 1000 is 0.25 to 0.27. Our curves also run past the published x limits: 1 to 15 estimates per panel (0.1% to 1.8% of the density mass) fall outside them (comparison.json, outside_axes). Panel by panel our score is below a wrong input at n = 100, 300 and 750 and below a near miss at n = 150, 500 and 1000 (comparison.json, per_panel). A kernel bandwidth 0.8 or 1.25 times ours does not help. A population with x of SD 1 (SD 0.20) or 1.2 (SD 0.18) narrows them; SD 1 raises the pooled score from 13% to 54%, but it is not the setting Additional file 1 states.",
+        "summary": "Our densities are wider and lower. Read off the published panels, the SD of the published density at n = 1000 is 0.177 (peak 2.31) against 0.252 for ours (peak 1.68), and 1.3 to 1.5 times wider at every size; over 21 populations our sample SD at n = 1000 is 0.25 to 0.27. Our curves also run past the published x limits: 1 to 15 estimates per panel (0.1% to 1.8% of the density mass) fall outside them (comparison.json, outside_axes). Panel by panel our score is below a wrong input at n = 100, 300 and 750 and below a near miss at n = 150, 500 and 1000 (comparison.json, per_panel). A kernel bandwidth 0.8 or 1.25 times ours does not help. A population with x of SD 1 (SD 0.20) or 1.2 (SD 0.18) narrows them; SD 1 raises the pooled score from 13% to 54%, but it is not the setting Additional file 1 states. No population of Additional file 1's design can give the published spread: the information bound at n = 1000 is an SD of 0.248 to 0.256, and 0.177 needs twice that information (tables.json, information).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json"
@@ -596,6 +634,11 @@
             "hypothesis": "The published population had a wider x than Additional file 1 states (SD 1 or 1.2 in place of 0.7)",
             "test": "SD at n = 1000: 0.197 (SD 1) and 0.184 (SD 1.2) against 0.177; SD 1's pooled score 54% (output/figs/hypotheses/fig2_xsd1.png); but Table 1's SEs and discrete values do not come back with either (table1.continuous)",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Some population of Additional file 1's design, or that file read another way (intercept -0.1, or the prose's reversed rule for y), gives the published spread",
+            "test": "The information bound at n = 1000 (simulate.R; tables.json, information): the large-sample SD of the continuous coefficient is 0.250 for our population and 0.248 to 0.256 for 20 more populations of the design, and our sample SD is 0.253, on the bound. The SD read off the published Fig. 2 at n = 1000, 0.177, needs 2.0 times the information of any of them, so no maximum likelihood fit, rule for separated samples or seed of this design reaches it; intercept -0.1 gives 0.236 and the reversed rule 0.250",
+            "result": "rejected"
           }
         ],
         "status": "open",
@@ -605,7 +648,8 @@
           "leakage": "n/a: nothing is trained, tuned or selected; the study simulates its own data",
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
-      }
+      },
+      "note": "Each control render's panel headings give the mean of the estimates that panel draws (moved with the curve in the shift controls), not our run's headings."
     },
     {
       "id": "fig2.headings",
@@ -619,7 +663,7 @@
       ],
       "cause": {
         "category": "nondeterminism",
-        "summary": "Each heading is a mean of 1,000 random estimates and is printed to three decimals, so it cannot come back exactly. All six headings lie within the noise band of our 21 populations (the width of their range, 0.06 to 0.17 by size); at five of the six sizes our populations' means also span the paper's heading, and at n = 150 the paper's 2.129 is 0.006 below our lowest. Fig. 2's headings disagree with Table 1's curve beyond their Monte Carlo error (text.figures_vs_table1), so they come from a run whose means sit closer to ours than Table 1's curve does.",
+        "summary": "Each heading is a mean of 1,000 random estimates and is printed to three decimals, so it cannot come back exactly. Each of the six headings lies within the noise band of our value: the width of the range of our 21 populations' means at that size (0.06 to 0.17). At five of the six sizes the range itself spans the paper's heading; at n = 150 the paper's 2.129 lies 0.006 below our lowest. The headings sit closer to our means than to Table 1's curve (text.figures_vs_table1).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json"
         ],
@@ -642,7 +686,8 @@
           "leakage": "n/a: nothing is trained, tuned or selected; the study simulates its own data",
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
-      }
+      },
+      "note": "The basis 'inside our runs' spread' is the checker's wording for within the noise band: each heading lies within the width of our 21 populations' range of our value. Five of six lie inside the range; n = 150 lies 0.006 below it."
     },
     {
       "id": "fig3",
@@ -658,7 +703,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Our boxes are taller and our medians lower. Read off the published boxes, the IQR at n = 1000 is 0.235 against our 0.322 (1.37 times), and 1.3 to 1.5 times at every size; the published medians are 2.069 to 2.193, above the medians of the published Fig. 2 densities (text.figures_vs_table1), while ours are 1.98 to 2.15. 21 of our estimates fall below the published y axis (9 at n = 100, lowest -1.19; 12 at n = 150, lowest -0.21) and are drawn clipped (comparison.json, outside_axes). The control shifted up by 1% of the axis scores better than ours, so the level is part of the gap. A population with x of SD 1 raises the score from 40% to 61%.",
+        "summary": "Our boxes are taller and our medians lower. Read off the published boxes, the IQR at n = 1000 is 0.235 against our 0.322 (1.37 times), and 1.3 to 1.5 times at every size; the published medians are 2.069 to 2.193, above the medians of the published Fig. 2 densities (text.figures_vs_table1), while ours are 1.98 to 2.15. 21 of our estimates fall below the published y axis (9 at n = 100, lowest -1.19; 12 at n = 150, lowest -0.21) and are drawn clipped (comparison.json, outside_axes). The control shifted up by 1% of the axis scores better than ours, so the level is part of the gap. A population with x of SD 1 raises the score from 40% to 61%. No population of Additional file 1's design can give the published spread: the information bound at n = 1000 is an SD of 0.248 to 0.256, and 0.177 needs twice that information (tables.json, information).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json"
@@ -678,6 +723,11 @@
             "hypothesis": "The published population had a wider x than Additional file 1 states (SD 1 in place of 0.7)",
             "test": "The study rerun with x of SD 1 (output/figs/hypotheses/fig3_xsd1.png): score 61%; but Table 1's SEs and discrete values do not come back (table1.continuous)",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Some population of Additional file 1's design, or that file read another way (intercept -0.1, or the prose's reversed rule for y), gives the published spread",
+            "test": "The information bound at n = 1000 (simulate.R; tables.json, information): the large-sample SD of the continuous coefficient is 0.250 for our population and 0.248 to 0.256 for 20 more populations of the design, and our sample SD is 0.253, on the bound. The SD read off the published Fig. 2 at n = 1000, 0.177, needs 2.0 times the information of any of them, so no maximum likelihood fit, rule for separated samples or seed of this design reaches it; intercept -0.1 gives 0.236 and the reversed rule 0.250",
+            "result": "rejected"
           }
         ],
         "status": "open",
@@ -751,7 +801,7 @@
       ]
     ],
     "items_caption": "Each verdict is computed from the numbers by check_results.py. Ours is one population (seed 2724427).",
-    "claims_line": "The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and the sampling distribution is skewed at small n and grows symmetric; the discrete mean lies farther from zero at 257 of 281 sizes, and the 24 others are within 2 Monte Carlo SEs of the population value. Table 1's slopes, SEs and R squared values and the figures' spreads do not come back; those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.",
+    "claims_line": "The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and the sampling distribution is skewed at small n and grows symmetric; the discrete mean lies farther from zero at 257 of 281 sizes, and the 24 others are within 2 Monte Carlo SEs of the population value. Table 1's slopes and SEs, the discrete R squared and the figures' spreads do not come back (the continuous R squared is within noise); those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's; the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.",
     "came_back": [
       [
         "The direction of the bias",
@@ -771,7 +821,7 @@
       ]
     ],
     "buried": [
-      "Table 1's slopes, SEs and R squared values: our means scatter more than the paper's, even at sizes where no sample is left out.",
+      "Table 1's slopes, SEs and the discrete R squared: our means scatter more than the paper's, even at sizes where no sample is left out.",
       "The spreads of Figs 2 and 3: read off the published panels, the SD at n = 1000 is 0.177 and the IQR 0.235; ours are 0.252 and 0.322, about 1.4 times wider.",
       "How the paper handled separated samples, and its seed."
     ],
@@ -879,6 +929,30 @@
         "text.away_from_null"
       ],
       "test": "c1, and the fitted odds ratios at n = 100 lie farther from one than at large n for both exposures"
+    },
+    {
+      "id": "c9",
+      "text": "The deviance from the true population value (2 respectively -0.9 in this case) represents the analytically induced bias in regression estimates.",
+      "where": "Fig. 1 caption",
+      "items": [
+        "fig1.continuous",
+        "fig1.discrete",
+        "table1.continuous",
+        "table1.discrete"
+      ],
+      "test": "For both exposures, the fitted curve's slope points away from zero (|t| > 2) and its intercept, the limit of the per-size means, equals our population's coefficient within 2 SE, so the whole deviance is the n-dependent term b1/n"
+    },
+    {
+      "id": "c10",
+      "text": "This bias might in a single study not have any relevance for the interpretation of the results since it is much lower than the standard error of the estimate.",
+      "where": "Results and discussion",
+      "items": [
+        "table1.continuous",
+        "table1.discrete",
+        "fig2",
+        "fig3"
+      ],
+      "test": "The fitted bias |b1|/n is at most half the SD of the estimates at each of Fig. 2's six sizes (n = 100 to 1000), for both exposures"
     }
   ]
 }
