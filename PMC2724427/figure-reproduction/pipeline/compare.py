@@ -783,9 +783,19 @@ for term in ("x", "z"):
     rs = [(float(r["n"]), abs(float(r["mean"]) - pop_glm[term])) for r in per_n if r["term"] == term]
     gap[term] = (np.mean([g for n, g in rs if n <= 200]), np.mean([g for n, g in rs if n >= 1000]))
 ok2 = [gap[t][0] > gap[t][1] for t in ("x", "z")]
-claims["c2"] = {"result": "holds" if all(ok2) else "partly" if any(ok2) else "fails",
+# the limit of the means (the curve's intercept) against our population's coefficient, in the intercept's SE
+lim2 = {}
+for term in ("x", "z"):
+    b0r = row(t1, term, "intercept")
+    lim2[term] = (b0r["estimate"] - pop_glm[term]) / b0r["se"]
+at_pop = [abs(lim2[t]) <= 2 for t in ("x", "z")]
+both2 = [a_ and b_ for a_, b_ in zip(ok2, at_pop)]
+claims["c2"] = {"result": "holds" if all(both2) else "partly" if any(ok2) or any(at_pop) else "fails",
                 "detail": "mean distance from our population's coefficient at n = 100 to 200 against n = 1000 to 1500: "
-                          + "; ".join(f"{NAMES[t]} {gap[t][0]:.4f} against {gap[t][1]:.4f}" for t in ("x", "z"))}
+                          + "; ".join(f"{NAMES[t]} {gap[t][0]:.4f} against {gap[t][1]:.4f}" for t in ("x", "z"))
+                          + "; the limit of the means (the curve's intercept) against our population's coefficient: "
+                          + "; ".join(f"{NAMES[t]} {row(t1, t, 'intercept')['estimate']:.4f} against {pop_glm[t]:.4f}, "
+                                      f"{lim2[t]:+.1f} SE" for t in ("x", "z"))}
 se_x, se_z = row(t1, "x", "inv_n")["se"], row(t1, "z", "inv_n")["se"]
 differ = abs(abs(b1x) - abs(b1z)) > 2 * math.hypot(se_x, se_z)
 claims["c3"] = {"result": "holds" if signs and differ and all(ok2) else "partly" if signs or differ else "fails",
