@@ -4,7 +4,8 @@
                    [--env ENV_JSON] [--date YYYY-MM-DD]
 
 Each item takes its label, source, assumptions and cause from the notes, and its method, values,
-check and outputs from the comparison. The skill and session blocks are copied from the notes
+check, outputs and layout from the comparison. The claims take their text, place, items and test
+from the notes and their result from the comparison. The skill and session blocks are copied from the notes
 unchanged. check_results.py --write then computes the verdicts and the summary.
 """
 import argparse
@@ -53,7 +54,19 @@ for n in notes["items"]:
     outs = n.get("outputs") or c.get("outputs")
     if outs:
         it["outputs"] = outs
+    if "layout" in c:
+        it["layout"] = c["layout"]
     items.append(it)
+
+# The paper's conclusions (written in the notes), each with the result of its test on our run
+# (computed by compare.py)
+comp_claims = json.loads(Path(a.comparison).read_text()).get("claims", {})
+claims = []
+for cl in notes.get("claims", []):
+    r = comp_claims.get(cl["id"])
+    if r is None:
+        raise SystemExit(f"claim {cl['id']}: compare.py computed no result")
+    claims.append({**cl, "result": r["result"], "detail": r["detail"]})
 
 run = dict(notes["run"])
 if a.date:
@@ -73,5 +86,7 @@ if a.env and Path(a.env).exists():
     run["environment"] = json.loads(Path(a.env).read_text())
 doc = {"schema": "paper2repro/results/v1", "paper": notes["paper"], "run": run, "session": notes["session"],
        "skill": notes["skill"], "items": items}
+if claims:
+    doc["claims"] = claims
 Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 print(f"{len(items)} items")
