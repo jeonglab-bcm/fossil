@@ -24,7 +24,7 @@ remotes::install_github("jeonglab-bcm/fossil/PMC2724427/package")
 
 ```r
 library(logitbias)
-pop <- simulate_population(100000, seed = 1)          # the paper's population
+pop <- simulate_population(100000, seed = 1)          # a population of the paper's design (Additional file 1)
 sim <- bias_simulation(pop, sizes = seq(100, 1500, 5), reps = 1000, seed = 1, cores = 4)
 fit_bias_curve(sim$summary)                           # Table 1: beta and b1 for x and z
 analytic_bias(pop)                                    # b1 without sampling
