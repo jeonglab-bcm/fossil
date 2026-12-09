@@ -39,9 +39,12 @@ report["pass_marks"] = {"passed": not changed and new.get("summary") == old.get(
 
 # Numbers within rtol 1e-9 (the CSVs hold 15 significant digits); images by decoded pixels.
 # package.json is left out (its detail line is checked through results.json) and so is
-# results.json (its run date changes; its items are compared above).
+# results.json (its run date changes; its items are compared above). The control, hypothesis and
+# own-range renders carry machine-drawn text like the renders below; their scores are in
+# comparison.json and tables.json, which are compared.
 r = subprocess.run([sys.executable, here / "compare_runs.py", fresh, committed, "--ignore", "package.json",
-                    "results.json", "README.md", "*/fig*_ours.png", "*/fig*_overlay.png"],
+                    "results.json", "README.md", "*/fig*_ours.png", "*/fig*_overlay.png",
+                    "*/controls/*.png", "*/hypotheses/*.png", "*/fig1_own_range.png"],
                    capture_output=True, text=True)
 report["compare_runs"] = {"passed": r.returncode == 0, "output": r.stdout.strip().splitlines()[-40:]}
 
