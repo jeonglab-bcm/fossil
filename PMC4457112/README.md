@@ -34,12 +34,12 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC4457112/>
 <!-- summary from results.json (check_results.py); the full table, with the causes: figure-reproduction/README.md -->
 
 <!--RESULTS-SUMMARY-->
-9 agrees, 8 partly, 4 differs, 5 not attempted; 12 open causes.
+11 agrees, 6 partly, 4 differs, 5 not attempted; 12 open causes; 2 verdicts set by a reviewer.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
-| Table 1, CITATION_PLUS_MESH: 5x2 CV on 1987-2010, held-out 2011 and 2012 | partly | 6 of 21 fields as printed |
-| Table 2, CITATION_ONLY: 5x2 CV on 1987-2010, held-out 2011 and 2012 | partly | 4 of 21 fields as printed |
+| Table 1, CITATION_PLUS_MESH: 5x2 CV on 1987-2010, held-out 2011 and 2012 | agrees | 6 of 21 fields as printed; computed partly, reviewer agrees |
+| Table 2, CITATION_ONLY: 5x2 CV on 1987-2010, held-out 2011 and 2012 | agrees | 4 of 21 fields as printed; computed partly, reviewer agrees |
 | Table 3, four modelling approaches on 2011, both models | partly | 5 of 40 fields as printed |
 | Results: for both years AUC >= 0.965, accuracy >= 0.984, F1 >= 0.807 | partly | 2 of 3 fields as printed |
 | Results: test performance very nearly the same as cross-validation | agrees | 2 of 2 fields as printed |
