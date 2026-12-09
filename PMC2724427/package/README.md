@@ -35,7 +35,9 @@ The [tutorial](tutorial/TUTORIAL.md) shows each step on the bundled example data
 ## Why R
 
 The package is in R because the paper's own code (the population lines of Additional file 1) is
-R, and the method is R's `glm` fit. The default rule of the reproduction is R in that case.
+R, and the method is a maximum likelihood logistic fit; we use R's `glm` (the paper names no
+fitting function; Additional file 1 points to the Design library's `lrm`). The default rule of the
+reproduction is R in that case.
 
 ## How it was checked
 
