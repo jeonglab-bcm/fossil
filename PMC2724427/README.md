@@ -62,6 +62,20 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC2724427/>
 The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and skewness falls with n; the discrete mean lies farther from zero at 257 of 281 sizes and, pooled over all sizes, by 21 Monte Carlo SEs, and the 24 other sizes are within 2 Monte Carlo SEs of the population value. The means approach the population value only in part: the distance shrinks with n, but the limits of our curves lie 3.7 and 9.3 SEs from our population's coefficients. Table 1's slopes and SEs, the discrete R squared, Fig. 1 and the figures' spreads do not come back (the continuous R squared, 0.963 against our 0.940, is within the width of our populations' range, though above all 21 of them); those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's; the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.
 <!--/CLAIMS-LINE-->
 
+Two claims rest on thresholds we chose, not on numbers in the paper: c7 ("discrete exposures
+necessitate larger sample sizes") reads as the smallest n at which the SD of the estimates is at
+most a quarter of the population coefficient, and c10 ("much lower than the standard error") as a
+fitted bias |b1|/n at most half the SD of the estimates. Both also hold at a fifth and a third
+(c7: continuous n = 465, discrete beyond 1500; c10: largest ratio 0.30). c7's test uses the SDs of
+our run, which no item holds because the paper prints none.
+
+The Methods say Table 1's intercept is an unbiased estimate of the population value. The paper's
+own numbers do not support that sentence unless "population value" means the fitted coefficient of
+the paper's finite population of 100,000, which was not deposited: against the generating values 2
+and -0.9, Table 1's intercepts lie 15.3 and 3.1 of its own SEs away (`text.arithmetic`). On our
+run our curve's intercepts lie 3.7 and 9.3 SE from our population's coefficients over all sizes,
+and within 2 SE when fitted on the sizes where no sample is left out (`text.intercept_population`).
+
 ## Kept local, not in the repository
 
 `PMC2724427/sources/` (git-ignored) holds the paper's full text (Europe PMC XML), Additional file 1

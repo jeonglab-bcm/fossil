@@ -57,9 +57,9 @@
       "sensitivity": "The line is masked (2 px either side) before scoring"
     },
     "fig1_measure": {
-      "what": "Fig. 1 is scored on the ink of each panel both ways, as Figs 2 and 3: the share of published ink within 2 px of ours (our means and curve) and of ours within 2 px of the published; the smaller is the score. It is also compared in data units, kept under its own key (data_units): in each column of the published panel the median ink row (the centre of the cloud of means and the curve), against our fitted curve at that column's n, not clipped to the axes, as the share of columns within 2 px (0.0014 on the continuous axis, 0.0006 on the discrete), the median offset and the RMS distance",
+      "what": "Fig. 1 is scored in data units, the sharper comparison figure-scoring.md names when the ink score is inconclusive: in each column of the published panel the median ink row (the centre of the cloud of means and the curve), against our fitted curve at that column's n, not clipped to the axes. The score is the share of columns within 2 px (0.0014 on the continuous axis, 0.0006 on the discrete); the median offset and the RMS distance are kept beside it (data_units). Its controls are those whose curve lands inside the published axes in at least 1% of the columns: our series' wrong input and near misses where they do, and the same kinds of error put on the paper's own curve from Table 1 (the other exposure's Table 1 curve put on this scale; the bias taken out; b1 ×1.1 and ×0.9; shifted by 1% of the axis range). A control of ours drawn wholly off the panel measures nothing there, so it is listed under data_units.controls_off_axes and replaced by the one of the same kind built on Table 1's curve. The pass mark is 0.005 above the best control. The ink of each panel, scored both ways as for Figs 2 and 3, is kept as supporting detail (ink); hypothesis runs are judged on the data-unit score",
       "source": "our_choice",
-      "sensitivity": "In data units the paper's own curve from Table 1 (2.011 + 23.9/n, -0.898 - 9.524/n) has 39% and 40% of columns within 2 px and an RMS distance of 0.003 and 0.002, so the data-unit measure can pass. Our 20 other populations of the same design are scored the same way and reported as each panel's noise band (data_units.noise_band), never as a control"
+      "sensitivity": "The paper's own curve from Table 1 (2.011 + 23.9/n, -0.898 - 9.524/n) scores 39% and 40%, above the pass marks of 29.3% and 22.0%, while the same curve shifted up by 1% of the axis or with its bias ×1.1 stays below them (28.8% and 21.5%): the measure passes the right curve and fails small errors of it. The ink score cannot set the verdict: it passes our series moved to Table 1's intercept (53.3% continuous, 23.0% discrete) and seed 1's continuous render (55.6%), whose curves miss the published one in data units (7.5%, 0% and 28.3% of columns). Our 20 other populations of the same design are scored the same way and reported as each panel's noise band (data_units.noise_band), never as a control"
     },
     "read_fig2": {
       "what": "The published Fig. 2 densities read off the panels: the curve as the topmost ink pixel of each column through the tick calibration, giving each panel's mean, median, SD and peak (tables.json, read_off_published.fig2)",
@@ -301,12 +301,12 @@
     },
     {
       "id": "text.arithmetic",
-      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the text's R² from Table 1's t and the 281 sizes)",
+      "label": "Claims recomputed from the paper's own numbers (SE = estimate / t in Table 1; P(x>2.5) of Additional file 1; the text's R² from Table 1's t and the 281 sizes; Table 1's intercepts against the population values 2 and -0.9)",
       "kind": "code_check",
       "source": "papers_data",
       "cause": {
         "category": "paper_error",
-        "summary": "Recomputed from the paper's own numbers alone, 4 of 7 come back. In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded); the other three SEs and P(x>2.5) come back. The text's R² values do not come back from Table 1's t and the 281 sizes the Methods state: R² = t² / (t² + 279) gives 0.964 (t 86.48) and 0.838 (t -37.92) against the printed 0.963 and 0.836. Read as ordinary R², they would imply 290 and 284 points. The adjusted R² (what R's summary.lm prints beside R²) cut to three decimals, as the discrete intercept's SE is cut, gives 0.963 and 0.836 exactly: the paper printed the adjusted R², cut, and labelled it R². The statement that Table 1's intercept estimates the population value uses our run, so it is now a value item of its own (text.intercept_population).",
+        "summary": "Recomputed from the paper's own numbers alone, 4 of 9 come back. In Table 1 the discrete intercept's printed estimate and t (-0.898, -1369.34) imply an SE of 0.000656, printed as 0.00065 (cut, not rounded); the other three SEs and P(x>2.5) come back. The text's R² values do not come back from Table 1's t and the 281 sizes the Methods state: R² = t² / (t² + 279) gives 0.964 (t 86.48) and 0.838 (t -37.92) against the printed 0.963 and 0.836. Read as ordinary R², they would imply 290 and 284 points. The adjusted R² (what R's summary.lm prints beside R²) cut to three decimals, as the discrete intercept's SE is cut, gives 0.963 and 0.836 exactly: the paper printed the adjusted R², cut, and labelled it R². The Methods say the intercept is an unbiased estimate of the population value (2 and -0.9 in Additional file 1 and the Fig. 1 caption); Table 1's own intercepts and SEs put 2.011 at 15.3 SE from 2 and -0.898 at 3.1 SE from -0.9, so the paper's own numbers do not support that sentence unless 'population value' means the fitted coefficient of its finite population of 100,000, which was not deposited and cannot be checked. Table 1's intercepts lie inside the coefficients of our 21 populations of the same design (text.intercept_population, which uses our populations and so is a value item of its own).",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/cmp/tables.json"
@@ -326,6 +326,16 @@
             "hypothesis": "Table 1 rests on more than the 281 sizes the Methods state",
             "test": "Read as ordinary R², the printed R², b1 and SE imply 290 and 284 points, not one number; the adjusted-R² reading needs no extra points",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "'Population value' means Additional file 1's generating values 2 and -0.9",
+            "test": "Table 1's intercept minus the generating value, in Table 1's own SE (comparison.json, text.arithmetic.arithmetic): continuous (2.011 - 2) / 0.00072 = 15.3 SE, discrete (-0.898 + 0.9) / 0.00065 = 3.1 SE; both beyond 2 SE",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "'Population value' means the fitted coefficient of the paper's own population of 100,000",
+            "test": "That population was not deposited, so the paper's numbers cannot test it; Table 1's intercepts lie inside the range of the coefficients of our 21 populations of the same design (continuous 1.964 to 2.023, discrete -0.939 to -0.840; text.intercept_population)",
+            "result": "inconclusive"
           }
         ],
         "status": "explained"
@@ -333,14 +343,35 @@
     },
     {
       "id": "text.intercept_population",
-      "label": "Methods: Table 1's intercept is an unbiased estimate of the population value (the paper's intercepts against the coefficients of populations of Additional file 1's design)",
+      "label": "Table 1's intercepts lie within the coefficients of populations of Additional file 1's design; and on our run, our curve's intercept against our population's coefficient (Methods: the intercept is an unbiased estimate of the population value)",
       "kind": "value",
       "source": "reconstructed",
       "assumptions_ref": [
         "seed",
         "glm"
       ],
-      "note": "The paper's population of 100,000 was never deposited, so its coefficient is unknown. Each field sets Table 1's intercept against our population's logistic coefficient, with the range of the coefficients of our 21 populations of the same design as its noise band: the paper's intercept lies inside that range for both exposures (continuous 1.964 to 2.023, discrete -0.939 to -0.840). That shows the intercept is a value the design's populations take; it cannot show that it equals the paper's own population's coefficient. In Table 1's own SEs, which leave the population draw out, 2.011 lies 15.3 SE from the generating value 2 and -0.898 lies 3.1 SE from -0.9 (comparison.json, against_generating_value). Claim c9 tests the same statement on our run: our curve's intercept lies 3.7 and 9.3 SE from our population's coefficient."
+      "note": "The paper's population of 100,000 was never deposited, so its coefficient is unknown. The first two fields set Table 1's intercepts against our population's logistic coefficient, with the range of the coefficients of our 21 populations of the same design as the noise band: the paper's intercepts lie inside that range for both exposures (continuous 1.964 to 2.023, discrete -0.939 to -0.840). That shows the intercepts are values the design's populations take; it does not test the Methods statement. The last two fields test the statement on our run: whether our curve's intercept, the limit of our per-size means, lies within 2 SE of our population's coefficient (as claims c2 and c9). In Table 1's own SEs, 2.011 lies 15.3 SE from the generating value 2 and -0.898 3.1 SE from -0.9 (text.arithmetic).",
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "Table 1's intercepts lie within our 21 populations' coefficients (within noise), but on our run the Methods statement fails over all 281 sizes: our curve's intercept lies 3.7 SE below our population's coefficient for the continuous exposure (1.9663 against 1.9705) and 9.3 SE from it for the discrete (-0.8551 against -0.8405; claims c2 and c9). The gap comes from the small sizes, where samples without a finite estimate are left out (the paper does not say how it handled them): fitted on the sizes where no sample is left out (n > 370) the intercepts lie 1.5 SE (1.9680) and 0.7 SE (-0.8393) from our population's coefficients, and on n > 500 0.2 and 0.3 SE (tables.json, higher_order).",
+        "evidence": [
+          "figure-reproduction/output/cmp/comparison.json",
+          "figure-reproduction/output/cmp/tables.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The small sizes, where separated samples are left out, pull the intercept of the curve over all sizes",
+            "test": "The curve refitted on n > 370 and n > 500 only (tables.json, higher_order): intercepts 1.9680 (SE 0.0017) and 1.9701 (SE 0.0020) against our population's 1.9705, -0.8393 (SE 0.0018) and -0.8412 (SE 0.0023) against -0.8405: all within 2 SE",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "A 1/n² term missing from the curve moves the intercept",
+            "test": "The curve refitted over all sizes with a b2/n² term (tables.json, higher_order): intercepts 1.9665 (SE 0.0019, 2.2 SE from 1.9705) and -0.8334 (SE 0.0020, 3.6 SE from -0.8405): still beyond 2 SE",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      }
     },
     {
       "id": "text.figures_vs_table1",
@@ -348,15 +379,15 @@
       "kind": "code_check",
       "source": "papers_data",
       "cause": {
-        "category": "paper_error",
-        "summary": "Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. With our own, wider SDs in place of the read-off ones (0.253 at n = 1000), n = 300 to 1000 still lie 2.4 to 4.0 SEs below. Fig. 2 and Table 1 do not agree within their Monte Carlo error. Fig. 3's medians, read off the published boxes, lie above the medians of the published Fig. 2 densities at every size, and by more than 2 SEs of the difference of two independent medians at five of six (3.2 to 7.4 SEs; 0.8 at n = 100) (2.069 against 1.996 at n = 1000, SE 0.0099); if both figures came from the same estimates their medians would be equal. So Fig. 3's medians do not match Fig. 2's densities. No comparison of Fig. 3 with Table 1 is made here.",
+        "category": "unknown",
+        "summary": "The paper's figures and Table 1 do not agree with each other, and the origin is open. Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. With our own, wider SDs in place of the read-off ones (0.253 at n = 1000), n = 300 to 1000 still lie 2.4 to 4.0 SEs below. Within one population of the stated design such gaps do not occur (our 21 runs: at most 0.025 at n = 300 to 1000), but between two populations they do: over the 420 ordered pairs of our 21 populations, one population's means against another's curve span every one of the paper's six gaps, and 11% of pairs give a mean gap over n = 150 to 1000 as large as the paper's (-0.037). So Fig. 2 and Table 1 may come from different populations or runs; nothing in the paper says so. Fig. 3's medians, read off the published boxes, lie above the medians of the published Fig. 2 densities at every size, and by more than 2 SEs of the difference of two independent medians at five of six (3.2 to 7.4 SEs; 0.8 at n = 100) (2.069 against 1.996 at n = 1000, SE 0.0099). Different populations do not account for that: only 1 of the 420 pairs gives a mean gap as large as the paper's (0.078), and the gap at n = 150 (0.096) lies outside the range of all pairs. No comparison of Fig. 3 with Table 1 is made here.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/published/figure-2.jpg",
           "figure-reproduction/published/figure-3.jpg"
         ],
-        "status": "explained",
+        "status": "open",
         "hypotheses": [
           {
             "hypothesis": "The gaps come from the SD read off the published figure (0.177 at n = 1000), which may understate the Monte Carlo SE of a heading",
@@ -372,8 +403,24 @@
             "hypothesis": "Fig. 3 and Fig. 2 show the same estimates",
             "test": "Fig. 3's medians read off the boxes against the medians of the read-off Fig. 2 densities (comparison.json, fig3_against_fig2): 0.8 SE apart at n = 100, 3.2 to 7.4 SE at n = 150 to 1000 (SE of the difference of two independent medians, 1.2533 SD / sqrt(1000) times sqrt(2)); one pixel of Fig. 3 is 0.0125 on the y axis",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Fig. 2 and Table 1 come from different populations (or runs) of Additional file 1's design",
+            "test": "For the 420 ordered pairs of our 21 populations, population i's mean at each of the six sizes against population j's Table 1 curve (comparison.json, from_other_populations.fig2_headings_against_table1): the paper's gaps (+0.012, then -0.041 to -0.032) lie inside the range of the pairs at all six sizes, and 11.4% of pairs give a mean gap over n = 150 to 1000 at least as large as the paper's -0.037; within one population (i = j) the gaps at n = 300 to 1000 stay within -0.025 to 0.031 and the paper's lie outside. Consistent with the hypothesis, but the paper's runs are not available to confirm it",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Fig. 3 and Fig. 2 come from different populations (or runs) of Additional file 1's design",
+            "test": "For the same 420 pairs, population i's median at each size against population j's (comparison.json, from_other_populations.fig3_medians_against_fig2): the paper's gap at n = 150 (0.096) lies outside the range of all pairs (±0.085), and 0.24% of pairs (1 of 420) give a mean gap over n = 150 to 1000 as large as the paper's 0.078",
+            "result": "rejected"
           }
-        ]
+        ],
+        "checklist": {
+          "wayback": "The paper gives one URL beyond its DOI, the pre-publication history (biomedcentral.com/1471-2288/9/56/prepub); the Wayback Machine could not be reached from this session (the connection was reset), so someone with access should search it. The same history is on Springer's peer-review page, whose reviewer reports and author responses we read: the authors wrote Additional file 1 after the first review, at a reviewer's request for the simulation settings, and no manuscript version, code or data file is linked there",
+          "references": "Additional file 1 is the only source of the simulation settings; it names neither a seed nor whether Fig. 2, Fig. 3 and Table 1 come from one run. The cited references (Firth, Cordeiro and McCullagh) give the analytic first-order bias and say nothing about the paper's runs",
+          "leakage": "n/a: nothing is trained, tuned or selected; the check compares the paper's own numbers",
+          "convergence": "n/a: the check uses the paper's printed and plotted numbers; the read-off error is one pixel (0.0125 on Fig. 3's y axis, 0.008 to 0.04 on Fig. 2's x axes), far below the gaps"
+        }
       },
       "assumptions": [
         {
@@ -456,7 +503,45 @@
         "glm",
         "separation",
         "ols_means"
-      ]
+      ],
+      "note": "The comparison is one field and its two parts, the R² values the paper prints, are fields too (text-claims.md): the comparison holds on our run, the parts do not both come back.",
+      "cause": {
+        "category": "unknown",
+        "summary": "The comparison holds on our run (R² 0.940 against 0.034), but because our discrete fit is nearly flat (R² 0.034), not because the paper's values come back: the continuous R² is within noise (0.963 against 0.940, within the width of our 21 populations' range, 0.926 to 0.955), the discrete is not (0.836 against 0.034; 0.04 to 0.22 over our populations). The cause of the discrete gap is that of text.r2, open: our per-size means scatter more around the curve than the paper's, most for the discrete coefficient, and the discrete R² depends strongly on the rule for separated samples (0.759 under R's warning rule).",
+        "evidence": [
+          "figure-reproduction/output/cmp/tables.json",
+          "figure-reproduction/output/cmp/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "Another draw of the population moves the slopes, SEs and R squared values as far as the paper's (it does move the intercepts; the paper gives no seed and did not deposit its population)",
+            "test": "The study rerun on 20 more populations (seeds 1 to 20; tables.json, seed_spread)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Table 1 fits every individual estimate, not the per-size means",
+            "test": "OLS on all 279,594 kept estimates (tables.json, ours_all_estimates): nearly the same estimates and SEs, R squared 0.015 and below 0.001",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper handled separated samples differently",
+            "test": "Leave out only the fits R warns about, or keep every fit (tables.json, sensitivity columns): no rule matches, but the rule moves the discrete values most (only R's warnings: b1 -67, t -29.6, R² 0.759)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The rule for separated samples, which acts only at small n, explains the larger SEs and the lower R squared values",
+            "test": "Residual variance of our per-size means around our curve from the sizes where no sample is left out under any rule (n > 370) alone, against the whole residual variance the paper's SEs imply (tables.json, residual_floor): 1.21 times the paper's for the continuous and 2.26 times for the discrete coefficient (Monte Carlo expectation 1.07 and 1.90 times)",
+            "result": "rejected"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "The paper gives one URL beyond its DOI, the pre-publication history (biomedcentral.com/1471-2288/9/56/prepub); the Wayback Machine could not be reached from this session (the connection was reset), so someone with access should search it. The same history is on Springer's peer-review page, whose reviewer reports and author responses we read: the authors wrote Additional file 1 after the first review, at a reviewer's request for the simulation settings, and no manuscript version, code or data file is linked there",
+          "references": "Additional file 1 points to Harrell's Design library; its lrm fitting (Newton-Raphson, at most 12 iterations, converged when -2 log L changes by less than 0.025) was tried as a hypothesis (tables.json, hypotheses.lrm_fitting). The other cited references (Firth, Cordeiro and McCullagh) give the analytic first-order bias, which we compute (analytic_b1)",
+          "leakage": "n/a: nothing is trained, tuned or selected; the study simulates its own data",
+          "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
+        }
+      }
     },
     {
       "id": "text.skewness",
@@ -554,34 +639,34 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The panel does not come back from our population, and its cause is open. Scored on the ink both ways, ours reaches 13.0% (13.0% of the published ink near ours, 25.6% of ours near the published), against a pass mark of 18.4%. The wrong input, the discrete exposure's means and curve put on this scale, scores 2.4%, so ours beats it; but three near misses score better than ours: bias b1/n ×1.1 (17.9%), shifted up by 1% of the axis (15.4%) and only R's warned fits left out (14.4%). Each of them moves our curve toward the published one, so the score reads inconclusive: it cannot confirm our curve, which lies further from the published one than those small changes. In data units our curve runs below the published centre line (median offset -0.039; RMS distance 0.037, 0.035 to 0.043 below from n = 400 on), and 162 of our 281 means (all below) fall outside the published axes. The population draw does not settle it. Over our 20 other populations of the same design, the noise band of this panel, the RMS distance runs 0.006 to 0.044 and ours ranks 19th of 21; the share of columns within 2 px runs 0% to 31%, and only seed 14 (31%) comes near the paper's own Table 1 curve (39%). Seed 1's render, drawn as ours with its means, scores 55.6% on the ink, above the pass mark, so a population of the stated design can reproduce this panel. But those populations do not reproduce Table 1: seed 14's b1 is 27.8 and seed 1's 28.7 against Table 1's 23.9, and another draw of the population is rejected as the cause of Table 1's slope (table1.continuous). Moving only our curve to Table 1's intercept raises the ink score to 53.3% (7.5% of columns in data units), and the population with x of SD 1 to 74.3% (26%); both are hypothesis runs, not agreement, and SD 1 is not the setting Additional file 1 states.",
+        "summary": "The panel does not come back from our population, and its cause is open. Scored in data units, 0.22% of the published panel's columns lie within 2 px of our curve, against a pass mark of 29.3%, and below the wrong input, the other exposure's Table 1 curve put on this scale (11.7%), so the panel differs. The pass mark comes from the paper's own curve shifted up by 1% of the axis (28.8%) and with its bias ×1.1 (27.7%); the paper's own curve scores 39.2% and passes. Our curve runs below the published centre line (median offset -0.039, RMS distance 0.037), and 162 of our 281 means (all below) fall outside the published axes. Two controls built on our series draw nothing inside the axes (the other exposure's means and curve, 0.2% of its columns inside, and the means with the bias taken out, none), so they are listed off the axes and replaced by the same kinds built on Table 1's curve; our other near misses land partly inside (22% to 46% of their columns) and score 0% to 1.3%. Over our 20 other populations of the same design, the panel's noise band, the share runs 0% to 31%: seed 14 (31.0%) passes the pass mark, seed 1 (28.3%) and seed 9 (22.8%) do not, and ours ranks 19th of 21 by RMS distance. Seed 14's b1 is 27.8 against Table 1's 23.9, so the one population that passes the panel misses Table 1. On the ink (supporting detail) ours scores 13.0%, below the ink pass mark of 30.8% and below three of our own near misses. Seed 1's render passes the ink score (55.6%), a hypothesis run, not agreement, as does our series moved to Table 1's intercept (53.3%); both miss the published curve in data units (28.3% and 7.5% of columns), because the ink rewards a cloud of means that overlaps the published one even where the curve misses. That is why the ink does not set the verdict.",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json",
-          "figure-reproduction/output/figs/controls/fig1_other_exposure.png",
+          "figure-reproduction/output/figs/controls/fig1_t1_other_exposure.png",
+          "figure-reproduction/output/figs/controls/fig1_t1_shift_up.png",
           "figure-reproduction/output/figs/hypotheses/fig1_seed1.png",
-          "figure-reproduction/output/figs/hypotheses/fig1_population.png",
-          "figure-reproduction/output/figs/hypotheses/fig1_xsd1.png"
+          "figure-reproduction/output/figs/hypotheses/fig1_population.png"
         ],
         "hypotheses": [
           {
             "hypothesis": "The population draw sets the level of the curve",
-            "test": "Each of our 20 other populations scored in data units (tables.json, fig1_data_units, seed_spread_scores): 0% to 31% of columns within 2 px (seed 14 31%, seed 1 28%, seed 9 23%; the paper's Table 1 curve 39%), RMS distance 0.006 to 0.044 (ours 0.037, 19th of 21); seed 1's render with its means (output/figs/hypotheses/fig1_seed1.png) scores 55.6% on the ink against the 18.4% pass mark. Only 1 of 20 comes near the Table 1 curve in data units, and the populations that match the panel do not match Table 1 (b1 27.8 for seed 14, 28.7 for seed 1, against 23.9)",
+            "test": "Each of our 20 other populations scored in data units (tables.json, fig1_data_units, seed_spread_scores): 0% to 31% of columns within 2 px against the 29.3% pass mark; seed 14 (31.0%) passes (data_units.noise_band.above_pass_mark), seed 1 (28.3%) and seed 9 (22.8%) do not; RMS distance 0.006 to 0.044 (ours 0.037, 19th of 21). The one population that passes misses Table 1's slope (b1 27.8 against 23.9), and another population draw is rejected as the cause of Table 1's slope (table1.continuous)",
             "result": "inconclusive"
           },
           {
             "hypothesis": "A shift of our curve to Table 1's intercept alone closes the gap",
-            "test": "Our means and curve moved to Table 1's intercept (output/figs/hypotheses/fig1_population.png): 53.3% on the ink; in data units 7.5% of columns within 2 px, median offset +0.006",
+            "test": "Our curve moved to Table 1's intercept (output/figs/hypotheses/fig1_population.png): 7.5% of columns within 2 px in data units (median offset +0.006), below the 29.3% pass mark and below the wrong input (11.7%). On the ink it scores 53.3%, which the ink's own pass mark passes although the curve misses",
             "result": "rejected"
           },
           {
             "hypothesis": "The published population had a wider x than Additional file 1 states (SD 1 in place of 0.7)",
-            "test": "The run with x of SD 1 (output/seeds/xsd1; output/figs/hypotheses/fig1_xsd1.png): 74.3% on the ink; in data units 26% of columns within 2 px, median offset -0.0006; but its Table 1 SEs and discrete values do not come back (table1.continuous), and Additional file 1's P(x>2.5) = 0.2375 is the tail of SD 0.7",
-            "result": "inconclusive"
+            "test": "The run with x of SD 1 (output/seeds/xsd1; output/figs/hypotheses/fig1_xsd1.png): 26.1% of columns within 2 px (median offset -0.0006), below the 29.3% pass mark; ink 74.3%. Its Table 1 SEs and discrete values do not come back (table1.continuous), and Additional file 1's P(x>2.5) = 0.2375 is the tail of SD 0.7",
+            "result": "rejected"
           },
           {
             "hypothesis": "The separation rule changes the curve",
-            "test": "Near-miss controls with only R's warned fits left out and with every fit kept: 14.4% and 9.2% on the ink against 13.0% for ours; in data units 0.9% and 0.9% of columns against 0.2%",
+            "test": "Near-miss controls with only R's warned fits left out and with every fit kept: 0.9% and 0.9% of columns within 2 px against 0.2% for ours, far below the 29.3% pass mark (ink 14.4% and 9.2%)",
             "result": "rejected"
           }
         ],
@@ -593,7 +678,7 @@
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
       },
-      "note": "The pixels fields are the two-way ink score of the render (our means and curve against the published panel, 2 px), as for Figs 2 and 3; each control is scored the same way on its own render. The comparison in data units is a measure of its own (data_units): the published centre line against our fitted curve, and against the curve of each of our 20 other populations, which are the panel's noise band and not controls. The renders are drawn at 72 dpi on the published pixel size (pixels.dpi)."
+      "note": "The pixels fields are the data-unit score: the share of the published panel's columns whose centre line lies within 2 px of the curve, which is the same both ways, so both shares carry it. Each control is scored the same way on its curve (data_units.controls); only controls whose curve lands inside the published axes count (data_units.controls_off_axes lists the others, with the share of their columns inside). The paper's own Table 1 curve is scored as a check that the measure can pass (data_units.table1_curve). Our 20 other populations are the panel's noise band, not controls. The ink score of the render both ways, as for Figs 2 and 3, is kept as supporting detail (ink), each ink control scored on its own render (72 dpi on the published pixel size)."
     },
     {
       "id": "fig1.discrete",
@@ -609,32 +694,34 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The panel does not come back. Scored on the ink both ways, ours reaches 0.46% (0.46% of the published ink near ours, 12.5% of ours near the published), below the wrong input, the continuous exposure's means and curve put on this scale (2.2%), and below the 3.7% pass mark; the near misses score 0.12% to 3.2%. In data units our curve runs above the published centre line (median offset +0.054, RMS distance 0.060); the bias and shift near misses lie at 0.058 to 0.064, the two separation-rule near misses at 0.101 and 0.202, and the wrong input at 0.038, while the paper's own Table 1 curve lies at 0.002. All 267 of our means outside the published axes lie above its upper limit (-0.891); the 14 that stay inside are at n = 125 to 480. Our population's discrete coefficient is -0.840 (Table 1 -0.898) and our means have almost no 1/n trend (see table1.discrete). Over our 20 other populations, the panel's noise band, the RMS distance runs 0.011 to 0.046 and ours, 0.060, is the largest of the 21; the share of columns within 2 px runs 0% to 8.9% (seed 7), against 40% for the paper's own curve. Seed 1's render scores 5.7% on the ink, above the 3.7% pass mark although its curve runs below the published one (median offset -0.028), so the ink score passes a population whose curve visibly misses this panel. Moving our series to Table 1's intercept scores 23% on the ink (0% of columns in data units); the population with x of SD 1 scores 1.3% (0%). The README shows our series on its own range (output/figs/fig1_own_range.png).",
+        "summary": "The panel does not come back. Scored in data units, none of the published panel's columns lie within 2 px of our curve (0%), against a pass mark of 22.0%; the two wrong inputs score 0% (the continuous exposure's means and curve put on this scale) and 17.7% (the continuous exposure's Table 1 curve put on this scale), so ours is no better than a wrong input and the panel differs. Our curve runs above the published centre line (median offset +0.054, RMS distance 0.060), and all 267 of our means outside the published axes lie above its upper limit (-0.891); the 14 that stay inside are at n = 125 to 480. Five controls built on our series (bias ×1.1 and ×0.9, shifted up and down, the bias taken out) lie wholly above the axes and measure nothing in this panel, so they are listed off the axes and replaced by the same kinds built on Table 1's curve, which set the pass mark (bias ×1.1, 21.5%); the paper's own curve scores 39.7% and passes. Our population's discrete coefficient is -0.840 (Table 1 -0.898) and our means have almost no 1/n trend (see table1.discrete). Over our 20 other populations, the panel's noise band, the share runs 0% to 8.9% (seed 7), all below the pass mark, and ours has the largest RMS distance of the 21. On the ink (supporting detail) ours scores 0.46%, below the wrong input; the ink passes our series moved to Table 1's intercept (23.0% against the ink's 19.8% mark), a hypothesis run whose curve misses in data units (0%), and seed 1's render scores 5.7% on the ink although its curve runs below the published one (median offset -0.028). The README shows our series on its own range (output/figs/fig1_own_range.png).",
         "evidence": [
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/output/cmp/comparison.json",
-          "figure-reproduction/output/figs/controls/fig1_other_exposure.png",
-          "figure-reproduction/output/figs/hypotheses/fig1_seed1.png"
+          "figure-reproduction/output/figs/controls/fig1_t1_other_exposure.png",
+          "figure-reproduction/output/figs/controls/fig1_t1_shift_up.png",
+          "figure-reproduction/output/figs/hypotheses/fig1_seed1.png",
+          "figure-reproduction/output/figs/hypotheses/fig1_population.png"
         ],
         "hypotheses": [
           {
             "hypothesis": "The population draw sets the level of the curve",
-            "test": "Each of our 20 other populations in data units (tables.json, fig1_data_units, seed_spread_scores): 0% to 8.9% of columns within 2 px, RMS distance 0.011 to 0.046, none near the 40% and 0.002 of the paper's own curve; ours, 0.060, lies outside that band; seed 1's render 5.7% on the ink",
-            "result": "inconclusive"
+            "test": "Each of our 20 other populations in data units (tables.json, fig1_data_units, seed_spread_scores): 0% to 8.9% of columns within 2 px, all below the 22.0% pass mark; RMS distance 0.011 to 0.046, against 0.002 for the paper's own curve; ours, 0.060, lies outside that band. Seed 1's render 5.7% on the ink",
+            "result": "rejected"
           },
           {
             "hypothesis": "A shift of our curve to Table 1's intercept closes the gap",
-            "test": "Our series moved to Table 1's intercept: 23% on the ink, against the paper's own curve's 40% of columns in data units; in data units 0% of columns within 2 px, median offset +0.011",
+            "test": "Our series moved to Table 1's intercept: 0% of columns within 2 px in data units (median offset +0.011), below the 22.0% pass mark. The ink score disagrees: 23.0%, above the ink's own 19.8% mark, as it also gives seed 1's render 5.7% although that curve visibly misses (hypotheses/fig1_seed1_overlay.png)",
             "result": "rejected"
           },
           {
             "hypothesis": "The published population had a wider x than Additional file 1 states (SD 1 in place of 0.7)",
-            "test": "The run with x of SD 1: 1.3% on the ink; in data units 0% of columns, median offset +0.040",
+            "test": "The run with x of SD 1: 0% of columns within 2 px, median offset +0.040; ink 1.3%",
             "result": "rejected"
           },
           {
             "hypothesis": "The separation rule changes the small-n points",
-            "test": "Near-miss controls with only R's warned fits left out and with every fit kept: 3.2% and 2.9% on the ink, both below the 3.7% pass mark; in data units RMS distance 0.101 and 0.202 against 0.060 for ours",
+            "test": "Near-miss controls with only R's warned fits left out and with every fit kept: 0.67% and 0.22% of columns within 2 px, below the 22.0% pass mark; RMS distance 0.101 and 0.202 against 0.060 for ours",
             "result": "rejected"
           }
         ],
@@ -646,7 +733,7 @@
           "convergence": "glm.fit's default control (up to 25 iterations, relative deviance change 1e-8); samples that do not converge are counted per size (per_n.csv) and none occur above n = 370. The lrm-like fitting stops earlier in separated samples and moves the slopes far from the paper (b1 53.5 and -32.9)"
         }
       },
-      "note": "The pixels fields are the two-way ink score of the render (our means and curve against the published panel, 2 px), as for Figs 2 and 3; each control is scored the same way on its own render. The comparison in data units is a measure of its own (data_units): the published centre line against our fitted curve, and against the curve of each of our 20 other populations, which are the panel's noise band and not controls. The renders are drawn at 72 dpi on the published pixel size (pixels.dpi)."
+      "note": "The pixels fields are the data-unit score: the share of the published panel's columns whose centre line lies within 2 px of the curve, which is the same both ways, so both shares carry it. Each control is scored the same way on its curve (data_units.controls); only controls whose curve lands inside the published axes count (data_units.controls_off_axes lists the others, with the share of their columns inside). The paper's own Table 1 curve is scored as a check that the measure can pass (data_units.table1_curve). Our 20 other populations are the panel's noise band, not controls. The ink score of the render both ways, as for Figs 2 and 3, is kept as supporting detail (ink), each ink control scored on its own render (72 dpi on the published pixel size)."
     },
     {
       "id": "fig2",
@@ -810,7 +897,7 @@
     }
   ],
   "page": {
-    "lede": "We ran the study again: 281 sample sizes, 1,000 samples each, 281,000 logistic fits, and 20 more populations to see how far a rerun moves. Of {items} results, {exact} came back exactly and {agrees} agree; {partly} partly agree, {inconclusive} are inconclusive, {differs} differ and {not_attempted} was not attempted.",
+    "lede": "We ran the study again: 281 sample sizes, 1,000 samples each, 281,000 logistic fits, and 20 more populations to see how far a rerun moves. Of {items} results, {exact} came back exactly and {agrees_text}; {partly_text}, {inconclusive_text}, {differs_text} and {not_attempted_text}.",
     "label_rows": [
       [
         "fig-1",
@@ -888,7 +975,7 @@
       ],
       [
         "Fig. 1",
-        "The discrete panel differs: our curve runs above the published one and scores below a wrong input. The continuous panel is inconclusive: our curve runs 0.039 below the published one, and near misses that move it up score better than ours. Most of our points fall off the published axes. Another population of the same design comes close to the continuous panel, but not to Table 1."
+        "Both panels differ. Scored in data units, our curves lie within 2 px of the published centre line in 0.2% and 0% of the columns, against pass marks of 29.3% and 22.0% that the paper's own Table 1 curve passes (39% and 40%), and no better than a wrong input. Most of our points fall off the published axes. One of 20 other populations of the same design passes the continuous panel, but it misses Table 1's slope."
       ],
       [
         "Figs 2 and 3",
@@ -896,7 +983,7 @@
       ],
       [
         "The text",
-        "Skew and extremes come back; bias away from zero holds for the continuous coefficient at every size and for the discrete at 257 of 281 and pooled; the discrete kernel check does not. The paper's R² values are its adjusted R², cut to three decimals."
+        "Skew and extremes come back; bias away from zero holds for the continuous coefficient at every size and for the discrete at 257 of 281 and pooled; the discrete kernel check does not. The paper's R² values are its adjusted R², cut to three decimals. The Methods' sentence that the intercept is an unbiased estimate of the population value is not supported by Table 1's own numbers (15.3 and 3.1 SE from 2 and -0.9) unless it means the coefficient of the paper's own, undeposited population; on our run it fails over all sizes and holds from n > 370."
       ]
     ],
     "closing": "The direction of the bias holds in part: both slopes point away from zero; the discrete mean is closer to zero than the population value at 24 of 281 sizes, each within Monte Carlo noise. Its size and the paper's numbers did not come back.",
@@ -982,7 +1069,8 @@
           "source": "our_choice",
           "sensitivity": "At a fifth the claim also holds: continuous at n = 465, discrete beyond 1500 (at a quarter: 315 and beyond 1500)"
         }
-      ]
+      ],
+      "note": "The test uses the SDs of our run's estimates, which no item holds: the paper prints no SD, so there is no field to compare. It rests on a threshold we chose (a quarter; also at a fifth) and on text.fit_better_continuous only as the paper's own argument for it."
     },
     {
       "id": "c8",
