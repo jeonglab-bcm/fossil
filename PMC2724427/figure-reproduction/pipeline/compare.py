@@ -311,11 +311,20 @@ for term in ("x", "z"):
                   "closer_within_2se": sum(c["gap"] <= c["two_se"] for c in noise), "closer_detail": noise,
                   "warning_rule_closer_at": [int(float(r["n"])) for r in rs if abs(float(r["mean_warning"])) <= pv],
                   "above_paper_value": sum(float(r["mean"]) > 2 for r in rs) if term == "x" else None}
+    # pooled over the 281 sizes: the mean of |mean| - |population coefficient|, against its Monte Carlo SE
+    dist = [abs(float(r["mean"])) - pv for r in rs]
+    se_pool = math.sqrt(sum(float(r["sd"]) ** 2 / float(r["used"]) for r in rs)) / len(rs)
+    away[term]["pooled"] = {"mean_distance_beyond_population": round(float(np.mean(dist)), 5), "se": round(se_pool, 5),
+                            "in_se": round(float(np.mean(dist)) / se_pool, 1)}
 items["text.away_from_null"] = {"method": "values", "values": {"fields": [
-    {"name": "Continuous: mean estimate farther from zero than our population's coefficient at every size", "expected": "yes",
-     "observed": yn(away["x"]["away"] == away["x"]["of"])},
-    {"name": "Discrete: mean estimate farther from zero than our population's coefficient at every size", "expected": "yes",
-     "observed": yn(away["z"]["away"] == away["z"]["of"])},
+    {"name": "Continuous: mean estimate farther from zero than our population's coefficient at every size (our reading of 'systematic')",
+     "expected": "yes", "observed": yn(away["x"]["away"] == away["x"]["of"])},
+    {"name": "Discrete: mean estimate farther from zero than our population's coefficient at every size (our reading of 'systematic')",
+     "expected": "yes", "observed": yn(away["z"]["away"] == away["z"]["of"])},
+    {"name": "Continuous: pooled over the 281 sizes, the mean lies farther from zero than our population's coefficient by more than 2 Monte Carlo SE",
+     "expected": "yes", "observed": yn(away["x"]["pooled"]["in_se"] > 2)},
+    {"name": "Discrete: pooled over the 281 sizes, the mean lies farther from zero than our population's coefficient by more than 2 Monte Carlo SE",
+     "expected": "yes", "observed": yn(away["z"]["pooled"]["in_se"] > 2)},
     {"name": "Continuous coefficient: b1 > 0 (bias away from zero)", "expected": "yes", "observed": yn(b1x > 0)},
     {"name": "Discrete coefficient: b1 < 0 (bias away from zero)", "expected": "yes", "observed": yn(b1z < 0)},
     {"name": "Odds ratio of the continuous exposure at n = 100 (fitted curve) above its large-sample value, away from one",

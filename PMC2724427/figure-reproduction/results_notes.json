@@ -416,7 +416,7 @@
       ],
       "cause": {
         "category": "nondeterminism",
-        "summary": "The continuous mean is farther from zero than our population's coefficient (1.971) at all 281 sizes; it is above the paper's population value 2 at 156 of 281. Both slopes b1 point away from zero, and the fitted odds ratios at n = 100 lie farther from one than at large n for both exposures. The discrete mean is farther from zero than our population's -0.840 at 257 of 281 sizes; it is closer at n = 100 to 120, where leaving out separated samples pulls it toward zero, and at 19 larger sizes (170 and 535 to 1500). Each of those 24 gaps is within 2 Monte Carlo SEs of the mean. Under R's warning rule n = 100 to 120 move away from zero, but 19 sizes (305, and the same 18 from 535 up) stay closer to zero, within noise of the population value, so the 'every size' field fails under that rule as well. Every one of the 24 sizes is within Monte Carlo noise of the population value, so with 1,000 samples per size the 'every size' field cannot be resolved: it depends on the noise of single sizes, not on a setting.",
+        "summary": "The paper says the bias is 'a systematic one, bias away from null' and gives no per-size statement; 'at every size' is our reading of 'systematic', and the pooled fields test the sentence over all sizes at once. The continuous mean is farther from zero than our population's coefficient (1.971) at all 281 sizes; it is above the paper's population value 2 at 156 of 281. Both slopes b1 point away from zero, and the fitted odds ratios at n = 100 lie farther from one than at large n for both exposures. Pooled over the 281 sizes, the mean lies farther from zero than our population's coefficient by 0.052 (69 Monte Carlo SE) for the continuous and 0.018 (21 SE) for the discrete coefficient. The discrete mean is farther from zero than our population's -0.840 at 257 of 281 sizes; it is closer at n = 100 to 120, where leaving out separated samples pulls it toward zero, and at 19 larger sizes (170 and 535 to 1500). Each of those 24 gaps is within 2 Monte Carlo SEs of the mean. Under R's warning rule n = 100 to 120 move away from zero, but 19 sizes (305, and the same 18 from 535 up) stay closer to zero, within noise of the population value, so the 'every size' field fails under that rule as well. Every one of the 24 sizes is within Monte Carlo noise of the population value, so with 1,000 samples per size the 'every size' field cannot be resolved: it depends on the noise of single sizes, not on a setting.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/run/per_n.csv"
@@ -435,6 +435,11 @@
           {
             "hypothesis": "Under R's warning rule the discrete mean is farther from zero at every size",
             "test": "Count of sizes closer to zero than -0.840 with mean_warning: 19 (305, and 18 from 535 to 1500)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Pooled over all sizes, the discrete mean lies no farther from zero than the population value (the bias is not systematic)",
+            "test": "Mean over the 281 sizes of |mean| - 0.840, against its Monte Carlo SE sqrt(sum SD²/used)/281 (comparison.json, away_from_population_value.z.pooled): 0.018, SE 0.00088, 21 SE",
             "result": "rejected"
           }
         ],
@@ -854,8 +859,8 @@
     "claims_line": "The main claim holds in part: both slopes b1 point away from zero, the continuous mean lies farther from zero than our population's coefficient (1.971) at all 281 sizes (above the paper's value 2 at 156), and the sampling distribution is skewed at small n and grows symmetric; the discrete mean lies farther from zero at 257 of 281 sizes, and the 24 others are within 2 Monte Carlo SEs of the population value. Table 1's slopes and SEs, the discrete R squared and the figures' spreads do not come back (the continuous R squared is within noise); those causes are open: the paper's per-size means scatter less than any of the 21 populations we drew, under our rule for separated samples, and the scatter at sizes where no sample is left out already exceeds the paper's; the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries. The discrete R squared depends strongly on that rule (0.034 under ours, 0.759 under R's warning rule). The intercepts move with the population draw.",
     "came_back": [
       [
-        "The direction of the bias",
-        "Both slopes point away from zero. The continuous mean lies above our population's coefficient (1.971) at every size, and above the paper's value 2 at 156 of 281; the discrete mean lies beyond ours at 257 of 281, the others within noise."
+        "The direction of the bias, in part",
+        "The direction of the bias holds in part: both slopes point away from zero; the discrete mean is closer to zero than the population value at 24 of 281 sizes, each within Monte Carlo noise. The continuous mean lies above our population's coefficient (1.971) at every size, and above the paper's value 2 at 156 of 281."
       ],
       [
         "The shape",
@@ -891,11 +896,11 @@
       ],
       [
         "The text",
-        "Skew and extremes come back; bias away from zero holds for the continuous coefficient at every size and for the discrete at 257 of 281; the discrete kernel check does not."
+        "Skew and extremes come back; bias away from zero holds for the continuous coefficient at every size and for the discrete at 257 of 281 and pooled; the discrete kernel check does not. The paper's R² values are its adjusted R², cut to three decimals."
       ]
     ],
-    "closing": "The direction of the bias came back; its size and the paper's numbers did not.",
-    "front_note": "The bias away from zero comes back; Table 1's slopes do not"
+    "closing": "The direction of the bias holds in part: both slopes point away from zero; the discrete mean is closer to zero than the population value at 24 of 281 sizes, each within Monte Carlo noise. Its size and the paper's numbers did not come back.",
+    "front_note": "The direction of the bias holds in part; Table 1's slopes do not come back"
   },
   "claims": [
     {
