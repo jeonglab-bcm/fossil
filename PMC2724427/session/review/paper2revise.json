@@ -1023,6 +1023,365 @@
           }
         ]
       }
+    },
+    {
+      "n": 3,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:claimsc2",
+          "item": "claims (c2)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Claim c2, 'the estimated coefficients asymptotically approaches the population value', is marked 'holds' on a test that is weaker than the sentence and that our own fit contradicts.",
+              "evidence": "c2 test: only that the mean distance is smaller at n = 1000 to 1500 than at n = 100 to 200 (discrete 0.0357 against 0.0107). c9 detail (comparison.json): the limit of the fitted curve is -0.8551 for the discrete coefficient, 9.3 SE from our population's -0.8405, and 1.9663 for the continuous, 3.7 SE from 1.9705. So the means approach a value that is not the population value.",
+              "fix": "Test whether the curve's intercept equals our population's coefficient within 2 SE (as c9 does), or within a stated noise band. Report c2 as partly for both exposures, or restate the test and say it shows only that the distance shrinks."
+            }
+          ]
+        },
+        {
+          "key": "claim:claimsc3textkernel",
+          "item": "claims (c3) / text.kernel",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Claim c3 lists text.kernel, and the REVIEW line says 'text.kernel: claims hold (c3)'. But c3's test never uses the kernel derivatives, and it holds for a reason the paper does not give.",
+              "evidence": "c3 test: '|b1| differs between the exposures by more than 2 SE' plus c2. The detail is |b1| 29.0 against 1.89: the gap is large because our discrete slope is nearly flat (t -3.2), whereas the paper's is -9.524. Its 'converges to zero' part rests on c2, which c9 contradicts (discrete limit 9.3 SE from the population coefficient). text.kernel's discrete fields both fail.",
+              "fix": "Remove text.kernel from c3's items, or add the kernel-derivative sign and slope to c3's test. Say in the write-up that c3 holds on our run because our discrete slope is about 5 times smaller than the paper's. Re-evaluate c3 after c2 is fixed."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig1continuous",
+          "item": "fig1.continuous",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause is recorded as 'nondeterminism, explained' and the write-up says 'its level is set by the population draw ... the whole curve of another population does [close it]', but the gap is not closed and the evidence argues against this cause.",
+              "evidence": "results.json fig1.continuous: the wrong-input control is 'the fitted curve of another population of the same design (seed 1)', which scores 28.3%. So the design itself counts another population as a wrong input. tables.json fig1_data_units.seed_spread_scores: only seed 14 (31.0%) of 20 populations passes the 28.8% mark, and most score 0 to 11%. Seed 14 has b1 27.8, against Table 1's 23.9. table1.continuous's own cause rejects the population draw as the reason for the slope ('Another draw of the population ... rejected'). The same sentence is in README.md line 27, the results page and pr-body.md lines 30 and 50.",
+              "fix": "Set the cause to open with category unknown, keeping the population-draw test as inconclusive (1 of 20 passes, and the passing population's b1 does not match Table 1). Drop 'its level is set by the population draw' and 'the whole curve of another population does'. Say instead that 1 of 20 populations passes, on a measure that a wrong-input population also nearly passes."
+            }
+          ]
+        },
+        {
+          "key": "claim:textarithmetic",
+          "item": "text.arithmetic",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The paper's R\u00b2 values (0.963 and 0.836) are not recomputed from its own Table 1. When they are, they do not come back.",
+              "evidence": "With Table 1's t values and the 281 points the Methods state, R\u00b2 = t\u00b2/(t\u00b2 + 279) gives 0.964 (t 86.48) and 0.837 (t 37.92), against the printed 0.963 and 0.836. tables.json arithmetic has only the four SEs, P(x>2.5) and the two intercept statements. The mismatch appears only in a hypothesis inside table1.continuous's cause ('imply 290 and 284 points'), not as an arithmetic claim.",
+              "fix": "Add both R\u00b2 values to text.arithmetic, recomputed from Table 1's t and N = 281. Record the result: not back at printed precision, implying 290 and 284 points. Recount the summary ('6 of 9' or similar) and give the cause."
+            },
+            {
+              "problem": "The measure '6 of 7 come back from the paper's own numbers' counts 2 statements that come from our run, not from the paper's numbers.",
+              "evidence": "tables.json arithmetic: the two 'Methods: Table 1's ... intercept lies among the population coefficients' entries compare the paper's intercepts with 'the logistic fit to each of our 21 populations of 100,000', which is our run. text-claims.md says an arithmetic check 'says nothing about our run'. The sentence appears in README.md line 42, figure-reproduction/README.md line 18, the results page and pr-body.md lines 21 and 44.",
+              "fix": "Move the two intercept-against-population statements out of text.arithmetic, into a value item or table1's within-noise fields. Restate the arithmetic count from the paper's numbers alone, for example '4 of 5'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textawayfromnull",
+          "item": "text.away_from_null",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The results page says 'The direction of the bias came back; its size and the paper's numbers did not.' index.json says 'The bias away from zero comes back'. Both describe a partly item, and the claims c1 and c8 behind it, as reproduced.",
+              "evidence": "results.json: text.away_from_null verdict partly (5 of 6 fields; the discrete field is 'no' at 24 of 281 sizes). Claims c1 and c8 have result 'partly'. Results page, 'How close we came' closing line and the headline 'dug back up'; PMC2724427/index.json verdict.note.",
+              "fix": "Write 'The direction of the bias holds in part: both slopes point away from zero; the discrete mean is closer to zero than the population value at 24 of 281 sizes, each within Monte Carlo noise.' Use the same words in index.json."
+            },
+            {
+              "problem": "The field 'mean estimate farther from zero ... at every size' sets 'every size' as the paper's expected 'yes', but the paper does not say 'every size'. And 'explained' rests on an argument from noise, not on a run that closes the gap.",
+              "evidence": "Paper text: 'The small sample size induced bias is a systematic one, bias away from null.' No per-size statement. results.json text.away_from_null cause: status explained, hypotheses '24 of 24 gaps within 2 SE'.",
+              "fix": "Note in the field or the cause that 'every size' is our reading of 'systematic'. Or test the paper's sentence as a share of sizes, or as a pooled test against the population value."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1continuous",
+          "item": "fig1.continuous",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The only wrong_input control, 'the fitted curve of another population of the same design (seed 1)', is not a wrong input. It is the same input with another random draw, which is exactly what this reproduction uses elsewhere as its noise band. It sets the pass mark (0.2882, just above its 0.2832), and visually it reproduces the published panel.",
+              "evidence": "results.json fig1.continuous pixels.controls[0] (kind wrong_input, score 0.2832, threshold 0.2882). The shared assumption says 'that range of our 21 populations is each Table 1 field's noise band', so other seeds are treated as noise for Table 1 but as a wrong input here. In output/cmp/controls/fig1_other_population_overlay.png the seed-1 curve (red) runs on the published curve (cyan), and the two draw black together from about n = 500 to 1500 in the continuous panel. The README row also says 'Over our 21 populations the score runs from 0% to 31% ... above the pass mark' and that 'the whole curve of another population' closes the gap. Byte-identical in fresh/cmp/controls.",
+              "fix": "Use a real wrong input as the control: another condition, for example the curve of the discrete coefficient rescaled onto this axis, or a different design parameter. Report the seed spread as the panel's noise band, not as a control. Set the pass mark from real controls and state in the item that a population of the stated design can reproduce this panel."
+            },
+            {
+              "problem": "Fig. 1 is scored one way only: the median ink row of each published column against our curve. That single number is stored in both published_near_ours and ours_near_published, so the fields claim a two-way score that was never computed. figure-scoring.md requires scoring both ways.",
+              "evidence": "results.json fig1.continuous and fig1.discrete note: 'Both pixels fields ... carry that one score'. Both pairs of values are identical (0.0022/0.0022 and 0.0/0.0). The two-way ink overlap is kept only in comparison.json.",
+              "fix": "Either compute the reverse direction too (each of our curve columns against the published median row, or our means against the published cloud) and store each in its own field, or record the data-unit measure under its own key and leave the two pixel fields for the true two-way ink overlap."
+            },
+            {
+              "problem": "The seed-1 control renders draw only a fitted curve, with no per-size means, while our render and the other controls draw means plus curve. The control picture therefore does not draw the same thing as ours.",
+              "evidence": "In output/cmp/controls/fig1_other_population_overlay.png both panels show a red curve and no red circles. output/cmp/fig1_overlay.png and the other fig1 control overlays (bias_x1.1, shift_up, warning_rule, every_fit_kept) show red circles as well as the curve.",
+              "fix": "Draw the control population's per-size means with its curve, as in our render, so that the control picture compares like with like."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1discrete",
+          "item": "fig1.discrete",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The wrong_input control here is also another seed of the same design, so the panel has no real wrong-input control. The pass mark of 0.0117 is set from controls that are a same-input draw or near misses.",
+              "evidence": "results.json fig1.discrete pixels.controls[0]: 'another population of the same design (seed 1)', kind wrong_input, score 0.0044, threshold 0.0117. The README says 3 of 20 other populations pass the 1.2% mark. In output/cmp/controls/fig1_other_population_overlay.png the discrete panel shows a red curve near -0.94, a different draw of the same input.",
+              "fix": "Replace it with a genuinely wrong input and take the population spread out of the controls list. Report it as the noise band instead."
+            },
+            {
+              "problem": "The score sits at its floor and cannot tell ours from the near misses. Ours scores 0.0, and so do five near misses (no_bias, bias x1.1, bias x0.9, shift up, shift down). Every one of them is drawn entirely above the published upper limit, so the controls are trivially out of frame and the score carries no information. The 'differs' reading rests on the picture and the median offset, not on the score.",
+              "evidence": "results.json fig1.discrete controls: five near misses at 0.0, the same as ours. In comparison.json data_units.scores the median offsets are +0.052 to +0.056 for all of them. Overlays output/cmp/fig1_overlay.png and controls/fig1_bias_x1.1, fig1_bias_x0.9, fig1_shift_up and fig1_shift_down _overlay.png show no red curve inside the discrete panel; only a few red circles sit at the top edge. figure-scoring.md: 'If a near-miss scores as well as ours, the panel is inconclusive' unless a sharper comparison is used.",
+              "fix": "Base the verdict on a measure that is not saturated, such as the median offset or RMS in data units, set against the 21-population band and the controls. Record that measure as the score so that the controls are separated from ours."
+            }
+          ]
+        },
+        {
+          "key": "claim:claimsc7c10",
+          "item": "claims (c7, c10)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The thresholds behind c7 ('SD at most a quarter of the coefficient') and c10 ('at most half the SD' for 'much lower than the standard error') are our choices. They have no sensitivity and are not disclosed as assumptions; for c10, 'half' is a weak reading of 'much lower'.",
+              "evidence": "results.json claims c7 and c10 tests. c10 detail: the largest ratio is 0.30 at n = 100.",
+              "fix": "Record both thresholds as our_choice, with the result at one other threshold (for example a third for c10, a fifth for c7). Report c10's ratio, 0.30 at n = 100, in the write-up."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3",
+          "item": "fig3",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The hypothesis 'The spread is right and only the level differs' gives its test without its result numbers. One of those numbers favours a narrower spread.",
+              "evidence": "results.json fig3 pixels controls: spread \u00d70.9 scores 0.434 and \u00d71.1 scores 0.356, against ours 0.400; shifted up scores 0.4705. The hypothesis test text names the controls but gives no scores.",
+              "fix": "Add the scores to the test: '\u00d70.9: 43.4%, \u00d71.1: 35.6%, shift up: 47.1%, all below the 47.5% mark'."
+            }
+          ]
+        },
+        {
+          "key": "claim:figreproductionreadmemd",
+          "item": "figure-reproduction/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Limits says the Wayback Machine search failed with 'connection refused', but the cause checklists say 'connection reset'.",
+              "evidence": "figure-reproduction/README.md line 147 against the results.json cause.checklist.wayback for every open item.",
+              "fix": "Use one description of the failure in both places."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc2724427readmemdclaimsline",
+          "item": "PMC2724427/README.md (claims line)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'(the continuous R squared is within noise)' leaves out that the paper's 0.963 lies above every one of our 21 populations.",
+              "evidence": "text.r2 noise runs: 0.926 to 0.955 over the 20 extra populations, 0.940 ours. The paper's 0.963 is inside only the width-based band, as the item's cause itself says. Claims line in README.md line 61, figure-reproduction/README.md line 51, the results page and pr-body.md line 38.",
+              "fix": "Write '(the continuous R squared, 0.963 against our 0.940, is within the width of our populations' range, though above all 21 of them)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:prbodymd",
+          "item": "pr-body.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "A ruled-out hypothesis is cut off mid-sentence: 'One setting of Additional file 1 read another way gives the paper's spreads: the intercept -0.1;'.",
+              "evidence": "pr-body.md line 41. The full hypothesis in results.json table1.continuous also covers the reversed rule for y.",
+              "fix": "Print the whole hypothesis, or cut it at a clause boundary."
+            }
+          ]
+        },
+        {
+          "key": "claim:sitepmc2724427indexhtml",
+          "item": "site/PMC2724427/index.html",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'Skewed at n = 100, near symmetric at n = 1000' says more than the test computes.",
+              "evidence": "tables.json skewness: 0.80 at n = 100 and 0.23 at n = 1000. With 1,000 estimates the SE of a skewness is about 0.077, so 0.23 is about 3 SE from zero. text.skewness tests only that skewness falls.",
+              "fix": "Write 'skewness falls from 0.80 at n = 100 to 0.23 at n = 1000'."
+            }
+          ]
+        },
+        {
+          "key": "claim:table1continuoustable1discrete",
+          "item": "table1.continuous / table1.discrete",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'Fitted on the larger sizes only, b1 is 27.6 (SE 1.3) from n > 370 and 25.4 (SE 1.7) from n > 500, within 1 SE of 23.9' reads as if both values were within 1 SE. The discrete '-13.6 (SE 1.4) ... near the paper's -9.524' is also loose.",
+              "evidence": "Only 25.4 is within 1 SE of 23.9 (gap 1.5). 27.6 is 2.8 SE away (gap 3.7, SE 1.3). The discrete -13.6 is 2.9 SE from -9.524. Same sentences in README.md lines 15 and 16, the results page and pr-body.md.",
+              "fix": "Write '27.6 (SE 1.3, 2.8 SE above 23.9) from n > 370 and 25.4 (SE 1.7, within 1 SE) from n > 500'. For the discrete, give the distance in SEs in place of 'near'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textfiguresvstable1",
+          "item": "text.figures_vs_table1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The cause is 'paper_error, explained' with no hypotheses recorded, and the Fig. 3 against Fig. 2 statement ('about 7 SEs of the difference of two medians') has no number in the check's detail or tables.",
+              "evidence": "results.json text.figures_vs_table1: hypotheses list is empty. The check detail covers only the Fig. 2 headings against Table 1. The verdict rests on SDs read off the figure (an assumption with source read_from_figure).",
+              "fix": "Record at least the robustness test as a hypothesis: the same check with our own SD (0.253 at n = 1000) in place of the read-off 0.177; the gaps stay above 2 SE. Add the Fig. 3 median comparison and its SE to tables.json and the check detail, or drop the sentence."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig2headings",
+          "item": "fig2.headings",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The basis says all 6 headings are 'inside our runs' spread', but the n = 150 heading 2.129 lies below all 21 runs. The item's own note admits this.",
+              "evidence": "results.json fig2.headings field n=150: expected 2.129, and the noise runs have a minimum of 2.13465 (seed run 18). The basis reads 'within noise: 6 of 6 fields off the printed digits, inside our runs' spread'. The note reads 'Five of six lie inside the range; n = 150 lies 0.006 below it.'",
+              "fix": "Make the basis state what was tested: within the width of the 21-run range, with 5 of 6 inside the range and n = 150 0.006 below it. Do not claim that all six lie inside the spread."
+            }
+          ]
+        }
+      ],
+      "decision": "fix",
+      "fix": {
+        "results": [
+          {
+            "key": "claim:claimsc2",
+            "status": "fixed",
+            "what_changed": "compare.py c2 now also requires that the limit of the means (the curve's intercept) equals our population's coefficient within 2 SE. The test text is in results_notes.json. c2 is now partly: the distance shrinks for both exposures, but the limits are -3.7 SE (continuous) and -9.3 SE (discrete) from the population coefficient. The claims line reports this. Commit 77b3319, regenerated in 10edcca.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:claimsc3textkernel",
+            "status": "fixed",
+            "what_changed": "c3's test now uses the kernel derivatives (sign of -b1/n\u00b2 and log-log slope within 2 \u00b1 0.5, for both exposures) and follows the new c2 result. text.kernel stays in its items. c3 is now partly: c2 is partly and the discrete kernel slope is -1.28. Its detail and a new note say the |b1| gap holds on our run only because our discrete slope (-1.9) is about 5 times smaller than the paper's -9.524 (ratio 15.3 against the paper's 2.5). text.kernel is no longer listed for review. Commit cb01d8f.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig1continuous",
+            "status": "fixed",
+            "what_changed": "The cause is now unknown/open. The population draw hypothesis is inconclusive: in data units 20 populations score 0\u201331% (only seed 14 comes near the Table 1 curve's 39%); seed 1's render scores 55.6% on ink, above the 18.4% pass mark; but those populations' b1 (27.8 and 28.7) miss Table 1's 23.9. 'Its level is set by the population draw' and 'the whole curve of another population does' are removed from the notes, README, page and PR body. The verdict is computed and is now inconclusive (see figure:fig1continuous). Commit 2253fcc, regenerated in 10edcca.",
+            "hypotheses_tested": [
+              "Population draw: 20 populations in data units score 0\u201331% of columns within 2 px, with RMS 0.006\u20130.044 (ours 0.037, 19th of 21). Seed 1's render scores 55.6% on ink. The passing populations' b1 (27.8, 28.7) miss 23.9. Result: inconclusive.",
+              "Shift to Table 1's intercept: 53.3% on ink and 7.5% in data units. Result: rejected.",
+              "x with SD 1: 74.3% on ink and 26% in data units, but Table 1 and Additional file 1's P(x>2.5) do not fit. Result: inconclusive.",
+              "Separation rule: 14.4% and 9.2% on ink against ours at 13.0%. Result: rejected."
+            ]
+          },
+          {
+            "key": "claim:textarithmetic",
+            "status": "fixed",
+            "what_changed": "text.arithmetic now recomputes both R\u00b2 values from Table 1's t and N = 281: 0.964 and 0.838 against 0.963 and 0.836, so not back. The count is now '4 of 7 come back from the paper's own numbers'. The supported cause is that the paper printed the adjusted R\u00b2, cut to 3 decimals (0.963907 \u2192 0.963, 0.836918 \u2192 0.836), the same way its discrete intercept SE is cut. The ordinary-R\u00b2 reading and the more-points reading (290 or 284 points) are rejected. The two intercept-against-population statements moved to a new value item, text.intercept_population: agrees, within noise of the 21 population coefficients, with a note on what it cannot show. The text.r2 and table1 hypothesis texts now mention the adjusted-R\u00b2 finding. Commit 341f6e5.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textawayfromnull",
+            "status": "fixed",
+            "what_changed": "The field names now say 'every size' is our reading of 'systematic'. Two pooled fields were added: mean distance beyond the population coefficient over all 281 sizes, 69 SE continuous and 21 SE discrete. The item is now 7 of 8, still partly. The cause states the reading and has a pooled-test hypothesis (rejected that the bias is not systematic). The page's closing line, the 'What came back' entry, front_note and the index.json note now say 'The direction of the bias holds in part ...'. The hero no longer says 'dug back up'. Commit c9fd7f1.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig1continuous",
+            "status": "fixed",
+            "what_changed": "1) The seed-1 curve is no longer a control. It is now the noise-band picture hypotheses/fig1_seed1.png and is drawn with its per-size means: simulate.R --light now saves per_n_means, and seed_1.json was rerun and is otherwise identical. 2) A real wrong_input control was added: the other exposure's means and curve, rescaled onto this exposure by the ratio of the fitted intercepts (controls/fig1_other_exposure.png). 3) The pixel fields now hold the true two-way ink score of each render, with every control scored the same way. The data-unit comparison (share within 2 px, median offset, RMS) moved to its own key, data_units, together with the 20-population noise band; the paper's Table 1 curve scores 39% there. The score is 13.03% (both directions 0.1303 and 0.2557), the wrong input 2.4%, the best near miss 17.9% (bias \u00d71.1) and the pass mark 18.4%. The computed verdict moved from differs to inconclusive: the near misses that move our curve up beat ours. The item says a population of the stated design can reproduce the panel. Files: figures.R, compare.py, other_population.py, simulate.R, build_results.py. Commit 307f961, regenerated in 10edcca; the Nextflow CHECK passes.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig1discrete",
+            "status": "fixed",
+            "what_changed": "The control setup is the same as for the continuous panel. The wrong input is the continuous exposure rescaled; the population spread is the noise band in data_units (RMS 0.011\u20130.046, ours 0.060, the largest of 21). The score is now the two-way ink overlap. It is not at the floor and separates ours (0.46%) from the near misses (0.12\u20133.2%) and the wrong input (2.2%). The computed verdict is differs, and it now rests on the score (ours is at or below the wrong input; pass mark 3.7%). The cause gives each near miss's RMS. It also says seed 1's render (5.7%) passes the ink pass mark even though its curve misses the panel. Commits fb90848 and 484abed.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:claimsc7c10",
+            "status": "fixed",
+            "what_changed": "c7 and c10 now carry assumptions that mark their thresholds as our_choice, with sensitivity. The detail also gives the result at a second threshold. c7 at a fifth: continuous 465, discrete beyond 1500, so it still holds. c10 at a third still holds; the largest ratio is 0.30 at n = 100. Commit 22c97f4.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig3",
+            "status": "fixed",
+            "what_changed": "The 'spread is right' hypothesis test now gives the scores: \u00d70.9 43.4%, \u00d71.1 35.6%, shift up 47.1%, shift down 42.7%, all below the 47.5% mark, against ours at 40.0%. Commit 089580c.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:figreproductionreadmemd",
+            "status": "fixed",
+            "what_changed": "The README Limits section and all 9 cause checklists now use one description: the Wayback Machine could not be reached (the connection was reset). Commit a589d7e.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:pmc2724427readmemdclaimsline",
+            "status": "fixed",
+            "what_changed": "The claims line now reads '(the continuous R squared, 0.963 against our 0.940, is within the width of our populations' range, though above all 21 of them)'. It also adds c2's partial result and the pooled away-from-zero test. Commit 76f6c98, regenerated into both READMEs and the page.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:prbodymd",
+            "status": "fixed",
+            "what_changed": "/tmp/claude-0/s/761225536285/scratchpad/rev84/round3-pr-body.md is generated by /tmp/claude-0/s/761225536285/scratchpad/r3/prbody.py. The table is identical to check_results.py --markdown. The 'Not exact' bullets come from results.json and print each hypothesis in full, so none is cut mid-sentence. The stale CI line was removed and the footer uses the required attribution. No repo change.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:sitepmc2724427indexhtml",
+            "status": "fixed",
+            "what_changed": "The 'What came back' entry 'The shape' now says 'Skewness falls from 0.80 at n = 100 to 0.23 at n = 1000; fewer extreme estimates as n grows.' Commit f10eb7b, page regenerated and site_install --write run.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:table1continuoustable1discrete",
+            "status": "fixed",
+            "what_changed": "Continuous: '27.6 (SE 1.3, 2.9 SE above 23.9) from n > 370 and 25.4 (SE 1.7, within 1 SE of 23.9) from n > 500'. The exact gap is 3.686/1.278 = 2.88, so 2.9, not 2.8. Discrete: '-13.6 (SE 1.4) ..., 2.9 SE beyond the paper's -9.524, and -11.6 (SE 2.0) ..., 1.0 SE beyond it and 0.4 SE from the analytic -10.7'. The same wording is in the hypothesis tests. Commit 1c9148a.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textfiguresvstable1",
+            "status": "fixed",
+            "what_changed": "The check now includes Fig. 3's medians against Fig. 2's density medians, with the SE of the difference of two medians: n = 1000 is 7.4 SE apart, and 1 of 6 sizes is within 2 SE. These are in comparison.json (fig3_against_fig2), tables.json and the check detail. Each heading row now also carries a robustness run with our own SD in place of the read-off one: n = 300\u20131000 stay 2.4\u20134.0 SE below. Three hypotheses are recorded, all rejected: read-off SD, curve-SE covariance, same estimates. The label covers both comparisons. The verdict is unchanged (differs). Commits da07a63 and 8a23454.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig2headings",
+            "status": "fixed",
+            "what_changed": "The note, cause and hypothesis now say what was tested: each heading lies within the width of the 21-population range; 5 of 6 lie inside the range; n = 150 is 0.006 below the lowest (2.135). The basis line 'inside our runs' spread' is the fixed wording of the vendored Paper2Repro checker, which must equal the skill's copy and was not edited. The note explains what that wording means here. Commit d31a722.",
+            "hypotheses_tested": []
+          }
+        ]
+      }
     }
   ]
 }
