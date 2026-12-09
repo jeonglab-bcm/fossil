@@ -103,16 +103,10 @@ def worst(vs):
 
 
 def measure(it):
-    if it["method"] == "values":
-        f = it["values"]["fields"]
-        from check_results import field_matches
-        hits = sum(field_matches(x, it["values"].get("tolerance")) for x in f)
-        return f"{hits} of {len(f)} values"
-    if it["method"] == "pixels":
-        p = it["pixels"]
-        s = min(p["published_near_ours"], p["ours_near_published"])
-        return f"{100 * s:.1f}% within {p['tolerance_px']} px"
-    return ""
+    """The measure check_results.py computes for the item (fields as printed and within noise; pixel
+    score against the pass mark and the best control)."""
+    from check_results import verdict_of
+    return verdict_of(json.loads(json.dumps(it)), [])[1]
 
 
 def fmt(v):
@@ -128,6 +122,7 @@ def main(results, figs, pub, out, tables=None):
     items = R["items"]
     by = {i["id"]: i for i in items}
     sm = R["summary"]
+    T = json.loads(Path(tables).read_text()) if tables else None
 
     lede = N["lede"].format(**sm, attempted=sm["items"] - sm["not_attempted"])
     label = "".join(
@@ -141,11 +136,17 @@ def main(results, figs, pub, out, tables=None):
         if not its:
             continue
         v = worst([i["verdict"] for i in its])
+        # one stamp per item (Fig. 1's two panels are judged separately)
+        stamps = stamp(v, reviewed(its)) if len(its) == 1 else "".join(
+            stamp(i["verdict"], (i["label"].split(", ", 1)[-1].strip() + (" on review" if reviewed([i]) else ""))) for i in its)
         pf = Path(pub) / f"figure-{n}.png"
         psrc, (w, h) = b64(pf if pf.exists() else Path(pub) / f"figure-{n}.jpg")
         osrc, _ = b64(Path(figs) / f"fig{n}_ours.png")
-        stats = "".join(f"<div><dt>{esc(i['label'])}</dt><dd>{esc(measure(i))} · {esc(STAMP[i['verdict']][1] if i['verdict'] in STAMP else '')}</dd></div>"
-                        .replace(" · ", ", ") for i in its)
+        stats = "".join(f"<div><dt>{esc(i['label'])}</dt><dd>{esc(measure(i))}, {esc(STAMP[i['verdict']][1] if i['verdict'] in STAMP else 'Not attempted')}</dd></div>"
+                        for i in its)
+        if n == "2" and T and T.get("fig2_per_panel"):
+            stats += "<div><dt>Fig. 2, panel by panel</dt><dd>" + esc("; ".join(
+                f"{k}: {100 * r['score']:.1f}% ({r['reading']})" for k, r in T["fig2_per_panel"].items())) + "</dd></div>"
         causes = []
         for i in its:
             c = (i.get("cause") or {}).get("summary")
@@ -154,7 +155,7 @@ def main(results, figs, pub, out, tables=None):
         note = " ".join(causes)
         stations.append(
             f'<section class="station surface" id="fig-{n}" aria-labelledby="fig-{n}-head">'
-            f'<header class="station-head"><h2 id="fig-{n}-head">Fig. {n}</h2><p class="caption">{esc(CAPTIONS[n])}</p>{stamp(v, reviewed(its))}</header>'
+            f'<header class="station-head"><h2 id="fig-{n}-head">Fig. {n}</h2><p class="caption">{esc(CAPTIONS[n])}</p>{stamps}</header>'
             f'<div class="stage"><div class="pair">'
             f'<figure class="plate"><figcaption>Published</figcaption><img src="{psrc}" alt="Figure {n} as published" width="{w}" height="{h}"></figure>'
             f'<figure class="plate"><figcaption>Our run</figcaption><img src="{osrc}" alt="Figure {n} redrawn from our run" width="{w}" height="{h}"></figure>'
@@ -184,7 +185,7 @@ def main(results, figs, pub, out, tables=None):
     matched = "".join(f'<div class="row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in N["matched"])
 
     page = (HERE / "page_template.html").read_text()
-    tables_html = tables_section(json.loads(Path(tables).read_text())) if tables else ""
+    tables_html = tables_section(T) if T else ""
     for k, v in {"LEDE": esc(lede), "LABEL": label, "STATIONS": "".join(stations), "EXTRA": extra, "TABLES": tables_html,
                  "RECOVERED": recovered, "MATCHED_INTRO": esc(N["matched_intro"]), "MATCHED": matched,
                  "CLOSING": esc(N["closing"])}.items():

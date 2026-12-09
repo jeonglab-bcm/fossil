@@ -19,7 +19,9 @@ here = Path(__file__).resolve().parent
 r = subprocess.run([sys.executable, here / "check_results.py", paper / "results.json", "--markdown", "--root", paper],
                    capture_output=True, text=True, check=True)
 lines = [l for l in r.stdout.splitlines() if l.startswith("|")]
-summary = [l for l in r.stdout.splitlines() if l and not l.startswith("|") and not l.startswith("OK ")][-1]
+# the counts line ("3 exact, 4 agrees, ...; 8 open causes."), not the "For a person" list after it
+summary = [l for l in r.stdout.splitlines() if re.search(r"\d+ (exact|agrees|partly|differs)", l)
+           and not l.startswith(("|", "OK ", "- "))][-1]
 short = []
 for l in lines:
     cells = [c.strip() for c in l.strip("|").split("|")]
