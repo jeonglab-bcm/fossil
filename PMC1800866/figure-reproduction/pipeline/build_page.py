@@ -130,7 +130,7 @@ def main(results, figs, pub, out):
 
     page = (HERE / "page_template.html").read_text()
     for k, v in {"LEDE": esc(lede), "LABEL": label, "STATIONS": "".join(stations), "EXTRA": extra,
-                 "RECOVERED": recovered, "MATCHED_INTRO": esc(N["matched_intro"]), "MATCHED": matched,
+                 "RECOVERED": recovered, "MATCHED_TITLE": esc(N["matched_title"]), "MATCHED_INTRO": esc(N["matched_intro"]), "MATCHED": matched,
                  "CLOSING": esc(N["closing"])}.items():
         page = page.replace(f"<!--__{k}__-->", v)
     page = page.replace("/*__FIGS__*/[]", json.dumps(figjs))

@@ -9,34 +9,55 @@ its supplements or the authors' code is in this folder.
 ## Results
 
 Every verdict is computed by `pipeline/check_results.py` from the numbers in `../results.json`; the results page
-is generated from it. 38 results: 2 exact, 6 agree, 14 partly agree, 5 inconclusive, 6 differ, 5 not attempted.
+is generated from it. 38 results: 2 exact, 6 agree, 9 partly agree, 10 inconclusive, 6 differ, 5 not attempted.
+Of the paper's seven conclusions listed in `results.json` (`claims`, each with a test our code computes), five
+hold on our run, one holds partly and one fails.
 
-- **Main claim (exact, 9 of 9 comparisons).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
-  on cysteines and on histidines; overall the AUC differences exceed the sum of the two standard errors (on LOO
-  histidines alone they do not: 0.017 against 0.025).
+- **Main claim (exact, 11 of 11 comparisons).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
+  overall and on cysteines and on histidines alone; a paired DeLong test on the same residues gives z = 5.71,
+  p = 1.1e-8 (LOO) and z = 7.09, p = 1.3e-12 (CV).
 - **LOO (partly).** AUC 0.893 ± 0.007 and 0.913 ± 0.007 (paper 0.895 ± 0.007, 0.914 ± 0.006); AURPC 0.678 and
   0.709 (paper 0.590 and 0.633).
 - **CV (partly).** AUC 0.852 and 0.877 (paper 0.867, 0.890); AURPC 0.494 and 0.552 (paper 0.428, 0.500).
 - **SPCHDE-SVM (partly).** D and E AUCs in LOO 0.74 ± 0.03 and 0.70 ± 0.06, as printed; in CV 0.70 and 0.63
   (paper 0.73, 0.65). Zn4 chains are the easiest at protein level and SPCHDE beats SPCH on Zn3 chains (exact).
 - **Tables 1 to 3 and Fig. 2 (partly).** 450 sites in 295 chains against 464 in 305. The 11 multiple-site-type
-  counts of Table 1 come back exactly; the other counts are short, mostly in Zn4 (Zn3 is one over).
-- **Fig. 1 (agrees).** 95% and 87% of our curves lie within 2 px of the published ones (96% and 99% the other
+  counts of Table 1 come back exactly; the other counts are short, mostly in Zn4 (Zn3 is one over). Whether the 9
+  chains Additional file 1 does not list hold the missing sites is untested. The Table 2 and Table 3 sentences
+  (histidines alike in Zn4 and Zn3, D and E more common in Zn3, most Zn4 sites two semi-patterns 8 to 29 apart)
+  hold on our sites.
+- **Fig. 1 (agrees).** 95% and 87% of our curves lie within 2 px of the published ones (100% and 99% the other
   way); the best controls reach 62% and 47%.
-- **Figs 3 to 6 (partly, inconclusive or differs).** Our curves are drawn on the published axes; 8% to 39% of the
-  published curve lies within 2 px of ours.
-- **Human proteome (differs).** About 2,010 (SE 101) zinc proteins from a stratified sample of 300, against 2,833.
-- **Figs 8 and 9 (differs).** The same four cysteines of NP_060357.1 rank highest, at lower probabilities; in
-  Fig. 9 the last two come back at 0.98 and 0.95 (paper 0.99), the first two lower.
-- **Later structures (agree).** PDB 5ZLQ (2018) binds zinc with exactly the four cysteines of Fig. 8, Cys65
-  included; 2HD5 shows the CX2CX43CX2C site predicted for the UBP family (Fig. 9).
-- **Not attempted.** Fig. 7 and the 350/100 counts (they need Andreini et al. 2006's paywalled reliability
-  levels), the two homology-model renderings, and the authors' code (lost).
+- **Figs 3 to 6 (partly, inconclusive or differs).** Our curves are drawn on the paper's own PDF frame (a layout
+  record in `results.json` for every panel); 8% to 39% of our curve lies within 2 px of the published one. On ten
+  panels a near miss (the published curve shifted by up to 0.02, or its precision scaled by 0.95 to 1.05) scores as
+  well as ours, so they are inconclusive; Fig. 3b differs and Fig. 4c partly agrees.
+- **Human proteome (differs).** About 2,010 zinc proteins from a stratified sample of 300 (95% interval 1,812 to
+  3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not
+  ruled out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to 88%),
+  where the paper called all of them, and confirms 59% (53% to 65%) of the 3,207 previously identified proteins,
+  where the paper confirms 70%: the paper's agreement with the earlier census (claim c3) fails on our run. The
+  SPCHDE-SVM's estimate (2,055) is within 3% of the SPCH-SVM's, as the paper says.
+- **Figs 8 and 9 (differs).** The same four cysteines of NP_060357.1 rank highest but at lower probabilities (0.81,
+  0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82), so only two pass 0.7 and the protein is not called. In Fig. 9
+  the last two come back at 0.98 and 0.95 (paper 0.99), the first two lower; that protein is called.
+- **Later structures (agree).** PDB 5ZLQ (2018) binds zinc with the three cysteines of NP_060357.1 the paper
+  predicted and the fourth it proposed (Cys65, at 0.67); 2HD5 shows the CX2CX43CX2C site predicted for the UBP
+  family (Fig. 9).
+- **Not attempted.** Fig. 7 and the 350/100 counts need the per-protein reliability levels in the Supporting
+  Information of Andreini et al. 2006, which this session could not retrieve (the publisher answered HTTP 403 to
+  our scripted client and we have no subscription; a person with ACS access can fetch the file). Also the two
+  homology-model renderings, and the authors' code (lost).
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
-histidines, and overall by more than the error bars. The AURPCs, the proteome count and the single probabilities
-do not come back; the likely causes, still open, are our 2010 profiles in place of the lost 2005 ones and the
-Platt constants tuned on those.
+histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Its claim of good agreement with the earlier
+curated census does not hold on our run (59% of the previously identified proteins confirmed, against 70%), and
+the AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Their cause is open:
+we tested refitted Platt constants (the AURPCs and AUCs move by 0.001 at most), class weights and two scales of the
+descriptor's information column (each moves some numbers toward the paper's and others away), and, on a subset of 40
+chains, PSI-BLAST with 2 and 5 iterations and with inclusion E-value 0.01 (they move the AURPCs and AUCs by as much
+as the gaps, but both the same way, so the two do not come back together; Figs 8 and 9 do not rise). None closes the
+gaps, and the paper's 2005 nr profiles cannot be rebuilt.
 
 ## What the code does against the paper
 
@@ -65,14 +86,28 @@ chain counts as covered when any of its sites holds the semi-pattern; the publis
 this, because no Zn1 site can hold it.
 
 **Figs 3 to 6.** The published curves are vector drawings; `extract_published_curves.py` reads them out of the PDF.
-The printed AURPCs sit 0.031 to 0.034 below the area under the paper's own curves (LOO 0.624 and 0.666, CV
+The printed AURPCs sit 0.031 to 0.035 below the area under the paper's own curves (LOO 0.624 and 0.666, CV
 0.462 and 0.531). On our curves, average precision, the trapezoid and the drawn area differ by 0.002 or less on the C and H
 panels (at most 0.007, CV histidines), and fold-averaging changes nothing. So the gap is not an estimator choice we could find.
 
 **Proteome.** The SPCH-SVM trained on all CV chains calls 81 of the 100 sampled proteins that both methods called,
 4 of 50 that only Andreini et al. called, 10 of 50 that only the paper's predictor called, and 0 of 100 others.
-With Platt constants refitted to our own CV margins (a sensitivity test, not agreement), the estimate rises to
-2,223 (SE 94).
+The stratum with no call holds 24,165 proteins; its exact one-sided 97.5% bound (3.6%) adds up to 875 proteins to
+the upper end of the interval, which is why the interval of the total, [1,812, 3,083], includes 2,833. With Platt
+constants refitted to our own CV margins (a sensitivity test, not agreement), the estimate rises to 2,223 (SE 94).
+
+**Sensitivity tests** (`output/sensitivity/sensitivity.json`, `output/psiblast_subset/psiblast_subset.json`). Each
+changes one choice the paper leaves open and reports how far our numbers move; none is used for a verdict.
+- Ours: CV AURPC 0.494 and 0.552, AUC 0.852 and 0.877, D and E AUC 0.70 and 0.63; proteome 2,010, Fig. 8 0.81, 0.82, 0.48, 0.54 (not called). Paper: CV AURPC 0.428 and 0.500, AUC 0.867 and 0.890, D and E 0.73 and 0.65; proteome 2,833; Fig. 8 0.90, 0.98, 0.67, 0.82.
+- Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878; proteome 2,223, Fig. 8 0.85, 0.86, 0.56, 0.62 (not called).
+- Class weights inversely proportional to class size: CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876, D and E AUC 0.75 and 0.69; proteome 2,586, Fig. 8 0.90, 0.92, 0.82, 0.88 (called).
+- Information column divided by log2(20): CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885, D and E AUC 0.70 and 0.66; proteome 1,934, Fig. 8 0.56, 0.65, 0.47, 0.59 (not called).
+- Shannon entropy in place of the information column: CV AURPC 0.453 and 0.515, AUC 0.847 and 0.872, D and E AUC 0.72 and 0.63; proteome 2,120, Fig. 8 0.88, 0.87, 0.66, 0.71 (called).
+- Class weights and the entropy: CV AURPC 0.425 and 0.499, AUC 0.845 and 0.871, D and E AUC 0.74 and 0.65; proteome 2,316, Fig. 8 0.93, 0.92, 0.80, 0.87 (called).
+- Class weights and the 0-1 information column: CV AURPC 0.483 and 0.537, AUC 0.859 and 0.879, D and E AUC 0.75 and 0.72; proteome 2,768, Fig. 8 0.99, 0.99, 0.95, 0.97 (called).
+- PSI-BLAST, on 40 CV chains (20 with zinc) and the two proteins of Figs 8 and 9; change of local and gated AURPC, local and gated AUC against our profiles on the same chains: 2 iterations +0.054, +0.035, +0.017, +0.010; 5 iterations -0.017, -0.021, -0.008, -0.004; inclusion E-value 0.01 -0.002, -0.010, -0.001, -0.001. Fig. 8 with 2 iterations, 5 iterations, E-value 0.01: 0.77, 0.79, 0.47, 0.54; 0.63, 0.65, 0.48, 0.55; 0.69, 0.70, 0.48, 0.54. Our own setting rerun gives the committed profile for 42 of 42 queries.
+
+No choice brings back the residue-level numbers, the proteome and the single probabilities together. Class weights with the 0-1 information column come closest overall; that combination was found by search, so it is reported here and not adopted.
 
 **Paper slip.** Table 2 prints fa = 69.3 for cysteine in Zn4 sites; 663 / 956 = 69.35%, which rounds to 69.4
 (every other cell rounds to nearest).
@@ -89,7 +124,7 @@ With Platt constants refitted to our own CV margins (a sensitivity test, not agr
 | `results.json` | The repository's results check (`tools/check_results.py`), generated by `pipeline/make_results_check.py`. |
 | `pipeline/` | The steps (below), `check_results.py`, `compare_runs.py` and `check_package.py` from Paper2Repro, `params/` (checksums, the paper's printed tables). |
 | `published/` | The paper's figures for comparison. |
-| `output/` | The committed run: `struct/` (parsed PDB chains), `profiles/` (PSI-BLAST profiles, `.npz`), `predictions/` (candidates, CV and LOO predictions), `sites/`, `figures12/`, `evaluation/`, `proteome/`, `published_curves.json`, `package.json`. |
+| `output/` | The committed run: `struct/` (parsed PDB chains), `profiles/` (PSI-BLAST profiles, `.npz`), `predictions/` (candidates, CV and LOO predictions), `sites/`, `figures12/`, `evaluation/`, `proteome/`, `sensitivity/` (the training variants), `psiblast_subset/` (the PSI-BLAST subset test, run outside the pipeline), `published_curves.json`, `package.json`. |
 
 ## Run
 
@@ -116,6 +151,18 @@ sbatch PMC1800866/figure-reproduction/run_loo.sbatch        # 3,843 SVM fits (ab
 python PMC1800866/figure-reproduction/pipeline/run_svm.py merge CH PMC1800866/work/svm   # and CHDE
 ```
 
+The PSI-BLAST settings were varied on a subset only (one machine, about 4 CPU hours; output committed in
+`output/psiblast_subset/`): 40 CV chains drawn with a fixed seed and the two proteins of Figs 8 and 9, rerun with
+2, 3 and 5 iterations and with inclusion E-value 0.01, and predicted by the models trained on the committed profiles:
+
+```sh
+python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py select <svm dir> PMC1800866/figure-reproduction/output/struct/chains.tsv \
+       PMC1800866/figure-reproduction/output/proteome/proteome_sample.fa 20 20 1800866 subset.fa
+PSIBLAST=<blast+ 2.17.0>/bin/psiblast bash PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.sh subset.fa PMC1800866/work/db/uniref100_2010_01 psb 4
+python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate <svm dir> PMC1800866/figure-reproduction/output/profiles/human_profiles.npz \
+       PMC1800866/figure-reproduction/output/psiblast_subset/psiblast_subset.json iter2=psb/iter2 iter3=psb/iter3 iter5=psb/iter5 e0.01=psb/e0.01
+```
+
 ## Pipeline steps
 
 | Process | Script | Does |
@@ -128,6 +175,7 @@ python PMC1800866/figure-reproduction/pipeline/run_svm.py merge CH PMC1800866/wo
 | PREPARE, CV | `run_svm.py` | Candidates on today's SEQRES; five-fold CV of the SPCH- and SPCHDE-SVM. |
 | EVALUATE | `evaluate.py` | AURPC, AUC, protein-level curves, the text's comparisons, Figs 3 to 6 renders, overlays and scores. |
 | PROTEOME | `scan_proteome.py` | The sample scan, Figs 8 and 9 probabilities, the families, the later structures, the Platt-refit sensitivity. |
+| SENSITIVITY_CV, SENSITIVITY | `sensitivity.py` | The five-fold CV of both models and the proteome examples again under each training choice the paper leaves open (class weights, the information column's scale, the Shannon entropy, two combinations), each also with Platt constants refitted to its own CV margins; the committed LOO scored with the refitted constants. Hypothesis tests for the causes, never agreement. |
 | PACKAGE | `check_package.py` | The package built, installed fresh, tested, its tutorial rerun. |
 | RESULTS | `build_results.py`, `check_reproduction.py`, `build_page.py` | `results.json` with computed verdicts; the comparison with `output/` (`compare_runs.py`); the results page. |
 

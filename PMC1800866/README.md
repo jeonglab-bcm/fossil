@@ -28,31 +28,37 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1800866/>
 
 <!-- generated from results.json by check_results.py --markdown; summary below -->
 
-38 results: 2 exact, 6 agree, 14 partly agree, 5 inconclusive, 6 differ, 5 not attempted
-(`python3 figure-reproduction/pipeline/check_results.py results.json --markdown` prints the full table).
+38 results: 2 exact, 6 agree, 9 partly agree, 10 inconclusive, 6 differ, 5 not attempted
+(`python3 figure-reproduction/pipeline/check_results.py results.json --markdown` prints the full table). Of the
+paper's seven conclusions (`claims` in `results.json`), five hold on our run, one holds partly and one fails.
 
 | Result | Verdict | Ours against the paper |
 | --- | --- | --- |
-| Main claim: gated beats local | exact | Yes in LOO and CV, on C and on H; overall by more than the two standard errors (9 of 9 comparisons). On LOO histidines alone the AUC gap (0.017) is below the two SEs (0.025). |
+| Main claim: gated beats local | exact | Yes in LOO and CV, overall and on C and on H; paired DeLong test on the same residues p = 1.1e-8 (LOO) and 1.3e-12 (CV) (11 of 11 comparisons) |
 | LOO, AUC | partly | 0.893 ± 0.007 and 0.913 ± 0.007 against 0.895 ± 0.007 and 0.914 ± 0.006 |
 | LOO, AURPC | partly | 0.678 and 0.709 against 0.590 and 0.633 |
 | CV, AUC and AURPC | partly | AUC 0.852 and 0.877 against 0.867 and 0.890; AURPC 0.494 and 0.552 against 0.428 and 0.500 |
 | D and E (SPCHDE-SVM) | partly | LOO 0.74 ± 0.03 and 0.70 ± 0.06 as printed; CV 0.70 and 0.63 against 0.73 and 0.65 |
 | Protein level | exact | Zn4 chains easiest; SPCHDE better than SPCH on Zn3, in LOO and CV |
 | Table 1 | partly | 11 of 21 values; the 11 multiple-site-type counts exactly; 450 sites in 295 chains against 464 in 305 |
-| Tables 2 and 3, Fig. 2 | partly | Short by the sites of the chains Additional file 1 does not list (mostly Zn4) |
-| Fig. 1 | agrees | 95% (a) and 87% (b) of our curve within 2 px of the published one (96% and 99% the other way); best control 62% and 47% |
-| Figs 3 to 6 | partly, inconclusive or differs | Our curves do not overlay the published ones at 2 px (8% to 39%) |
-| Human proteome | differs | About 2,010 (SE 101) zinc proteins estimated from a 300-protein sample, against 2,833 |
-| Figs 8 and 9 | differs | Fig. 8: the same four cysteines ranked highest, at lower probabilities (CZIB 0.81, 0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82) |
-| Later structures | agrees | 5ZLQ (2018) binds zinc with exactly Fig. 8's four cysteines; 2HD5 has the UBP family's CX2CX43CX2C site |
-| Text arithmetic | agrees | 29 of 29 claims come back from the paper's own tables and Additional file 3 (one rounding slip in Table 2) |
-| Fig. 7, reliability counts | not attempted | Need Andreini et al. 2006's paywalled per-protein reliability levels |
+| Tables 2 and 3, Fig. 2 | partly | Short where Table 1 is, mostly in Zn4; whether the 9 chains Additional file 1 does not list hold them is untested. The Table 2 and 3 sentences hold on our sites |
+| Fig. 1 | agrees | 95% (a) and 87% (b) of our curve within 2 px of the published one (100% and 99% the other way); best control 62% and 47% |
+| Figs 3 to 6 | partly (4c), inconclusive (ten panels) or differs (3b) | Drawn on the published frame; 8% to 39% of our curve within 2 px; on ten panels a near miss scores as well as ours |
+| Human proteome | differs | About 2,010 (95% interval 1,812 to 3,083) zinc proteins from a 300-protein sample, against 2,833; 59% (53% to 65%) of the 3,207 previously identified proteins confirmed, against 70% |
+| Figs 8 and 9 | differs | Fig. 8: the same four cysteines ranked highest, at lower probabilities (CZIB 0.81, 0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82); only two above 0.7, so the protein is not called |
+| Later structures | agrees | 5ZLQ (2018) binds zinc with the three cysteines of Fig. 8 the paper predicted and the fourth it proposed; 2HD5 has the UBP family's CX2CX43CX2C site |
+| Text arithmetic | agrees | 31 of 32 claims come back exactly from the paper's own tables and Additional file 3, plus one rounding slip of the paper's (Table 2) |
+| Fig. 7, reliability counts | not attempted | Need the per-protein reliability levels in Andreini et al. 2006's Supporting Information, which this session could not retrieve (HTTP 403, no subscription) |
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
-histidines, and overall by more than the error bars. The AURPCs, the proteome count and the single probabilities
-do not come back; the likely causes, still open, are our 2010 profiles in place of the lost 2005 ones and the
-Platt constants tuned on those.
+histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Its claim of good agreement with the earlier
+curated census does not hold on our run (59% of the previously identified proteins confirmed, against 70%), and the
+AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Their cause is open: we
+tested refitted Platt constants (the AURPCs and AUCs move by 0.001 at most), class weights and two scales of the
+descriptor's information column (each moves some numbers toward the paper's and others away), and, on a subset of
+40 chains, PSI-BLAST with 2 and 5 iterations and with inclusion E-value 0.01 (they move the AURPCs and AUCs by as
+much as the gaps, but both the same way, so the two do not come back together; Figs 8 and 9 do not rise). None
+closes the gaps, and the paper's 2005 nr profiles cannot be rebuilt.
 
 Kept local and gitignored: `sources/` (the paper, its supplements, the structures and the human proteome),
 `work/` (the BLAST database, PSSMs, Slurm logs and scratch runs) and `.venv/`.

@@ -1407,17 +1407,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -1427,26 +1427,37 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -1604,17 +1615,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -1624,26 +1635,37 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -1801,17 +1823,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -1821,26 +1843,37 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -1998,17 +2031,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -2018,26 +2051,32 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.141, class_weight 0.143, info_unit 0.172, entropy 0.169, class_weight+entropy 0.156, class_weight+info_unit 0.216; with refitted Platt constants 0.149",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -2195,17 +2234,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -2215,26 +2254,32 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.120, class_weight 0.159, info_unit 0.136, entropy 0.173, class_weight+entropy 0.109, class_weight+info_unit 0.194; with refitted Platt constants 0.122",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -2392,17 +2437,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -2412,26 +2457,32 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -2589,12 +2640,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -2604,26 +2655,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
+            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -2781,12 +2833,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -2796,26 +2848,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
+            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -2973,12 +3026,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -2988,26 +3041,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
+            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -3165,12 +3219,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -3180,26 +3234,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194; with refitted Platt constants 0.165",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -3357,12 +3412,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -3372,26 +3427,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
+            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091; the Fig. 6a overlay score base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -3549,12 +3605,12 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
@@ -3564,26 +3620,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The residue-level probabilities behind these curves come from our profiles (see Figs 3 and 4); the chain call and the site types are as the text describes.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
+            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091; the Fig. 6a overlay score base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -3675,7 +3732,7 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "SPCH-SVM trained on all chains of the five CV folds; the paper's model numbering is two lower than NP_060357.1 (its Cys31 is Cys33)",
@@ -3685,25 +3742,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our probabilities rank the same four cysteines highest (0.81, 0.82, 0.48 and 0.54; the paper 0.90, 0.98, 0.67 and 0.82) but run lower, as across the proteome, so only two pass 0.7 and the protein is not called; with refitted Platt constants 0.85, 0.86, 0.56 and 0.62.",
+        "summary": "Our probabilities rank the same four cysteines highest (0.81, 0.82, 0.48, 0.54; the paper 0.90, 0.98, 0.67, 0.82) but run lower, so only two pass 0.7 and the protein is not called. As a sensitivity test, not agreement: with refitted Platt constants 0.85, 0.86, 0.56, 0.62; with class weights 0.90, 0.92, 0.82, 0.88 (called). The cause is open.",
         "evidence": [
-          "figure-reproduction/output/proteome/proteome.json"
+          "figure-reproduction/output/proteome/proteome.json",
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Sampling error of the 300-protein sample",
-            "test": "standard error of the stratified estimate: 101",
-            "result": "rejected"
-          },
-          {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-            "test": "A and B refitted to our held-out CV margins (local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): estimate 2,223 (SE 94), Fig. 8 probabilities 0.85, 0.86, 0.56, 0.62 (sensitivity_platt_refit in proteome.json)",
+            "test": "Constants refitted to our held-out CV margins: 0.85, 0.86, 0.56, 0.62; still two above 0.7, not called",
             "result": "inconclusive"
           },
           {
-            "hypothesis": "Profiles of human proteins from a 2010 database differ from the 2005 ones more than PDB chains do",
-            "test": "not testable without the 2005 nr",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale)",
+            "test": "Fig. 8 probabilities with the model trained under each variant: base 0.81, 0.82, 0.48, 0.54; class_weight 0.90, 0.92, 0.82, 0.88 (called); info_unit 0.56, 0.65, 0.47, 0.59; entropy 0.88, 0.87, 0.66, 0.71 (called); class_weight+entropy 0.93, 0.92, 0.80, 0.87 (called); class_weight+info_unit 0.99, 0.99, 0.95, 0.97 (called)",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain why these proteins score lower than printed",
+            "test": "Both proteins rerun under each setting and predicted by the model trained on all CV chains: Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called; Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called (rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries). No setting raises them by more than 0.01.",
+            "result": "rejected"
           }
         ],
         "status": "open"
@@ -3766,7 +3825,7 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "The domain numbering of Fig. 9 is 232 lower than XP_374396.2 (CX2CX43CX2C at Cys372-Cys422)",
@@ -3776,25 +3835,27 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The last two cysteines come back at 0.98 and 0.95 (paper 0.99); the first two are lower (0.54 and 0.81), as our probabilities are across the proteome.",
+        "summary": "The last two cysteines come back at 0.98 and 0.95 (paper 0.99); the first two are lower (0.54 and 0.81). Refitted Platt constants and the training variants raise them (sensitivity tests, not agreement) but none gives all four at 0.99; the cause is open.",
         "evidence": [
-          "figure-reproduction/output/proteome/proteome.json"
+          "figure-reproduction/output/proteome/proteome.json",
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Sampling error of the 300-protein sample",
-            "test": "standard error of the stratified estimate: 101",
-            "result": "rejected"
-          },
-          {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-            "test": "A and B refitted to our held-out CV margins (local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): estimate 2,223 (SE 94), Fig. 8 probabilities 0.85, 0.86, 0.56, 0.62 (sensitivity_platt_refit in proteome.json)",
+            "test": "Constants refitted to our held-out CV margins: 0.62, 0.88, 0.99, 0.97",
             "result": "inconclusive"
           },
           {
-            "hypothesis": "Profiles of human proteins from a 2010 database differ from the 2005 ones more than PDB chains do",
-            "test": "not testable without the 2005 nr",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale)",
+            "test": "Fig. 9 probabilities with the model trained under each variant: base 0.54, 0.81, 0.98, 0.95; class_weight 0.71, 0.83, 0.99, 0.97; info_unit 0.68, 0.82, 1.00, 0.98; entropy 0.65, 0.75, 1.00, 0.99; class_weight+entropy 0.72, 0.76, 1.00, 0.99; class_weight+info_unit 0.92, 0.86, 1.00, 1.00",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain why these proteins score lower than printed",
+            "test": "Both proteins rerun under each setting and predicted by the model trained on all CV chains: Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called; Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called (rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries). No setting raises them by more than 0.01.",
+            "result": "rejected"
           }
         ],
         "status": "open"
@@ -3945,17 +4006,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -3970,15 +4031,16 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The AUCs come back within 0.002 and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). Our profiles are not the paper's; the printed AURPCs are also 0.033 below the area under the paper's own curves.",
+        "summary": "The AUCs come back within 0.003 (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
@@ -3990,6 +4052,26 @@
             "hypothesis": "Residues lost in the mapping to today's SEQRES",
             "test": "28 of 13,837 LOO residues (0.2%) dropped",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -4043,17 +4125,17 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Descriptor: the 20 weighted observed percentages divided by 100, information per position in bits and relative weight as printed by PSI-BLAST, a flag that is 1 outside the chain; no other scaling",
           "source": "our_choice",
-          "sensitivity": "With percentages left at 0-100 the Gaussian width 0.1 of Additional file 1 would make every kernel value zero; this scale is the one that fits the published widths."
+          "sensitivity": "The /100 scale was chosen from the kernel widths of Additional file 1 (with percentages at 0-100 the Gaussian width 0.1 makes every kernel value zero), not by fitting results. The information column's scale is not given: divided by log2(20), CV AURPC 0.532 and 0.569, AUC 0.869 and 0.885; replaced by the Shannon entropy, AURPC 0.453 and 0.515, AUC 0.847 and 0.872 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877)."
         },
         {
           "what": "scikit-learn 1.9.1 SVC (LIBSVM) with an RBF kernel on explicit feature maps; one C for both classes; Platt constants of Additional file 1, not refitted",
           "source": "our_choice",
-          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper."
+          "sensitivity": "The semi-pattern kernel of Eq. 1 is the dot product of the feature map exactly (package test). Class weights are not stated in the paper; with weights inversely proportional to class size, CV AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877). Platt constants refitted to our CV margins: CV AURPC 0.494 and 0.551, AUC 0.852 and 0.878."
         },
         {
           "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
@@ -4068,15 +4150,16 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our AURPCs are higher (0.494 and 0.552 against 0.428 and 0.500) and our AUCs lower (0.852 and 0.877 against 0.867 and 0.890). Our profiles are not the paper's; the printed AURPCs are also 0.031 to 0.034 below the area under the paper's own curves.",
+        "summary": "Our AURPCs are higher (0.494 and 0.552 against 0.428 and 0.500) and our AUCs lower (0.852 and 0.877 against 0.867 and 0.890); the printed AURPCs are 0.031 and 0.034 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json",
+          "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
           {
             "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, 0.031 to 0.035 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
             "result": "rejected"
           },
           {
@@ -4088,6 +4171,26 @@
             "hypothesis": "Residues lost in the mapping to today's SEQRES",
             "test": "28 of 13,837 LOO residues (0.2%) dropped",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
+            "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, but again in opposite directions (fewer iterations raise both, more lower both), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -4166,7 +4269,7 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "AURPC as average precision over the pooled predictions (all LOO chains; the five CV test folds); AUC standard error by Hanley-McNeil",
@@ -4258,7 +4361,7 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "D and E candidates are the supplement's (already filtered by Pr(D)+Pr(E) >= 0.8 on the paper's profiles); D/E semi-patterns kept for gaps 1-3 only",
@@ -4268,26 +4371,26 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The profiles are not the paper's: the 2005 nr is gone, so ours come from UniRef100 of 2010 with unstated PSI-BLAST settings, and the SVM and Platt parameters tuned on the old profiles were kept. The labels, folds and residues are the paper's own.",
+        "summary": "The leave-one-out AUCs come back as printed; in CV ours are 0.70 and 0.63 against 0.73 and 0.65. Refitted Platt constants do not move them; class weights move them past the paper's. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
-          "figure-reproduction/README.md#figs-3-6"
+          "figure-reproduction/output/sensitivity/sensitivity.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The printed AURPC is the area under the drawn curve",
-            "test": "Area under the published curves (read from the PDF): LOO 0.624 and 0.666, CV 0.462 and 0.531, all 0.031-0.034 above the printed 0.590, 0.633, 0.428, 0.500; on our curves the drawn area and average precision differ by 0.002 or less on the C and H panels (at most 0.007 on any panel)",
+            "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
+            "test": "SPCHDE constants refitted to our held-out CV margins: CV D and E AUC 0.703 and 0.635 (paper constants 0.705 and 0.634)",
             "result": "rejected"
           },
           {
-            "hypothesis": "The printed AURPC averages the five CV folds",
-            "test": "Fold-averaged average precision of our CV: 0.493 and 0.551, pooled 0.494 and 0.552",
-            "result": "rejected"
+            "hypothesis": "The paper's SVMs weighted the two classes (not stated); D and E are rare positives",
+            "test": "CV D and E AUC with class weights 0.749 and 0.694, past the paper's 0.73 and 0.65 in the other direction; LOO not rerun (about 30 CPU hours)",
+            "result": "inconclusive"
           },
           {
-            "hypothesis": "Residues lost in the mapping to today's SEQRES",
-            "test": "28 of 13,837 LOO residues (0.2%) dropped",
-            "result": "rejected"
+            "hypothesis": "The descriptor's information column is on another scale than ours",
+            "test": "CV D and E AUC with the information divided by log2(20) 0.703 and 0.661; with the Shannon entropy 0.722 and 0.631",
+            "result": "inconclusive"
           }
         ],
         "status": "open"
@@ -4331,7 +4434,7 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "'Easiest' and 'better' compared by the area under our protein-level curves",
@@ -4373,34 +4476,40 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "Estimated from a stratified random sample of 300 of the 27,960 proteins (100, 50, 50 and 100 from the four flag groups of Additional file 3, seed 1); candidates are C and H with profile relative weight >= 0.015",
           "source": "our_choice",
-          "sensitivity": "The standard errors of the estimates are in proteome.json; a full scan needs about 4,000 CPU hours of PSI-BLAST."
+          "sensitivity": "Stratified estimate with the exact bound for the zero-call stratum: 95% interval [1,812, 3,083]; a full scan needs about 4,000 CPU hours of PSI-BLAST."
         }
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our predictor calls fewer human proteins: in the sample it recovers 81 of the 100 proteins both methods called and 10 of the 50 only the SPCH-SVM called, so the estimate is 2,010 (SE 101) against 2,833. Refitting the Platt constants to our own CV margins raises it to 2,223 (SE 94); the rest is open.",
+        "summary": "Our predictor calls fewer human proteins: the estimate is 2,010 (95% interval [1,812, 3,083]) against 2,833, so sampling error is not ruled out on the total; but in the sample ours calls only 81 of the 100 proteins both methods called and 10 of the 50 only the SPCH-SVM called, which sampling does not explain. Of the 3,207 previously identified proteins ours confirms 59% (95% CI 53% to 65%), the paper 70%. New predictions: 118 (95% interval [53, 1,058]) against about 600. Refitted Platt constants raise the estimate to 2,223, and class weights with a 0-1 information scale to 2,768, but no tested choice brings back the proteome and the residue-level results together; the cause is open.",
         "evidence": [
-          "figure-reproduction/output/proteome/proteome.json"
+          "figure-reproduction/output/proteome/proteome.json",
+          "figure-reproduction/output/sensitivity/sensitivity.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Sampling error of the 300-protein sample",
-            "test": "standard error of the stratified estimate: 101",
+            "hypothesis": "Sampling error of the 300-protein sample explains the gap in the total",
+            "test": "95% interval of the stratified estimate, with the exact one-sided bound for the stratum where none of 100 sampled proteins is called (up to 875 proteins): [1,812, 3,083], which includes 2,833",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Sampling error explains why our predictor misses proteins the paper called",
+            "test": "In the strata the paper called, ours calls 81 of 100 (95% CI 72% to 88%) and 10 of 50 (10% to 34%), where the paper called all of them",
             "result": "rejected"
           },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-            "test": "A and B refitted to our held-out CV margins (local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): estimate 2,223 (SE 94), Fig. 8 probabilities 0.85, 0.86, 0.56, 0.62 (sensitivity_platt_refit in proteome.json)",
+            "test": "Constants refitted to our held-out CV margins: estimate 2,223 (SE 94), against 2,010 with the paper's",
             "result": "inconclusive"
           },
           {
-            "hypothesis": "Profiles of human proteins from a 2010 database differ from the 2005 ones more than PDB chains do",
-            "test": "not testable without the 2005 nr",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale)",
+            "test": "Estimate with the model trained under each variant (paper Platt constants): base 2,010; class_weight 2,586; info_unit 1,934; entropy 2,120; class_weight+entropy 2,316; class_weight+info_unit 2,768. Class weights move it toward 2,833; with the 0-1 information scale as well it reaches 2,768 and the CV moves part of the way toward the paper's, but Fig. 8 then sits above the printed values and the CV D and E AUCs past them (a combination found by search, reported as a sensitivity, not adopted)",
             "result": "inconclusive"
           }
         ],
@@ -4440,34 +4549,30 @@
         {
           "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
           "source": "our_choice",
-          "sensitivity": "Not varied (a second database means another 60 CPU hours of PSI-BLAST). The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles."
+          "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
           "what": "USP: the 65 Build 35.1 proteins named 'ubiquitin specific protease/peptidase', a motif counted when all four cysteines are above 0.7; ADAM-TS: the 26 proteins named for disintegrin/ADAMTS and thrombospondin motifs, first HX3HX5H with all three H candidates",
           "source": "our_choice",
-          "sensitivity": "The paper does not say how it selected the families."
+          "sensitivity": "With three of the four cysteines above 0.7 (the paper's protein-level rule) 21 proteases instead of 2. The paper does not say how it selected the families."
         }
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Only 2 of the 65 proteases get all four cysteines of a CX2CX(43-50)CX2C above 0.7 (38 are called zinc-binding); in ADAM-TS the third histidine is low (mean 0.21, against 0.32) and the first two are above 0.7 in 15 of 25. Our probabilities run lower, as in the proteome count.",
+        "summary": "Only 2 of the 65 proteases get all four cysteines of a CX2CX(43-50)CX2C above 0.7 (21 with three of the four, the paper's protein rule; 38 are called zinc-binding); in ADAM-TS the third histidine is low (mean 0.21, against 0.32) and the first two are above 0.7 in 15 of 25, not in all. Our probabilities run lower, as in the proteome count; the cause is open.",
         "evidence": [
-          "figure-reproduction/output/proteome/proteome.json"
+          "figure-reproduction/output/proteome/proteome.json",
+          "figure-reproduction/output/sensitivity/sensitivity.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Sampling error of the 300-protein sample",
-            "test": "standard error of the stratified estimate: 101",
-            "result": "rejected"
-          },
-          {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-            "test": "A and B refitted to our held-out CV margins (local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): estimate 2,223 (SE 94), Fig. 8 probabilities 0.85, 0.86, 0.56, 0.62 (sensitivity_platt_refit in proteome.json)",
+            "test": "Refitted constants: USP with all four above 0.7 12, three of four 30; ADAM-TS third histidine 0.24, first two above 0.7 in 17 of 25",
             "result": "inconclusive"
           },
           {
-            "hypothesis": "Profiles of human proteins from a 2010 database differ from the 2005 ones more than PDB chains do",
-            "test": "not testable without the 2005 nr",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale)",
+            "test": "USP four of four / three of four / ADAM-TS third histidine / first two above 0.7, under each variant: base 2 / 21 / 0.21 / 15; class_weight 26 / 32 / 0.21 / 18; info_unit 8 / 22 / 0.36 / 17; entropy 11 / 19 / 0.24 / 18; class_weight+entropy 18 / 24 / 0.25 / 18; class_weight+info_unit 31 / 33 / 0.41 / 21. None reaches about 50 proteases with the first two histidines high in all chains",
             "result": "inconclusive"
           }
         ],
