@@ -1,5 +1,8 @@
 # Redraw Figs 1-3 of Nemes et al. (2009) on the published pixel grid, and the negative controls.
-#   Rscript figures.R CALIB_CSV PER_N_CSV SAMPLES_CSV OUTDIR [HYP_PER_N_CSV HYP_SAMPLES_CSV]
+#   Rscript figures.R CALIB_CSV PER_N_CSV SAMPLES_CSV OUTDIR [HYP_PER_N_CSV HYP_SAMPLES_CSV [OTHER_POP_CSV]]
+# OTHER_POP_CSV (term, intercept, inv_n): Table 1's curve of another population of the same design
+# (seed 1), drawn as Fig. 1's wrong-input control (its curve only: the light seed runs keep no
+# per-size means).
 # Each panel's plot region is put on the published panel box, with the axis limits fitted to the
 # published tick marks (calibrate.py), so a value lands on the pixel where the paper drew it.
 # Writes OUTDIR/fig1_ours.png, fig2_ours.png, fig3_ours.png, fig1_own_range.png (Fig. 1 on our own
@@ -44,6 +47,7 @@ panel <- function(id) {
 curve_fit <- fit_bias_curve(s, "means")
 coef_of <- function(tm, prm) curve_fit$estimate[curve_fit$term == tm & curve_fit$param == prm]
 paper_b0 <- c(x = 2.011, z = -0.898)  # Table 1 intercepts, for the population-draw hypothesis
+other <- if (length(a) >= 7) read.csv(a[7]) else NULL
 fig1_series <- function(variant = "ours") {
   lapply(c(x = "x", z = "z"), function(tm) {
     d <- s[s$term == tm, ]
@@ -52,7 +56,7 @@ fig1_series <- function(variant = "ours") {
     lim <- cal[cal$id == if (tm == "x") "fig1.continuous" else "fig1.discrete", ]
     span <- lim$yusr1 - lim$yusr0
     m <- switch(variant,
-      ours = m,
+      ours = m, other_population = m,
       no_bias = m - b1 / d$n,
       every_fit_kept = d$mean_all,
       warning_rule = d$mean_warning,
@@ -64,7 +68,11 @@ fig1_series <- function(variant = "ours") {
     k <- switch(variant, no_bias = 0, bias_x1.1 = 1.1, bias_x0.9 = 0.9, 1)
     sh <- switch(variant, shift_up = 0.01 * span, shift_down = -0.01 * span,
                  population = paper_b0[[tm]] - b0, 0)
-    if (variant %in% c("every_fit_kept", "warning_rule")) {
+    if (variant == "other_population") {
+      o <- other[other$term == tm, ]
+      m <- rep(NA_real_, length(m))
+      cv <- o$intercept + o$inv_n / d$n
+    } else if (variant %in% c("every_fit_kept", "warning_rule")) {
       d2 <- d; d2$mean <- m
       f2 <- fit_bias_curve(d2, "means")
       cv <- f2$estimate[1] + f2$estimate[2] / d$n
@@ -76,7 +84,8 @@ fig1_series <- function(variant = "ours") {
 }
 # Text sizes and positions measured on the published figure (element bounding boxes): the published
 # margins are 18 px a line, so pointsize 15 at 72 dpi gives R's default line positions.
-ST1 <- list(pointsize = 15, cex.main = 1.59, cex.lab = 1.58, cex.axis = 1.2, tcl = -0.5, main_line = NA,
+# cex.main_x: the continuous title alone, measured 231 px wide at 1.59 against the published 225
+ST1 <- list(pointsize = 15, cex.main = 1.59, cex.main_x = 1.575, cex.lab = 1.58, cex.axis = 1.2, tcl = -0.5, main_line = NA,
             xtick_line = 1.11, ytick_line = 0.9, xlab_line = 3.11, ylab_line = 2.89)
 fig1 <- function(file, ser, own_range = FALSE) {
   dev_open(file, "fig1.continuous", ST1$pointsize)
@@ -91,7 +100,8 @@ fig1 <- function(file, ser, own_range = FALSE) {
     box()
     axis(1, cex.axis = ST1$cex.axis, mgp = c(3, ST1$xtick_line, 0), tcl = ST1$tcl)
     axis(2, cex.axis = ST1$cex.axis, mgp = c(3, ST1$ytick_line, 0), tcl = ST1$tcl)
-    title(main = if (tm == "x") "Continuous variable" else "Discrete variable", cex.main = ST1$cex.main,
+    title(main = if (tm == "x") "Continuous variable" else "Discrete variable",
+          cex.main = if (tm == "x") ST1$cex.main_x else ST1$cex.main,
           line = ST1$main_line)
     title(xlab = "Sample Size", cex.lab = ST1$cex.lab, line = ST1$xlab_line)
     if (tm == "x") title(ylab = "Log Odds Ratio", cex.lab = ST1$cex.lab, line = ST1$ylab_line)
@@ -101,7 +111,7 @@ fig1 <- function(file, ser, own_range = FALSE) {
   invisible(dev.off())
 }
 fig1(file.path(out, "fig1_ours.png"), fig1_series("ours"))
-for (v in c("no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down")) {
+for (v in c(if (!is.null(other)) "other_population", "no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down")) {
   fig1(file.path(out, "controls", paste0("fig1_", v, ".png")), fig1_series(v))
 }
 
@@ -130,7 +140,9 @@ fig2 <- function(file, variant = "ours") {
     box()
     axis(1, cex.axis = ST2$cex.axis, mgp = c(3, ST2$xtick_line, 0), tcl = ST2$tcl)
     axis(2, cex.axis = ST2$cex.axis, mgp = c(3, ST2$ytick_line, 0), tcl = ST2$tcl)
-    title(main = bquote(beta * "= " * .(as.character(round(mean(est_at(n)), 3)))), font.main = 1,
+    # the heading is the mean of the estimates this panel draws (moved with the curve in the shift controls)
+    hm <- mean(v) + switch(variant, shift_right = 0.01 * span, shift_left = -0.01 * span, 0)
+    title(main = bquote(beta * "= " * .(as.character(round(hm, 3)))), font.main = 1,
           cex.main = ST2$cex.main, line = ST2$main_line)
     title(xlab = paste0("n=", n), cex.lab = ST2$cex.lab, line = ST2$xlab_line)
     if (k %in% c(1, 4)) title(ylab = "Density", cex.lab = ST2$cex.lab, line = ST2$ylab_line)
@@ -146,7 +158,7 @@ for (v in c("neighbour_n", "bw_x1.25", "bw_x0.8", "shift_right", "shift_left")) 
 
 # ---- Fig. 3: box plots of the continuous coefficient at the six sample sizes ----------------
 # Measured on the published figure: 18 px a margin line (pointsize 15 at 72 dpi)
-ST3 <- list(pointsize = 15, cex.main = 1.29, cex.lab = 1.29, cex.axis = 1.2, tcl = -0.5, main_line = NA,
+ST3 <- list(pointsize = 15, cex.main = 1.29, cex.lab = 1.29, cex.axis = 1.2, tcl = -0.5, main_line = 1.533, main_dx = -2.5,
             xtick_line = 1.2, ytick_line = 1, ylab_line = 3)
 fig3 <- function(file, variant = "ours") {
   dev_open(file, "fig3", ST3$pointsize)
@@ -166,7 +178,10 @@ fig3 <- function(file, variant = "ours") {
   axis(1, at = seq_along(vals), labels = names(vals), cex.axis = ST3$cex.axis, mgp = c(3, ST3$xtick_line, 0),
        tcl = ST3$tcl)
   axis(2, cex.axis = ST3$cex.axis, mgp = c(3, ST3$ytick_line, 0), tcl = ST3$tcl)
-  title(main = "Study Size and Bias when Modelling Odds Ratio", cex.main = ST3$cex.main, line = ST3$main_line)
+  # the title placed where the published one is (measured: R's default place is 3 px right of it
+  # and 1 px low), as mtext at the plot centre moved by main_dx px, on margin line main_line
+  mtext("Study Size and Bias when Modelling Odds Ratio", side = 3, line = ST3$main_line, font = 2,
+        cex = ST3$cex.main, at = mean(par("usr")[1:2]) + ST3$main_dx * diff(par("usr")[1:2]) / diff(grconvertX(par("usr")[1:2], "user", "device")))
   title(ylab = "Log Odds Ratio", cex.lab = ST3$cex.lab, line = ST3$ylab_line)
   if (variant == "ours") usr_log("fig3")
   if (variant == "ours" && logging) writeLines(names(vals), file.path(out, "fig3_groups.txt"))

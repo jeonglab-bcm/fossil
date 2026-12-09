@@ -95,7 +95,8 @@ process FIGURES {
     script:
     """
     ${params.python} ${params.pipe}/calibrate.py ${params.published} calib.json
-    Rscript ${params.pipe}/figures.R calib.csv ${per_n} ${samples} figs ${seeds}/xsd1/per_n.csv ${seeds}/xsd1/samples_fig.csv
+    ${params.python} ${params.pipe}/other_population.py ${seeds}/seed_1.json other_pop.csv
+    Rscript ${params.pipe}/figures.R calib.csv ${per_n} ${samples} figs ${seeds}/xsd1/per_n.csv ${seeds}/xsd1/samples_fig.csv other_pop.csv
     mkdir -p ours && cp figs/fig*_ours.png ours/
     """
 }
