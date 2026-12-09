@@ -168,8 +168,8 @@ bias_correct(2.3, b1 = 24, n = 150)
 
 ## The paper’s full study
 
-The reproduction runs the paper’s whole design (281 sizes, 1,000 samples
-each, 20 populations) and compares it with Table 1 and Figs 1 to 3:
-results page <https://jeonglab-bcm.github.io/fossil/PMC2724427/>,
-pipeline
+The reproduction runs the paper’s design (281 sizes, 1,000 samples
+each), plus 20 more populations to measure the spread, and compares it
+with Table 1 and Figs 1 to 3: results page
+<https://jeonglab-bcm.github.io/fossil/PMC2724427/>, pipeline
 <https://github.com/jeonglab-bcm/fossil/tree/main/PMC2724427/figure-reproduction>.
