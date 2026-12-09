@@ -23,7 +23,6 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-import pymupdf
 from PIL import Image
 
 import pixels
@@ -109,43 +108,15 @@ def scale_precision(c, f):
     return c
 
 
-def render_page_crop(pdf, page, rect, dpi=300):
-    doc = pymupdf.open(pdf)
-    pix = doc[page - 1].get_pixmap(dpi=dpi, clip=pymupdf.Rect(*rect))
-    return Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+def draw_figure(fig, panels, ours, published, pdf, out):
+    """fig*_ours.png and fig*_overlay.png at the published 600 dpi frame (pdf_figure.py); returns the
+    number of our curve points outside the published axis limits, per panel."""
+    import pdf_figure
 
-
-WIDTH_PT = {"Local": 0.7, "Gated": 0.233, "All": 0.35, "Zn4": 0.7, "Zn3": 0.233, "Zn2": 0.233, "Zn1": 0.233,
-            "CH Zn3": 0.7, "CHDE Zn3": 0.233}
-
-
-def draw_figure(fig, panels, ours, published, pdf, out, dpi=300):
-    """fig*_ours.png: the published figure region (published.py's frame) with the published curves
-    erased and ours drawn in black at the published line widths; fig*_overlay.png: the published
-    region in grey with our curves in red."""
-    from published import VECTOR
-
-    page, rect = VECTOR[int(fig[3:])]
-    base = render_page_crop(pdf, page, rect, dpi)
-    arr = np.array(base.convert("L"))
-    scale = dpi / 72
-    ours_arr = arr.copy()
-    over = np.zeros_like(arr, dtype=bool)
-    for p in panels:
-        k = f"{fig}.{p}"
-        x0, y0, x1, y1 = published[k]["box"]
-        size = (int(round((x1 - x0) * scale)), int(round((y1 - y0) * scale)))
-        off = np.array([(x0 - rect[0]) * scale, (y0 - rect[1]) * scale])
-        for name, s in published[k]["series"].items():
-            m = pixels.line_mask(arr.shape, to_px(np.array(s["points"]), published[k]["axes"], size) + off,
-                                 width=max(2, int(round(s["style"]["width"] * scale)) + 5))
-            ours_arr[m & (arr < 250)] = 255
-        for name, c in ours[k].items():
-            pts = to_px(c, published[k]["axes"], size) + off
-            ours_arr[pixels.line_mask(arr.shape, pts, width=max(1, int(round(WIDTH_PT.get(name, 0.35) * scale))))] = 0
-            over |= pixels.line_mask(arr.shape, pts, width=2)
-    Image.fromarray(ours_arr).save(out / f"{fig}_ours.png")
-    pixels.overlay(arr, over).save(out / f"{fig}_overlay.png")
+    img, overlay, outside = pdf_figure.draw(pdf, fig, {f"{fig}.{p}": ours[f"{fig}.{p}"] for p in panels}, published)
+    img.save(out / f"{fig}_ours.png")
+    overlay.save(out / f"{fig}_overlay.png")
+    return outside
 
 
 def score_panel(key, ours_curves, published, controls):
@@ -264,7 +235,12 @@ def main(pred, sites_tsv, pub_json, pdf, out):
     res["panel_list"] = [dict(id=k.replace(".", ""), **v) for k, v in res["panels"].items()]
 
     for fig, panels in (("fig3", "abc"), ("fig4", "abc"), ("fig5", "abc"), ("fig6", "abc")):
-        draw_figure(fig, panels, curves, published, pdf, out)
+        outside = draw_figure(fig, panels, curves, published, pdf, out)
+        for p in panels:
+            k = f"{fig}.{p}"
+            # Our picture is the published PDF figure with our curves drawn in it (pdf_figure.py).
+            res["panels"][k]["layout"] = {"drawn_on_published": True, "points_outside_axes": outside[k],
+                                          "axes": [{"axis": a, "published": published[k]["axes"][a], "ours": published[k]["axes"][a]} for a in ("x", "y")]}
     with open(out / "curves.json", "w") as f:
         json.dump({k: {n: np.round(c, 5).tolist() for n, c in v.items()} for k, v in curves.items()}, f)
     json.dump(res, open(out / "evaluation.json", "w"), indent=1)

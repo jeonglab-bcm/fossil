@@ -21,7 +21,7 @@ import pixels
 BOX = {"a": (46, 271), "b": (362, 587)}
 Y0, Y1 = 49, 256
 YR = {"a": (0.1, 1.0), "b": (0.1, 0.6)}
-LEGEND = {"a": (118, 271, 50, 82), "b": (440, 587, 50, 68)}  # x0, x1, y0, y1
+LEGEND = {"a": (110, 271, 50, 82), "b": (440, 587, 50, 68)}  # x0, x1, y0, y1
 PRIOR_ROWS = (201, 214)  # rows of the dotted prior line in (a); the curve stays above 0.36 (row 195)
 
 
@@ -90,6 +90,10 @@ def main(pub_jpg, fig1_tsv, out):
                               "ours_row": round(to_px("a", 1, pr)[1], 1),
                               "published_value": round(YR["a"][0] + (Y1 - np.median(np.where(prior_pub)[0])) / (Y1 - Y0) * 0.9, 3)}
             over_masks.append(prior_ours)
+        # Ours is drawn on a copy of the published picture: the published frame by construction.
+        entry["layout"] = {"drawn_on_published": True, "axes": [
+            {"axis": "x", "scale": "log", "published": [1, 1000], "ours": [1, 1000]},
+            {"axis": "y", "published": list(YR[panel]), "ours": list(YR[panel])}]}
         result[panel] = entry
         # Ours: the published frame with the published traces removed and ours drawn in black.
         x0, x1 = BOX[panel]
@@ -104,7 +108,8 @@ def main(pub_jpg, fig1_tsv, out):
     if "prior" in result["a"]:
         pr = result["a"]["prior"]["ours"]
         m = pixels.line_mask(gray.shape, [to_px("a", 1, pr), to_px("a", 1000, pr)], width=1)
-        ours_arr[m] = 80
+        m &= (np.arange(gray.shape[1]) % 4 < 2)[None, :]  # dotted, as the published prior line (period 4 px)
+        ours_arr[m] = 0
     Image.fromarray(ours_arr).save(out / "fig1_ours.png")
     ov = np.zeros_like(gray, dtype=bool)
     for m in over_masks:

@@ -6,7 +6,8 @@ In the notes, a value field gives ``"observed_from": "FILE:PATH"`` and a pixel i
 ``"pixels_from": "FILE:PATH"``; FILE is relative to the run folder and PATH is a dotted path into
 its JSON (list items by index). ``"observed_map"`` turns an observed number into a string such as
 "yes"/"no" by a comparison: {"op": ">", "than_from": "FILE:PATH"} or {"op": ">", "than": 0.5}.
-A check item gives ``"check_from"`` for its ``passed`` and ``detail``.
+A check item gives ``"check_from"`` for its ``passed`` and ``detail``; a figure gives ``"layout_from"``
+for its ``layout`` (results-json.md, Layout).
 
 Usage: build_results.py RUN_DIR OUT_JSON
 """
@@ -83,6 +84,8 @@ def main(run, out):
             thr = it["pixels"]["threshold"]
             it["pixels"] = {k: p[k] for k in ("tolerance_px", "dpi", "published_near_ours", "ours_near_published", "controls")}
             it["pixels"]["threshold"] = thr
+        if "layout_from" in it:  # the figure script's record that ours is on the published frame
+            it["layout"] = lookup(run, it.pop("layout_from"))
         if "check_from" in it:
             c = lookup(run, it.pop("check_from"))
             it["check"] = {"passed": bool(c["passed"]), "detail": c["detail"]}
