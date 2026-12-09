@@ -88,7 +88,10 @@ def draw_points(fig, recs, summary, clip, ours_img, over_img):
             if o is None or o["mean"] is None:
                 prev = None
                 continue
-            px, py = inv(rec["map"], x, o["mean"])
+            # Fig. 3's right panels and Additional file 5 break the x axis after 0.5: the point for
+            # k1train 0.95 sits where 0.6 would be.
+            broken = rec["figure"] == "af5" or (rec["figure"] == "fig3" and rec.get("p_de") == "p")
+            px, py = inv(rec["map"], 0.6 if broken and x == 0.95 else x, o["mean"])
             cx, cy = to_px(clip, px, py)
             if prev:
                 do.line([prev, (cx, cy)], fill=col, width=1)

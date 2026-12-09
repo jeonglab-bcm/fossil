@@ -70,6 +70,15 @@ def facts_of(run):
         "dqda_er45_diff": f"{h['dqda_auc_er']['er_45_10']['by_score']['difference of the discriminants (ours)']:.2f}",
         "dqda_er45_ratio": f"{h['dqda_auc_er']['er_45_10']['by_score']['ratio of the discriminants']:.2f}",
         "af10_hits": c["af10"]["matched"], "af10_n": c["af10"]["n_fields"],
+        **{f"rfthr_p{p}_{k}": f"{float(S[(f'null_p{p}_k0.{k}0', 'bal20', m, 'PA1')]['mean']):.2f}"
+           for p in (1000, 10000) for k in (1, 9) for m in ("RF-THR",)},
+        **{f"rf_p{p}_{k}": f"{float(S[(f'null_p{p}_k0.{k}0', 'bal20', 'RF', 'PA1')]['mean']):.2f}"
+           for p in (1000, 10000) for k in (1, 9)},
+        **{f"dn{c_}_{m.replace('-', '').lower()}": f"{float(S[(f'{pre}down_p1000_k0.10', 'bal20', m, 'PA1')]['mean']):.2f}"
+           for c_, pre in (("", ""), ("c", "centred_")) for m in ("5-NN", "PLR")},
+        **{f"nc_{k}_p1000{s_}": v for k in ("fig3", "af4") for s_, v in
+           (("_c", c[f"{k}.hyp_centred_p1000"]["matched"]), ("", c[f"{k}.hyp_centred_p1000"]["not_centred"]),
+            ("_n", c[f"{k}.hyp_centred_p1000"]["n_fields"]))},
         **more_facts(h, c, run),
         "af10_500_hits": c["af10.ntest500"]["matched"], "af10_500_n": c["af10.ntest500"]["n_fields"],
     }
@@ -104,6 +113,8 @@ def more_facts(h, c, run_dir="."):
         "nc_af4_c": nc["af4"]["centred"]["matched"], "nc_af5_c": nc["af5"]["centred"]["matched"],
         "nc_af4": nc["af4"]["not centred"]["matched"], "nc_af4_n": nc["af4"]["not centred"]["n"],
         "nc_af5": nc["af5"]["not centred"]["matched"], "nc_af5_n": nc["af5"]["not centred"]["n"],
+        "nc_af3_c": c["af3.hyp_centred"]["matched"], "nc_af3": c["af3"]["matched"], "nc_af3_n": c["af3"]["n_fields"],
+        "nc_af11_c": c["af11.hyp_centred"]["matched"], "nc_af11": c["af11"]["matched"], "nc_af11_n": c["af11"]["n_fields"],
         "ot_fig5_i": ot["fig5"]["as_imbalanced_as_training"]["matched"], "ot_fig5_b": ot["fig5"]["balanced"]["matched"], "ot_fig5_n": ot["fig5"]["balanced"]["n"],
         "ot_af8_i": ot["af8"]["as_imbalanced_as_training"]["matched"], "ot_af8_b": ot["af8"]["balanced"]["matched"], "ot_af8_n": ot["af8"]["balanced"]["n"],
         "ord_dlda_a": f2(R("over_k0.20", "DLDA selection after over-sampling (ours)", "PA")),

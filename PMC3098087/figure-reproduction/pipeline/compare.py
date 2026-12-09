@@ -231,6 +231,16 @@ def main():
         return res
     for key in ("fig3", "af4", "af5"):
         out[f"{key}.hyp_centred"] = centred(by(key))
+    #     And p = 1000 with pDE = 20 (settings centred_alt20_p1000, 1,000 replicates as ours): every
+    #     cell of Additional file 3 and every point of Additional file 11 with the samples centred.
+    cs = {(k[0][len("centred_"):],) + k[1:]: v for k, v in summary.items() if k[0].startswith("centred_alt20_p1000_")}
+    out["af3.hyp_centred"] = table_item([c for c in tabs if c["table"] == "af3"], cs,
+                                        lambda c: (f"alt20_p1000_k{kfmt(c['k1train'])}", f"bal{c['ntest']}", c["classifier"], c["metric"]), 1000)
+    out["af11.hyp_centred"] = figure_item(by("af11"), cs)
+    #     The same settings on the p = 1000, pDE = 20 panels of Fig. 3 and Additional file 4.
+    for key in ("fig3", "af4"):
+        recs = [r for r in by(key) if r["p"] == 1000 and r["p_de"] == 20]
+        out[f"{key}.hyp_centred_p1000"] = dict(figure_item(recs, cs), not_centred=figure_item(recs, summary)["matched"])
     # (2) Fig. 5 and Additional file 8, over-sampling: the overall PA of a test set as imbalanced as the
     #     training set, PA = k1 PA1 + (1 - k1) PA2, from our class-specific means.
     for key in ("fig5", "af8"):

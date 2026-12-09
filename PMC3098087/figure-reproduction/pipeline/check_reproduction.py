@@ -5,7 +5,8 @@ Usage: check_reproduction.py RUN_DIR PAPER_DIR OUT_JSON REPORT_MD [--full]
 1. check_results.py on the fresh results.json: rules hold and verdicts are current.
 2. The fresh results.json has the same items, verdicts and summary as the committed PAPER_DIR/results.json.
 3. compare_runs.py: every committed file under figure-reproduction/output equals the fresh one
-   (numbers within 1e-9, images by decoded pixels); package.json is left out. This includes
+   (numbers within 1e-9, images by decoded pixels); package.json and the one-off
+   search record svm_grid_search.json (not written by the pipeline) are left out. This includes
    replicates_check.csv, every value of the first replicates of every simulation setting and
    breast cancer design, rerun from their seeds. Without --full the fresh summary.csv is the
    committed one, so the rest checks everything built from it.
@@ -39,7 +40,7 @@ changed += [{"id": k, "committed": v.get("verdict"), "fresh": None} for k, v in 
 report["verdicts"] = {"passed": not changed and new.get("summary") == old.get("summary"), "changed": changed}
 
 r = subprocess.run([sys.executable, here / "compare_runs.py", run / "output", committed_out,
-                    "--ignore", "package.json"], capture_output=True, text=True)
+                    "--ignore", "package.json", "svm_grid_search.json"], capture_output=True, text=True)
 report["compare_runs"] = {"passed": r.returncode == 0, "output": r.stdout.strip().splitlines()}
 
 r = subprocess.run([sys.executable, here / "compare_runs.py", run / "site", site], capture_output=True, text=True)

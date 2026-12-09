@@ -199,6 +199,20 @@
     "source": "our_choice"
    }
   ],
+  "alt_centring": [
+   {
+    "what": "Sample centring: the null case (Figs 1 and 2) and Fig. 4 centre the samples, as their captions say; the alternative-case settings of Fig. 3 and of the files that reuse them (Fig. 5, Additional files 3-6, 8, 10 and 11), whose captions state no normalization, are run without centring, although the Results say the samples were centred 'if not otherwise stated'. With pDE = p, centring the samples removes the whole class difference, while the paper's Fig. 3 right panels keep it.",
+    "source": "found_by_search",
+    "sensitivity": "With the samples centred, {nc_fig3_c} of {nc_fig3_cn} of the p = 40 and pDE = p points of Fig. 3 match, {nc_af4_c} of {nc_af4_n} of Additional file 4 and {nc_af5_c} of {nc_af5_n} of Additional file 5 (against {nc_fig3}, {nc_af4} and {nc_af5} without). At p = 1000 with pDE = 20 the printed table goes the other way: with the samples centred {nc_af3_c} of {nc_af3_n} cells of Additional file 3 and {nc_af11_c} of {nc_af11_n} points of Additional file 11 match, against {nc_af3} and {nc_af11} without (1,000 replicates each); one setting is kept for all the alternative-case results. Results that depend on it: Fig. 3, Fig. 5 and Additional files 3-6, 8, 10 and 11."
+   }
+  ],
+  "pam_over": [
+   {
+    "what": "PAM after over-sampling keeps the class prior of the original training set (pi of Eq. 3, the population share, which over-sampling does not change); pamr's default would take the equal shares of the over-sampled set. Down-sizing and MultDS keep pamr's default (the balanced set's shares).",
+    "source": "found_by_search",
+    "sensitivity": "With pamr's default prior, PAM after over-sampling loses its bias (Additional file 8, k1train 0.1: PA {pp_af8_a}; Additional file 9, k1train 0.05: PA1 {pp_af9_a}) while the paper's keeps it ({pp_af8_p}, {pp_af9_p}); with the original prior {pp_af8_b} and {pp_af9_b}. The same rule after down-sizing would undo down-sizing for PAM (Additional file 8, k1train 0.2: PA1 {pd_af8_b} against the paper's {pd_af8_p}; pamr's default {pd_af8_a}), so it is not applied there. Results that depend on it: PAM in Additional files 8 and 9 and the over-sampling claim."
+   }
+  ],
   "er": [
    {
     "what": "Data: the BRB-ArrayTools project of Sotiriou et al. (2003) in the NCI BRB data archive; its RawData, ProcessedLog and FilteredAndNormalizedLog arrays are identical (median-centred log ratios); missing values set to 0, as stated.",
@@ -247,7 +261,7 @@
  "causes": {
   "fig12": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
    "evidence": [
     "figure-reproduction/output/comparison.json",
     "figure-reproduction/output/hypotheses.json",
@@ -270,6 +284,16 @@
      "result": "inconclusive"
     },
     {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
+    },
+    {
      "hypothesis": "PAM: the smallest of the thresholds with the smallest training error",
      "test": "hypotheses.R, null k1train 0.45 and 0.55, ER 45/5",
      "result": "inconclusive"
@@ -289,19 +313,19 @@
   },
   "nocenter": {
    "category": "undocumented_setting",
-   "summary": "p = 40 and pDE = p: the paper says the samples were centred, and with centring our minority-class PA is far below the paper's where 20 of 40 or all of the variables differ ({nc_fig3_c} of {nc_fig3_cn} such points of Fig. 3 match, {nc_af4_c} of {nc_af4_n} of Additional file 4, {nc_af5_c} of {nc_af5_n} of Additional file 5). Centring the samples over 40 variables of which half or all are shifted removes most of the signal. Rerunning these settings without centring (200 replicates) matches {nc_fig3} of {nc_fig3_n} points of Fig. 3, {nc_af4} of {nc_af4_n} of Additional file 4 and {nc_af5} of {nc_af5_n} of Additional file 5; what still misses is the SVM, PAM at pDE = p, and the k1train = 0.95 end at pDE = 20, where the paper's PA1 is a little lower than either of our runs. Our run keeps the stated centring.",
+   "summary": "Sample centring in the alternative case: we run Fig. 3's settings without centring the samples (an assumption, see the simulation assumptions). Of the p = 40 and pDE = p points, where centring matters, ours match {nc_fig3} of {nc_fig3_n} in Fig. 3, {nc_af4} of {nc_af4_n} in Additional file 4 and {nc_af5} of {nc_af5_n} in Additional file 5; with the samples centred, as the Results' default would have it, {nc_fig3_c}, {nc_af4_c} and {nc_af5_c} (200 replicates). Centring the samples over 40 variables of which half or all are shifted removes most of the class difference. What still misses is the SVM, PAM at pDE = p, and the k1train = 0.95 end at pDE = 20, where the paper's PA1 is a little lower than either of our runs.",
    "evidence": [
-    "figure-reproduction/output/comparison.json (fig3.hyp_nocenter, af4.hyp_nocenter, af5.hyp_nocenter)"
+    "figure-reproduction/output/comparison.json (fig3.hyp_centred, af4.hyp_centred, af5.hyp_centred)"
    ],
    "hypotheses": [
     {
-     "hypothesis": "The p = 40 and pDE = p panels were computed without centring the samples",
-     "test": "compare.py: the same points against our nocenter_* settings (200 replicates)",
+     "hypothesis": "Fig. 3's settings were computed without centring the samples",
+     "test": "Our run against compare.py's centred_* settings (200 replicates) on the p = 40 and pDE = p points",
      "result": "supported"
     },
     {
-     "hypothesis": "The samples were centred, as stated",
-     "test": "Our main run",
+     "hypothesis": "The samples were centred, as the Results' default says",
+     "test": "compare.py: the same points against the centred_* settings",
      "result": "rejected"
     }
    ],
@@ -317,11 +341,11 @@
   },
   "fig5": {
    "category": "paper_error",
-   "summary": "(1) Over-sampling, overall PA: Fig. 5's over-sampling PA is the PA of a test set as imbalanced as the training set (k1 PA1 + (1 - k1) PA2 from our class-specific means: {ot_fig5_i} of {ot_fig5_n} points match, against {ot_fig5_b} for the balanced test set the caption implies), while Additional file 8, which repeats the panel for all classifiers, uses the balanced test set ({ot_af8_b} of {ot_af8_n} against {ot_af8_i}). The two figures disagree; we compare with the balanced test set. (2) Over-sampling, order of selection: with variables selected on the original training set and the classifier fitted on the over-sampled one, DLDA's and DQDA's PA at k1train 0.2 is {ord_dlda_b} and {ord_dqda_b} (paper: {ord_dlda_p}, {ord_dqda_p}); selecting on the over-sampled set, which the Methods describe and our run does, gives {ord_dlda_a} and {ord_dqda_a}. The k-NN classifiers move little either way (3-NN {ord_3nn_a} / {ord_3nn_b}). (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
+   "summary": "(1) Over-sampling, overall PA: Fig. 5's over-sampling PA is the PA of a test set as imbalanced as the training set (k1 PA1 + (1 - k1) PA2 from our class-specific means: {ot_fig5_i} of {ot_fig5_n} points match, against {ot_fig5_b} for the balanced test set the caption implies), while Additional file 8, which repeats the panel for all classifiers, uses the balanced test set ({ot_af8_b} of {ot_af8_n} against {ot_af8_i}). The two figures disagree; we compare with the balanced test set. (2) Over-sampling, DLDA and DQDA: the paper's DLDA and DQDA are hardly changed by over-sampling, ours lose some PA. Selecting the variables on the original training set and fitting on the over-sampled one gives the paper's DLDA and DQDA PA at k1train 0.2 ({ord_dlda_b} and {ord_dqda_b}; paper {ord_dlda_p}, {ord_dqda_p}; ours, selecting on the over-sampled set as the Methods describe, {ord_dlda_a} and {ord_dqda_a}), but it puts 1-NN back on its no-correction value (PA1 {ord_1nn_b}), while the paper's 1-NN does move with over-sampling ({ord_1nn_p}; ours {ord_1nn_a}). Over all k1train (one-off search, 200 replicates) the same change also lowers the match of 3-NN and 5-NN in Additional files 8 and 9 (Additional file 9: 468 of 684 points against 552). No order fits all classifiers; our run follows the Methods. (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
    "evidence": [
     "figure-reproduction/output/comparison.json",
     "figure-reproduction/output/comparison.json (fig5.hyp_over_test, af8.hyp_over_test)",
-    "figure-reproduction/output/hypotheses.json (over_k0.20)"
+    "figure-reproduction/output/hypotheses.json (over_k0.20, af9_k0.25)"
    ],
    "hypotheses": [
     {
@@ -331,22 +355,25 @@
     },
     {
      "hypothesis": "Over-sampling: variables were selected before over-sampling",
-     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2",
-     "result": "supported"
+     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2; and a one-off rerun of every over-sampling setting",
+     "result": "rejected"
     },
     {
      "hypothesis": "Over-sampling: variables were selected on the over-sampled set, as the Methods describe",
      "test": "Our main run",
-     "result": "rejected"
+     "result": "inconclusive"
     }
    ],
-   "status": "explained"
+   "status": "open"
   },
   "af3": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) DQDA's AUC: lower than the paper's when the training set is imbalanced (k1train 0.1: {dqda_auc_ours} against 0.91). The paper does not say which score it ranked. Ranking by the ratio of the two discriminants instead of their difference gives the paper's AUC at every k1train ({dqda_ratio}) and moves DLDA's AUC only from {dlda_diff} to {dlda_ratio} at 0.1 (paper 0.94); the predictions do not change. Found by search over five scores; our run keeps the difference.",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) DQDA's AUC: lower than the paper's when the simulated training set is very imbalanced (Additional file 3, k1train 0.1: {dqda_auc_ours} against 0.91). The paper does not say which score it ranked. Ranking by the ratio of the two discriminants gives the paper's AUC at every k1train of Additional file 3 ({dqda_ratio}), but on the breast cancer data, where the DQDA discriminants are often negative (the log-variance term), it gives {dqda_er_ratio} at 20 ER+ / 5 ER- and {dqda_er45_ratio} at 45 ER+ / 10 ER- against the paper's 0.86 and 0.92, which the difference (ours) gives ({dqda_er_diff}, {dqda_er45_diff}). No score of the five fits both tables; our run keeps the difference. (3) Sample centring at p = 1000 with pDE = 20: the paper's results for this one setting do not share one centring. We run the alternative case without centring (the assumption that brings back Fig. 3's p = 40 and pDE = p panels); Fig. 3's p = 1000 panel and Additional file 4's agree ({nc_fig3_p1000} of {nc_fig3_p1000_n} and {nc_af4_p1000} of {nc_af4_p1000_n} points without centring, {nc_fig3_p1000_c} and {nc_af4_p1000_c} with). But Additional files 3 and 11, the same setting as Fig. 5's first column, fit the centred samples: {nc_af3_c} of {nc_af3_n} cells and {nc_af11_c} of {nc_af11_n} points with centring, {nc_af3} and {nc_af11} without (1,000 replicates each). So does the text's down-sizing claim at k1train 0.1 (PA1 about 0.70): 5-NN {dn_5nn} and PLR {dn_plr} without centring, {dnc_5nn} and {dnc_plr} with (500 replicates). The differences are about 0.01 to 0.02 in PA. The paper apparently ran Fig. 3 and Fig. 5 (whose captions both omit the normalization) separately, one without and one with centring; we keep one setting for the whole alternative case.",
    "evidence": [
-    "figure-reproduction/output/hypotheses.json"
+    "figure-reproduction/output/comparison.json (af3.hyp_centred, af11.hyp_centred, fig3.hyp_centred_p1000, af4.hyp_centred_p1000)",
+    "figure-reproduction/output/hypotheses.json",
+    "figure-reproduction/output/hypotheses.json (dqda_auc, dqda_auc_er)",
+    "figure-reproduction/output/summary.csv (centred_down_p1000_k0.10)"
    ],
    "hypotheses": [
     {
@@ -365,34 +392,116 @@
      "result": "inconclusive"
     },
     {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
+    },
+    {
      "hypothesis": "DQDA's AUC ranks the ratio of the discriminants",
-     "test": "hypotheses.R: DQDA on the same data, AUC by five scores, k1train 0.1-0.5",
-     "result": "supported"
+     "test": "hypotheses.R: DQDA on the same data, AUC by five scores, Additional file 3 (k1train 0.1-0.5) and Additional file 13 (20/5, 45/10)",
+     "result": "rejected"
     },
     {
      "hypothesis": "DQDA's AUC ranks the predicted class",
      "test": "The same: 0/1 scores give 0.56 at k1train 0.1",
      "result": "rejected"
+    },
+    {
+     "hypothesis": "DQDA's AUC ranks the difference of the discriminants (ours)",
+     "test": "Our run: Additional file 13's nine DQDA AUC cells match, Additional file 3 misses at k1train 0.1",
+     "result": "inconclusive"
+    },
+    {
+     "hypothesis": "Additional files 3 and 11 and the down-sizing claim were computed with the samples centred",
+     "test": "compare.py and claims: every cell and point against the centred_alt20_p1000 and centred_down_p1000_k0.10 settings (same replicate counts as ours)",
+     "result": "supported"
+    },
+    {
+     "hypothesis": "Fig. 3 and Additional file 4 were computed with the samples centred at p = 1000 too",
+     "test": "compare.py: their p = 1000, pDE = 20 points against the centred_alt20_p1000 settings",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "One centring setting fits all alternative-case results",
+     "test": "The two tests above and the p = 40 and pDE = p points of Fig. 3 and Additional files 4 and 5",
+     "result": "rejected"
     }
    ],
    "status": "open"
   },
+  "af11": {
+   "category": "undocumented_setting",
+   "summary": "Sample centring at p = 1000 with pDE = 20: the paper's results for this one setting do not share one centring. We run the alternative case without centring (the assumption that brings back Fig. 3's p = 40 and pDE = p panels); Fig. 3's p = 1000 panel and Additional file 4's agree ({nc_fig3_p1000} of {nc_fig3_p1000_n} and {nc_af4_p1000} of {nc_af4_p1000_n} points without centring, {nc_fig3_p1000_c} and {nc_af4_p1000_c} with). But Additional files 3 and 11, the same setting as Fig. 5's first column, fit the centred samples: {nc_af3_c} of {nc_af3_n} cells and {nc_af11_c} of {nc_af11_n} points with centring, {nc_af3} and {nc_af11} without (1,000 replicates each). So does the text's down-sizing claim at k1train 0.1 (PA1 about 0.70): 5-NN {dn_5nn} and PLR {dn_plr} without centring, {dnc_5nn} and {dnc_plr} with (500 replicates). The differences are about 0.01 to 0.02 in PA. The paper apparently ran Fig. 3 and Fig. 5 (whose captions both omit the normalization) separately, one without and one with centring; we keep one setting for the whole alternative case.",
+   "evidence": [
+    "figure-reproduction/output/comparison.json (af3.hyp_centred, af11.hyp_centred, fig3.hyp_centred_p1000, af4.hyp_centred_p1000)",
+    "figure-reproduction/output/summary.csv (centred_down_p1000_k0.10)"
+   ],
+   "hypotheses": [
+    {
+     "hypothesis": "Additional files 3 and 11 and the down-sizing claim were computed with the samples centred",
+     "test": "compare.py and claims: every cell and point against the centred_alt20_p1000 and centred_down_p1000_k0.10 settings (same replicate counts as ours)",
+     "result": "supported"
+    },
+    {
+     "hypothesis": "Fig. 3 and Additional file 4 were computed with the samples centred at p = 1000 too",
+     "test": "compare.py: their p = 1000, pDE = 20 points against the centred_alt20_p1000 settings",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "One centring setting fits all alternative-case results",
+     "test": "The two tests above and the p = 40 and pDE = p points of Fig. 3 and Additional files 4 and 5",
+     "result": "rejected"
+    }
+   ],
+   "status": "explained"
+  },
+  "center_p1000": {
+   "category": "undocumented_setting",
+   "summary": "Sample centring at p = 1000 with pDE = 20: the paper's results for this one setting do not share one centring. We run the alternative case without centring (the assumption that brings back Fig. 3's p = 40 and pDE = p panels); Fig. 3's p = 1000 panel and Additional file 4's agree ({nc_fig3_p1000} of {nc_fig3_p1000_n} and {nc_af4_p1000} of {nc_af4_p1000_n} points without centring, {nc_fig3_p1000_c} and {nc_af4_p1000_c} with). But Additional files 3 and 11, the same setting as Fig. 5's first column, fit the centred samples: {nc_af3_c} of {nc_af3_n} cells and {nc_af11_c} of {nc_af11_n} points with centring, {nc_af3} and {nc_af11} without (1,000 replicates each). So does the text's down-sizing claim at k1train 0.1 (PA1 about 0.70): 5-NN {dn_5nn} and PLR {dn_plr} without centring, {dnc_5nn} and {dnc_plr} with (500 replicates). The differences are about 0.01 to 0.02 in PA. The paper apparently ran Fig. 3 and Fig. 5 (whose captions both omit the normalization) separately, one without and one with centring; we keep one setting for the whole alternative case.",
+   "evidence": [
+    "figure-reproduction/output/comparison.json (af3.hyp_centred, af11.hyp_centred, fig3.hyp_centred_p1000, af4.hyp_centred_p1000)",
+    "figure-reproduction/output/summary.csv (centred_down_p1000_k0.10)"
+   ],
+   "hypotheses": [
+    {
+     "hypothesis": "Additional files 3 and 11 and the down-sizing claim were computed with the samples centred",
+     "test": "compare.py and claims: every cell and point against the centred_alt20_p1000 and centred_down_p1000_k0.10 settings (same replicate counts as ours)",
+     "result": "supported"
+    },
+    {
+     "hypothesis": "Fig. 3 and Additional file 4 were computed with the samples centred at p = 1000 too",
+     "test": "compare.py: their p = 1000, pDE = 20 points against the centred_alt20_p1000 settings",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "One centring setting fits all alternative-case results",
+     "test": "The two tests above and the p = 40 and pDE = p points of Fig. 3 and Additional files 4 and 5",
+     "result": "rejected"
+    }
+   ],
+   "status": "explained"
+  },
   "af45": {
    "category": "undocumented_setting",
-   "summary": "(1) p = 40 and pDE = p: the paper says the samples were centred, and with centring our minority-class PA is far below the paper's where 20 of 40 or all of the variables differ ({nc_fig3_c} of {nc_fig3_cn} such points of Fig. 3 match, {nc_af4_c} of {nc_af4_n} of Additional file 4, {nc_af5_c} of {nc_af5_n} of Additional file 5). Centring the samples over 40 variables of which half or all are shifted removes most of the signal. Rerunning these settings without centring (200 replicates) matches {nc_fig3} of {nc_fig3_n} points of Fig. 3, {nc_af4} of {nc_af4_n} of Additional file 4 and {nc_af5} of {nc_af5_n} of Additional file 5; what still misses is the SVM, PAM at pDE = p, and the k1train = 0.95 end at pDE = 20, where the paper's PA1 is a little lower than either of our runs. Our run keeps the stated centring. (2) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them.",
+   "summary": "(1) Sample centring in the alternative case: we run Fig. 3's settings without centring the samples (an assumption, see the simulation assumptions). Of the p = 40 and pDE = p points, where centring matters, ours match {nc_fig3} of {nc_fig3_n} in Fig. 3, {nc_af4} of {nc_af4_n} in Additional file 4 and {nc_af5} of {nc_af5_n} in Additional file 5; with the samples centred, as the Results' default would have it, {nc_fig3_c}, {nc_af4_c} and {nc_af5_c} (200 replicates). Centring the samples over 40 variables of which half or all are shifted removes most of the class difference. What still misses is the SVM, PAM at pDE = p, and the k1train = 0.95 end at pDE = 20, where the paper's PA1 is a little lower than either of our runs. (2) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights.",
    "evidence": [
-    "figure-reproduction/output/comparison.json (fig3.hyp_nocenter, af4.hyp_nocenter, af5.hyp_nocenter)",
+    "figure-reproduction/output/comparison.json (fig3.hyp_centred, af4.hyp_centred, af5.hyp_centred)",
     "figure-reproduction/output/hypotheses.json"
    ],
    "hypotheses": [
     {
-     "hypothesis": "The p = 40 and pDE = p panels were computed without centring the samples",
-     "test": "compare.py: the same points against our nocenter_* settings (200 replicates)",
+     "hypothesis": "Fig. 3's settings were computed without centring the samples",
+     "test": "Our run against compare.py's centred_* settings (200 replicates) on the p = 40 and pDE = p points",
      "result": "supported"
     },
     {
-     "hypothesis": "The samples were centred, as stated",
-     "test": "Our main run",
+     "hypothesis": "The samples were centred, as the Results' default says",
+     "test": "compare.py: the same points against the centred_* settings",
      "result": "rejected"
     },
     {
@@ -409,13 +518,23 @@
      "hypothesis": "SVM: weights inverse to the class proportions",
      "test": "hypotheses.R: the same grid on the simulations and on 20 ER+ / 5 ER- and 45 ER+ / 5 ER-",
      "result": "inconclusive"
+    },
+    {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
     }
    ],
    "status": "open"
   },
   "svm": {
    "category": "undocumented_setting",
-   "summary": "SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them.",
+   "summary": "SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights.",
    "evidence": [
     "figure-reproduction/output/hypotheses.json"
    ],
@@ -434,18 +553,28 @@
      "hypothesis": "SVM: weights inverse to the class proportions",
      "test": "hypotheses.R: the same grid on the simulations and on 20 ER+ / 5 ER- and 45 ER+ / 5 ER-",
      "result": "inconclusive"
+    },
+    {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
     }
    ],
    "status": "open"
   },
   "af8": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}), ours does not ({pp_af8_a}, {pp_af9_a}): pamr's class prior defaults to the class shares of the set it is trained on, which over-sampling makes equal. Keeping the prior of the original training set gives {pp_af8_b} and {pp_af9_b}. (3) Over-sampling, order of selection: with variables selected on the original training set and the classifier fitted on the over-sampled one, DLDA's and DQDA's PA at k1train 0.2 is {ord_dlda_b} and {ord_dqda_b} (paper: {ord_dlda_p}, {ord_dqda_p}); selecting on the over-sampled set, which the Methods describe and our run does, gives {ord_dlda_a} and {ord_dqda_a}. The k-NN classifiers move little either way (3-NN {ord_3nn_a} / {ord_3nn_b}). (4) Over-sampling, overall PA: Fig. 5's over-sampling PA is the PA of a test set as imbalanced as the training set (k1 PA1 + (1 - k1) PA2 from our class-specific means: {ot_fig5_i} of {ot_fig5_n} points match, against {ot_fig5_b} for the balanced test set the caption implies), while Additional file 8, which repeats the panel for all classifiers, uses the balanced test set ({ot_af8_b} of {ot_af8_n} against {ot_af8_i}). The two figures disagree; we compare with the balanced test set.",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}). With pamr's default prior, the equal class shares of the over-sampled set, ours does not ({pp_af8_a}, {pp_af9_a}); keeping the prior of the original training set, as our run does (an assumption), gives {pp_af8_b} and {pp_af9_b}. The same prior after down-sizing would undo down-sizing (Additional file 8, k1train 0.2: PA1 {pd_af8_b} against {pd_af8_p}), so it is used after over-sampling only. (3) Over-sampling, DLDA and DQDA: the paper's DLDA and DQDA are hardly changed by over-sampling, ours lose some PA. Selecting the variables on the original training set and fitting on the over-sampled one gives the paper's DLDA and DQDA PA at k1train 0.2 ({ord_dlda_b} and {ord_dqda_b}; paper {ord_dlda_p}, {ord_dqda_p}; ours, selecting on the over-sampled set as the Methods describe, {ord_dlda_a} and {ord_dqda_a}), but it puts 1-NN back on its no-correction value (PA1 {ord_1nn_b}), while the paper's 1-NN does move with over-sampling ({ord_1nn_p}; ours {ord_1nn_a}). Over all k1train (one-off search, 200 replicates) the same change also lowers the match of 3-NN and 5-NN in Additional files 8 and 9 (Additional file 9: 468 of 684 points against 552). No order fits all classifiers; our run follows the Methods. (4) Over-sampling, overall PA: Fig. 5's over-sampling PA is the PA of a test set as imbalanced as the training set (k1 PA1 + (1 - k1) PA2 from our class-specific means: {ot_fig5_i} of {ot_fig5_n} points match, against {ot_fig5_b} for the balanced test set the caption implies), while Additional file 8, which repeats the panel for all classifiers, uses the balanced test set ({ot_af8_b} of {ot_af8_n} against {ot_af8_i}). The two figures disagree; we compare with the balanced test set.",
    "evidence": [
     "figure-reproduction/output/comparison.json (fig5.hyp_over_test, af8.hyp_over_test)",
     "figure-reproduction/output/hypotheses.json",
-    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05)",
-    "figure-reproduction/output/hypotheses.json (over_k0.20)"
+    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05, down_k0.20)",
+    "figure-reproduction/output/hypotheses.json (over_k0.20, af9_k0.25)"
    ],
    "hypotheses": [
     {
@@ -464,9 +593,24 @@
      "result": "inconclusive"
     },
     {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
+    },
+    {
      "hypothesis": "PAM kept the class prior of the original training set after over-sampling",
      "test": "hypotheses.R: PAM refitted on the same over-sampled sets with prior = original class shares",
      "result": "supported"
+    },
+    {
+     "hypothesis": "PAM kept the original prior after down-sizing too",
+     "test": "hypotheses.R: down_k0.20",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM's threshold chosen by 10-fold CV or as the smallest with minimal training error",
@@ -475,13 +619,13 @@
     },
     {
      "hypothesis": "Over-sampling: variables were selected before over-sampling",
-     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2",
-     "result": "supported"
+     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2; and a one-off rerun of every over-sampling setting",
+     "result": "rejected"
     },
     {
      "hypothesis": "Over-sampling: variables were selected on the over-sampled set, as the Methods describe",
      "test": "Our main run",
-     "result": "rejected"
+     "result": "inconclusive"
     },
     {
      "hypothesis": "Fig. 5's over-sampling PA uses a test set as imbalanced as the training set",
@@ -493,17 +637,22 @@
   },
   "af9": {
    "category": "undocumented_setting",
-   "summary": "(1) PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}), ours does not ({pp_af8_a}, {pp_af9_a}): pamr's class prior defaults to the class shares of the set it is trained on, which over-sampling makes equal. Keeping the prior of the original training set gives {pp_af8_b} and {pp_af9_b}. (2) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (3) Over-sampling, order of selection: with variables selected on the original training set and the classifier fitted on the over-sampled one, DLDA's and DQDA's PA at k1train 0.2 is {ord_dlda_b} and {ord_dqda_b} (paper: {ord_dlda_p}, {ord_dqda_p}); selecting on the over-sampled set, which the Methods describe and our run does, gives {ord_dlda_a} and {ord_dqda_a}. The k-NN classifiers move little either way (3-NN {ord_3nn_a} / {ord_3nn_b}).",
+   "summary": "(1) PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}). With pamr's default prior, the equal class shares of the over-sampled set, ours does not ({pp_af8_a}, {pp_af9_a}); keeping the prior of the original training set, as our run does (an assumption), gives {pp_af8_b} and {pp_af9_b}. The same prior after down-sizing would undo down-sizing (Additional file 8, k1train 0.2: PA1 {pd_af8_b} against {pd_af8_p}), so it is used after over-sampling only. (2) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (3) Over-sampling, DLDA and DQDA: the paper's DLDA and DQDA are hardly changed by over-sampling, ours lose some PA. Selecting the variables on the original training set and fitting on the over-sampled one gives the paper's DLDA and DQDA PA at k1train 0.2 ({ord_dlda_b} and {ord_dqda_b}; paper {ord_dlda_p}, {ord_dqda_p}; ours, selecting on the over-sampled set as the Methods describe, {ord_dlda_a} and {ord_dqda_a}), but it puts 1-NN back on its no-correction value (PA1 {ord_1nn_b}), while the paper's 1-NN does move with over-sampling ({ord_1nn_p}; ours {ord_1nn_a}). Over all k1train (one-off search, 200 replicates) the same change also lowers the match of 3-NN and 5-NN in Additional files 8 and 9 (Additional file 9: 468 of 684 points against 552). No order fits all classifiers; our run follows the Methods.",
    "evidence": [
     "figure-reproduction/output/hypotheses.json",
-    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05)",
-    "figure-reproduction/output/hypotheses.json (over_k0.20)"
+    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05, down_k0.20)",
+    "figure-reproduction/output/hypotheses.json (over_k0.20, af9_k0.25)"
    ],
    "hypotheses": [
     {
      "hypothesis": "PAM kept the class prior of the original training set after over-sampling",
      "test": "hypotheses.R: PAM refitted on the same over-sampled sets with prior = original class shares",
      "result": "supported"
+    },
+    {
+     "hypothesis": "PAM kept the original prior after down-sizing too",
+     "test": "hypotheses.R: down_k0.20",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM's threshold chosen by 10-fold CV or as the smallest with minimal training error",
@@ -526,14 +675,24 @@
      "result": "inconclusive"
     },
     {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
+    },
+    {
      "hypothesis": "Over-sampling: variables were selected before over-sampling",
-     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2",
-     "result": "supported"
+     "test": "hypotheses.R: the same data, selection on the original training set, k1train 0.2; and a one-off rerun of every over-sampling setting",
+     "result": "rejected"
     },
     {
      "hypothesis": "Over-sampling: variables were selected on the over-sampled set, as the Methods describe",
      "test": "Our main run",
-     "result": "rejected"
+     "result": "inconclusive"
     }
    ],
    "status": "open"
@@ -581,15 +740,20 @@
   },
   "pam_prior": {
    "category": "undocumented_setting",
-   "summary": "PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}), ours does not ({pp_af8_a}, {pp_af9_a}): pamr's class prior defaults to the class shares of the set it is trained on, which over-sampling makes equal. Keeping the prior of the original training set gives {pp_af8_b} and {pp_af9_b}.",
+   "summary": "PAM with over-sampling: the paper's PAM stays fully biased after over-sampling (Additional file 8, k1train 0.1: PA {pp_af8_p}; Additional file 9, k1train 0.05: PA1 {pp_af9_p}). With pamr's default prior, the equal class shares of the over-sampled set, ours does not ({pp_af8_a}, {pp_af9_a}); keeping the prior of the original training set, as our run does (an assumption), gives {pp_af8_b} and {pp_af9_b}. The same prior after down-sizing would undo down-sizing (Additional file 8, k1train 0.2: PA1 {pd_af8_b} against {pd_af8_p}), so it is used after over-sampling only.",
    "evidence": [
-    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05)"
+    "figure-reproduction/output/hypotheses.json (over_k0.10, af9_k0.05, down_k0.20)"
    ],
    "hypotheses": [
     {
      "hypothesis": "PAM kept the class prior of the original training set after over-sampling",
      "test": "hypotheses.R: PAM refitted on the same over-sampled sets with prior = original class shares",
      "result": "supported"
+    },
+    {
+     "hypothesis": "PAM kept the original prior after down-sizing too",
+     "test": "hypotheses.R: down_k0.20",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM's threshold chosen by 10-fold CV or as the smallest with minimal training error",
@@ -601,7 +765,7 @@
   },
   "af6": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Values near 0 or 1: a few points where our replicates are all or nearly all 0 or 1, so the Monte Carlo tolerance is close to 0, and the paper's values differ from ours by less than 0.003.",
    "evidence": [
     "figure-reproduction/output/comparison.json",
     "figure-reproduction/output/hypotheses.json",
@@ -624,6 +788,16 @@
      "result": "inconclusive"
     },
     {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
+    },
+    {
      "hypothesis": "PAM: the smallest of the thresholds with the smallest training error",
      "test": "hypotheses.R, null k1train 0.45 and 0.55, ER 45/5",
      "result": "inconclusive"
@@ -643,7 +817,7 @@
   },
   "svm_pam": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}).",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}).",
    "evidence": [
     "figure-reproduction/output/hypotheses.json",
     "figure-reproduction/output/hypotheses.json (pam_null_k0.45, pam_er_45_5)"
@@ -663,6 +837,16 @@
      "hypothesis": "SVM: weights inverse to the class proportions",
      "test": "hypotheses.R: the same grid on the simulations and on 20 ER+ / 5 ER- and 45 ER+ / 5 ER-",
      "result": "inconclusive"
+    },
+    {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM: the smallest of the thresholds with the smallest training error",
@@ -704,7 +888,7 @@
   },
   "rf_thr": {
    "category": "unknown",
-   "summary": "RF-THR in the null case (data not shown in the paper): the text says the dependence on imbalance diminished but did not disappear; in our run RF-THR's PA1 is flat ({rf_thr_ours} at k1train 0.1 and 0.9), so it disappears. Without the class weights it is {rf_thr_nocw}, and with >= at the cutoff {rf_thr_ge}. PLR-THR behaves as the text says.",
+   "summary": "RF-THR in the null case (data not shown in the paper): the text says the dependence on imbalance diminished but did not disappear; in our run without selection (p = 40, the setting of Fig. 1, which the test uses) RF-THR's PA1 is flat ({rf_thr_ours} at k1train 0.1 and 0.9), so it disappears. Without the class weights it is {rf_thr_nocw}, and with >= at the cutoff {rf_thr_ge}. With selection (Fig. 2's p = 1000 and 10000) it does not disappear: RF-THR's PA1 rises from {rfthr_p1000_1} to {rfthr_p1000_9} and from {rfthr_p10000_1} to {rfthr_p10000_9} (RF: {rf_p1000_1} to {rf_p1000_9}, {rf_p10000_1} to {rf_p10000_9}), so the sentence holds there; the paper does not say which p it means. PLR-THR behaves as the text says.",
    "evidence": [
     "figure-reproduction/output/hypotheses.json (rf_thr_null)"
    ],
@@ -718,13 +902,18 @@
      "hypothesis": "RF-THR with >= instead of > at the cutoff",
      "test": "The same",
      "result": "{rf_thr_ge_result}"
+    },
+    {
+     "hypothesis": "The sentence describes the null case with selection (Fig. 2, p = 1000 and 10000)",
+     "test": "Our run: RF-THR's PA1 at k1train 0.1 and 0.9 in null_p1000 and null_p10000",
+     "result": "inconclusive"
     }
    ],
    "status": "open"
   },
   "af12": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Prediction intervals: a few interval ends miss by two steps of 0.05, nearly all lower ends at the smallest training sets ({pi_fig6} of {pi_fig6_n} ends of Fig. 6 and {pi_af12} of {pi_af12_n} of Additional file 12 match). The lower 2.5th percentile of 500 draws rests on its 13 lowest values, which the paper's draws (unknown seeds) and ours place differently. Other interval definitions fit worse: mean -/+ 1.96 SD matches {pi_fig6_norm} and {pi_af12_norm}, 5th and 95th percentiles {pi_fig6_q90} and {pi_af12_q90}.",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}). (3) Prediction intervals: a few interval ends miss by two steps of 0.05, nearly all lower ends at the smallest training sets ({pi_fig6} of {pi_fig6_n} ends of Fig. 6 and {pi_af12} of {pi_af12_n} of Additional file 12 match). The lower 2.5th percentile of 500 draws rests on its 13 lowest values, which the paper's draws (unknown seeds) and ours place differently. Other interval definitions fit worse: mean -/+ 1.96 SD matches {pi_fig6_norm} and {pi_af12_norm}, 5th and 95th percentiles {pi_fig6_q90} and {pi_af12_q90}.",
    "evidence": [
     "figure-reproduction/output/comparison.json (fig6.pi, fig6.pi.normal, fig6.pi.q90, af12, af12.normal, af12.q90)",
     "figure-reproduction/output/hypotheses.json",
@@ -745,6 +934,16 @@
      "hypothesis": "SVM: weights inverse to the class proportions",
      "test": "hypotheses.R: the same grid on the simulations and on 20 ER+ / 5 ER- and 45 ER+ / 5 ER-",
      "result": "inconclusive"
+    },
+    {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM: the smallest of the thresholds with the smallest training error",
@@ -776,7 +975,7 @@
   },
   "af13": {
    "category": "undocumented_setting",
-   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). No cost and weighting of the grid fits all of them. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}).",
+   "summary": "(1) SVM: the paper gives no cost, and its class weights ('the proportion of samples from each class') leave the direction open. With the default cost 1 our SVM is less biased than the paper's in the simulations (Additional file 3, k1train 0.1: PA1 {svm_af3_ours} against 0.03; there the weights change nothing at cost 1). A smaller cost with the stated weights brings Additional file 3 back (cost 0.1: {svm_c01_af3}; 0.03: {svm_c003_af3}) but sends the null case of Fig. 2 to 0 (cost 0.1: {svm_c01_null} against 0.038). On the breast cancer data the stated weights go the wrong way (20 ER+ / 5 ER-, PA ER-: {svm_prop_er} at cost 1 against 0.6); weights inverse to the class sizes with cost 0.1 give {svm_inv_er} there but {svm_inv_er45} at 45 ER+ / 5 ER- (paper 0.49). Weights taken from the original rather than the over-sampled training set change nothing ({svm_over_w}). A wider search (6 costs, 3 weightings, 8 items; output/svm_grid_search.json) finds no setting that improves every item: cost 0.05 with the stated weights fits Additional file 3, inverse weights fit Additional file 13, neither fits Figs 1 and 2. Our run keeps cost 1 with the stated weights. (2) PAM without correction: our PAM is slightly more biased than the paper's near balance in the null case (Fig. 1, k1train 0.45: PA1 {pt_null_a} against 0.27) and at 45 ER+ / 5 ER- (PA ER- {pt_er_a} against 0.53). The paper says the threshold was the one with the smallest training error, not which one of the ties. The smallest tied threshold gives {pt_null_s} and {pt_er_s}; 10-fold CV {pt_null_cv} and {pt_er_cv}; equal class priors {pt_null_e} and {pt_er_e}. None fits both. Without variable selection (Additional file 6) the difference runs the other way: the paper's PAM puts nearly every sample in the majority class (k1train 0.2: PA {pt_af6_p}), ours less so ({pt_af6_a}).",
    "evidence": [
     "figure-reproduction/output/hypotheses.json",
     "figure-reproduction/output/hypotheses.json (pam_null_k0.45, pam_er_45_5)"
@@ -796,6 +995,16 @@
      "hypothesis": "SVM: weights inverse to the class proportions",
      "test": "hypotheses.R: the same grid on the simulations and on 20 ER+ / 5 ER- and 45 ER+ / 5 ER-",
      "result": "inconclusive"
+    },
+    {
+     "hypothesis": "SVM: one cost (1, 0.3, 0.1, 0.05, 0.03, 0.01) and weighting (stated, inverse, none) for all results",
+     "test": "One-off search on 17 simulation settings and 3 breast cancer designs, scored on every SVM point of Figs 1, 2 and Additional files 3, 4, 6, 8, 9, 13 (output/svm_grid_search.json)",
+     "result": "rejected"
+    },
+    {
+     "hypothesis": "SVM: e1071 of 2009 (1.5-19, the R 2.8.1 era) treats class.weights differently",
+     "test": "Its svm.R and Rsvm.c match the weights to the level names and scale the cost of each class, as e1071 1.7-14 does",
+     "result": "rejected"
     },
     {
      "hypothesis": "PAM: the smallest of the thresholds with the smallest training error",
@@ -856,6 +1065,9 @@
     "figure-reproduction/output/fig1_ours.png",
     "figure-reproduction/output/fig1_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "fig12"
   },
   {
@@ -873,6 +1085,9 @@
     "figure-reproduction/output/fig2_ours.png",
     "figure-reproduction/output/fig2_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "fig12"
   },
   {
@@ -884,12 +1099,16 @@
    "from": "comparison:fig3",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/fig3_ours.png",
     "figure-reproduction/output/fig3_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "nocenter"
   },
   {
@@ -908,6 +1127,9 @@
     "figure-reproduction/output/fig4_ours.png",
     "figure-reproduction/output/fig4_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "edge"
   },
   {
@@ -920,12 +1142,16 @@
    "assumptions_from": [
     "simulation",
     "figure_values",
-    "corrections"
+    "corrections",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/fig5_ours.png",
     "figure-reproduction/output/fig5_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "fig5"
   },
   {
@@ -944,6 +1170,9 @@
     "figure-reproduction/output/fig6_ours.png",
     "figure-reproduction/output/fig6_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "er_pi"
   },
   {
@@ -963,6 +1192,9 @@
     "figure-reproduction/output/fig6_ours.png",
     "figure-reproduction/output/fig6_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "er_pi"
   },
   {
@@ -1003,7 +1235,8 @@
    "from": "comparison:af3",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "cause_from": "af3"
   },
@@ -1016,12 +1249,16 @@
    "from": "comparison:af4",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/af4_ours.png",
     "figure-reproduction/output/af4_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af45"
   },
   {
@@ -1033,12 +1270,16 @@
    "from": "comparison:af5",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/af5_ours.png",
     "figure-reproduction/output/af5_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af45"
   },
   {
@@ -1050,12 +1291,16 @@
    "from": "comparison:af6",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/af6_ours.png",
     "figure-reproduction/output/af6_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af6"
   },
   {
@@ -1074,6 +1319,9 @@
     "figure-reproduction/output/af7_ours.png",
     "figure-reproduction/output/af7_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "svm"
   },
   {
@@ -1086,12 +1334,17 @@
    "assumptions_from": [
     "simulation",
     "figure_values",
-    "corrections"
+    "corrections",
+    "alt_centring",
+    "pam_over"
    ],
    "outputs": [
     "figure-reproduction/output/af8_ours.png",
     "figure-reproduction/output/af8_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af8"
   },
   {
@@ -1104,12 +1357,16 @@
    "assumptions_from": [
     "simulation",
     "figure_values",
-    "corrections"
+    "corrections",
+    "pam_over"
    ],
    "outputs": [
     "figure-reproduction/output/af9_ours.png",
     "figure-reproduction/output/af9_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af9"
   },
   {
@@ -1123,12 +1380,16 @@
     "simulation",
     "figure_values",
     "corrections",
-    "pi"
+    "pi",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/af10_ours.png",
     "figure-reproduction/output/af10_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af10",
    "cause_always": true
   },
@@ -1141,13 +1402,17 @@
    "from": "comparison:af11",
    "assumptions_from": [
     "simulation",
-    "figure_values"
+    "figure_values",
+    "alt_centring"
    ],
    "outputs": [
     "figure-reproduction/output/af11_ours.png",
     "figure-reproduction/output/af11_overlay.png"
    ],
-   "cause_from": "svm"
+   "layout": {
+    "drawn_on_published": true
+   },
+   "cause_from": "af11"
   },
   {
    "id": "af12",
@@ -1166,6 +1431,9 @@
     "figure-reproduction/output/af12_ours.png",
     "figure-reproduction/output/af12_overlay.png"
    ],
+   "layout": {
+    "drawn_on_published": true
+   },
    "cause_from": "af12"
   },
   {
@@ -1257,7 +1525,8 @@
    "from": "claims:text.dlda_least_sensitive",
    "assumptions_from": [
     "simulation",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1324,7 +1593,9 @@
    "assumptions_from": [
     "simulation",
     "corrections",
-    "claims"
+    "claims",
+    "alt_centring",
+    "pam_over"
    ],
    "exceptions_rule": "arithmetic",
    "cause_from": "pam_prior"
@@ -1339,9 +1610,11 @@
    "assumptions_from": [
     "simulation",
     "corrections",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
-   "exceptions_rule": "arithmetic"
+   "exceptions_rule": "arithmetic",
+   "cause_from": "center_p1000"
   },
   {
    "id": "text.pam_downsizing",
@@ -1353,7 +1626,8 @@
    "assumptions_from": [
     "simulation",
     "corrections",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1368,7 +1642,8 @@
     "simulation",
     "corrections",
     "pi",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1382,7 +1657,8 @@
    "assumptions_from": [
     "simulation",
     "corrections",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1397,7 +1673,8 @@
     "simulation",
     "corrections",
     "pi",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1411,7 +1688,8 @@
    "assumptions_from": [
     "simulation",
     "corrections",
-    "claims"
+    "claims",
+    "alt_centring"
    ],
    "exceptions_rule": "arithmetic"
   },
@@ -1586,7 +1864,7 @@
   }
  ],
  "page": {
-  "lede": "Blagus and Lusa ran their simulations and the breast cancer analysis in R and published them in 2010 without the code. In November 2026 we rebuilt both from the paper (an R package, multds, with the nine classifiers, the three corrections and the measures) and reran the settings the figures and tables need, except MultDS for RF, SVM and PAM (and, with centred variables, for six classifiers), which our compute budget left out. Of {items} results, {exact} are exact, {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted. Every gap has a cause; {open_causes} stay open, chiefly the SVM's and PAM's unstated settings, the sample centring of the p = 40 panels, RF-THR in the null case and the tails of a few prediction intervals.",
+  "lede": "Blagus and Lusa ran their simulations and the breast cancer analysis in R and published them in 2010 without the code. In November 2026 we rebuilt both from the paper (an R package, multds, with the nine classifiers, the three corrections and the measures) and reran the settings the figures and tables need, except MultDS for RF, SVM and PAM (and, with centred variables, for six classifiers), which our compute budget left out. Of {items} results, {exact} are exact, {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted. Two unstated settings were found by search and are used throughout: the alternative-case simulations run without sample centring (which brings Fig. 3 back in full, while Additional files 3 and 11 fit centred samples slightly better), and PAM keeps the original class prior after over-sampling. Every gap has a cause; {open_causes} stay open, chiefly the SVM's unstated cost, PAM's tie rule, DLDA and DQDA after over-sampling, DQDA's AUC score, RF-THR in the null case and the tails of a few prediction intervals.",
   "label_rows": [
    [
     "fig-fig1",
@@ -1665,7 +1943,7 @@
   ],
   "tables_caption": "Every cell of the four tables in the additional files: the simulations of Additional files 1 and 3 and the breast cancer tables 13 and 14.",
   "items_caption": "Each result of the paper, with the verdict computed from results.json and, for each one that is not exact, why.",
-  "claims_line": "The main conclusions hold in our run: the classifiers are biased towards the majority class, variable selection adds to the bias, over-sampling helps little for most classifiers, and down-sizing and above all multiple down-sizing remove most of the bias, on the simulations and the breast cancer data. The claims that miss come from the SVM, PAM after over-sampling, RF-THR in the null case, selection at k1train 0.9 and a few interval ends.",
+  "claims_line": "The main conclusions hold in our run: the classifiers are biased towards the majority class, variable selection adds to the bias, over-sampling helps little for most classifiers, and down-sizing and above all multiple down-sizing remove most of the bias, on the simulations and the breast cancer data. The claims that miss come from the SVM, RF-THR in the null case without selection, selection at k1train 0.9, two down-sized values that fit centred samples, and a few interval ends.",
   "came_back": [
    [
     "The null case",
@@ -1676,8 +1954,12 @@
     "Down-sizing and MultDS (Fig. 5, Additional files 8 and 10) came back point by point for every classifier we ran except the SVM; Additional file 10's intervals match a 20-sample test set ({af10_hits} of {af10_n} ends), not the 500 its caption says."
    ],
    [
+    "Variable selection and the number of variables",
+    "Fig. 3 came back point by point ({fig3_hits} of {fig3_n}) once its samples are left uncentred, including the panels where every variable differs."
+   ],
+   [
     "The thresholds",
-    "RF-THR and PLR-THR (Additional file 11): {af11_hits} of {af11_n} points."
+    "RF-THR and PLR-THR (Additional file 11): {af11_hits} of {af11_n} points; the ones that miss sit about 0.01 above the paper's, which centred samples would give (see the centring assumption)."
    ],
    [
     "The breast cancer data",
@@ -1690,7 +1972,7 @@
   ],
   "buried": [
    "The R scripts. The paper names the packages and released no code; no copy was found.",
-   "The SVM's cost and the direction of its class weights. No single setting fits the simulations and the breast cancer tables at once.",
+   "The SVM's cost and the direction of its class weights. No single setting of 18 tried fits the simulations and the breast cancer tables at once.",
    "PAM's tie rule for the threshold. Our PAM is a little more biased near balance and at 45 ER+ / 5 ER-; neither the smallest tied threshold, cross-validation nor equal priors fits both.",
    "The seeds. A few prediction-interval ends, set by the 13 lowest of 500 draws, land two steps of 0.05 from the paper's."
   ],
@@ -1698,11 +1980,15 @@
   "matched": [
    [
     "Sample centring",
-    "Stated for every setting, but Fig. 3's p = 40 and pDE = p points come back almost all without it (see the cause of Fig. 3); Additional files 4 and 5 fit much better without it too, though not fully."
+    "The Results centre the samples 'if not otherwise stated', but Fig. 3's caption, unlike those of Figs 1, 2, 4 and 6, states no normalization, and with pDE = p centring removes the whole class difference. We run the alternative case without it (found by search): Fig. 3 then comes back in full, against few points with centring. Additional files 3 and 11 and one down-sizing claim, at p = 1000, fit centred samples instead, about 0.01 in PA apart; the paper seems to have run Fig. 3 and Fig. 5 separately. We keep one setting."
    ],
    [
-    "Over-sampling",
-    "The paper's DLDA and DQDA are fitted better by selection on the original training set, and its PAM by keeping the original class prior after over-sampling (tested at one or two k1train values, 200 replicates). Our run follows the Methods (selection on the over-sampled set, pamr's default prior)."
+    "PAM after over-sampling",
+    "Keeps the class prior of the original training set (the population share of Eq. 3), found by search: with pamr's default, the equal shares of the over-sampled set, PAM loses the bias the paper's keeps. Not after down-sizing, where it would undo the correction the paper shows."
+   ],
+   [
+    "Order of over-sampling and selection",
+    "Selecting on the original training set fits the paper's DLDA and DQDA after over-sampling but not its 1-NN, 3-NN or 5-NN; our run follows the Methods (selection on the over-sampled set)."
    ],
    [
     "Fig. 5's test set",
@@ -1710,7 +1996,7 @@
    ],
    [
     "DQDA's AUC",
-    "Ranked by the ratio of the two discriminants, not their difference: found by search; the predictions are the same."
+    "Ranking the ratio of the two discriminants fits Additional file 3 but not the breast cancer table (Additional file 13), which the difference fits; we keep the difference."
    ],
    [
     "Additional file 1",

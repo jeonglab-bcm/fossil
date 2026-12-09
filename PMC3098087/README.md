@@ -39,28 +39,28 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3098087/>
 <!-- summary from results.json (check_results.py); the full table, with the causes: figure-reproduction/README.md -->
 
 <!--RESULTS-SUMMARY-->
-16 exact, 9 agrees, 21 partly, 1 differs, 3 not attempted; 18 open causes.
+7 exact, 18 agrees, 21 partly, 1 differs, 3 not attempted; 19 open causes.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
 | Fig. 1: null case, p = 40, no selection; PA, PA1, PA2 against k1train (nine classifiers) | partly | 473 of 513 fields as printed |
 | Fig. 2: null case, G = 40 of p = 40, 1000, 10000; PA1 (nine classifiers) | partly | 469 of 513 fields as printed |
-| Fig. 3: alternative case, pDE = 20 or p, G = 40; PA1 (1-NN, DLDA, PLR) | partly | 121 of 270 fields as printed |
+| Fig. 3: alternative case, pDE = 20 or p, G = 40; PA1 (1-NN, DLDA, PLR) | agrees | 270 of 270 fields as printed |
 | Fig. 4: overall PA against mu2, k1train 0.5-0.9, centred samples or variables (1-NN, DLDA, PLR) | partly | 659 of 660 fields as printed |
 | Fig. 5: no correction, over-sampling, down-sizing, MultDS; PA, PA1, PA2 (3-NN, DLDA, PLR) | partly | 625 of 684 fields as printed |
 | Fig. 6: ER status, class-specific PA, no correction and MultDS (3-NN, DLDA, PLR), means | agrees | 192 of 192 fields as printed |
 | Fig. 6: 95% prediction intervals of the class-specific PA | partly | 377 of 382 fields as printed |
 | Additional file 1: null case, p = 40, balanced test sets of 20 and 500; PA, PA1, PA2, PV1, PV2, AUC | exact | 419 of 419 fields as printed, 121 paper errors |
 | Additional file 2: eight variable-selection methods under the null and alternative | not attempted | not attempted |
-| Additional file 3: alternative case, p = 1000, pDE = 20, mu2 = 1, test sets of 20 and 500; all measures | partly | 500 of 540 fields as printed |
-| Additional file 4: Fig. 3 left for all nine classifiers | partly | 241 of 513 fields as printed |
-| Additional file 5: Fig. 3 right (pDE = p) for all nine classifiers | partly | 27 of 297 fields as printed |
-| Additional file 6: no variable selection (G = p = 1000), Fig. 5 first column; PA, PA1, PA2 (nine classifiers) | partly | 440 of 513 fields as printed |
+| Additional file 3: alternative case, p = 1000, pDE = 20, mu2 = 1, test sets of 20 and 500; all measures | partly | 480 of 540 fields as printed |
+| Additional file 4: Fig. 3 left for all nine classifiers | partly | 470 of 513 fields as printed |
+| Additional file 5: Fig. 3 right (pDE = p) for all nine classifiers | partly | 254 of 297 fields as printed |
+| Additional file 6: no variable selection (G = p = 1000), Fig. 5 first column; PA, PA1, PA2 (nine classifiers) | partly | 439 of 513 fields as printed |
 | Additional file 7: Fig. 4 for all nine classifiers | partly | 1894 of 1980 fields as printed |
-| Additional file 8: Fig. 5 for all nine classifiers (MultDS for six) | partly | 1655 of 1881 fields as printed |
-| Additional file 9: over-sampling with centred variables, balanced test set; PA, PA1, PA2 (nine classifiers) | partly | 510 of 684 fields as printed |
-| Additional file 10: 95% prediction intervals of the overall PA, four corrections (3-NN, DLDA, RF, PLR; MultDS not run for RF) | exact | 554 of 554 fields as printed |
-| Additional file 11: RF-THR and PLR-THR; PA, PA1, PA2 | exact | 114 of 114 fields as printed |
+| Additional file 8: Fig. 5 for all nine classifiers (MultDS for six) | partly | 1728 of 1881 fields as printed |
+| Additional file 9: over-sampling with centred variables, balanced test set; PA, PA1, PA2 (nine classifiers) | partly | 572 of 684 fields as printed |
+| Additional file 10: 95% prediction intervals of the overall PA, four corrections (3-NN, DLDA, RF, PLR; MultDS not run for RF) | agrees | 554 of 554 fields as printed |
+| Additional file 11: RF-THR and PLR-THR; PA, PA1, PA2 | partly | 105 of 114 fields as printed |
 | Additional file 12: Fig. 6 for all nine classifiers, 95% prediction intervals (MultDS with centred variables run for 3-NN, DLDA and PLR only) | partly | 930 of 976 fields as printed |
 | Additional file 13: ER status, no correction; all measures, nine classifiers | partly | 440 of 486 fields as printed |
 | Additional file 14: ER status, MultDS; all measures, nine classifiers | partly | 374 of 378 fields as printed |
@@ -68,18 +68,18 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3098087/>
 | Text: 1-NN, k1train 0.1, G = 40: PA1 0.02 / 0.00, PA2 0.98 / 1.00 (p = 1000 / 10000) | exact | 4 of 4 fields as printed |
 | Text: variable selection biases most classifiers further towards the majority class | exact | 1 of 1 fields as printed |
 | Text: RF, SVM and PAM most sensitive to imbalance without selection | differs | 0 of 1 fields as printed |
-| Text: DLDA shows the smallest decrease in minority-class PA | exact | 3 of 3 fields as printed |
+| Text: DLDA shows the smallest decrease in minority-class PA | agrees | 3 of 3 fields as printed |
 | Text: balanced training set, PA reaches 1 at mu2 between 1 and 1.5 | exact | 8 of 8 fields as printed, 1 paper errors |
 | Text: highly imbalanced training set needs mu2 >= 2 | exact | 2 of 2 fields as printed, 1 paper errors |
 | Text: all non-null variables selected in almost all runs when mu2 >= 1.5 | partly | 4 of 5 fields as printed |
 | Text: centring the variables worsens PA on imbalanced data | exact | 3 of 3 fields as printed |
-| Text: over-sampling changes little; only 3-NN and 5-NN benefit, 1-NN not at all | partly | 8 of 9 fields as printed |
-| Text: down-sizing at k1train 0.1 gives PA about 0.70 in both classes; full data PA1 = 0 | exact | 27 of 27 fields as printed |
-| Text: PAM, k1train 0.2, PA1 0.5 to 0.8 with down-sizing | exact | 2 of 2 fields as printed |
-| Text: down-sizing prediction intervals 0.8-1.0 (k1train 0.5) and 0.50-0.90 (0.10) | exact | 16 of 16 fields as printed |
-| Text: MultDS PA flat for k1train 0.20-0.80 | exact | 5 of 5 fields as printed, 1 paper errors |
-| Text: MultDS at k1train 0.1, PA about 0.85, interval 0.7-1.0 | exact | 11 of 11 fields as printed, 1 paper errors |
-| Text: MultDS consistently better than down-sizing | exact | 6 of 6 fields as printed |
+| Text: over-sampling changes little; only 3-NN and 5-NN benefit, 1-NN not at all | agrees | 9 of 9 fields as printed |
+| Text: down-sizing at k1train 0.1 gives PA about 0.70 in both classes; full data PA1 = 0 | partly | 25 of 27 fields as printed |
+| Text: PAM, k1train 0.2, PA1 0.5 to 0.8 with down-sizing | agrees | 2 of 2 fields as printed |
+| Text: down-sizing prediction intervals 0.8-1.0 (k1train 0.5) and 0.50-0.90 (0.10) | agrees | 16 of 16 fields as printed |
+| Text: MultDS PA flat for k1train 0.20-0.80 | agrees | 5 of 5 fields as printed, 1 paper errors |
+| Text: MultDS at k1train 0.1, PA about 0.85, interval 0.7-1.0 | agrees | 12 of 12 fields as printed |
+| Text: MultDS consistently better than down-sizing | agrees | 6 of 6 fields as printed |
 | Text: RF-THR and PLR-THR reduce but do not remove the dependence on imbalance (null case) | partly | 1 of 2 fields as printed |
 | Text: 99 tumours, 7650 probes, ER- 34 / ER+ 65, grade 54 / 45 | agrees | 6 of 6 fields as printed |
 | Text: ER, 20 ER+ / 5 ER-: PA ER+ > 0.90, PA ER- 0.2-0.6, PV and AUC ranges | partly | 1 of 3 fields as printed, 3 paper errors |
@@ -99,12 +99,14 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3098087/>
 The main conclusions hold in our run: the classifiers are biased towards the majority class,
 variable selection adds to the bias, over-sampling helps little for most classifiers, and
 down-sizing and above all multiple down-sizing remove most of the bias, on the simulations and the
-breast cancer data. The gaps: the SVM (no cost given; no cost and class weighting we tried fits all
-its results), PAM (near balance, without selection, and after over-sampling, where the paper's PAM
-fits keeping the original class prior), DQDA's AUC (another score), the p = 40 and pDE = p panels of
-Fig. 3 and Additional files 4 and 5 (fitted far better without the stated sample centring), RF-THR in
-the null case (flat in our run), selection at k1train 0.9, and a few prediction-interval tails. Each
-has a cause in [`figure-reproduction/README.md`](figure-reproduction/README.md).
+breast cancer data. Two unstated settings were found by search and are used throughout: the
+alternative case runs without sample centring (Fig. 3 then comes back in full, 270 of 270 points),
+and PAM keeps the original class prior after over-sampling. The gaps: the SVM (no cost given; no
+cost and class weighting we tried fits all its results), PAM's tie rule near balance and without
+selection, DLDA and DQDA after over-sampling, DQDA's AUC (Additional file 3 against 13), Additional
+files 3 and 11 and one down-sizing claim, which fit centred samples slightly better, RF-THR in the
+null case (flat in our run), selection at k1train 0.9, and a few prediction-interval tails. Each has
+a cause in [`figure-reproduction/README.md`](figure-reproduction/README.md).
 <!--/CLAIMS-LINE-->
 
 ## Install the package

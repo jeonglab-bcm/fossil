@@ -25,10 +25,13 @@ all_settings <- function() {
   s <- list()
   # Replicates: 1,000 as in the paper for the settings behind the printed tables and Fig. 1
   # (null, p = 40; alternative, p = 1000, which is also Fig. 5's first column); 500 for every other
-  # setting, to fit the compute budget (200 for the hypothesis tests and for Additional file 6). The comparison's Monte Carlo tolerance combines our SD and count with the paper's.
+  # setting, to fit the compute budget (200 for Additional file 6 and the hypothesis tests, except
+  # the centred p = 1000 and down-sizing tests, which use the counts of the runs they are compared
+  # with). The comparison's Monte Carlo tolerance combines our SD and count with the paper's.
   add <- function(family, x) {
     x$family <- family
-    x$reps <- if (family %in% c("hyp", "nosel")) 200L else if (grepl("^(null_p40|alt20_p1000)_", x$name)) 1000L else 500L
+    x$reps <- if (grepl("^(centred_)?(null_p40|alt20_p1000)_", x$name)) 1000L else
+      if (family == "nosel" || (family == "hyp" && !startsWith(x$name, "centred_down"))) 200L else 500L
     s[[x$name]] <<- x
   }
   for (k in K19) {
@@ -67,7 +70,13 @@ all_settings <- function() {
         k1train = k, G = 40, tests = list(bal(20)), center = ALT_CENTER, methods = NINE))
   # Hypothesis test (not our result): the alternative case of Fig. 3 and Additional files 4 and 5
   # with the samples centred (the paper's default), 200 replicates each, where it matters (p = 40 with
-  # pDE = 20; pDE = p).
+  # pDE = 20; pDE = p); and p = 1000 with pDE = 20 (Fig. 5's first column, Additional files 3 and 11)
+  # with 1,000 replicates, as our run.
+  for (k in K19) add("hyp", simulation_settings(sprintf("centred_alt20_p1000_k%.2f", k), p = 1000, p_de = 20, mu2 = 1,
+      k1train = k, G = 40, center = "samples", tests = list(bal(20), bal(500)), methods = ALL))
+  # And down-sizing at k1train 0.1 (the text's "about 0.70"), 500 replicates as our run.
+  add("hyp", simulation_settings("centred_down_p1000_k0.10", p = 1000, p_de = 20, mu2 = 1, k1train = 0.1, G = 40,
+      tests = list(bal(20), bal(500)), correction = "down", center = "samples", methods = NINE))
   for (k in K19) add("hyp", simulation_settings(sprintf("centred_alt20_p40_k%.2f", k), p = 40, p_de = 20, mu2 = 1,
       k1train = k, G = 40, center = "samples", tests = list(bal(20)), methods = NINE))
   for (k in K_RIGHT) for (p in c(40, 1000, 10000))
