@@ -48,9 +48,27 @@ report["page"] = {"passed": r.returncode == 0 and (site / "index.html").exists()
 # The repository's results-check file (figure-reproduction/results.json) is what the run writes.
 committed_rc = json.load(open(paper / "figure-reproduction" / "results.json"))
 fresh_rc = json.load(open(run / "results_check.json"))
-report["results_check"] = {"passed": committed_rc == fresh_rc,
+
+
+def same_entry(c, f):
+    """Equal, except that a float "expected" may differ within the entry's own tolerance: the mini run is
+    retrained on every run, and its last floating-point digit can change from one runner to the next."""
+    if set(c) != set(f) or any(c[k] != f[k] for k in c if k != "expected"):
+        return False
+    a, b = c["expected"], f["expected"]
+    if isinstance(a, float) and isinstance(b, float):
+        tol = c.get("tolerance", {})
+        return abs(a - b) <= tol.get("abs", 0) + tol.get("rel", 0) * abs(a)
+    return a == b
+
+
+rc_diff = ([k for k in committed_rc if k != "results" and committed_rc[k] != fresh_rc.get(k)]
+           + ([] if len(committed_rc["results"]) == len(fresh_rc["results"]) else ["number of entries"])
+           + [c["id"] for c, f in zip(committed_rc["results"], fresh_rc["results"]) if not same_entry(c, f)])
+report["results_check"] = {"passed": not rc_diff,
                            "output": [f"figure-reproduction/results.json: {len(committed_rc['results'])} entries, "
-                                      f"{'the same as' if committed_rc == fresh_rc else 'DIFFERENT from'} the run's"]}
+                                      + ("the same as the run's, within each entry's tolerance" if not rc_diff
+                                         else "DIFFERENT from the run's: " + ", ".join(rc_diff[:20]))]}
 
 ok = all(v["passed"] for v in report.values())
 report["passed"] = ok
