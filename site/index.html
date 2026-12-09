@@ -103,7 +103,7 @@
     <div class="container">
       <div class="index-head">
         <h2 id="index-head"><span data-count="papers" data-cap>Eleven</span> papers, figure by figure</h2>
-        <p>Newest first. <span data-count="agrees" data-cap>Two</span> agree with their papers, <span data-count="partly">nine</span> partly.</p>
+        <p>Newest first. <span data-tally>Two agree with their papers, nine partly.</span></p>
       </div>
       <div class="surface">
         <div class="table-wrap">
@@ -155,6 +155,26 @@
     var text = /year/.test(el.getAttribute('data-count')) || n > 20 ? String(n) : words[n];
     if (el.hasAttribute('data-cap')) text = text.charAt(0).toUpperCase() + text.slice(1);
     el.textContent = text;
+  });
+  // How many papers have each verdict, in tools/build_index.py's words (tally()).
+  var tally = {
+    'agrees': ['agrees with its paper', 'agree with their papers'],
+    'partly': ['partly', 'partly'],
+    'differs': ['differs', 'differ'],
+    'running': ['is still running', 'are still running']
+  };
+  var parts = [];
+  Object.keys(tally).forEach(function (v) {
+    var n = verdicts(v);
+    if (!n) return;
+    var phrase = (n > 20 ? String(n) : words[n]) + ' ' + tally[v][n === 1 ? 0 : 1];
+    if (v === 'partly' && !verdicts('agrees')) phrase += n === 1 ? ' agrees' : ' agree';
+    parts.push(phrase);
+  });
+  var sentence = parts.length < 2 ? parts.join('') :
+    parts.slice(0, -1).join(', ') + (parts.length > 2 ? ' and ' : ', ') + parts[parts.length - 1];
+  document.querySelectorAll('[data-tally]').forEach(function (el) {
+    el.textContent = sentence ? sentence.charAt(0).toUpperCase() + sentence.slice(1) + '.' : '';
   });
 })();
 </script>
