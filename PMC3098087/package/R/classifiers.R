@@ -8,7 +8,8 @@ classifier_names <- function(thr = FALSE) {
   if (thr) c(base, "RF-THR", "PLR-THR") else base
 }
 
-diag_da <- function(xtr, ytr, xte, pool) {
+diag_da <- function(xtr, ytr, xte, pool, score = c("difference", "ratio")) {
+  score <- match.arg(score)
   i1 <- ytr == 1
   i2 <- !i1
   n <- length(ytr)
@@ -26,21 +27,24 @@ diag_da <- function(xtr, ytr, xte, pool) {
   }
   # Eq. 1 and 2: Class 1 when its discriminant is not larger (ties go to Class 1, as in
   # sma::stat.diag.da, which takes the first minimum).
-  list(pred = ifelse(d1 <= d2, 1L, 2L), score = d2 - d1)
+  sc <- switch(score, difference = d2 - d1, ratio = d2 / d1, stop("unknown score ", score))
+  list(pred = ifelse(d1 <= d2, 1L, 2L), score = sc)
 }
 
 #' Diagonal linear and quadratic discriminant analysis (Eq. 1 and 2)
 #'
 #' The rules of `sma::stat.diag.da` (pool = 1 and pool = 0), with the difference of the two
-#' discriminants as a score (larger means Class 1).
+#' discriminants as a score (larger means Class 1); `score = "ratio"` gives their ratio instead
+#' (a hypothesis test for the paper's AUC, not the default).
 #' @param xtr,xte training and test matrices, samples in rows.
 #' @param ytr training labels 1 and 2.
+#' @param score "difference" (d2 - d1) or "ratio" (d2 / d1) of the two discriminants.
 #' @export
-dlda <- function(xtr, ytr, xte) diag_da(xtr, ytr, xte, pool = TRUE)
+dlda <- function(xtr, ytr, xte, score = "difference") diag_da(xtr, ytr, xte, pool = TRUE, score = score)
 
 #' @rdname dlda
 #' @export
-dqda <- function(xtr, ytr, xte) diag_da(xtr, ytr, xte, pool = FALSE)
+dqda <- function(xtr, ytr, xte, score = "difference") diag_da(xtr, ytr, xte, pool = FALSE, score = score)
 
 knn_fit <- function(xtr, ytr, xte, k) {
   pr <- class::knn(xtr, xte, factor(ytr, levels = 1:2), k = k, prob = TRUE)
@@ -62,8 +66,10 @@ rf_fit <- function(xtr, ytr, xte, k1) {
 svm_fit <- function(xtr, ytr, xte) {
   n <- length(ytr)
   w <- c("1" = sum(ytr == 1) / n, "2" = sum(ytr == 2) / n)
+  w <- switch(getOption("multds.svm_weights", "proportion"), proportion = w,
+              inverse = stats::setNames(rev(w), c("1", "2")), none = NULL)
   fit <- e1071::svm(xtr, factor(ytr, levels = 1:2), kernel = "linear", scale = FALSE,
-                    class.weights = w)
+                    cost = getOption("multds.svm_cost", 1), class.weights = w)
   pr <- predict(fit, xte, decision.values = TRUE)
   dv <- attr(pr, "decision.values")
   # Decision values are oriented by the label order of the fit ("1/2" or "2/1").
@@ -71,9 +77,11 @@ svm_fit <- function(xtr, ytr, xte) {
   list(pred = as.integer(as.character(pr)), score = sgn * dv[, 1])
 }
 
-pam_fit <- function(xtr, ytr, xte) {
+pam_fit <- function(xtr, ytr, xte, prior = NULL) {
   dat <- list(x = t(xtr), y = factor(ytr, levels = 1:2))
-  utils::capture.output(fit <- pamr::pamr.train(dat))
+  # pamr's default prior is the class shares of the set it is trained on.
+  if (is.null(prior)) prior <- as.numeric(table(dat$y)) / length(ytr)
+  utils::capture.output(fit <- pamr::pamr.train(dat, prior = prior))
   # The largest threshold with the smallest training error.
   thr <- max(fit$threshold[fit$errors == min(fit$errors)])
   pred <- as.integer(as.character(pamr::pamr.predict(fit, t(xte), thr, type = "class")))
@@ -95,10 +103,11 @@ plr_fit <- function(xtr, ytr, xte, k1) {
 #' @param methods classifier names from [classifier_names()].
 #' @param xtr,xte training and test matrices (samples in rows, selected variables only).
 #' @param ytr training labels 1 and 2.
+#' @param prior PAM's class prior (Class 1, Class 2); NULL for the class shares of `ytr`.
 #' @return A named list; each element has `pred` (labels 1 and 2) and `score` (larger means
 #'   Class 1, used for the AUC).
 #' @export
-fit_predict <- function(methods, xtr, ytr, xte) {
+fit_predict <- function(methods, xtr, ytr, xte, prior = NULL) {
   if (length(unique(ytr)) != 2) stop("the training set needs both classes")
   xtr <- as.matrix(xtr)
   xte <- as.matrix(xte)
@@ -113,7 +122,7 @@ fit_predict <- function(methods, xtr, ytr, xte) {
       "DLDA" = dlda(xtr, ytr, xte),
       "DQDA" = dqda(xtr, ytr, xte),
       "SVM" = svm_fit(xtr, ytr, xte),
-      "PAM" = pam_fit(xtr, ytr, xte),
+      "PAM" = pam_fit(xtr, ytr, xte, prior),
       "RF" = , "RF-THR" = {
         r <- rf_fit(xtr, ytr, xte, k1)
         if ("RF" %in% methods) out[["RF"]] <- r$rf

@@ -4,7 +4,7 @@
 \alias{fit_predict}
 \title{Train classifiers and predict a test set}
 \usage{
-fit_predict(methods, xtr, ytr, xte)
+fit_predict(methods, xtr, ytr, xte, prior = NULL)
 }
 \arguments{
 \item{methods}{classifier names from [classifier_names()].}
@@ -12,6 +12,8 @@ fit_predict(methods, xtr, ytr, xte)
 \item{xtr, xte}{training and test matrices (samples in rows, selected variables only).}
 
 \item{ytr}{training labels 1 and 2.}
+
+\item{prior}{PAM's class prior (Class 1, Class 2); NULL for the class shares of `ytr`.}
 }
 \value{
 A named list; each element has `pred` (labels 1 and 2) and `score` (larger means

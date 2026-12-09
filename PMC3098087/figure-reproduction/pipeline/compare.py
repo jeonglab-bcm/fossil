@@ -207,16 +207,16 @@ def main():
     for af in ("af4", "af5", "af6", "af7", "af8", "af9", "af11"):
         out[af] = figure_item(by(af), summary)
     # Hypothesis tests, not our results.
-    # (1) The alternative case without centring the samples (settings nocenter_*, 200 replicates):
-    #     the p = 40 and pDE = p points of Fig. 3 and Additional files 4 and 5.
-    def nocenter(recs):
-        sub = [dict(r, figure="hyp_nocenter") for r in recs if r["p"] == 40 or r["p_de"] == "p"]
+    # (1) The alternative case with the samples centred (settings centred_*, 200 replicates), against
+    #     our uncentred run: the p = 40 and pDE = p points of Fig. 3 and Additional files 4 and 5.
+    def centred(recs):
+        sub = [dict(r, figure="hyp_centred") for r in recs if r["p"] == 40 or r["p_de"] == "p"]
         res = {"fields": [], "matched": 0, "n_fields": 0}
         z = zcrit(sum(len(r["points"]) for r in sub))
         for r in sub:
             fam = "alt20" if r["p_de"] == 20 else "altall"
             for x, y in r["points"]:
-                for name, pref in (("centred", ""), ("not centred", "nocenter_")):
+                for name, pref in (("centred", "centred_"), ("not centred", "")):
                     o = ours(summary, (f"{pref}{fam}_p{r['p']}_k{kfmt(x)}", "bal20", r["classifier"], "PA1"), strict=False)
                     if o is None:
                         continue
@@ -226,11 +226,11 @@ def main():
                     res[name]["matched"] += ok
                     res[name]["n"] += 1
                     res["fields"].append(f)
-        nc = res.get("not centred", {"matched": 0, "n": 0})
+        nc = res.get("centred", {"matched": 0, "n": 0})
         res["matched"], res["n_fields"] = nc["matched"], nc["n"]
         return res
     for key in ("fig3", "af4", "af5"):
-        out[f"{key}.hyp_nocenter"] = nocenter(by(key))
+        out[f"{key}.hyp_centred"] = centred(by(key))
     # (2) Fig. 5 and Additional file 8, over-sampling: the overall PA of a test set as imbalanced as the
     #     training set, PA = k1 PA1 + (1 - k1) PA2, from our class-specific means.
     for key in ("fig5", "af8"):

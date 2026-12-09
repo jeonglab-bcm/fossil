@@ -16,13 +16,19 @@ seed_of <- function(name) {
 #' @param correction "none", "over", "down" or "multds".
 #' @param methods classifier names.
 #' @param B down-sized sets for MultDS.
+#' @param select_on with over- or down-sizing, select the variables on the "corrected" training set
+#'   (as the paper's Methods describe) or on the "original" one (a hypothesis test).
+#' @param pam_prior PAM's class prior: the class shares of the "corrected" training set (pamr's
+#'   default) or of the "original" one (the population share of Eq. 3).
 #' @export
 simulation_settings <- function(name, p, k1train, p_de = 0, mu2 = 0, ntrain = 80,
                                 tests = list(list(id = "bal20", ntest = 20, k1test = 0.5)),
                                 G = 40, center = "samples", correction = "none",
-                                methods = classifier_names(), B = 101) {
+                                methods = classifier_names(), B = 101,
+                                select_on = "corrected", pam_prior = "corrected") {
   list(name = name, p = p, p_de = p_de, mu2 = mu2, k1train = k1train, ntrain = ntrain,
-       tests = tests, G = G, center = center, correction = correction, methods = methods, B = B)
+       tests = tests, G = G, center = center, correction = correction, methods = methods, B = B,
+       select_on = select_on, pam_prior = pam_prior)
 }
 
 #' One replicate of a simulation setting
@@ -63,9 +69,14 @@ run_replicate <- function(s, rep) {
     xc <- xtr[idx, , drop = FALSE]
     yc <- ytr[idx]
     if (s$center == "variables") xc <- center_data(xc, "variables")
-    sel <- select_variables(xc, yc, s$G)
+    sel <- if (identical(s$select_on, "original") && s$correction != "none") {
+      select_variables(if (s$center == "variables") center_data(xtr, "variables") else xtr, ytr, s$G)
+    } else {
+      select_variables(xc, yc, s$G)
+    }
     nsel <- sum(sel <= s$p_de)
-    fp <- fit_predict(s$methods, xc[, sel, drop = FALSE], yc, xte[, sel, drop = FALSE])
+    prior <- if (identical(s$pam_prior, "original")) c(mean(ytr == 1), mean(ytr == 2)) else NULL
+    fp <- fit_predict(s$methods, xc[, sel, drop = FALSE], yc, xte[, sel, drop = FALSE], prior = prior)
   }
   kappa1 <- n1 / s$ntrain
   rows <- list()

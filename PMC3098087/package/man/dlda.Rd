@@ -5,16 +5,19 @@
 \alias{dqda}
 \title{Diagonal linear and quadratic discriminant analysis (Eq. 1 and 2)}
 \usage{
-dlda(xtr, ytr, xte)
+dlda(xtr, ytr, xte, score = "difference")
 
-dqda(xtr, ytr, xte)
+dqda(xtr, ytr, xte, score = "difference")
 }
 \arguments{
 \item{xtr, xte}{training and test matrices, samples in rows.}
 
 \item{ytr}{training labels 1 and 2.}
+
+\item{score}{"difference" (d2 - d1) or "ratio" (d2 / d1) of the two discriminants.}
 }
 \description{
 The rules of `sma::stat.diag.da` (pool = 1 and pool = 0), with the difference of the two
-discriminants as a score (larger means Class 1).
+discriminants as a score (larger means Class 1); `score = "ratio"` gives their ratio instead
+(a hypothesis test for the paper's AUC, not the default).
 }

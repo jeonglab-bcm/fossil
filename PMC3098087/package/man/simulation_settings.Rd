@@ -16,7 +16,9 @@ simulation_settings(
   center = "samples",
   correction = "none",
   methods = classifier_names(),
-  B = 101
+  B = 101,
+  select_on = "corrected",
+  pam_prior = "corrected"
 )
 }
 \arguments{
@@ -39,6 +41,12 @@ simulation_settings(
 \item{methods}{classifier names.}
 
 \item{B}{down-sized sets for MultDS.}
+
+\item{select_on}{with over- or down-sizing, select the variables on the "corrected" training set
+(as the paper's Methods describe) or on the "original" one (a hypothesis test).}
+
+\item{pam_prior}{PAM's class prior: the class shares of the "corrected" training set (pamr's
+default) or of the "original" one (the population share of Eq. 3).}
 }
 \description{
 A simulation setting

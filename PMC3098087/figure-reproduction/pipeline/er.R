@@ -66,7 +66,9 @@ er_replicate <- function(s, rep) {
     yc <- ytr[idx]
     if (s$center == "variables") xc <- center_data(xc, "variables")
     sel <- select_variables(xc, yc, 40)
-    fp <- fit_predict(s$methods, xc[, sel, drop = FALSE], yc, xte[, sel, drop = FALSE])
+    # PAM after over-sampling keeps the class prior of the original training set (as in the simulations).
+    prior <- if (s$correction == "over") c(mean(ytr == 1), mean(ytr == 2)) else NULL
+    fp <- fit_predict(s$methods, xc[, sel, drop = FALSE], yc, xte[, sel, drop = FALSE], prior = prior)
   }
   k <- s$n_pos / (s$n_pos + s$n_neg)
   do.call(rbind, lapply(s$methods, function(m) {

@@ -36,8 +36,9 @@ sim_case <- function(name, test_id) {
     tr <- simulate_data(n1, s$ntrain - n1, s$p, s$p_de, s$mu2)
     tests <- lapply(s$tests, function(d) { m1 <- round(d$ntest * d$k1test); simulate_data(m1, d$ntest - m1, s$p, s$p_de, s$mu2) })
     g <- match(test_id, vapply(s$tests, `[[`, "", "id"))
-    xtr <- center_data(tr$x, "samples")
-    xte <- center_data(tests[[g]]$x, "samples")
+    ctr <- if (s$center == "samples") "samples" else "none"
+    xtr <- center_data(tr$x, ctr)
+    xte <- center_data(tests[[g]]$x, ctr)
     sel <- select_variables(xtr, tr$y, s$G)
     for (i in seq_along(costs)) for (j in seq_along(weights))
       res[i, j, ] <- res[i, j, ] + svm_pa(xtr[, sel], tr$y, xte[, sel], tests[[g]]$y, costs[i], weights[j]) / length(reps)
@@ -72,7 +73,8 @@ dqda_auc <- function(name) {
     n1 <- round(s$ntrain * s$k1train)
     tr <- simulate_data(n1, s$ntrain - n1, s$p, s$p_de, s$mu2)
     tests <- lapply(s$tests, function(d) { m1 <- round(d$ntest * d$k1test); simulate_data(m1, d$ntest - m1, s$p, s$p_de, s$mu2) })
-    xtr <- center_data(tr$x, "samples"); te <- tests[[1]]; xte <- center_data(te$x, "samples")
+    ctr <- if (s$center == "samples") "samples" else "none"
+    xtr <- center_data(tr$x, ctr); te <- tests[[1]]; xte <- center_data(te$x, ctr)
     sel <- select_variables(xtr, tr$y, s$G)
     a <- xtr[tr$y == 1, sel]; b <- xtr[tr$y == 2, sel]; z <- xte[, sel]
     m1 <- colMeans(a); m2 <- colMeans(b); v1 <- apply(a, 2, var); v2 <- apply(b, 2, var)
@@ -86,6 +88,25 @@ dqda_auc <- function(name) {
   round(acc, 4)
 }
 
+
+# DQDA's AUC on the breast cancer data (Additional file 13): the ratio of the discriminants, which fits
+# Additional file 3, against the difference (ours). The DQDA discriminants of these data are often
+# negative (the log-variance term), so the two scores differ there.
+er_dqda_auc <- function(n_neg, n_pos) {
+  acc <- c("difference of the discriminants (ours)" = 0, "ratio of the discriminants" = 0)
+  for (r in reps) {
+    set.seed(r * 7919L + n_pos, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+    pos <- which(dat$er == 1); neg <- which(dat$er == 0)
+    p <- pos[sample.int(length(pos), n_pos + 20)]; q <- neg[sample.int(length(neg), n_neg + 20)]
+    tr <- c(p[seq_len(n_pos)], q[seq_len(n_neg)]); te <- c(p[n_pos + 1:20], q[n_neg + 1:20])
+    y <- ifelse(dat$er == 1, 1L, 2L)
+    xtr <- center_data(dat$x[tr, ], "samples"); xte <- center_data(dat$x[te, ], "samples")
+    sel <- select_variables(xtr, y[tr], 40)
+    acc[1] <- acc[1] + auc_score(dqda(xtr[, sel], y[tr], xte[, sel])$score, y[te]) / length(reps)
+    acc[2] <- acc[2] + auc_score(dqda(xtr[, sel], y[tr], xte[, sel], score = "ratio")$score, y[te]) / length(reps)
+  }
+  as.list(round(acc, 4))
+}
 
 # PAM, SVM and the order of over-sampling and selection: on the same data as our runs (same seeds,
 # same draws, same over-sampling), refit with the alternatives below and record PA, PA1 and PA2.
@@ -105,7 +126,7 @@ pam_variants <- function(xtr, ytr, xte, prior0) {
   beste <- fite$threshold[fite$errors == min(fite$errors)]
   utils::capture.output(cv <- pamr::pamr.cv(fit, dat, nfold = min(10, min(table(ytr)))))
   bestcv <- cv$threshold[cv$error == min(cv$error)]
-  list("ours" = pr(fit, max(best)), "original prior" = pr(fit0, max(best0)), "equal priors" = pr(fite, max(beste)),
+  list("pamr default prior" = pr(fit, max(best)), "original prior" = pr(fit0, max(best0)), "equal priors" = pr(fite, max(beste)),
        "smallest threshold" = pr(fit, min(best)), "10-fold CV" = pr(fit, max(bestcv)))
 }
 pa3 <- function(pred, y) c(PA = mean(pred == y), PA1 = mean(pred[y == 1] == 1), PA2 = mean(pred[y == 2] == 2))
@@ -137,8 +158,8 @@ alt_case <- function(name, test_id, which = c("pam", "svm", "order")) {
     if ("order" %in% which) {
       x0 <- if (s$center == "variables") center_data(xtr, "variables") else xtr
       sel0 <- select_variables(x0, tr$y, s$G)
-      a <- fit_predict(c("3-NN", "5-NN", "DLDA", "DQDA"), xc[, sel], yc, xte[, sel])
-      b <- fit_predict(c("3-NN", "5-NN", "DLDA", "DQDA"), xc[, sel0], yc, xte[, sel0])
+      a <- fit_predict(c("1-NN", "3-NN", "5-NN", "DLDA", "DQDA"), xc[, sel], yc, xte[, sel])
+      b <- fit_predict(c("1-NN", "3-NN", "5-NN", "DLDA", "DQDA"), xc[, sel0], yc, xte[, sel0])
       for (m in names(a)) {
         out[[paste(m, "selection after over-sampling (ours)")]] <- pa3(a[[m]]$pred, yte)
         out[[paste(m, "selection before over-sampling")]] <- pa3(b[[m]]$pred, yte)
@@ -201,12 +222,15 @@ out <- list(
   er_45_5 = list(paper = c(PA1 = 0.96, PA2 = 0.49), grid = tidy(er_case(5, 45))),
   dqda_auc = lapply(setNames(c(0.1, 0.2, 0.3, 0.4, 0.5), sprintf("k1train %.1f", c(0.1, 0.2, 0.3, 0.4, 0.5))), function(k)
     list(setting = sprintf("alt20_p1000_k%.2f", k), by_score = as.list(dqda_auc(sprintf("alt20_p1000_k%.2f", k))))),
+  dqda_auc_er = list(er_20_5 = list(paper_af13 = 0.86, by_score = er_dqda_auc(5, 20)),
+                     er_45_10 = list(paper_af13 = 0.92, by_score = er_dqda_auc(10, 45))),
   dqda_auc_paper = list(DQDA = c(0.91, 0.98, 0.99, 0.99, 0.99), DLDA = c(0.94, 0.98, 0.99, 0.99, 0.99)),
   pam_null_k0.45 = list(paper_fig1 = c(PA1 = 0.2661), res = alt_case("null_p40_k0.45", "bal20", "pam")),
   pam_null_k0.55 = list(paper_fig1 = c(PA1 = 0.7357), res = alt_case("null_p40_k0.55", "bal20", "pam")),
   pam_er_45_5 = list(paper_af13 = c(PA = 0.74, PA_ERpos = 0.95, PA_ERneg = 0.53), res = er_pam(5, 45)),
   over_k0.10 = list(paper_af8 = c(PAM_PA = 0.5077), res = alt_case("over_p1000_k0.10", "bal20", c("pam", "svm"))),
   over_k0.20 = list(res = alt_case("over_p1000_k0.20", "bal20", c("pam", "svm", "order"))),
+  down_k0.20 = list(paper_af8 = c(PAM_PA1 = 0.8591), res = alt_case("down_p1000_k0.20", "bal20", "pam")),
   af9_k0.05 = list(paper_af9 = c(PAM_PA1 = 0.0231, SVM_PA = 0.5567), res = alt_case("af9_p1000_k0.05", "bal20", c("pam", "svm"))),
   af9_k0.25 = list(res = alt_case("af9_p1000_k0.25", "bal20", c("order"))),
   rf_thr_null = list(k1train_0.1 = rf_thr("null_p40_k0.10"), k1train_0.9 = rf_thr("null_p40_k0.90")))

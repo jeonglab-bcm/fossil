@@ -65,6 +65,10 @@ def facts_of(run):
         "dqda_ratio": ", ".join(f"{v['by_score']['ratio of the discriminants']:.2f}" for v in dq.values()),
         "dlda_ratio": f"{dq['k1train 0.1']['by_score']['DLDA: ratio']:.2f}",
         "dlda_diff": f"{dq['k1train 0.1']['by_score']['DLDA: difference (ours)']:.2f}",
+        "dqda_er_diff": f"{h['dqda_auc_er']['er_20_5']['by_score']['difference of the discriminants (ours)']:.2f}",
+        "dqda_er_ratio": f"{h['dqda_auc_er']['er_20_5']['by_score']['ratio of the discriminants']:.2f}",
+        "dqda_er45_diff": f"{h['dqda_auc_er']['er_45_10']['by_score']['difference of the discriminants (ours)']:.2f}",
+        "dqda_er45_ratio": f"{h['dqda_auc_er']['er_45_10']['by_score']['ratio of the discriminants']:.2f}",
         "af10_hits": c["af10"]["matched"], "af10_n": c["af10"]["n_fields"],
         **more_facts(h, c, run),
         "af10_500_hits": c["af10.ntest500"]["matched"], "af10_500_n": c["af10.ntest500"]["n_fields"],
@@ -87,7 +91,7 @@ def more_facts(h, c, run_dir="."):
     R = lambda case, key, m: h[case]["res"][key][m]  # noqa: E731
     paper = {f["name"]: f["expected"] for f in c["af8"]["fields"]}
     z = {"matched": 0, "n": 0}
-    nc = {k: {"centred": c[f"{k}.hyp_nocenter"].get("centred", z), "not centred": c[f"{k}.hyp_nocenter"].get("not centred", z)}
+    nc = {k: {"centred": c[f"{k}.hyp_centred"].get("centred", z), "not centred": c[f"{k}.hyp_centred"].get("not centred", z)}
           for k in ("fig3", "af4", "af5")}
     ot = {k: c[f"{k}.hyp_over_test"] for k in ("fig5", "af8")}
     f2 = lambda v: f"{v:.2f}"  # noqa: E731
@@ -108,14 +112,19 @@ def more_facts(h, c, run_dir="."):
         "ord_dqda_b": f2(R("over_k0.20", "DQDA selection before over-sampling", "PA")),
         "ord_3nn_a": f2(R("over_k0.20", "3-NN selection after over-sampling (ours)", "PA")),
         "ord_3nn_b": f2(R("over_k0.20", "3-NN selection before over-sampling", "PA")),
+        "ord_1nn_a": f2(R("over_k0.20", "1-NN selection after over-sampling (ours)", "PA1")),
+        "ord_1nn_b": f2(R("over_k0.20", "1-NN selection before over-sampling", "PA1")),
+        "ord_1nn_p": f2(float(paper["1-NN over PA1, x = 0.2"])),
+        "pd_af8_p": f2(pv(h["down_k0.20"]["paper_af8"], "PAM_PA1")), "pd_af8_a": f2(R("down_k0.20", "PAM: pamr default prior", "PA1")),
+        "pd_af8_b": f2(R("down_k0.20", "PAM: original prior", "PA1")),
         "ord_dlda_p": f2(float(paper["DLDA over PA, x = 0.2"])), "ord_dqda_p": f2(float(paper["DQDA over PA, x = 0.2"])),
-        "pp_af8_p": f2(pv(h["over_k0.10"]["paper_af8"], "PAM_PA")), "pp_af8_a": f2(R("over_k0.10", "PAM: ours", "PA")),
+        "pp_af8_p": f2(pv(h["over_k0.10"]["paper_af8"], "PAM_PA")), "pp_af8_a": f2(R("over_k0.10", "PAM: pamr default prior", "PA")),
         "pp_af8_b": f2(R("over_k0.10", "PAM: original prior", "PA")),
-        "pp_af9_p": f2(pv(h["af9_k0.05"]["paper_af9"], "PAM_PA1", 0)), "pp_af9_a": f2(R("af9_k0.05", "PAM: ours", "PA1")),
+        "pp_af9_p": f2(pv(h["af9_k0.05"]["paper_af9"], "PAM_PA1", 0)), "pp_af9_a": f2(R("af9_k0.05", "PAM: pamr default prior", "PA1")),
         "pp_af9_b": f2(R("af9_k0.05", "PAM: original prior", "PA1")),
-        "pt_null_a": f2(R("pam_null_k0.45", "PAM: ours", "PA1")), "pt_null_s": f2(R("pam_null_k0.45", "PAM: smallest threshold", "PA1")),
+        "pt_null_a": f2(R("pam_null_k0.45", "PAM: pamr default prior", "PA1")), "pt_null_s": f2(R("pam_null_k0.45", "PAM: smallest threshold", "PA1")),
         "pt_null_cv": f2(R("pam_null_k0.45", "PAM: 10-fold CV", "PA1")), "pt_null_e": f2(R("pam_null_k0.45", "PAM: equal priors", "PA1")),
-        "pt_er_a": f2(R("pam_er_45_5", "PAM: ours", "PA2")), "pt_er_s": f2(R("pam_er_45_5", "PAM: smallest threshold", "PA2")),
+        "pt_er_a": f2(R("pam_er_45_5", "PAM: pamr default prior", "PA2")), "pt_er_s": f2(R("pam_er_45_5", "PAM: smallest threshold", "PA2")),
         "pt_er_cv": f2(R("pam_er_45_5", "PAM: 10-fold CV", "PA2")), "pt_er_e": f2(R("pam_er_45_5", "PAM: equal priors", "PA2")),
         **claim_facts(run_dir, h),
         **{f"pt_af6_{w}": f2(float(v)) for w, v in zip("pa", next((f["expected"], f["observed"]) for f in c["af6"]["fields"] if f["name"] == "PAM none PA, x = 0.2"))},
