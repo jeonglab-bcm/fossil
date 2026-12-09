@@ -86,6 +86,8 @@ for n in notes["items"]:
         if cause.get("summary") == "TABLE3_SUMMARY":
             cause["summary"] = table3_summary()
         it["cause"] = cause
+    if "review" in n:
+        it["review"] = n["review"]
     outs = n.get("outputs") or c.get("outputs")
     if outs:
         it["outputs"] = outs

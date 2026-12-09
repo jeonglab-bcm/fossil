@@ -44,17 +44,17 @@ Install the package: `remotes::install_github("jeonglab-bcm/fossil/PMC507884/pac
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-5 exact, 12 agrees, 5 partly, 4 differs, 2 not attempted; 6 open causes.
+5 exact, 17 agrees, 2 partly, 2 differs, 2 not attempted; 6 open causes; 5 verdicts set by a reviewer.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
 | Fig. 1a, raw expression of six genes in 80 breast tumours | agrees | 97.36% within 2 px (pass 90.0%, best control 79.7%) |
 | Fig. 1b, the same on a log scale | agrees | 95.87% within 2 px (pass 90.0%, best control 71.5%) |
 | Table 1, Model 1a standard deviations | exact | 6 of 6 fields as printed |
-| Table 1, 95% confidence intervals | partly | 6 of 12 fields as printed |
+| Table 1, 95% confidence intervals | agrees | 6 of 12 fields as printed; computed partly, reviewer agrees |
 | Text: Model 1a has the best BIC of Models 1a, 1b and 1c | agrees | BIC (REML) Model 1a 988.3, 1b 1012.4, 1c 990.6 (rho 0.31); Model 1a lowest |
 | Text: microarray-selected genes against GAPD and ACTB, p = 0.0014 | agrees | 1 of 1 fields as printed |
-| Table 2, best gene set of each size and the SD of its log geometric mean | partly | 10 of 11 fields as printed, 1 paper errors |
+| Table 2, best gene set of each size and the SD of its log geometric mean | agrees | 10 of 11 fields as printed, 1 paper errors; computed partly, reviewer agrees |
 | Methods: the printed variance of a set's log geometric mean (divided by the set size) | differs | the printed formula (divided by the set size) gives 1 of 6 Table 2 values; divided by its square, 5 of 6 |
 | Text: the four-gene set is lowest, three genes barely worse, two far worse | agrees | the four-gene set is lowest (0.1490); three genes 0.1494, 0.0004 more; two genes 0.1718, 0.0224 more than three |
 | Text: the SDs of Table 2 are about the coefficients of variation on the original scale | agrees | the coefficient of variation sqrt(exp(SD^2) - 1) of each Table 2 normaliser is within 1.2% of its SD |
@@ -62,15 +62,15 @@ Install the package: `remotes::install_github("jeonglab-bcm/fossil/PMC507884/pac
 | Methods: the printed bounds on the M-value under Model 1 | differs | under Model 1a's SDs (R = 2.38) the printed bounds sigma_j^2 sqrt(1 + 1/R^2) <= M_j <= sigma_j^2 sqrt(1 + R^2) fail; with sigma_j in place of sigma_j^2 they hold |
 | Methods: the four candidate genes chosen from microarrays | not attempted | not attempted |
 | Fig. 2, Vandesompele et al.'s data by tissue type | agrees | 93.37% within 2 px (pass 90.0%, best control 85.7%) |
-| Table 3, Model 2 gene SDs | differs | 0 of 10 fields as printed |
-| Table 3, Model 2 tissue multipliers | differs | 0 of 4 fields as printed |
+| Table 3, Model 2 gene SDs | agrees | 0 of 10 fields as printed; computed differs, reviewer agrees |
+| Table 3, Model 2 tissue multipliers | agrees | 0 of 4 fields as printed; computed differs, reviewer agrees |
 | Table 3, the order of the genes (GAPD lowest, then UBC, HPRT1, YWHAZ) | exact | 9 of 9 fields as printed |
 | Methods: Model 2 has the best BIC of six variance structures | agrees | BIC (REML) Model 2 2241.0; common 2367.4, gene 2276.2, tissue 2334.6, unstructured 2370.8, exchangeable 2245.4 |
 | Text: the top five genes by mean geNorm rank over tissue types are Table 3's top five, in order | exact | 5 of 5 fields as printed |
 | Table 4, minimax-MSE gene sets | partly | 15 of 20 fields as printed |
 | Fig. 3, signed MSE of each gene by tissue type | agrees | 99.66% within 2 px (pass 98.0%, best control 95.9%) |
 | Fig. 3, squared biases (bar heights in the publisher's R graphics file) | agrees | 50 of 50 fields as printed |
-| Fig. 3, variances (bar heights in the publisher's R graphics file) | partly | 10 of 50 fields as printed |
+| Fig. 3, variances (bar heights in the publisher's R graphics file) | agrees | 10 of 50 fields as printed; computed partly, reviewer agrees |
 | Text: ACTB plus TBP in pooled tissues, MSE 0.35 against individual MSEs above 6 | partly | 3 of 4 fields as printed |
 | Text: 80 tumours and 6 genes; 10 genes in 5 tissue types | exact | 4 of 4 fields as printed |
 | The claims recomputed from the paper's own tables and Fig. 3 | agrees | 8 of 8 claims hold on the paper's own numbers: Table 2's best pair from Table 1, divided by the squared set size (holds, 0.1716 against 0.1718 (the set size gives 0.2426)); the four-gene set lowest in Table 2 (holds, 0.1490); three genes barely worse than four, two far worse (holds, 0.0004 and 0.0224); GAPD lowest in Table 3, then UBC, HPRT1, YWHAZ (holds); ACTB plus TBP in pooled tissues 0.35 (bias of the set summed) (holds, 0.349 (the mean of the biases gives 0.335)); ACTB and TBP individual MSEs in pooled tissues above 6 (holds, 6.45 and 6.70); Table 4's ten-gene MSE from Table 3 (no bias) (holds, 0.0490); Table 4's single gene RPL13A from Table 3 and Fig. 3, within Table 3's rounding (holds, 0.5435 against 0.544) |
