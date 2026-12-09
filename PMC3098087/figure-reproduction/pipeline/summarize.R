@@ -16,7 +16,7 @@ files <- unlist(lapply(dirs, list.files, pattern = "\\.rds$", full.names = TRUE)
 sm <- list()
 ck <- list()
 metrics <- c("PA", "PA1", "PA2", "PV1", "PV2", "AUC")
-for (f in sort(files)) {
+for (f in sort(files, method = "radix")) {  # byte order: the same in every locale
   r <- readRDS(f)
   s <- summarize_runs(r)
   if ("nsel_de" %in% names(r)) {
@@ -34,5 +34,5 @@ sm[num] <- lapply(sm[num], function(v) signif(v, 8))
 write.csv(sm, out, row.names = FALSE, na = "NA")
 ck <- do.call(rbind, ck)
 ck[metrics] <- lapply(ck[metrics], function(v) signif(v, 10))
-write.csv(ck[order(ck$setting, ck$test, ck$method, ck$rep), ], check, row.names = FALSE, na = "NA")
+write.csv(ck[order(ck$setting, ck$test, ck$method, ck$rep, method = "radix"), ], check, row.names = FALSE, na = "NA")
 cat(sprintf("%d settings, %d summary rows, %d check rows\n", length(files), nrow(sm), nrow(ck)))
