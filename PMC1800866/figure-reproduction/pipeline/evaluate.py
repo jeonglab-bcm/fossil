@@ -209,7 +209,8 @@ def main(pred, sites_tsv, pub_json, pdf, out):
     res["claims"] = claims
 
     # Scores with controls. Wrong input: the other evaluation (CV curves on a LOO panel and back),
-    # and labels shuffled within the set. Near miss: precision scaled by 0.95 and 1.05.
+    # and labels shuffled within the set. Near miss: a grid around ours, recall and precision shifted
+    # by -0.02 to +0.02 (steps of 0.01) and precision scaled by 0.95 to 1.05 (steps of 0.01).
     other = {"fig3": "fig4", "fig4": "fig3", "fig5": "fig6", "fig6": "fig5"}
     for key, ours in curves.items():
         fig, p = key.split(".")
@@ -221,13 +222,17 @@ def main(pred, sites_tsv, pub_json, pdf, out):
             r_, p_ = spsvm.pr_curve(rng.random(len(y)), y)
             shuffled.append(np.c_[r_, p_])
         ctl.append(("random scores at the same share of positives", "wrong_input", shuffled))
-        shifted = []
-        for c in ours.values():
-            c2 = np.array(c, dtype=float)
-            c2[:, 0] = np.clip(c2[:, 0] + 0.02, 0, 1)
-            shifted.append(c2)
-        ctl.append(("recall shifted by 0.02", "near_miss", shifted))
-        for f in (0.95, 1.05):
+        # Near misses on both sides, about 1-2% of the axis range (figure-scoring.md): a score of ours
+        # that a near miss matches cannot tell our curve from a slightly wrong one.
+        for axis, name in ((0, "recall"), (1, "precision")):
+            for d in (-0.02, -0.01, 0.01, 0.02):
+                shifted = []
+                for c in ours.values():
+                    c2 = np.array(c, dtype=float)
+                    c2[:, axis] = np.clip(c2[:, axis] + d, 0, 1)
+                    shifted.append(c2)
+                ctl.append((f"{name} shifted by {d:+.2f}", "near_miss", shifted))
+        for f in (0.95, 0.96, 0.97, 0.98, 0.99, 1.01, 1.02, 1.03, 1.04, 1.05):
             ctl.append((f"precision x {f:.2f}", "near_miss", [scale_precision(c, f) for c in ours.values()]))
         res["panels"][key] = score_panel(key, ours, published, ctl)
 
