@@ -84,7 +84,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -102,9 +102,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -117,127 +117,127 @@
           {
             "name": "1987-2010 cross-validation, auc",
             "expected": "0.976",
-            "observed": 0.9761872640852806,
+            "observed": 0.9737607163194273,
             "within_0.01": true
           },
           {
             "name": "2011, auc",
             "expected": "0.973",
-            "observed": 0.9737672539852859,
+            "observed": 0.9710958895936834,
             "within_0.01": true
           },
           {
             "name": "2011, auc ci low",
             "expected": "0.9714",
-            "observed": 0.9721539884424749,
+            "observed": 0.9694057666914092,
             "within_0.01": true
           },
           {
             "name": "2011, auc ci high",
             "expected": "0.9746",
-            "observed": 0.9753805195280968,
+            "observed": 0.9727860124959576,
             "within_0.01": true
           },
           {
             "name": "2012, auc",
             "expected": "0.972",
-            "observed": 0.9715034581870093,
+            "observed": 0.968819793088601,
             "within_0.01": true
           },
           {
             "name": "2012, auc ci low",
             "expected": "0.9704",
-            "observed": 0.9698943199234868,
+            "observed": 0.9671398845382223,
             "within_0.01": true
           },
           {
             "name": "2012, auc ci high",
             "expected": "0.9736",
-            "observed": 0.9731125964505318,
+            "observed": 0.9704997016389797,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, average precision",
             "expected": "0.877",
-            "observed": 0.8791497080848899,
+            "observed": 0.8740349538933379,
             "within_0.01": true
           },
           {
             "name": "2011, average precision",
             "expected": "0.873",
-            "observed": 0.8773212362674975,
+            "observed": 0.8718014597021024,
             "within_0.01": true
           },
           {
             "name": "2012, average precision",
             "expected": "0.870",
-            "observed": 0.8713075286934333,
+            "observed": 0.8659567703825605,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, f1",
             "expected": "0.820",
-            "observed": 0.8169511362280015,
+            "observed": 0.8188219285631579,
             "within_0.01": true
           },
           {
             "name": "2011, f1",
             "expected": "0.822",
-            "observed": 0.8244632553235113,
+            "observed": 0.8222532425987321,
             "within_0.01": true
           },
           {
             "name": "2012, f1",
             "expected": "0.824",
-            "observed": 0.8221339601740023,
+            "observed": 0.8201056781911326,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, accuracy",
             "expected": "0.985",
-            "observed": 0.9851451786234394,
+            "observed": 0.9851190655538481,
             "within_0.01": true
           },
           {
             "name": "2011, accuracy",
             "expected": "0.985",
-            "observed": 0.9854556132887108,
+            "observed": 0.9851668126848991,
             "within_0.01": true
           },
           {
             "name": "2012, accuracy",
             "expected": "0.985",
-            "observed": 0.9851022902145379,
+            "observed": 0.9848216710419119,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, mse sigmoid",
             "expected": "0.048",
-            "observed": 0.05706727179917076,
+            "observed": 0.050086175892103124,
             "within_0.01": true
           },
           {
             "name": "2011, mse",
             "expected": "0.013",
-            "observed": 0.012064071406241888,
+            "observed": 0.012251397001485727,
             "within_0.01": true
           },
           {
             "name": "2011, mse sigmoid",
             "expected": "0.045",
-            "observed": 0.0521636015231158,
+            "observed": 0.04521903126382979,
             "within_0.01": true
           },
           {
             "name": "2012, mse",
             "expected": "0.013",
-            "observed": 0.01255765003163459,
+            "observed": 0.01274480609774731,
             "within_0.01": true
           },
           {
             "name": "2012, mse sigmoid",
             "expected": "0.044",
-            "observed": 0.05223790904641405,
+            "observed": 0.04532106181521948,
             "within_0.01": true
           }
         ],
@@ -247,7 +247,7 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the selection rule, the confidence method and the PubMed query are in the lost supplement, and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.008 of the printed value (the largest gap: CITATION_ONLY F1 on 2012, 0.803 against 0.811), and our calibrated MSE within 0.001. The zero-centred sigmoid MSE is 0.007 to 0.009 higher than printed: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
+        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the confidence method and the PubMed query are in the lost supplement (the selection rule is the one the same group described in 2018), and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.0085 of the printed value (the largest gap: CITATION_ONLY 2012, f1, 0.803 against 0.811), and our calibrated MSE within 0.0007. The zero-centred sigmoid MSE is +0.000 to +0.002 off the printed value with MeSH and +0.006 without: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
         "evidence": [
           "figure-reproduction/output/models.json",
           "figure-reproduction/output/variants.json",
@@ -261,16 +261,22 @@
           },
           {
             "hypothesis": "An unstated LIBLINEAR setting (C, row scaling, loss) moves the measures onto the paper's",
-            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.974, AP 0.877, F1 0.824, sigmoid MSE 0.052; C = 0.1: AUC 0.974, AP 0.877, F1 0.825, sigmoid MSE 0.052; rows scaled to unit length: AUC 0.977, AP 0.878, F1 0.827, sigmoid MSE 0.053. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; C = 0.1: AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; rows scaled to unit length: AUC 0.973, AP 0.857, F1 0.808, sigmoid MSE 0.057",
+            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.971, AP 0.872, F1 0.822, sigmoid MSE 0.045; C = 0.1: AUC 0.971, AP 0.872, F1 0.823, sigmoid MSE 0.046; rows scaled to unit length: AUC 0.976, AP 0.878, F1 0.827, sigmoid MSE 0.050. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; C = 0.1: AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; rows scaled to unit length: AUC 0.972, AP 0.856, F1 0.807, sigmoid MSE 0.057",
             "result": "rejected"
           },
           {
-            "hypothesis": "The paper's selection judged improvement more coarsely and kept fewer sets",
-            "test": "Rerun forward selection with AUC compared at three decimals (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count)",
+            "hypothesis": "The MeSH model's AUC is lower because selection left out abstract trigrams",
+            "test": "Arithmetic on the paper's feature counts (text.selected_sets, H4) says its MeSH model kept them; ours did not, and its 2011 AUC is 0.971 against 0.973",
             "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "Ref. 13 (LIBLINEAR) gives no setting for this paper; the 2018 paper of the same group (PMC6146117) gives the tokenization and the selection rule, both used",
+          "leakage": "The test years 2011 and 2012 are never seen in training, selection, CHISQ or the sigmoid; a run that selected on the test years was not tried because the paper says it did not",
+          "convergence": "LIBLINEAR at its default tolerance; C = 0.1 (a stronger regularization that converges faster) changes the 2011 measures by at most 0.001 (variants.json)"
+        }
       },
       "verdict": "partly"
     },
@@ -304,7 +310,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -322,9 +328,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -337,127 +343,127 @@
           {
             "name": "1987-2010 cross-validation, auc",
             "expected": "0.969",
-            "observed": 0.971342301381835,
+            "observed": 0.971066097144892,
             "within_0.01": true
           },
           {
             "name": "2011, auc",
             "expected": "0.966",
-            "observed": 0.9681014698256449,
+            "observed": 0.9678634055608418,
             "within_0.01": true
           },
           {
             "name": "2011, auc ci low",
             "expected": "0.9642",
-            "observed": 0.9663298420545327,
+            "observed": 0.9660854894234314,
             "within_0.01": true
           },
           {
             "name": "2011, auc ci high",
             "expected": "0.9678",
-            "observed": 0.9698730975967572,
+            "observed": 0.9696413216982522,
             "within_0.01": true
           },
           {
             "name": "2012, auc",
             "expected": "0.965",
-            "observed": 0.9657977728108404,
+            "observed": 0.9655083031286684,
             "within_0.01": true
           },
           {
             "name": "2012, auc ci low",
             "expected": "0.9632",
-            "observed": 0.9640422308331901,
+            "observed": 0.9637457227059311,
             "within_0.01": true
           },
           {
             "name": "2012, auc ci high",
             "expected": "0.9668",
-            "observed": 0.9675533147884908,
+            "observed": 0.9672708835514058,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, average precision",
             "expected": "0.855",
-            "observed": 0.8593036414291045,
+            "observed": 0.8583451332845817,
             "within_0.01": true
           },
           {
             "name": "2011, average precision",
             "expected": "0.854",
-            "observed": 0.8577441477521931,
+            "observed": 0.856774350053086,
             "within_0.01": true
           },
           {
             "name": "2012, average precision",
             "expected": "0.852",
-            "observed": 0.8498264969642314,
+            "observed": 0.8487950285147462,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, f1",
             "expected": "0.800",
-            "observed": 0.7995947236780057,
+            "observed": 0.7993814696916789,
             "within_0.01": true
           },
           {
             "name": "2011, f1",
             "expected": "0.807",
-            "observed": 0.8069667041220652,
+            "observed": 0.8062514771921533,
             "within_0.01": true
           },
           {
             "name": "2012, f1",
             "expected": "0.811",
-            "observed": 0.8031942438200104,
+            "observed": 0.8025373662573848,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, accuracy",
             "expected": "0.984",
-            "observed": 0.9838581055972361,
+            "observed": 0.9838149185975273,
             "within_0.01": true
           },
           {
             "name": "2011, accuracy",
             "expected": "0.984",
-            "observed": 0.9841572240194734,
+            "observed": 0.9840844171445629,
             "within_0.01": true
           },
           {
             "name": "2012, accuracy",
             "expected": "0.984",
-            "observed": 0.98365845931022,
+            "observed": 0.9835860414592197,
             "within_0.01": true
           },
           {
             "name": "1987-2010 cross-validation, mse sigmoid",
             "expected": "0.052",
-            "observed": 0.05899529797762935,
+            "observed": 0.058319562929691725,
             "within_0.01": true
           },
           {
             "name": "2011, mse",
             "expected": "0.014",
-            "observed": 0.013263999417268788,
+            "observed": 0.013308551507601305,
             "within_0.01": true
           },
           {
             "name": "2011, mse sigmoid",
             "expected": "0.048",
-            "observed": 0.05458996493542138,
+            "observed": 0.053938869500100725,
             "within_0.01": true
           },
           {
             "name": "2012, mse",
             "expected": "0.014",
-            "observed": 0.013778972750496454,
+            "observed": 0.013828071059314056,
             "within_0.01": true
           },
           {
             "name": "2012, mse sigmoid",
             "expected": "0.048",
-            "observed": 0.054605555161407526,
+            "observed": 0.05395009173856837,
             "within_0.01": true
           }
         ],
@@ -467,7 +473,7 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the selection rule, the confidence method and the PubMed query are in the lost supplement, and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.008 of the printed value (the largest gap: CITATION_ONLY F1 on 2012, 0.803 against 0.811), and our calibrated MSE within 0.001. The zero-centred sigmoid MSE is 0.007 to 0.009 higher than printed: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
+        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the confidence method and the PubMed query are in the lost supplement (the selection rule is the one the same group described in 2018), and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.0085 of the printed value (the largest gap: CITATION_ONLY 2012, f1, 0.803 against 0.811), and our calibrated MSE within 0.0007. The zero-centred sigmoid MSE is +0.000 to +0.002 off the printed value with MeSH and +0.006 without: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
         "evidence": [
           "figure-reproduction/output/models.json",
           "figure-reproduction/output/variants.json",
@@ -481,16 +487,22 @@
           },
           {
             "hypothesis": "An unstated LIBLINEAR setting (C, row scaling, loss) moves the measures onto the paper's",
-            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.974, AP 0.877, F1 0.824, sigmoid MSE 0.052; C = 0.1: AUC 0.974, AP 0.877, F1 0.825, sigmoid MSE 0.052; rows scaled to unit length: AUC 0.977, AP 0.878, F1 0.827, sigmoid MSE 0.053. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; C = 0.1: AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; rows scaled to unit length: AUC 0.973, AP 0.857, F1 0.808, sigmoid MSE 0.057",
+            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.971, AP 0.872, F1 0.822, sigmoid MSE 0.045; C = 0.1: AUC 0.971, AP 0.872, F1 0.823, sigmoid MSE 0.046; rows scaled to unit length: AUC 0.976, AP 0.878, F1 0.827, sigmoid MSE 0.050. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; C = 0.1: AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; rows scaled to unit length: AUC 0.972, AP 0.856, F1 0.807, sigmoid MSE 0.057",
             "result": "rejected"
           },
           {
-            "hypothesis": "The paper's selection judged improvement more coarsely and kept fewer sets",
-            "test": "Rerun forward selection with AUC compared at three decimals (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count)",
+            "hypothesis": "The MeSH model's AUC is lower because selection left out abstract trigrams",
+            "test": "Arithmetic on the paper's feature counts (text.selected_sets, H4) says its MeSH model kept them; ours did not, and its 2011 AUC is 0.971 against 0.973",
             "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "Ref. 13 (LIBLINEAR) gives no setting for this paper; the 2018 paper of the same group (PMC6146117) gives the tokenization and the selection rule, both used",
+          "leakage": "The test years 2011 and 2012 are never seen in training, selection, CHISQ or the sigmoid; a run that selected on the test years was not tried because the paper says it did not",
+          "convergence": "LIBLINEAR at its default tolerance; C = 0.1 (a stronger regularization that converges faster) changes the 2011 measures by at most 0.001 (variants.json)"
+        }
       },
       "verdict": "partly"
     },
@@ -524,7 +536,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -542,9 +554,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -552,9 +564,9 @@
           "sensitivity": "Changes only the MSE rows. The zero-centred sigmoid baseline is the paper's own definition."
         },
         {
-          "what": "CHISQ filtering: Pearson's chi-squared test with Yates' correction, p < 0.05, over every feature of every candidate set; the paper gives no test details or threshold",
-          "source": "our_choice",
-          "sensitivity": "The threshold sets the feature count of the CHISQ and POSTHOC columns (2,628,721 and 2,651,049 against 102,023 and 113,177)."
+          "what": "CHISQ filtering: Pearson's chi-squared test of feature presence against RCT_PT (no continuity correction), at 0.05 divided by the number of candidate features (Bonferroni: 9.3e-10 for CITATION_ONLY, 9.2e-10 with MeSH), over every feature of every candidate set in the training sample. The paper says only that 'the statistical significance of every individual feature' was tested with the chi-squared test; the details were in the lost supplement",
+          "source": "found_by_search",
+          "sensitivity": "Chosen among two tests and five thresholds by the two feature counts the paper prints (102,023 and 113,177); the scores were not used. Features kept, CITATION_ONLY, Pearson: p < 0.05: 3,234,675, p < 0.001: 2,583,265, p < 1e-6: 165,295, p < 1e-8: 118,437, Bonferroni: 109,472; with Yates' correction: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, p < 1e-8: 50,772, Bonferroni: 46,126. CITATION_PLUS_MESH, Pearson: p < 0.05: 3,264,731, p < 0.001: 2,599,303, p < 1e-6: 173,772, p < 1e-8: 125,052, Bonferroni: 115,446; Yates: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, p < 1e-8: 56,419, Bonferroni: 51,194 (variants.json). Our earlier setting, Yates at p < 0.05, kept 26 times the paper's count. Of the MeSH model's CHISQ features, 5,974 come from the MeSH sets against the paper's 11,154 (113,177 - 102,023); by test and threshold, Pearson: p < 0.05: 30,056, p < 0.001: 16,038, p < 1e-6: 8,477, p < 1e-8: 6,615, Bonferroni: 5,975; Yates: p < 0.05: 22,328, p < 0.001: 11,765, p < 1e-6: 7,181, p < 1e-8: 5,647, Bonferroni: 5,071, so no one setting gives both counts and that split."
         }
       ],
       "values": {
@@ -562,241 +574,241 @@
           {
             "name": "citation only, forward selection, auc",
             "expected": "0.966",
-            "observed": 0.9681014698256449,
+            "observed": 0.9678634055608418,
             "within_0.01": true
           },
           {
             "name": "citation only, chisq, auc",
             "expected": "0.948",
-            "observed": 0.9566288505451288,
-            "within_0.01": true
+            "observed": 0.930372990383274,
+            "within_0.01": false
           },
           {
             "name": "citation only, posthoc, auc",
             "expected": "0.967",
-            "observed": 0.9666360387586209,
+            "observed": 0.9678444056391957,
             "within_0.01": true
           },
           {
             "name": "citation only, plus pubtypes, auc",
             "expected": "0.969",
-            "observed": 0.9690035846168046,
+            "observed": 0.9687843941791318,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, forward selection, auc",
             "expected": "0.973",
-            "observed": 0.9737672539852859,
+            "observed": 0.9710958895936834,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, chisq, auc",
             "expected": "0.959",
-            "observed": 0.9651051886299159,
-            "within_0.01": true
+            "observed": 0.9433428863438231,
+            "within_0.01": false
           },
           {
             "name": "citation plus mesh, posthoc, auc",
             "expected": "0.973",
-            "observed": 0.972695370990741,
+            "observed": 0.971053809059222,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, plus pubtypes, auc",
             "expected": "0.974",
-            "observed": 0.9737916927382755,
+            "observed": 0.9715504183372047,
             "within_0.01": true
           },
           {
             "name": "citation only, forward selection, average precision",
             "expected": "0.854",
-            "observed": 0.8577441477521931,
+            "observed": 0.856774350053086,
             "within_0.01": true
           },
           {
             "name": "citation only, chisq, average precision",
             "expected": "0.781",
-            "observed": 0.8389820431266551,
+            "observed": 0.7541873826979639,
             "within_0.01": false
           },
           {
             "name": "citation only, posthoc, average precision",
             "expected": "0.853",
-            "observed": 0.8566613550518226,
+            "observed": 0.8557947692270267,
             "within_0.01": true
           },
           {
             "name": "citation only, plus pubtypes, average precision",
             "expected": "0.840",
-            "observed": 0.8394334407548782,
+            "observed": 0.8383185277046271,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, forward selection, average precision",
             "expected": "0.873",
-            "observed": 0.8773212362674975,
+            "observed": 0.8718014597021024,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, chisq, average precision",
             "expected": "0.826",
-            "observed": 0.8645571807569834,
+            "observed": 0.7878490904383887,
             "within_0.01": false
           },
           {
             "name": "citation plus mesh, posthoc, average precision",
             "expected": "0.873",
-            "observed": 0.8767917827947235,
+            "observed": 0.8719632636322505,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, plus pubtypes, average precision",
             "expected": "0.856",
-            "observed": 0.8581836361913865,
+            "observed": 0.8530371598847204,
             "within_0.01": true
           },
           {
             "name": "citation only, forward selection, f1",
             "expected": "0.807",
-            "observed": 0.8069667041220652,
+            "observed": 0.8062514771921533,
             "within_0.01": true
           },
           {
             "name": "citation only, chisq, f1",
             "expected": "0.727",
-            "observed": 0.7342007434944239,
+            "observed": 0.7182616736014795,
             "within_0.01": true
           },
           {
             "name": "citation only, posthoc, f1",
             "expected": "0.808",
-            "observed": 0.8066988194218422,
+            "observed": 0.8076923076923077,
             "within_0.01": true
           },
           {
             "name": "citation only, plus pubtypes, f1",
             "expected": "0.778",
-            "observed": 0.7736243747157799,
+            "observed": 0.7729638145951834,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, forward selection, f1",
             "expected": "0.822",
-            "observed": 0.8244632553235113,
+            "observed": 0.8222532425987321,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, chisq, f1",
             "expected": "0.771",
-            "observed": 0.770916591465773,
-            "within_0.01": true
+            "observed": 0.749775193333733,
+            "within_0.01": false
           },
           {
             "name": "citation plus mesh, posthoc, f1",
             "expected": "0.823",
-            "observed": 0.8251391737474362,
+            "observed": 0.825872359963269,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, plus pubtypes, f1",
             "expected": "0.794",
-            "observed": 0.7932375822860563,
+            "observed": 0.7934715117826202,
             "within_0.01": true
           },
           {
             "name": "citation only, forward selection, mse",
             "expected": "0.014",
-            "observed": 0.013263999417268788,
+            "observed": 0.013308551507601305,
             "within_0.01": true
           },
           {
             "name": "citation only, chisq, mse",
             "expected": "0.020",
-            "observed": 0.013996931548324302,
+            "observed": 0.01884007204458794,
             "within_0.01": true
           },
           {
             "name": "citation only, posthoc, mse",
             "expected": "0.014",
-            "observed": 0.013326454632427537,
+            "observed": 0.01338533738162713,
             "within_0.01": true
           },
           {
             "name": "citation only, plus pubtypes, mse",
             "expected": "0.015",
-            "observed": 0.014894329181037171,
+            "observed": 0.014943415898128275,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, forward selection, mse",
             "expected": "0.013",
-            "observed": 0.012064071406241888,
+            "observed": 0.012251397001485727,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, chisq, mse",
             "expected": "0.016",
-            "observed": 0.012513011887569234,
+            "observed": 0.017056985279496693,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, posthoc, mse",
             "expected": "0.013",
-            "observed": 0.01210939412328149,
+            "observed": 0.012250677201030184,
             "within_0.01": true
           },
           {
             "name": "citation plus mesh, plus pubtypes, mse",
             "expected": "0.014",
-            "observed": 0.013723613469914821,
+            "observed": 0.013919626813189943,
             "within_0.01": true
           },
           {
             "name": "citation only, forward selection, n features",
             "expected": "44114421",
-            "observed": 53810398,
+            "observed": 49982196,
             "within_0.01": null
           },
           {
             "name": "citation only, chisq, n features",
             "expected": "102023",
-            "observed": 2628721,
+            "observed": 109472,
             "within_0.01": null
           },
           {
             "name": "citation only, posthoc, n features",
             "expected": "102262",
-            "observed": 2628721,
+            "observed": 109472,
             "within_0.01": null
           },
           {
             "name": "citation only, plus pubtypes, n features",
             "expected": "44114572",
-            "observed": 53810455,
+            "observed": 49982253,
             "within_0.01": null
           },
           {
             "name": "citation plus mesh, forward selection, n features",
             "expected": "34636788",
-            "observed": 54035744,
+            "observed": 17978063,
             "within_0.01": null
           },
           {
             "name": "citation plus mesh, chisq, n features",
             "expected": "113177",
-            "observed": 2651049,
+            "observed": 115446,
             "within_0.01": null
           },
           {
             "name": "citation plus mesh, posthoc, n features",
             "expected": "110982",
-            "observed": 2651049,
+            "observed": 115446,
             "within_0.01": null
           },
           {
             "name": "citation plus mesh, plus pubtypes, n features",
             "expected": "34636939",
-            "observed": 54035801,
+            "observed": 17978120,
             "within_0.01": null
           }
         ],
@@ -806,29 +818,40 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "As for Tables 1 and 2, and the CHISQ test is not described: at p < 0.05 our filter keeps 2,628,721 and 2,651,049 features against the paper's 102,023 and 113,177, so our CHISQ models are larger and score as high as the paper's or higher, and our POSTHOC models, cut to the same count, are close to forward selection by construction. Our forward-selection models keep 53,810,398 and 54,035,744 features against 44,114,421 and 34,636,788, because selection kept more sets (abstract trigrams alone hold 35 million).",
+        "summary": "As for Tables 1 and 2. CHISQ: Pearson's test at the Bonferroni threshold keeps 109,472 and 115,446 features against the paper's 102,023 and 113,177 (a setting found by search on those two counts); these models score below the paper's CHISQ column, so the paper's filter, at the same size, kept more useful features. POSTHOC drops all but the same number of largest weights of the forward-selection model without retraining, as its name says, and stays within 0.0010 of forward selection on AUC, average precision and MSE in 2011, as the paper's does; its F1 is +0.0014 (CITATION_ONLY) and +0.0036 (with MeSH) off, so the MeSH model misses the paper's 'within 0.002' on F1. Kept at the CHISQ counts, POSTHOC holds 457 and 156 times fewer features than our forward-selection models, against the paper's 431 and 312: our MeSH model is the smaller one (see text.selected_sets). Our forward-selection models hold 49,982,196 and 17,978,063 features against 44,114,421 and 34,636,788: the citation model has the paper's 7 sets; the MeSH model left out abstract trigrams (see text.selected_sets).",
         "evidence": [
           "figure-reproduction/output/models.json",
           "figure-reproduction/output/variants.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The paper's CHISQ threshold was much stricter than p < 0.05",
-            "test": "Count the features each threshold keeps and refit CHISQ and POSTHOC at the Bonferroni threshold (variants.json). CITATION_ONLY kept: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, Bonferroni: 46,126; refitted CHISQ AUC 0.926, AP 0.745, F1 0.713, POSTHOC AUC 0.951, AP 0.814, F1 0.775. CITATION_PLUS_MESH kept: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, Bonferroni: 51,194; CHISQ AUC 0.941, AP 0.780, F1 0.742, POSTHOC AUC 0.961, AP 0.844, F1 0.799. The paper's CHISQ feature counts and CHISQ scores lie between our p < 0.05 and Bonferroni models (MeSH CHISQ F1 equals our p < 0.05 model's at printed precision), so its threshold lay between them; the POSTHOC scores do not bracket; no threshold was fitted to the paper",
+            "hypothesis": "The CHISQ test and threshold set the size of the CHISQ and POSTHOC models",
+            "test": "Features kept by test and threshold (variants.json). CITATION_ONLY, Pearson: p < 0.05: 3,234,675, p < 0.001: 2,583,265, p < 1e-6: 165,295, p < 1e-8: 118,437, Bonferroni: 109,472; Yates: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, p < 1e-8: 50,772, Bonferroni: 46,126. CITATION_PLUS_MESH, Pearson: p < 0.05: 3,264,731, p < 0.001: 2,599,303, p < 1e-6: 173,772, p < 1e-8: 125,052, Bonferroni: 115,446; Yates: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, p < 1e-8: 56,419, Bonferroni: 51,194. Pearson's test at Bonferroni comes within 8% and 2% of the paper's counts; the earlier setting (Yates, p < 0.05) kept 26 times as many and scored CHISQ AUC 0.957, AP 0.839, F1 0.734 (CITATION_ONLY) and AUC 0.965, AP 0.865, F1 0.771 (with MeSH) on 2011, above the paper's",
             "result": "supported"
+          },
+          {
+            "hypothesis": "The CHISQ split between citation and MeSH features matches the paper's",
+            "test": "MeSH-set features in the MeSH model's CHISQ list: 5,974 against the paper's 11,154; by test and threshold, Pearson: p < 0.05: 30,056, p < 0.001: 16,038, p < 1e-6: 8,477, p < 1e-8: 6,615, Bonferroni: 5,975; Yates: p < 0.05: 22,328, p < 0.001: 11,765, p < 1e-6: 7,181, p < 1e-8: 5,647, Bonferroni: 5,071. No setting gives both totals and this split",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "POSTHOC was retrained on the kept features",
+            "test": "Retrained at the same count (variants.json): CITATION_ONLY AUC 0.956, AP 0.828, F1 0.788, with MeSH AUC 0.965, AP 0.858, F1 0.815 on 2011, well below forward selection, unlike the paper's POSTHOC column; dropping the low weights without retraining (models.json) stays within 0.002",
+            "result": "rejected"
           },
           {
             "hypothesis": "An unstated LIBLINEAR setting moves the measures onto the paper's",
             "test": "As for Tables 1 and 2 (variants.json)",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's selection judged improvement more coarsely and kept fewer sets, hence fewer features",
-            "test": "Forward selection with AUC at three decimals (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count)",
-            "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "No reference is cited for CHISQ or POSTHOC; the 2018 paper (PMC6146117) says only that chi-squared feature selection did worse",
+          "leakage": "CHISQ is computed on the training sample only, as the paper says ('every individual feature in the training set'); the test years are not seen",
+          "convergence": "LIBLINEAR at its default tolerance; C = 0.1 changes the 2011 measures by at most 0.001 (variants.json)"
+        }
       },
       "verdict": "partly"
     },
@@ -862,7 +885,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -880,9 +903,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -917,7 +940,7 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the selection rule, the confidence method and the PubMed query are in the lost supplement, and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.008 of the printed value (the largest gap: CITATION_ONLY F1 on 2012, 0.803 against 0.811), and our calibrated MSE within 0.001. The zero-centred sigmoid MSE is 0.007 to 0.009 higher than printed: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
+        "summary": "Rebuilt from the paper's text on the 2026 MEDLINE baseline: the feature-set list, the LIBLINEAR settings, the confidence method and the PubMed query are in the lost supplement (the selection rule is the one the same group described in 2018), and NLM has corrected records since 2012-2014. Every AUC, average precision, F1 and accuracy is within 0.0085 of the printed value (the largest gap: CITATION_ONLY 2012, f1, 0.803 against 0.811), and our calibrated MSE within 0.0007. The zero-centred sigmoid MSE is +0.000 to +0.002 off the printed value with MeSH and +0.006 without: it depends on the scale of the SVM margin, which the unstated C and feature scaling set.",
         "evidence": [
           "figure-reproduction/output/models.json",
           "figure-reproduction/output/variants.json",
@@ -931,16 +954,22 @@
           },
           {
             "hypothesis": "An unstated LIBLINEAR setting (C, row scaling, loss) moves the measures onto the paper's",
-            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.974, AP 0.877, F1 0.824, sigmoid MSE 0.052; C = 0.1: AUC 0.974, AP 0.877, F1 0.825, sigmoid MSE 0.052; rows scaled to unit length: AUC 0.977, AP 0.878, F1 0.827, sigmoid MSE 0.053. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; C = 0.1: AUC 0.968, AP 0.858, F1 0.807, sigmoid MSE 0.055; rows scaled to unit length: AUC 0.973, AP 0.857, F1 0.808, sigmoid MSE 0.057",
+            "test": "Retrain the forward-selection models with C = 0.1 and unit-length rows, one at a time, and evaluate on 2011 (variants.json). CITATION_PLUS_MESH: default (-s 1 -c 1, binary): AUC 0.971, AP 0.872, F1 0.822, sigmoid MSE 0.045; C = 0.1: AUC 0.971, AP 0.872, F1 0.823, sigmoid MSE 0.046; rows scaled to unit length: AUC 0.976, AP 0.878, F1 0.827, sigmoid MSE 0.050. CITATION_ONLY: default (-s 1 -c 1, binary): AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; C = 0.1: AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; rows scaled to unit length: AUC 0.972, AP 0.856, F1 0.807, sigmoid MSE 0.057",
             "result": "rejected"
           },
           {
-            "hypothesis": "The paper's selection judged improvement more coarsely and kept fewer sets",
-            "test": "Rerun forward selection with AUC compared at three decimals (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count)",
+            "hypothesis": "The MeSH model's AUC is lower because selection left out abstract trigrams",
+            "test": "Arithmetic on the paper's feature counts (text.selected_sets, H4) says its MeSH model kept them; ours did not, and its 2011 AUC is 0.971 against 0.973",
             "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "Ref. 13 (LIBLINEAR) gives no setting for this paper; the 2018 paper of the same group (PMC6146117) gives the tokenization and the selection rule, both used",
+          "leakage": "The test years 2011 and 2012 are never seen in training, selection, CHISQ or the sigmoid; a run that selected on the test years was not tried because the paper says it did not",
+          "convergence": "LIBLINEAR at its default tolerance; C = 0.1 (a stronger regularization that converges faster) changes the 2011 measures by at most 0.001 (variants.json)"
+        }
       },
       "verdict": "partly"
     },
@@ -974,7 +1003,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -992,9 +1021,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1053,7 +1082,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1071,9 +1100,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1126,7 +1155,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1144,9 +1173,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1159,13 +1188,13 @@
           {
             "name": "AUC intervals of the two models do not overlap, 2011",
             "expected": "yes",
-            "observed": "yes",
+            "observed": "no",
             "arithmetic": "yes"
           },
           {
             "name": "AUC intervals of the two models do not overlap, 2012",
             "expected": "yes",
-            "observed": "yes",
+            "observed": "no",
             "arithmetic": "yes"
           }
         ],
@@ -1173,7 +1202,40 @@
           "printed": true
         }
       },
-      "verdict": "agrees"
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "Our 2011 AUC 95% intervals are 0.9694-0.9728 with MeSH and 0.9661-0.9696 without (2012: 0.9671-0.9705 and 0.9637-0.9673), against the paper's 0.9714-0.9746 and 0.9642-0.9678. They are as wide as the paper's (half-width 0.0017), but the two models are only 0.0032 apart in AUC (0.0033 in 2012) against the paper's 0.007, so they overlap: our MeSH model scores 0.002 lower than the paper's and our citation model 0.002 higher.",
+        "evidence": [
+          "figure-reproduction/output/models.json",
+          "figure-reproduction/output/variants.json",
+          "figure-reproduction/output/selection.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "Our intervals are computed differently from the paper's and are wider",
+            "test": "Half-widths of the Hanley-McNeil intervals (models.json): 0.0017 for 2011, the paper's 0.0016; the paper's own intervals are centred on its AUCs (text.arithmetic)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The MeSH model is weaker because forward selection left out abstract trigrams, which the paper's MeSH model seems to hold",
+            "test": "Feature-count arithmetic (text.selected_sets) and the MeSH model's 2011 AUC 0.971 against 0.973; a rerun with abstract trigrams forced in was not made, as it would override the selection rule",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "An unstated LIBLINEAR setting widens the gap between the models",
+            "test": "Retrained variants on 2011 (variants.json). With MeSH: default (-s 1 -c 1, binary): AUC 0.971, AP 0.872, F1 0.822, sigmoid MSE 0.045; C = 0.1: AUC 0.971, AP 0.872, F1 0.823, sigmoid MSE 0.046; rows scaled to unit length: AUC 0.976, AP 0.878, F1 0.827, sigmoid MSE 0.050. Without: default (-s 1 -c 1, binary): AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; C = 0.1: AUC 0.968, AP 0.857, F1 0.806, sigmoid MSE 0.054; rows scaled to unit length: AUC 0.972, AP 0.856, F1 0.807, sigmoid MSE 0.057. Rows scaled to unit length separate the models by about 0.004 AUC, enough for the intervals to part, but move the citation model further from its printed AUC (0.966)",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "Ref. 14 (Ruping) describes the base method; the paper's extension is in the lost supplement. Platt's sigmoid is used in its place",
+          "leakage": "The sigmoid is fitted to out-of-fold margins of the training sample, not to the test years",
+          "convergence": "n/a: a two-parameter fit to convergence"
+        }
+      },
+      "verdict": "differs"
     },
     {
       "id": "text.mse_below",
@@ -1205,7 +1267,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1223,9 +1285,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1278,7 +1340,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1296,9 +1358,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1351,7 +1413,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1369,9 +1431,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1379,9 +1441,9 @@
           "sensitivity": "Changes only the MSE rows. The zero-centred sigmoid baseline is the paper's own definition."
         },
         {
-          "what": "CHISQ filtering: Pearson's chi-squared test with Yates' correction, p < 0.05, over every feature of every candidate set; the paper gives no test details or threshold",
-          "source": "our_choice",
-          "sensitivity": "The threshold sets the feature count of the CHISQ and POSTHOC columns (2,628,721 and 2,651,049 against 102,023 and 113,177)."
+          "what": "CHISQ filtering: Pearson's chi-squared test of feature presence against RCT_PT (no continuity correction), at 0.05 divided by the number of candidate features (Bonferroni: 9.3e-10 for CITATION_ONLY, 9.2e-10 with MeSH), over every feature of every candidate set in the training sample. The paper says only that 'the statistical significance of every individual feature' was tested with the chi-squared test; the details were in the lost supplement",
+          "source": "found_by_search",
+          "sensitivity": "Chosen among two tests and five thresholds by the two feature counts the paper prints (102,023 and 113,177); the scores were not used. Features kept, CITATION_ONLY, Pearson: p < 0.05: 3,234,675, p < 0.001: 2,583,265, p < 1e-6: 165,295, p < 1e-8: 118,437, Bonferroni: 109,472; with Yates' correction: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, p < 1e-8: 50,772, Bonferroni: 46,126. CITATION_PLUS_MESH, Pearson: p < 0.05: 3,264,731, p < 0.001: 2,599,303, p < 1e-6: 173,772, p < 1e-8: 125,052, Bonferroni: 115,446; Yates: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, p < 1e-8: 56,419, Bonferroni: 51,194 (variants.json). Our earlier setting, Yates at p < 0.05, kept 26 times the paper's count. Of the MeSH model's CHISQ features, 5,974 come from the MeSH sets against the paper's 11,154 (113,177 - 102,023); by test and threshold, Pearson: p < 0.05: 30,056, p < 0.001: 16,038, p < 1e-6: 8,477, p < 1e-8: 6,615, Bonferroni: 5,975; Yates: p < 0.05: 22,328, p < 0.001: 11,765, p < 1e-6: 7,181, p < 1e-8: 5,647, Bonferroni: 5,071, so no one setting gives both counts and that split."
         }
       ],
       "values": {
@@ -1429,7 +1491,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1447,9 +1509,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1457,9 +1519,9 @@
           "sensitivity": "Changes only the MSE rows. The zero-centred sigmoid baseline is the paper's own definition."
         },
         {
-          "what": "CHISQ filtering: Pearson's chi-squared test with Yates' correction, p < 0.05, over every feature of every candidate set; the paper gives no test details or threshold",
-          "source": "our_choice",
-          "sensitivity": "The threshold sets the feature count of the CHISQ and POSTHOC columns (2,628,721 and 2,651,049 against 102,023 and 113,177)."
+          "what": "CHISQ filtering: Pearson's chi-squared test of feature presence against RCT_PT (no continuity correction), at 0.05 divided by the number of candidate features (Bonferroni: 9.3e-10 for CITATION_ONLY, 9.2e-10 with MeSH), over every feature of every candidate set in the training sample. The paper says only that 'the statistical significance of every individual feature' was tested with the chi-squared test; the details were in the lost supplement",
+          "source": "found_by_search",
+          "sensitivity": "Chosen among two tests and five thresholds by the two feature counts the paper prints (102,023 and 113,177); the scores were not used. Features kept, CITATION_ONLY, Pearson: p < 0.05: 3,234,675, p < 0.001: 2,583,265, p < 1e-6: 165,295, p < 1e-8: 118,437, Bonferroni: 109,472; with Yates' correction: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, p < 1e-8: 50,772, Bonferroni: 46,126. CITATION_PLUS_MESH, Pearson: p < 0.05: 3,264,731, p < 0.001: 2,599,303, p < 1e-6: 173,772, p < 1e-8: 125,052, Bonferroni: 115,446; Yates: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, p < 1e-8: 56,419, Bonferroni: 51,194 (variants.json). Our earlier setting, Yates at p < 0.05, kept 26 times the paper's count. Of the MeSH model's CHISQ features, 5,974 come from the MeSH sets against the paper's 11,154 (113,177 - 102,023); by test and threshold, Pearson: p < 0.05: 30,056, p < 0.001: 16,038, p < 1e-6: 8,477, p < 1e-8: 6,615, Bonferroni: 5,975; Yates: p < 0.05: 22,328, p < 0.001: 11,765, p < 1e-6: 7,181, p < 1e-8: 5,647, Bonferroni: 5,071, so no one setting gives both counts and that split."
         }
       ],
       "values": {
@@ -1467,7 +1529,7 @@
           {
             "name": "POSTHOC within 0.002 of forward selection on AUC, AP, F1 and MSE, both models",
             "expected": "yes",
-            "observed": "yes",
+            "observed": "no",
             "arithmetic": "yes"
           },
           {
@@ -1496,31 +1558,42 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "As for Tables 1 and 2, and the CHISQ test is not described: at p < 0.05 our filter keeps 2,628,721 and 2,651,049 features against the paper's 102,023 and 113,177, so our CHISQ models are larger and score as high as the paper's or higher, and our POSTHOC models, cut to the same count, are close to forward selection by construction. Our forward-selection models keep 53,810,398 and 54,035,744 features against 44,114,421 and 34,636,788, because selection kept more sets (abstract trigrams alone hold 35 million).",
+        "summary": "As for Tables 1 and 2. CHISQ: Pearson's test at the Bonferroni threshold keeps 109,472 and 115,446 features against the paper's 102,023 and 113,177 (a setting found by search on those two counts); these models score below the paper's CHISQ column, so the paper's filter, at the same size, kept more useful features. POSTHOC drops all but the same number of largest weights of the forward-selection model without retraining, as its name says, and stays within 0.0010 of forward selection on AUC, average precision and MSE in 2011, as the paper's does; its F1 is +0.0014 (CITATION_ONLY) and +0.0036 (with MeSH) off, so the MeSH model misses the paper's 'within 0.002' on F1. Kept at the CHISQ counts, POSTHOC holds 457 and 156 times fewer features than our forward-selection models, against the paper's 431 and 312: our MeSH model is the smaller one (see text.selected_sets). Our forward-selection models hold 49,982,196 and 17,978,063 features against 44,114,421 and 34,636,788: the citation model has the paper's 7 sets; the MeSH model left out abstract trigrams (see text.selected_sets).",
         "evidence": [
           "figure-reproduction/output/models.json",
           "figure-reproduction/output/variants.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The paper's CHISQ threshold was much stricter than p < 0.05",
-            "test": "Count the features each threshold keeps and refit CHISQ and POSTHOC at the Bonferroni threshold (variants.json). CITATION_ONLY kept: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, Bonferroni: 46,126; refitted CHISQ AUC 0.926, AP 0.745, F1 0.713, POSTHOC AUC 0.951, AP 0.814, F1 0.775. CITATION_PLUS_MESH kept: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, Bonferroni: 51,194; CHISQ AUC 0.941, AP 0.780, F1 0.742, POSTHOC AUC 0.961, AP 0.844, F1 0.799. The paper's CHISQ feature counts and CHISQ scores lie between our p < 0.05 and Bonferroni models (MeSH CHISQ F1 equals our p < 0.05 model's at printed precision), so its threshold lay between them; the POSTHOC scores do not bracket; no threshold was fitted to the paper",
+            "hypothesis": "The CHISQ test and threshold set the size of the CHISQ and POSTHOC models",
+            "test": "Features kept by test and threshold (variants.json). CITATION_ONLY, Pearson: p < 0.05: 3,234,675, p < 0.001: 2,583,265, p < 1e-6: 165,295, p < 1e-8: 118,437, Bonferroni: 109,472; Yates: p < 0.05: 2,628,721, p < 0.001: 191,826, p < 1e-6: 71,853, p < 1e-8: 50,772, Bonferroni: 46,126. CITATION_PLUS_MESH, Pearson: p < 0.05: 3,264,731, p < 0.001: 2,599,303, p < 1e-6: 173,772, p < 1e-8: 125,052, Bonferroni: 115,446; Yates: p < 0.05: 2,651,049, p < 0.001: 203,591, p < 1e-6: 79,034, p < 1e-8: 56,419, Bonferroni: 51,194. Pearson's test at Bonferroni comes within 8% and 2% of the paper's counts; the earlier setting (Yates, p < 0.05) kept 26 times as many and scored CHISQ AUC 0.957, AP 0.839, F1 0.734 (CITATION_ONLY) and AUC 0.965, AP 0.865, F1 0.771 (with MeSH) on 2011, above the paper's",
             "result": "supported"
+          },
+          {
+            "hypothesis": "The CHISQ split between citation and MeSH features matches the paper's",
+            "test": "MeSH-set features in the MeSH model's CHISQ list: 5,974 against the paper's 11,154; by test and threshold, Pearson: p < 0.05: 30,056, p < 0.001: 16,038, p < 1e-6: 8,477, p < 1e-8: 6,615, Bonferroni: 5,975; Yates: p < 0.05: 22,328, p < 0.001: 11,765, p < 1e-6: 7,181, p < 1e-8: 5,647, Bonferroni: 5,071. No setting gives both totals and this split",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "POSTHOC was retrained on the kept features",
+            "test": "Retrained at the same count (variants.json): CITATION_ONLY AUC 0.956, AP 0.828, F1 0.788, with MeSH AUC 0.965, AP 0.858, F1 0.815 on 2011, well below forward selection, unlike the paper's POSTHOC column; dropping the low weights without retraining (models.json) stays within 0.002",
+            "result": "rejected"
           },
           {
             "hypothesis": "An unstated LIBLINEAR setting moves the measures onto the paper's",
             "test": "As for Tables 1 and 2 (variants.json)",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's selection judged improvement more coarsely and kept fewer sets, hence fewer features",
-            "test": "Forward selection with AUC at three decimals (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count)",
-            "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "No reference is cited for CHISQ or POSTHOC; the 2018 paper (PMC6146117) says only that chi-squared feature selection did worse",
+          "leakage": "CHISQ is computed on the training sample only, as the paper says ('every individual feature in the training set'); the test years are not seen",
+          "convergence": "LIBLINEAR at its default tolerance; C = 0.1 changes the 2011 measures by at most 0.001 (variants.json)"
+        }
       },
-      "verdict": "partly"
+      "verdict": "differs"
     },
     {
       "id": "text.pubtypes",
@@ -1552,7 +1625,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1570,9 +1643,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1643,7 +1716,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1661,9 +1734,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1676,12 +1749,12 @@
           {
             "name": "feature sets chosen, CITATION_ONLY",
             "expected": "7",
-            "observed": 10
+            "observed": 7
           },
           {
             "name": "feature sets chosen, CITATION_PLUS_MESH",
             "expected": "10",
-            "observed": 13
+            "observed": 8
           }
         ],
         "tolerance": {
@@ -1690,26 +1763,43 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "Our forward selection kept 10 citation sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, author_count, journal, title_bigrams, authors, title_trigrams, keywords) and 13 sets with MeSH (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count, authors, mesh_qualified, title_trigrams, title_bigrams, chemicals, keywords) out of candidate lists we had to choose; the paper's lists and rule are in the lost supplement. Late sets add under 0.0001 to 0.0003 AUC each. Our candidates hold 54 million features in the training sample, the paper's 'approximately 45 million'.",
+        "summary": "With the selection rule the same group gives in 2018 for this paper's procedure (largest AUC gain at three decimals, F1 for ties, neither may fall) and the paper's 5x2 cross-validation, forward selection keeps 7 citation sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, author_count, journal, authors), the paper's number, and 8 sets with MeSH (abstract_bigrams, abstract_unigrams, mesh_terms, title_bigrams, title_unigrams, author_count, journal, title_trigrams) against the paper's 10. The MeSH selection leaves out abstract trigrams: at step 4 they give the largest AUC (0.9747) but lower F1 (0.8129 against 0.8135), so the rule makes them ineligible. The candidate lists are ours; the paper's are in the lost supplement.",
         "evidence": [
           "figure-reproduction/output/selection.json",
-          "figure-reproduction/output/variants.json"
+          "figure-reproduction/output/selection_one_split.json",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC6146117/"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Improvement judged at three decimals of AUC, not four",
-            "test": "Rerun forward selection with auc_decimals = 3 (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count). It gives the paper's 7 sets for CITATION_ONLY but 7, not 10, for CITATION_PLUS_MESH",
-            "result": "inconclusive"
+            "hypothesis": "The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) is the paper's",
+            "test": "Its run kept 10 citation sets and 13 with MeSH (output/selection.json at commit 55601d2, linked in selection_one_split.json)",
+            "result": "rejected"
           },
           {
-            "hypothesis": "Our candidate list holds sets the paper did not have (keywords, substances, qualified MeSH)",
-            "test": "Read where these sets enter (selection.json): keywords and substances come last, adding 0.00001 to 0.00004 AUC unrounded",
+            "hypothesis": "The rule described in 2018 for this paper's procedure, with 5x2 cross-validation",
+            "test": "Rerun (selection.json): 7 citation sets, as the paper; 8 with MeSH, against 10",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The stopping point depends on the cross-validation noise",
+            "test": "The same rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (selection_one_split.json)",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The paper's MeSH model kept abstract trigrams and left out abstract bigrams",
+            "test": "Arithmetic on Table 3's feature counts: our 7 citation sets hold 49,982,196 features, the paper's 44,114,421 (ratio 0.883). At that ratio the paper's MeSH model (34,636,788) is 39.2 million of our features: abstract trigrams, abstract unigrams, title uni-, bi- and trigrams, MeSH terms, journal and author count hold 39.3 million, while any set of ours with both abstract bigrams and trigrams holds over 48 million. Our selection takes abstract bigrams first and then rejects trigrams for their F1; we cannot rerun the paper's path",
             "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "The paper cites no reference for the selection procedure; the same group's 2018 tagger (PMC6146117) describes 'the forward selection process, as described in our previous work' (this paper): tested as H2, supported for CITATION_ONLY",
+          "leakage": "n/a: selection uses only the training sample's cross-validation folds; the test years are not seen",
+          "convergence": "Each candidate scored by 5x2 cross-validation as the paper states (10 fits); one 2-fold split instead moves the stopping point (H3). LIBLINEAR converges by its default tolerance"
+        }
       },
-      "verdict": "differs"
+      "verdict": "partly"
     },
     {
       "id": "text.feature_count",
@@ -1741,7 +1831,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1759,9 +1849,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1783,24 +1873,35 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "Our forward selection kept 10 citation sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, author_count, journal, title_bigrams, authors, title_trigrams, keywords) and 13 sets with MeSH (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count, authors, mesh_qualified, title_trigrams, title_bigrams, chemicals, keywords) out of candidate lists we had to choose; the paper's lists and rule are in the lost supplement. Late sets add under 0.0001 to 0.0003 AUC each. Our candidates hold 54 million features in the training sample, the paper's 'approximately 45 million'.",
+        "summary": "Our candidate sets hold 54.1 million features in the training sample against the paper's 'approximately 45 million'. Set for set our counts run higher: the 7 citation sets that both selections keep hold 49,982,196 features here against 44,114,421 in the paper's Table 3.",
         "evidence": [
-          "figure-reproduction/output/selection.json",
-          "figure-reproduction/output/variants.json"
+          "figure-reproduction/output/models.json",
+          "figure-reproduction/output/token_variants.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Improvement judged at three decimals of AUC, not four",
-            "test": "Rerun forward selection with auc_decimals = 3 (variants.json): CITATION_ONLY 7 sets (abstract_bigrams, abstract_unigrams, abstract_trigrams, title_unigrams, journal, author_count, authors); CITATION_PLUS_MESH 7 sets (abstract_bigrams, abstract_unigrams, mesh_terms, abstract_trigrams, title_unigrams, journal, author_count). It gives the paper's 7 sets for CITATION_ONLY but 7, not 10, for CITATION_PLUS_MESH",
+            "hypothesis": "Structured-abstract labels or all-digit tokens inflate our n-gram counts",
+            "test": "Title and abstract n-grams of the training sample (token_variants.json): 53.0 million as built; 52.8 million without the labels; 49.7 million without all-digit tokens",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's n-grams did not cross sentence boundaries",
+            "test": "token_variants.json: n-grams within sentences give 41.7 million (breaking at . ; : ! ? and brackets) to 46.7 million (only at . ! ?), which brackets the paper's count; the 2018 description says only 'tokenizing on whitespace and punctuation', so this is not adopted",
             "result": "inconclusive"
           },
           {
-            "hypothesis": "Our candidate list holds sets the paper did not have (keywords, substances, qualified MeSH)",
-            "test": "Read where these sets enter (selection.json): keywords and substances come last, adding 0.00001 to 0.00004 AUC unrounded",
-            "result": "inconclusive"
+            "hypothesis": "The candidate list holds sets the paper did not have",
+            "test": "Keywords, major MeSH, qualified MeSH and substances hold 0.23 million features together (models.json): too few to explain 9 million",
+            "result": "rejected"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "The 2018 paper of the same group (PMC6146117) gives the tokenization used here; it names no count",
+          "leakage": "n/a: a feature count",
+          "convergence": "n/a: a feature count; nothing iterates"
+        }
       },
       "verdict": "differs"
     },
@@ -1834,7 +1935,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1852,9 +1953,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1906,7 +2007,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -1924,9 +2025,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -1967,9 +2068,20 @@
             "hypothesis": "The paper's feature was a stem (randomiz*, randomis*) or any word starting with random",
             "test": "F1 of randomi[sz]*: 0.63; of random*: 0.62",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The preliminary study ran on the 2010 citations, like the paper's other preliminary experiment ('on the 2010 training data')",
+            "test": "F1 of 'randomized' in the title or abstract on the sample's 2010 citations: 0.60",
+            "result": "rejected"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "n/a: no reference is cited for the preliminary study",
+          "leakage": "n/a: a single-feature rule, nothing is trained",
+          "convergence": "n/a: nothing iterates"
+        }
       },
       "verdict": "partly"
     },
@@ -2003,7 +2115,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -2021,9 +2133,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -2045,7 +2157,7 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "From 5% to 10% of the training years our cross-validated AUC rises by 0.0026 and F1 by 0.012, more than the 0.002 we set in advance for 'basically flat'. The paper's curve is in the lost supplement, so how flat it was cannot be checked.",
+        "summary": "With 5x2 cross-validation, as the paper used, our AUC rises from 0.9689 at 5% of the training years to 0.9721 at 10% (0.0032) and F1 from 0.791 to 0.803, more than the 0.002 we set in advance for 'basically flat'. The paper's curve is in the lost supplement, so how flat it was cannot be checked.",
         "evidence": [
           "figure-reproduction/output/fraction.json"
         ],
@@ -2057,11 +2169,22 @@
           },
           {
             "hypothesis": "Flatness was judged on F1",
-            "test": "F1 at 5% and 10%: 0.790 and 0.802 (fraction.json)",
+            "test": "F1 at 5% and 10%: 0.791 and 0.803 (fraction.json)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The rise is the noise of one 2-fold split",
+            "test": "Rerun with 5x2 cross-validation, as the paper did (10 folds per fraction): the rise stays (0.0032 AUC)",
             "result": "rejected"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "n/a: the paper cites no reference for the training-fraction study",
+          "leakage": "n/a: cross-validation within each fraction; nothing is tuned",
+          "convergence": "LIBLINEAR at its default tolerance; 10 folds per fraction as the paper's 5x2"
+        }
       },
       "verdict": "differs"
     },
@@ -2095,7 +2218,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -2113,9 +2236,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -2128,12 +2251,12 @@
           {
             "name": "articles with confidence >= 0.95 without the RCT publication type",
             "expected": "1811",
-            "observed": 4064
+            "observed": 3622
           },
           {
             "name": "articles with confidence >= 0.50 without the RCT publication type",
             "expected": "19838",
-            "observed": 23344
+            "observed": 22407
           },
           {
             "name": "articles with the RCT publication type, 1987-2012",
@@ -2143,7 +2266,7 @@
           {
             "name": "articles with confidence <= 0.05 with the RCT publication type",
             "expected": "20523",
-            "observed": 27979
+            "observed": 28556
           },
           {
             "name": "the ten lowest of these below 0.0005",
@@ -2157,7 +2280,7 @@
       },
       "cause": {
         "category": "undocumented_setting",
-        "summary": "The extreme counts are set by the confidence method, the paper's extension of Ruping's method, which is described only in the supplement. With our fitted sigmoid: 4,064 citations at >= 0.95 without RCT_PT, 23,344 at >= 0.50, 27,979 at <= 0.05 with it. With the paper's zero-centred sigmoid: 2, 19,384 and 0. The RCT_PT total, which needs no model, is 278,869 against 277,789.",
+        "summary": "The extreme counts are set by the confidence method, the paper's extension of Ruping's method, which is described only in the supplement. With our fitted sigmoid: 3,622 citations at >= 0.95 without RCT_PT, 22,407 at >= 0.50, 28,556 at <= 0.05 with it. With the paper's zero-centred sigmoid: 6, 21,676 and 1. The RCT_PT total, which needs no model, is 278,869 against 277,789.",
         "evidence": [
           "figure-reproduction/output/disagreements.json",
           "figure-reproduction/output/disagreements_pmids.tsv"
@@ -2174,7 +2297,13 @@
             "result": "inconclusive"
           }
         ],
-        "status": "open"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "Ref. 14 (Ruping) for the confidence; the extension is lost (see the MSE rows)",
+          "leakage": "n/a: counts of one trained model's scores; nothing is tuned on them",
+          "convergence": "n/a: as for Tables 1 and 2"
+        }
       },
       "verdict": "partly"
     },
@@ -2190,7 +2319,13 @@
         "evidence": [
           "https://pmc.ncbi.nlm.nih.gov/articles/PMC4457112/"
         ],
-        "status": "explained"
+        "status": "explained",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model). No copy of the manual review's PMIDs or labels was found anywhere.",
+          "references": "n/a: the labels were made for this paper and never released",
+          "leakage": "n/a: not attempted",
+          "convergence": "n/a: not attempted"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -2224,7 +2359,7 @@
         {
           "what": "Feature sets: title and abstract uni-, bi- and trigrams, journal, author names, author count, author keywords (citation); MeSH descriptors, major descriptors, descriptor/qualifier pairs and substances (MeSH). The paper's list is in the supplement",
           "source": "our_choice",
-          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list. Our candidates hold 54 million features in the training sample against the paper's 'approximately 45 million'."
+          "sensitivity": "The paper names the kinds (title n-grams 1-3, bibliographic fields, MeSH) but not the list; the 2018 paper says word, punctuation and numeric-term counts and page count were 'not investigated in our prior work', so they are not candidates. Our candidates hold 54.1 million features in the training sample against the paper's 'approximately 45 million'."
         },
         {
           "what": "Tokens split on whitespace and punctuation, lower case, the SMART stop words of McCallum's Bag-Of-Words library, no stemming",
@@ -2242,9 +2377,9 @@
           "sensitivity": "LIBLINEAR's defaults; the paper states none of them. variants.json: C = 0.1, unit-length rows and logistic regression each move the 2011 measures; see the cause."
         },
         {
-          "what": "Forward selection with one 2-fold split per candidate instead of 5x2 CV; a set is added when it raises AUC at four decimals, F1 breaking ties",
-          "source": "our_choice",
-          "sensitivity": "5x2 CV at every step would take about 6 hours here; the final models are cross-validated 5x2 as in the paper. The paper does not say how AUC and F1 are combined; the rule follows the group's 2018 paper."
+          "what": "Forward selection: each candidate scored by 5x2 cross-validation on the training sample; the candidate with the largest gain in AUC at three decimals is added, F1 breaking ties, and a candidate whose AUC (three decimals) or F1 falls is not eligible; selection stops when no eligible candidate improves",
+          "source": "found_by_search",
+          "sensitivity": "The paper names 5x2 cross-validation, AUC and F1 but not how they combine (its supplement is lost). The rule is the one the same group gives in 2018 for 'the forward selection process, as described in our previous work' (this paper; Cohen, Dunivin and Smalheiser, PMC6146117), with F1, the binary measure this paper names, in place of MCC, and AUC at the three decimals both papers print. The earlier rule of this reproduction (AUC at four decimals, F1 allowed to fall, one 2-fold split) kept 10 and 13 sets (output/selection.json at commit 55601d2); the new rule with one 2-fold split per candidate kept 8 citation sets, keywords entering on an F1 gain of 0.00001 (output/selection_one_split.json), so the stopping point is sensitive to the cross-validation noise."
         },
         {
           "what": "Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins of the training sample, in place of the paper's 'extension to the method of Ruping', which is described only in the supplement",
@@ -2252,9 +2387,9 @@
           "sensitivity": "Changes only the MSE rows. The zero-centred sigmoid baseline is the paper's own definition."
         },
         {
-          "what": "The acute cholecystitis search: (cholecystitis[mh] OR cholecystitis[tiab]) AND acute[tiab], with the Robinson and Dickersin (2002) highly sensitive filter, 1987-2012, run on 2026-11-19. The paper's query (Table S2) is lost",
-          "source": "our_choice",
-          "sensitivity": "The topic terms are ours; the paper used the Cochrane review CD005440's terms. The search gives 1,409 PMIDs."
+          "what": "The acute cholecystitis search: the laparoscopic-cholecystectomy terms of the Cochrane review CD005440, (laparoscop* OR coelioscop* OR celioscop* OR peritoneoscop*) AND (cholecystectom* OR colecystectom*), with the Robinson and Dickersin (2002) highly sensitive filter, 1987-2012, run on 2026-12-09. The paper's query (Table S2) is lost",
+          "source": "found_by_search",
+          "sensitivity": "Chosen among six topic blocks built from the review's terms by their count in today's PubMed within our dataset query (output/topic_search.json; the paper: 3883 articles, 795 with RCT_PT): laparoscopic cholecystectomy 3,818 and 777; with the cholecystitis terms ANDed 668 and 68; ORed 4,838 and 864; cholecystitis terms alone 1,688 and 155; our earlier acute-cholecystitis block 949 and 90; any cholecystectomy 6,126 and 1,093. Adding abdominoscop* or the MeSH heading Cholecystectomy, Laparoscopic leaves the count unchanged. The search gives 5,283 PMIDs. The two counts are fitted by this choice; the 0.10 cut is not."
         }
       ],
       "values": {
@@ -2262,40 +2397,40 @@
           {
             "name": "articles of the topic search in the dataset",
             "expected": "3883",
-            "observed": 941
+            "observed": 3761
           },
           {
             "name": "with the RCT publication type",
             "expected": "795",
-            "observed": 89
+            "observed": 760
           },
           {
             "name": "share with the RCT publication type, % (about 20%)",
             "expected": "20",
-            "observed": 9.458023379383635,
+            "observed": 20.20739165115661,
             "arithmetic": 20.473860417203195
           },
           {
             "name": "without the RCT publication type",
             "expected": "3088",
-            "observed": 852,
+            "observed": 3001,
             "arithmetic": 3088
           },
           {
             "name": "of these, confidence <= 0.10",
             "expected": "2751",
-            "observed": 839
+            "observed": 2857
           },
           {
             "name": "share of the unannotated articles skipped, %",
             "expected": "85",
-            "observed": 98.47417840375587,
+            "observed": 95.20159946684439,
             "arithmetic": 89.08678756476684
           },
           {
             "name": "of these, confidence > 0.10",
             "expected": "337",
-            "observed": 13,
+            "observed": 144,
             "arithmetic": 337
           }
         ],
@@ -2311,27 +2446,39 @@
         ]
       },
       "cause": {
-        "category": "data_unavailable",
-        "summary": "The paper's search (Table S2) is lost; our rebuilt search finds 941 articles in our dataset against 3,883, with 89 tagged RCT. Of the 852 untagged, 839 score <= 0.10, so skipping them would avoid more of the untagged articles than the paper's 85%.",
+        "category": "undocumented_setting",
+        "summary": "The paper's search (Table S2) is lost. The laparoscopic-cholecystectomy terms of the Cochrane review CD005440 with the Robinson-Dickersin filter, the block whose count in today's PubMed is nearest the paper's (topic_search.json), find 3,761 articles in our dataset against 3,883, 760 tagged RCT against 795 and 3,001 untagged against 3,088. Of the untagged, 2,857 score <= 0.10 against 2,751 and 144 above against 337: our confidence puts more of them near 0, as in the disagreement counts, which the lost confidence method sets.",
         "evidence": [
           "figure-reproduction/output/topic.json",
+          "figure-reproduction/output/topic_search.json",
           "figure-reproduction/output/cholecystitis_pmids.txt"
         ],
         "hypotheses": [
           {
-            "hypothesis": "Our topic search is narrower than the Cochrane review's",
-            "test": "Count: 1,409 PMIDs from PubMed, 941 in our dataset, against 3,883 in the paper's",
+            "hypothesis": "Our earlier topic block (acute cholecystitis) was narrower than the paper's search",
+            "test": "Its count in today's PubMed within our dataset query: 949 articles and 90 with RCT_PT, against 3,883 and 795 (topic_search.json); the laparoscopic-cholecystectomy block gives 3,818 and 777",
             "result": "supported"
           },
           {
-            "hypothesis": "The confidence method moves the 0.10 cut",
-            "test": "Not separable from the search; the same method question as the disagreement counts",
+            "hypothesis": "The confidence method sets the 0.10 cut",
+            "test": "With the zero-centred sigmoid of the margin in place of our fitted sigmoid (topic.json): 99 untagged articles at <= 0.10 and 2,902 above, against our 2,857 and 144 and the paper's 2,751 and 337: the method moves the cut by more than the gap, and the paper's lies between the two",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The paper's search was a wider cholecystitis or cholecystectomy block of the same review",
+            "test": "Counts in today's PubMed within our dataset query (topic_search.json): cholecystitis terms 1,688 and 155, laparoscopic cholecystectomy OR cholecystitis 4,838 and 864, any cholecystectomy 6,126 and 1,093, laparoscopic cholecystectomy AND cholecystitis 668 and 68, against 3,883 and 795; none is nearer than the laparoscopic-cholecystectomy block (3,818 and 777)",
+            "result": "rejected"
           }
         ],
-        "status": "explained"
+        "status": "open",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model). The Cochrane review's own search appendix (cochranelibrary.com) answered 403.",
+          "references": "The paper's ref. 17 (CD005440) for the topic terms and ref. 21 (Robinson and Dickersin 2002) for the filter: both used",
+          "leakage": "n/a: a search and counts",
+          "convergence": "n/a: nothing iterates"
+        }
       },
-      "verdict": "differs"
+      "verdict": "partly"
     },
     {
       "id": "text.arithmetic",
@@ -2357,7 +2504,13 @@
         "evidence": [
           "https://pmc.ncbi.nlm.nih.gov/articles/PMC4457112/"
         ],
-        "status": "explained"
+        "status": "explained",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model). No copy of the manual review's PMIDs or labels was found anywhere.",
+          "references": "n/a: the labels were made for this paper and never released",
+          "leakage": "n/a: not attempted",
+          "convergence": "n/a: not attempted"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -2373,7 +2526,13 @@
         "evidence": [
           "https://pmc.ncbi.nlm.nih.gov/articles/PMC4457112/"
         ],
-        "status": "explained"
+        "status": "explained",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model). No copy of the manual review's PMIDs or labels was found anywhere.",
+          "references": "n/a: the labels were made for this paper and never released",
+          "leakage": "n/a: not attempted",
+          "convergence": "n/a: not attempted"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -2389,7 +2548,13 @@
         "evidence": [
           "https://pmc.ncbi.nlm.nih.gov/articles/PMC4457112/"
         ],
-        "status": "explained"
+        "status": "explained",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model). No copy of the manual review's PMIDs or labels was found anywhere.",
+          "references": "n/a: the labels were made for this paper and never released",
+          "leakage": "n/a: not attempted",
+          "convergence": "n/a: not attempted"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -2401,11 +2566,17 @@
       "method": "none",
       "cause": {
         "category": "data_unavailable",
-        "summary": "The JAMIA supplement is not in PMC or Europe PMC, the publisher answered 403 to every request, and no archived copy was found (issue #94).",
+        "summary": "The JAMIA supplement is not in PMC or Europe PMC, the publisher's site answered with a bot check (HTTP 403), and the Wayback Machine holds no capture of its URL (issue #94; the searches are in the checklist). Parts of what it described were rebuilt from the same group's 2018 paper (the tokenization and the forward-selection rule) and found by search (the CHISQ test, the cholecystitis search); the rest (feature lists, top-weighted features, the 2011 confidence distributions, the training-fraction figure, Table S2 itself) cannot be compared.",
         "evidence": [
           "https://github.com/jeonglab-bcm/fossil/issues/94"
         ],
-        "status": "explained"
+        "status": "explained",
+        "checklist": {
+          "wayback": "The supplement link in the paper (jamia.oxfordjournals.org/lookup/suppl/doi:10.1093/jamia/ocu025/-/DC1) and eight variants of the old HighWire and OUP article and supplement URLs: the Wayback Machine's availability API (archive.org/wayback/available) has no capture of any supplement URL; it has the 2016 article page and 2023-2026 captures of the RCT Tagger pages, which web.archive.org itself would not serve to this session (connection reset), so they were not read. Also tried: Europe PMC's supplementary-files service (figure 1 only), PMC (no supplement), academic.oup.com (bot check, HTTP 403), the first author's page dmice.ohsu.edu/cohenaa (the article PDF only), arrowsmith.psych.uic.edu (HTTP 503), GitHub code search (EPPI-Centre's RCT Tagger importer, which reads the service's later score files; infoqualitylab/Tagger_Evaluation, scores of a later model).",
+          "references": "The 2018 paper of the same group (PMC6146117), which cites this paper for its procedure, used for the tokenization and the selection rule",
+          "leakage": "n/a: not attempted",
+          "convergence": "n/a: not attempted"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -2428,11 +2599,11 @@
   "summary": {
     "items": 26,
     "exact": 0,
-    "agrees": 10,
-    "partly": 7,
+    "agrees": 9,
+    "partly": 8,
     "inconclusive": 0,
     "differs": 4,
     "not_attempted": 5,
-    "open_causes": 10
+    "open_causes": 12
   }
 }
