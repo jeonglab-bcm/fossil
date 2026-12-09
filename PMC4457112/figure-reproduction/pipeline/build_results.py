@@ -61,22 +61,74 @@ def facts_of(run):
         return (f"AUC {r['auc']:.3f}, AP {r['average_precision']:.3f}, F1 {r['f1']:.3f}"
                 + (f", sigmoid MSE {r['mse_sigmoid']:.3f}" if "mse_sigmoid" in r else ""))
 
-    for k in ("sel3_c", "sel3_m", "chisq_c_kept", "chisq_m_kept", "chisq_c_bonf", "chisq_m_bonf", "chisq_c_bonf_chisq",
-              "chisq_m_bonf_chisq", "chisq_c_bonf_posthoc", "chisq_m_bonf_posthoc"):
+    for k in ("chisq_c_kept_pearson", "chisq_m_kept_pearson", "chisq_c_kept_yates",
+              "chisq_m_kept_yates", "chisq_c_mesh_pearson", "chisq_m_mesh_pearson", "chisq_m_mesh_yates",
+              "chisq_c_y05_chisq", "chisq_m_y05_chisq", "chisq_c_y05_posthoc", "chisq_m_y05_posthoc"):
         facts[k] = "not run"
     for kind, short in (("citation_plus_mesh", "m"), ("citation_only", "c")):
         v = var.get(kind, {})
         facts[f"var_{short}"] = "; ".join(f"{name}: {meas(r)}" for name, r in v.items()) or "not run"
         ch = var.get("chisq", {}).get(kind)
         if ch:
-            facts[f"chisq_{short}_kept"] = ", ".join(f"p < {a}: {n:,}" if a != "Bonferroni" else f"Bonferroni: {n:,}"
-                                                     for a, n in ch["kept"].items())
-            facts[f"chisq_{short}_bonf"] = f"{ch['kept']['Bonferroni']:,}"
-            facts[f"chisq_{short}_bonf_chisq"] = meas(ch["bonferroni_chisq_2011"])
-            facts[f"chisq_{short}_bonf_posthoc"] = meas(ch["bonferroni_posthoc_2011"])
-        s3 = var.get("selection_3_decimals", {}).get(kind)
-        if s3:
-            facts[f"sel3_{short}"] = f"{s3['n_sets']} sets ({', '.join(s3['chosen'])})"
+            for test in ("pearson", "yates"):
+                facts[f"chisq_{short}_kept_{test}"] = ", ".join(
+                    f"p < {a}: {n:,}" if a != "Bonferroni" else f"Bonferroni: {n:,}" for a, n in ch["kept"][test].items())
+                facts[f"chisq_{short}_mesh_{test}"] = ", ".join(
+                    f"p < {a}: {n:,}" if a != "Bonferroni" else f"Bonferroni: {n:,}"
+                    for a, n in ch["kept_mesh_sets"][test].items())
+            facts[f"chisq_{short}_y05_chisq"] = meas(ch["yates_005_chisq_2011"])
+            facts[f"chisq_{short}_y05_posthoc"] = meas(ch["yates_005_posthoc_2011"])
+            if "retrained_posthoc_2011" in ch:
+                facts[f"posthoc_retrained_{short}"] = meas(ch["retrained_posthoc_2011"])
+    facts["sel_repeats"] = sel.get("repeats", 1)
+    if "chisq_alpha" in m:
+        facts["chisq_alpha_c"] = f"{m['chisq_alpha']['citation_only']:.1e}"
+        facts["chisq_alpha_m"] = f"{m['chisq_alpha']['citation_plus_mesh']:.1e}"
+    facts["n_chisq_mesh_part"] = f"{MM['chisq']['n_features'] - CC['chisq']['n_features']:,}"
+    facts["n_posthoc_c"] = f"{CC['posthoc']['n_features']:,}"
+    facts["n_posthoc_m"] = f"{MM['posthoc']['n_features']:,}"
+    facts["fs_over_chisq_c"] = f"{C['n_features'] / CC['chisq']['n_features']:.0f}"
+    facts["fs_over_chisq_m"] = f"{M['n_features'] / MM['chisq']['n_features']:.0f}"
+    # gaps to the printed Tables 1 and 2, by kind of measure
+    def gaps(pred):
+        out = []
+        for tk in ("table1", "table2"):
+            for fl in t[tk]["fields"]:
+                try:
+                    out.append((abs(float(fl["observed"]) - float(fl["expected"])), tk, fl))
+                except (TypeError, ValueError):
+                    continue
+        return [g for g in out if pred(g[2]["name"])]
+    core = gaps(lambda n: any(w in n for w in (", auc", "average precision", "f1", "accuracy")) and "ci " not in n)
+    g, tk, fl = max(core, key=lambda x: x[0])
+    facts["tab_gap_max"] = f"{g:.4f}"
+    facts["tab_gap_where"] = f"{'CITATION_PLUS_MESH' if tk == 'table1' else 'CITATION_ONLY'} {fl['name']}"
+    facts["tab_gap_obs"], facts["tab_gap_exp"] = f"{float(fl['observed']):.3f}", fl["expected"]
+    facts["tab_mse_gap"] = f"{max(x[0] for x in gaps(lambda n: n.endswith(', mse'))):.4f}"
+    for tk, short in (("table1", "m"), ("table2", "c")):
+        sg = [float(f["observed"]) - float(f["expected"]) for f in t[tk]["fields"] if f["name"].endswith("mse sigmoid")]
+        facts[f"tab_smse_{short}_lo"], facts[f"tab_smse_{short}_hi"] = f"{min(sg):+.3f}", f"{max(sg):+.3f}"
+    for y in ("2011", "2012"):
+        facts[f"ci_m_{y}"] = f"{M[y]['auc_ci_low']:.4f}-{M[y]['auc_ci_high']:.4f}"
+        facts[f"ci_c_{y}"] = f"{C[y]['auc_ci_low']:.4f}-{C[y]['auc_ci_high']:.4f}"
+        facts[f"auc_gap_{y}"] = f"{M[y]['auc'] - C[y]['auc']:.4f}"
+        facts[f"ci_half_m_{y}"] = f"{(M[y]['auc_ci_high'] - M[y]['auc_ci_low']) / 2:.4f}"
+    ph = {}
+    for kind, short, F in (("citation_only", "c", C), ("citation_plus_mesh", "m", M)):
+        P = m["models"][kind]["posthoc"]
+        for meas_ in ("auc", "average_precision", "f1", "mse"):
+            ph[(short, meas_)] = P["2011"][meas_] - F["2011"][meas_]
+    facts["ph_f1_c"], facts["ph_f1_m"] = f"{ph[('c', 'f1')]:+.4f}", f"{ph[('m', 'f1')]:+.4f}"
+    facts["ph_other_max"] = f"{max(abs(v) for (s_, k_), v in ph.items() if k_ != 'f1'):.4f}"
+    cf = m.get("candidate_features", {})
+    facts["cand_total_m"] = f"{sum(v for k, v in cf.items() if k != 'pubtypes') / 1e6:.1f}"
+    fr = json.load(open(run / "fraction.json")) if (run / "fraction.json").exists() else None
+    if fr:
+        a5, a10, f5, f10 = fr["0.05"]["auc"], fr["0.1"]["auc"], fr["0.05"]["f1"], fr["0.1"]["f1"]
+        facts.update({"frac_auc5": f"{a5:.4f}", "frac_auc10": f"{a10:.4f}", "frac_auc5_3": f"{a5:.3f}",
+                      "frac_auc10_3": f"{a10:.3f}", "frac_f1_5": f"{f5:.3f}", "frac_f1_10": f"{f10:.3f}",
+                      "frac_dauc": f"{a10 - a5:.4f}", "frac_df1": f"{f10 - f5:.3f}",
+                      "frac_folds": fr["0.05"].get("folds", 2)})
     sf = json.load(open(run / "single_feature.json")) if (run / "single_feature.json").exists() else None
     if sf:
         facts["rand_f1"] = f"{sf['randomized']['title_or_abstract']['f1']:.2f}"
@@ -88,7 +140,8 @@ def facts_of(run):
         facts["dis_sig_" + k.replace(".", "")] = f"{v:,}"
     tp = json.load(open(run / "topic.json")) if (run / "topic.json").exists() else None
     if tp:
-        facts.update({f"topic_{k.replace('.', '')}": f"{v:,}" for k, v in tp.items()})
+        facts.update({f"topic_{k.replace('.', '')}": f"{v:,}" for k, v in tp.items() if not isinstance(v, dict)})
+        facts.update({f"topic_sig_{k.replace('.', '')}": f"{v:,}" for k, v in tp.get("sigmoid_baseline", {}).items()})
     return facts
 
 

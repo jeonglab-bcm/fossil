@@ -14,7 +14,7 @@
 //   against the committed outputs.
 // --full: the whole run instead of the committed full outputs: the 1,334 files of the 2026 PubMed
 //   baseline (about 52 GB, streamed), 6.3 million citations, forward selection and every model.
-//   About 4 hours on 4 cores with 16 GB of memory and 20 GB of disk.
+//   About 5 hours on 4 cores with 16 GB of memory and 20 GB of disk.
 // --extract: read Tables 1-3 again from the paper's PMC XML and check them against the committed
 //   output/published_values.json.
 
@@ -71,9 +71,8 @@ process FULL {
         ${params.python} ${params.pipe}/build_dataset.py medline data --extra-fractions 0.05 0.1
         cp data/dataset.json full/
         ${params.python} ${params.pipe}/featurize.py data --workers ${params.workers}
-        ${params.python} ${params.pipe}/models.py data full --workers 2
+        ${params.python} ${params.pipe}/models.py data full --workers 2 --selection-repeats 5
         ${params.python} ${params.pipe}/variants.py data full
-        ${params.python} ${params.pipe}/selection_rule.py data full --workers 3
         ${params.python} ${params.pipe}/score_all.py medline data full --workers ${params.workers}
         ${params.python} ${params.pipe}/topic.py ${params.committed}/cholecystitis_pmids.txt data full/topic.json
         ${params.python} ${params.pipe}/single_feature.py data full/single_feature.json
@@ -118,7 +117,11 @@ process RESULTS {
     mkdir -p run/output
     cp -r ${published} ${mini} ${pkg} run/output/
     cp ${full} run/output/
-    cp ${params.committed}/cholecystitis_pmids.txt run/output/
+    # one-off records of searches made once (fetch_topic.py, topic_search.py, token_variants.py) and of
+    # the earlier one-split selection: inputs or evidence, not rerun here
+    for f in cholecystitis_pmids.txt topic_search.json token_variants.json selection_one_split.json; do
+        cp ${params.committed}/\$f run/output/
+    done
     ${params.python} ${params.pipe}/compare.py run/output
     mkdir -p output && cp run/output/comparison.json output/
     ${params.python} ${params.pipe}/env_versions.py env.json

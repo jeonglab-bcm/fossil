@@ -2,7 +2,7 @@
 """The paper's training-fraction study: "classifier performance is basically flat between 5% and 10%
 sampling of the training data", with all title and abstract features, by cross-validation.
 
-We rerun it at 5%, 7.5% and 10% with one 2-fold split each (the paper used 5x2) to keep the run short.
+We rerun it at 5%, 7.5% and 10% with 5x2 cross-validation, as the paper did.
 Usage: fraction.py DATA_DIR OUT.json [--workers 4]
 """
 import json
@@ -53,8 +53,8 @@ def main():
         sp_ = FeatureSpace.fit(h, SETS)
         blocks = [FeatureSpace.fit(h, [s]).matrix(h) for s in SETS]
         del h
-        r = rctconf.cross_validate(blocks, y, repeats=1, seed=0)
-        res[fr] = {"n": int(len(y)), "auc": r["auc"], "f1": r["f1"], "features": int(sp_.n_features)}
+        r = rctconf.cross_validate(blocks, y, repeats=5, seed=0)
+        res[fr] = {"n": int(len(y)), "auc": r["auc"], "f1": r["f1"], "features": int(sp_.n_features), "folds": r["folds"]}
         print(fr, res[fr], flush=True)
         del blocks
     json.dump(res, open(out, "w"), indent=1)

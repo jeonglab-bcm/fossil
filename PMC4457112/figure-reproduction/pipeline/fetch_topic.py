@@ -4,8 +4,12 @@
 The paper's query (its Supplementary Table S2) is lost with the supplement. This rebuilds it from what
 the paper says: the topic terms of the Cochrane review CD005440 (early versus delayed laparoscopic
 cholecystectomy for acute cholecystitis) combined with the highly sensitive search strategy of
-Robinson and Dickersin (2002; the paper's ref. 21), restricted to 1987-2012. The topic terms are our
-choice. The result is written once and committed, because PubMed changes.
+Robinson and Dickersin (2002; the paper's ref. 21), restricted to 1987-2012. The review's own
+MEDLINE strategy (its Appendix 1) could not be fetched. Of six topic blocks built from the review's
+terms (output/topic_search.json), the laparoscopic-cholecystectomy block, without the cholecystitis
+terms, is the one whose count in today's PubMed is near the paper's 3883 articles and 795 with
+RCT_PT, so it is used (found by search). The result is written once and committed, because PubMed
+changes.
 
 Usage: fetch_topic.py OUT.txt
 """
@@ -15,7 +19,7 @@ import sys
 import time
 import urllib.parse
 
-TOPIC = '(cholecystitis[mh] OR cholecystitis[tiab]) AND acute[tiab]'
+TOPIC = '(laparoscop* OR coelioscop* OR celioscop* OR peritoneoscop*) AND (cholecystectom* OR colecystectom*)'
 ANIMALS = '(animals[mh] NOT humans[mh])'
 P1 = ('(randomized controlled trial[pt] OR controlled clinical trial[pt] OR randomized controlled trials[mh] '
       'OR random allocation[mh] OR double-blind method[mh] OR single-blind method[mh])')

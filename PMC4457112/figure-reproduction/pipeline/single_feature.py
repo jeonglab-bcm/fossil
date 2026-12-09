@@ -4,7 +4,7 @@
 For every feature of every citation set in the training sample, the F1 of the rule "RCT when the
 feature is present"; the same for "randomized" anywhere in the title or abstract; and, as tests of the
 gap, for "randomized or randomised", any word starting with "random", and any word starting with
-"randomiz" or "randomis".
+"randomiz" or "randomis", and "randomized" on the citations of 2010 only.
 Usage: single_feature.py DATA_DIR OUT.json
 """
 import json
@@ -79,6 +79,12 @@ for name, pat in (("randomized_or_randomised", r"\brandomi[sz]ed\b"), ("random_p
     rx = re.compile(pat)
     m = np.array([bool(rx.search(t)) for t in text])
     hyp[name] = rctconf.binary_measures(yy, m)
+# the paper's other preliminary experiment ran "on the 2010 training data": "randomized" in the
+# title or abstract on the sample's citations of 2010 only
+yr = np.array([int(r["year"]) for r in recs])
+rx = re.compile(r"\brandomized\b")
+m = np.array([bool(rx.search(t)) for t in text])
+hyp["year_2010"] = rctconf.binary_measures(yy[yr == 2010], m[yr == 2010])
 json.dump({"randomized": res, "top_single_features": top, "hypotheses": hyp,
            "best_is_randomized": top[0]["feature"] == "randomized"}, open(out, "w"), indent=1)
 print(json.dumps(res["title_or_abstract"]), top[:3])

@@ -55,7 +55,7 @@ The [tutorial](tutorial/TUTORIAL.md) installs the package, trains on the bundled
 | Tokens split on whitespace and punctuation, lower case, stop words of McCallum's Bag-Of-Words library (the SMART list), no stemming | the same group's 2018 paper (PMC6146117) |
 | Feature-set list (`ALL_SETS`), keywords and substances as sets | ours |
 | Solver `-s 1` (L2-loss SVM, dual), C = 1, bias term, no row scaling | ours (LIBLINEAR's defaults) |
-| Forward selection: largest AUC gain at four decimals, F1 breaks ties, stop when neither improves | ours, after PMC6146117 |
+| Forward selection: largest AUC gain at three decimals, F1 breaks ties, a candidate whose AUC or F1 falls is not eligible, stop when none improves (`rule="no_decrease"`, `auc_decimals=3`; `rule="auc_gain"` drops the eligibility test) | the rule PMC6146117 gives for this procedure |
 | Confidence: Platt's sigmoid fitted to 2-fold out-of-fold margins, in place of the paper's "extension to the method of Rüping" | ours; the extension is described only in the supplement |
 | Features as 64-bit BLAKE2b hashes of set and value | ours (exact up to hash collisions, which are negligible at 2⁶⁴) |
 
