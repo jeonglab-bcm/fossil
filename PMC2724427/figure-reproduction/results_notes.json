@@ -344,19 +344,36 @@
     },
     {
       "id": "text.figures_vs_table1",
-      "label": "The paper against itself: Fig. 2's headings and Table 1's curve 2.011 + 23.9/n",
+      "label": "The paper against itself: Fig. 2's headings against Table 1's curve 2.011 + 23.9/n, and Fig. 3's medians against Fig. 2's densities",
       "kind": "code_check",
       "source": "papers_data",
       "cause": {
         "category": "paper_error",
-        "summary": "Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. Fig. 2 and Table 1 do not agree within their Monte Carlo error. Fig. 3's medians, read off the published boxes, are also higher than the medians of the published Fig. 2 densities (2.069 against 1.996 at n = 1000, about 7 SEs of the difference of two medians), so Fig. 3's medians do not match Fig. 2's densities. No comparison of Fig. 3 with Table 1 is made here.",
+        "summary": "Fig. 2's headings are means of 1,000 estimates at six sizes; Table 1's curve 2.011 + 23.9/n gives the means it implies. With the Monte Carlo SE of each heading taken from the SD read off the published panel (0.177 at n = 1000), the headings at n = 300 to 1000 lie 3.6 to 5.6 SEs below the curve (2.003 at n = 1000 against 2.035, 2 SE 0.011), the one at n = 150 2.4 SEs, and only n = 100 within 2 SEs. With our own, wider SDs in place of the read-off ones (0.253 at n = 1000), n = 300 to 1000 still lie 2.4 to 4.0 SEs below. Fig. 2 and Table 1 do not agree within their Monte Carlo error. Fig. 3's medians, read off the published boxes, lie above the medians of the published Fig. 2 densities at five of six sizes, by 3.2 to 7.4 SEs of the difference of two independent medians (2.069 against 1.996 at n = 1000, SE 0.0099); if both figures came from the same estimates their medians would be equal. So Fig. 3's medians do not match Fig. 2's densities. No comparison of Fig. 3 with Table 1 is made here.",
         "evidence": [
           "figure-reproduction/output/cmp/comparison.json",
           "figure-reproduction/output/cmp/tables.json",
           "figure-reproduction/published/figure-2.jpg",
           "figure-reproduction/published/figure-3.jpg"
         ],
-        "status": "explained"
+        "status": "explained",
+        "hypotheses": [
+          {
+            "hypothesis": "The gaps come from the SD read off the published figure (0.177 at n = 1000), which may understate the Monte Carlo SE of a heading",
+            "test": "The same check with our own sample SD at each size (0.253 at n = 1000; comparison.json, cross.with_our_sd): 2 of 6 headings within 2 SE; n = 300 to 1000 lie 2.4 to 4.0 SE below the curve",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The gaps come from Table 1's curve SE, whose covariance term is not printed",
+            "test": "The curve's SE taken at its upper bound SE(intercept) + SE(b1)/n (0.0010 at n = 1000), against a Monte Carlo SE of 0.0056: the curve term is a small part of the band",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Fig. 3 and Fig. 2 show the same estimates",
+            "test": "Fig. 3's medians read off the boxes against the medians of the read-off Fig. 2 densities (comparison.json, fig3_against_fig2): 0.8 SE apart at n = 100, 3.2 to 7.4 SE at n = 150 to 1000 (SE of the difference of two independent medians, 1.2533 SD / sqrt(1000) times sqrt(2)); one pixel of Fig. 3 is 0.0125 on the y axis",
+            "result": "rejected"
+          }
+        ]
       },
       "assumptions": [
         {

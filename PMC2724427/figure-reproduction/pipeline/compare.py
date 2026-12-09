@@ -249,20 +249,44 @@ implied_points = {NAMES[t]: round(float(PAPER[t]["inv_n"][0]) ** 2 * (1 - r2) / 
 # (read off the panel) over sqrt(1000). The curve's SE at n is at most SE(intercept) + SE(b1)/n (the
 # covariance is not printed). A gap within 2 x sqrt(MC SE² + curve SE²) is consistent.
 heads = {100: "2.262", 150: "2.129", 300: "2.051", 500: "2.019", 750: "2.011", 1000: "2.003"}
+sd_ours = {n: next(r for r in fit["six_sizes"] if r["n"] == n and r["term"] == "x")["sd"] for n in heads}
 cross = []
 for n, h in heads.items():
     curve = 2.011 + 23.9 / n
     mcse = read_fig2[str(n)]["published"]["sd"] / math.sqrt(1000)
     cse = 0.00072 + 0.276 / n
     band = 2 * math.sqrt(mcse ** 2 + cse ** 2)
+    # robustness: the same check with our own sample SD in place of the SD read off the figure
+    band_o = 2 * math.sqrt((sd_ours[n] / math.sqrt(1000)) ** 2 + cse ** 2)
     cross.append({"n": n, "heading": h, "table1_curve": round(curve, 4), "gap": round(float(h) - curve, 4),
                   "mc_se": round(mcse, 4), "curve_se_max": round(cse, 4), "two_se": round(band, 4),
-                  "holds": abs(float(h) - curve) <= band})
+                  "gap_in_se": round((float(h) - curve) / (band / 2), 2), "holds": abs(float(h) - curve) <= band,
+                  "with_our_sd": {"sd": round(sd_ours[n], 4), "two_se": round(band_o, 4),
+                                  "gap_in_se": round((float(h) - curve) / (band_o / 2), 2),
+                                  "holds": abs(float(h) - curve) <= band_o}})
+# Fig. 3's medians (read off the published boxes) against the medians of the published Fig. 2
+# densities at the same six sizes. Both are medians of the same 1,000 estimates if the two figures
+# come from one run; the SE of a median of m estimates is about 1.2533 SD / sqrt(m) (normal shape),
+# with the SD read off the Fig. 2 panel, and the SE of the difference of two independent medians
+# sqrt(2) times that.
+cross3 = []
+for n in heads:
+    m3 = read_fig3[str(n)]["published"].get("median")
+    m2 = read_fig2[str(n)]["published"]["median"]
+    se_m = 1.2533 * read_fig2[str(n)]["published"]["sd"] / math.sqrt(1000)
+    se_d = math.sqrt(2) * se_m
+    cross3.append({"n": n, "fig3_median": None if m3 is None else round(m3, 4), "fig2_median": round(m2, 4),
+                   "gap": None if m3 is None else round(m3 - m2, 4), "se_of_difference": round(se_d, 4),
+                   "gap_in_se": None if m3 is None else round((m3 - m2) / se_d, 1),
+                   "holds": m3 is not None and abs(m3 - m2) <= 2 * se_d})
+c1000 = next(c for c in cross3 if c["n"] == 1000)
 items["text.figures_vs_table1"] = {"method": "check", "check": {
-    "passed": all(c["holds"] for c in cross),
+    "passed": all(c["holds"] for c in cross) and all(c["holds"] for c in cross3),
     "detail": (f"{sum(c['holds'] for c in cross)} of 6 Fig. 2 headings lie within 2 SE of Table 1's curve 2.011 + 23.9/n; "
-               + ", ".join(f"n={c['n']} {c['heading']} against {c['table1_curve']:.3f} (2 SE {c['two_se']:.3f})" for c in cross))},
-    "cross": cross}
+               + ", ".join(f"n={c['n']} {c['heading']} against {c['table1_curve']:.3f} (2 SE {c['two_se']:.3f})" for c in cross)
+               + f". {sum(c['holds'] for c in cross3)} of 6 Fig. 3 medians lie within 2 SE of the medians of the Fig. 2 densities; "
+               f"n=1000 {c1000['fig3_median']:.3f} against {c1000['fig2_median']:.3f} ({c1000['gap_in_se']:.1f} SE of the difference)")},
+    "cross": cross, "fig3_against_fig2": cross3}
 pop_share = fit["population"]["p_x_gt_2_5"]
 items["text.supp_px"] = {"method": "values", "values": {"fields": [
     {"name": "P(x>2.5) in our population of 100,000", "expected": "0.2375", "observed": f"{pop_share:.4f}",
@@ -717,7 +741,7 @@ tables = {
     "kernel_loglog_slope": {"x": kx["loglog_slope"], "z": kz["loglog_slope"]},
     "kernel_other_rules": items["text.kernel"]["other_rules"],
     "hypothesis_scores": hyp_scores,
-    "figures_vs_table1": cross,
+    "figures_vs_table1": cross, "fig3_medians_against_fig2": cross3,
     "read_off_published": {"fig2": read_fig2, "fig3": read_fig3},
     "fig1_data_units": fig1_data,
     "fig2_per_panel": per_panel,
