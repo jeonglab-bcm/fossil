@@ -270,7 +270,9 @@ def supplements(supp):
             for col, pts in polylines(page, box):
                 if col not in P_SERIES:
                     continue
-                xy = [[snap(0.95 if (ax + bx * x) > 0.55 else ax + bx * x, grid), round(ay + by * y, 5)] for x, y in pts]
+                # Additional file 5's x axis is broken after 0.5 (one point at 0.95); Additional file 4's is not.
+                xy = [[snap(0.95 if af == 5 and (ax + bx * x) > 0.55 else ax + bx * x, grid), round(ay + by * y, 5)]
+                      for x, y in pts]
                 recs.append({"figure": f"af{af}", "classifier": name, "metric": "PA1", "p_de": p_de,
                              "p": P_SERIES[col], "points": xy, "x_residual": rx, "y_residual": ry,
                              "box": [round(v, 3) for v in box], "map": [round(v, 8) for v in (ax, bx, ay, by)]})
