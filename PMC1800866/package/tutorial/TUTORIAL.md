@@ -87,6 +87,8 @@ zinc-binding protein (3 residues above 0.7): True
 
 The expected output is the set of residues that bind zinc in the crystal structure 5ZLQ (Cys33, Cys36, Cys67 and Cys70), read from the structure, not from this package. The paper numbered them 31, 34, 65 and 68 in its homology model. Here the four highest-scoring residues should be these four.
 
+The protein-level call above (`True`) comes from this small training set. The reproduction's model, trained on all the chains of the paper's five CV folds, ranks the same four cysteines highest but puts only two of them above 0.7 (0.81, 0.82, 0.48 and 0.54), so it does not call CZIB a zinc-binding protein; the paper printed 0.90, 0.98, 0.67 and 0.82.
+
 ```python
 import csv
 
