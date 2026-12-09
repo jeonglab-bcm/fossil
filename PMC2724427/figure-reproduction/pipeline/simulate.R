@@ -63,6 +63,31 @@ tojson <- function(x, ind = "") {
   if (is.logical(x)) return(tolower(as.character(x)))
   format(num(x), digits = 15)
 }
+if (!light) {
+  # The information bound: the large-sample SD of each coefficient at n = 1000 (the inverse Fisher
+  # information of the population's logistic fit over n). No consistent estimator's spread at
+  # n = 1000 falls much below it. For our population, for 20 more populations of the same design
+  # (seeds 1 to 20, population draw only), and for the two readings of Additional file 1 that its
+  # printed text leaves open: the intercept as -0.1 (a minus sign lost from its equation, as the
+  # minus of -0.9 is lost in the text layer) and y = 1 when u > P(y = 1) (its prose; its R line is
+  # the reverse).
+  info <- function(p, n = 1000) {
+    Xp <- cbind(1, p$x, p$z)
+    b <- glm.fit(Xp, p$y, family = binomial())$coefficients
+    pr <- plogis(drop(Xp %*% b))
+    sdv <- sqrt(diag(solve(crossprod(Xp * (pr * (1 - pr)), Xp) / nrow(Xp))) / n)
+    list(glm = setNames(as.list(unname(b)), c("intercept", "x", "z")), prevalence = mean(p$y),
+         sd_at_1000 = list(x = sdv[2], z = sdv[3]), analytic_b1 = as.list(analytic_bias(p, b)[2:3]))
+  }
+  others <- lapply(1:20, function(sd_) info(simulate_population(100000, seed = sd_, x_sd = x_sd)))
+  pop_rev <- pop; pop_rev$y <- 1 - pop$y
+  res$information <- list(
+    ours = info(pop),
+    seeds_1_20_sd_at_1000 = list(x = range(sapply(others, function(o) o$sd_at_1000$x)),
+                                 z = range(sapply(others, function(o) o$sd_at_1000$z))),
+    intercept_minus_0.1 = info(simulate_population(100000, seed = seed, intercept = -0.1, x_sd = x_sd)),
+    y_rule_reversed = info(pop_rev))
+}
 if (light) {
   res$six_sizes <- six[, c("n", "term", "mean", "sd", "median", "q1", "q3", "skewness")]
   writeLines(tojson(res), file.path(out, sprintf("%sseed_%d.json", if (nzchar(tag)) paste0(tag, "_") else "", seed)))

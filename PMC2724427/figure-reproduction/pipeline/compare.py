@@ -199,12 +199,21 @@ for term in ("x", "z"):
 pgt = 0.5 * math.erfc((2.5 - 2) / 0.7 / math.sqrt(2))
 arith.append({"claim": "Additional file 1: P(x>2.5) for x ~ N(2, 0.7)", "paper": "0.2375",
               "recomputed": f"{pgt:.4f}", "holds": f"{pgt:.4f}" == "0.2375"})
-# Methods: "the intercept corresponds to unbiased estimate of the population parameter value"
+# Methods: "the intercept corresponds to unbiased estimate of the population parameter value". The
+# parameter is the coefficient of the paper's own population of 100,000, which was never deposited;
+# it differs from the generating value (2, -0.9) by the population draw. Table 1's intercept can
+# only be checked against the coefficients that populations of Additional file 1's design have: the
+# logistic fit to each of our 21 populations (ours and seeds 1 to 20). How far it lies from the
+# generating value, in Table 1's own SEs, is kept beside it (gap_from_generating_value).
+pop_coef = {t: [fit["population"]["glm"][t]] + [s_["population"]["glm"][t] for s_ in spread] for t in ("x", "z")}
 for term, popv in (("x", 2.0), ("z", -0.9)):
     est, se = PAPER[term]["intercept"][:2]
     k = (float(est) - popv) / float(se)
-    arith.append({"claim": f"Methods: Table 1's {NAMES[term]} intercept is the population value {popv:g} within 2 of its SEs",
-                  "paper": f"{est} (SE {se})", "recomputed": f"{k:+.1f} SE from {popv:g}", "holds": abs(k) <= 2})
+    lo, hi = min(pop_coef[term]), max(pop_coef[term])
+    arith.append({"claim": f"Methods: Table 1's {NAMES[term]} intercept lies among the population coefficients of "
+                           f"Additional file 1's design (the logistic fit to each of our 21 populations of 100,000)",
+                  "paper": est, "recomputed": f"populations {lo:.3f} to {hi:.3f}", "holds": lo <= float(est) <= hi,
+                  "gap_from_generating_value": f"{k:+.1f} SE of Table 1 from {popv:g}"})
 n_hold = sum(a["holds"] for a in arith)
 items["text.arithmetic"] = {"method": "check", "check": {
     "passed": n_hold == len(arith),
@@ -340,8 +349,9 @@ items["fig2.headings"] = {"method": "values", "values": {"fields": [
 
 # ---------------------------------------------------------------- figures
 CONTROLS = {
-    "fig1": [("no_bias", "wrong_input", "per-size means with the fitted bias b1/n taken out"),
-             ("every_fit_kept", "wrong_input", "every fit kept, separated samples included"),
+    "fig1": [("other_population", "wrong_input", "the fitted curve of another population of the same design (seed 1)"),
+             ("no_bias", "near_miss", "per-size means with the fitted bias b1/n taken out"),
+             ("every_fit_kept", "near_miss", "every fit kept, separated samples included"),
              ("warning_rule", "near_miss", "only the fits R warns about left out"),
              ("bias_x1.1", "near_miss", "bias b1/n ×1.1"),
              ("bias_x0.9", "near_miss", "bias b1/n ×0.9"),
@@ -388,7 +398,7 @@ def outputs(f):
 
 def pixel_item(ps, ctrls, extra=None):
     best = max(c["score"] for c in ctrls)
-    d = {"tolerance_px": TOL, "dpi": None, "published_near_ours": round(ps[0], 4), "ours_near_published": round(ps[1], 4),
+    d = {"tolerance_px": TOL, "dpi": 72, "published_near_ours": round(ps[0], 4), "ours_near_published": round(ps[1], 4),
          "threshold": round(min(best + 0.005, 0.999), 4), "controls": ctrls}
     return d | (extra or {})
 
@@ -399,6 +409,7 @@ def curve_coef(table, term):
 
 
 fig1_data = {}
+other_pop = next(s_ for s_ in spread if s_["seed"] == 1)
 for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     c = calib[pid]
     n_col, centre, _ = dg.centre_line(P["fig1"], c)
@@ -414,6 +425,8 @@ for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     for k, v in (("warning_rule", "means_warning_rule"), ("every_fit_kept", "means_every_fit_kept")):
         a0, a1 = curve_coef(t[v], term)
         curves[k] = a0 + a1 / n_col
+    o0, o1 = curve_coef(other_pop["table1"]["means"], term)  # wrong input: another population (seed 1)
+    curves["other_population"] = o0 + o1 / n_col
     paper0, paper1 = {"x": (2.011, 23.9), "z": (-0.898, -9.524)}[term]
     curves["table1_curve"] = paper0 + paper1 / n_col  # the paper's own curve: shows the measure can pass
     # hypothesis curves (never agreement): ours moved to Table 1's intercept; the population with x of SD 1
@@ -431,7 +444,15 @@ for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
         m = (n_col >= lo) & (n_col < hi if hi < 1500 else n_col <= hi)
         bins[f"{lo}-{hi}"] = {"published_centre": round(float(np.median(centre[m])), 4),
                               "ours_curve": round(float(np.median(curves["ours"][m])), 4)}
-    fig1_data[pid] = {"columns": int(keep.sum()), "tolerance_data_units": tol, "scores": sc, "by_n": bins}
+    # every population of the seed spread, scored the same way (the population draw as a hypothesis)
+    seed_sc = {}
+    for s_ in spread:
+        a0, a1 = curve_coef(s_["table1"]["means"], term)
+        dlt = a0 + a1 / n_col - centre
+        seed_sc[str(s_["seed"])] = {"share_within_2px": round(float((np.abs(dlt) <= tol).mean()), 4),
+                                    "median_offset": round(float(np.median(dlt)), 5)}
+    fig1_data[pid] = {"columns": int(keep.sum()), "tolerance_data_units": tol, "scores": sc, "by_n": bins,
+                      "seed_spread_scores": seed_sc}
     s = sc["ours"]["share_within_2px"]
     ctrls = [{"name": label, "kind": kind, "score": sc[name]["share_within_2px"]} for name, kind, label in CONTROLS["fig1"]]
     ink = score(P["fig1"], O["fig1"], [pid], [])
@@ -471,6 +492,7 @@ for term, pid in (("x", "fig1.continuous"), ("z", "fig1.discrete")):
     ms = [float(r["mean"]) for r in per_n if r["term"] == term]
     items[pid]["outside_axes"] = {"points": sum(not (lo <= m <= hi) for m in ms), "of": len(ms),
                                   "below": sum(m < lo for m in ms), "above": sum(m > hi for m in ms),
+                                  "inside_at_n": [int(float(r["n"])) for r in per_n if r["term"] == term and lo <= float(r["mean"]) <= hi],
                                   "axis": [round(lo, 4), round(hi, 4)]}
 out2 = {}
 for n in SIZES:
@@ -602,6 +624,40 @@ def hyp_row(h):
             "p_x_gt_2_5": (h.get("population") or {}).get("p_x_gt_2_5")}
 
 
+# Higher-order terms: is the gap between our simulated b1 and the analytic first-order b1 a 1/n² term
+# at small n? The curve refitted with a b2/n² term, and the first-order curve refitted on the larger
+# sizes only (n above the largest size with a sample left out, and n > 500).
+def ols(U, y):
+    b = np.linalg.lstsq(U, y, rcond=None)[0]
+    e = y - U @ b
+    s2 = float(e @ e) / (len(y) - U.shape[1])
+    return [float(v) for v in b], [float(v) for v in np.sqrt(np.diag(np.linalg.inv(U.T @ U)) * s2)]
+
+
+higher_order = {}
+for term in ("x", "z"):
+    rs = [r for r in per_n if r["term"] == term]
+    n_ = np.array([float(r["n"]) for r in rs])
+    m_ = np.array([float(r["mean"]) for r in rs])
+    u = 1 / n_
+    b, se = ols(np.c_[np.ones_like(u), u, u * u], m_)
+    h = {"with_b2": {"intercept": b[0], "b1": b[1], "b2": b[2], "se": dict(zip(("intercept", "b1", "b2"), se))}}
+    for lab, lo in ((f"n_gt_{largest_drop}", largest_drop), ("n_gt_500", 500)):
+        k = n_ > lo
+        b, se = ols(np.c_[np.ones(int(k.sum())), u[k]], m_[k])
+        h[lab] = {"sizes": int(k.sum()), "intercept": b[0], "b1": b[1], "se": dict(zip(("intercept", "b1"), se))}
+    h["analytic_b1"] = fit["analytic_b1"]["at_population_fit"][term]
+    higher_order[NAMES[term]] = h
+
+# The information bound at n = 1000 (simulate.R): the large-sample SD of the continuous coefficient
+# for populations of Additional file 1's design, against the SD read off the published Fig. 2 panel
+info = fit.get("information")
+if info:
+    pub_sd = read_fig2["1000"]["published"]["sd"]
+    info = {**info, "published_fig2_sd_at_1000": pub_sd, "ours_sample_sd_at_1000": read_fig2["1000"]["ours_sample_sd"],
+            "information_needed_vs_ours": (info["ours"]["sd_at_1000"]["x"] / pub_sd) ** 2,
+            "information_needed_vs_least_of_seeds": (min(info["seeds_1_20_sd_at_1000"]["x"]) / pub_sd) ** 2}
+
 hyps = {"x_sd_1": hyp_row(hyp_xsd1), "x_sd_1.2": hyp_row(hyp_xsd12), "lrm_fitting": hyp_row(hyp_lrm)}
 tables = {
     "table1": [{"key": k, "paper": v, "ours": t1_values(fit)[k], "ours_all_estimates": t1_values(fit, "all")[k],
@@ -633,6 +689,7 @@ tables = {
     "frames": frames,
     "residual_floor": floor,
     "summaries_six_sizes": summaries, "median_curve": median_curve,
+    "higher_order": higher_order, "information": info,
     "away_from_null": away,
 }
 
@@ -683,6 +740,38 @@ claims["c7"] = {"result": "holds" if cvx is not None and (cvz is None or cvz > c
 or_ok = [math.exp(b0x + b1x / 100) > math.exp(b0x) > 1, math.exp(b0z + b1z / 100) < math.exp(b0z) < 1]
 claims["c8"] = {"result": "holds" if signs and all(every) and all(or_ok) else "partly" if signs else "fails",
                 "detail": claims["c1"]["detail"] + f"; odds ratios at n = 100 away from one: {yn(or_ok[0])} and {yn(or_ok[1])}"}
+
+# c9, Fig. 1's caption: the deviance of the mean from the population value is the bias b1/n. It holds
+# when, for both exposures, the fitted curve's slope points away from zero (|t| > 2) and its
+# intercept, the limit of the means, equals our population's coefficient within 2 SE: then the whole
+# deviance is the n-dependent term.
+dev = {}
+for term in ("x", "z"):
+    b0r, b1r = row(t1, term, "intercept"), row(t1, term, "inv_n")
+    k0 = (b0r["estimate"] - pop_glm[term]) / b0r["se"]
+    away_ok = b1r["t"] * (1 if pop_glm[term] > 0 else -1) > 2
+    dev[term] = {"intercept_minus_population_in_se": k0, "slope_t": b1r["t"], "slope_away": away_ok,
+                 "intercept_at_population": abs(k0) <= 2}
+ok9 = [dev[t]["slope_away"] and dev[t]["intercept_at_population"] for t in ("x", "z")]
+claims["c9"] = {"result": "holds" if all(ok9) else "partly" if any(dev[t]["slope_away"] or dev[t]["intercept_at_population"] for t in ("x", "z")) else "fails",
+                "detail": "; ".join(f"{NAMES[t]}: slope t {dev[t]['slope_t']:.1f}, intercept {row(t1, t, 'intercept')['estimate']:.4f} is "
+                                    f"{dev[t]['intercept_minus_population_in_se']:+.1f} SE from our population's coefficient {pop_glm[t]:.4f}"
+                                    for t in ("x", "z"))}
+tables["fig1_caption_deviance"] = dev
+# c10, Discussion: the bias is much lower than the standard error of the estimate in a single study.
+# Holds when the fitted bias |b1|/n is at most half the SD of the estimates at each of Fig. 2's six
+# sizes, for both exposures.
+ratio = {}
+for term in ("x", "z"):
+    b1v = row(t1, term, "inv_n")["estimate"]
+    ratio[NAMES[term]] = {str(n): abs(b1v) / n / next(r for r in fit["six_sizes"] if r["n"] == n and r["term"] == term)["sd"]
+                          for n in SIZES}
+worst = {k: max(v.values()) for k, v in ratio.items()}
+claims["c10"] = {"result": "holds" if max(worst.values()) <= 0.5 else "partly" if min(worst.values()) <= 0.5 else "fails",
+                 "detail": "largest |b1|/n over the SD of the estimates at n = 100 to 1000: "
+                           + "; ".join(f"{k} {v:.2f}" for k, v in worst.items())
+                           + f" (continuous {ratio['continuous']['100']:.2f} at n = 100, {ratio['continuous']['1000']:.2f} at n = 1000)"}
+tables["bias_against_sd"] = ratio
 
 (out / "tables.json").write_text(json.dumps(tables, indent=1, ensure_ascii=False) + "\n")
 doc = {"items": items, "claims": claims, "item_list": [{"key": k.replace(".", "_"), **v} for k, v in items.items()]}
