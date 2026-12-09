@@ -1710,6 +1710,178 @@
           }
         ]
       }
+    },
+    {
+      "n": 5,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:textarithmetic",
+          "item": "text.arithmetic",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause is marked `paper_error`, status `explained`, but nothing closes the two intercept rows of the arithmetic check: 'the paper's own numbers do not support that sentence unless 'population value' means the fitted coefficient of its finite population of 100,000, which was not deposited and cannot be checked'.",
+              "evidence": "PMC2724427/results.json, text.arithmetic.cause.hypotheses: the only hypothesis that could explain the 15.3 SE and 3.1 SE gaps ('fitted coefficient of the paper's own population') is `inconclusive`. The other reading ('generating values 2 and -0.9') is `rejected`. Only the R\u00b2 rows (adjusted R\u00b2, cut: 0.963907 to 0.963 and 0.836918 to 0.836) and the discrete intercept SE (0.000656 cut to 0.00065) are closed with a number (fresh/cmp/tables.json, arithmetic).",
+              "fix": "Split the intercept rows into their own cause with status `open` and a checklist, or call the Methods sentence a paper_error outright, since the paper itself states the population values are 2 and -0.9. Then drop the 'unless' hedge from the explained summary and from the PR line 'Arithmetic check (differs; explained, paper_error)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textinterceptpopulation",
+          "item": "text.intercept_population",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause is `undocumented_setting`, status `explained` ('The gap comes from the small sizes, where samples without a finite estimate are left out (the paper does not say how it handled them)'), but changing that setting does not close the gap. Only dropping the small sizes from the fit does.",
+              "evidence": "The supported hypothesis refits the curve on n > 370 and n > 500 (tables.json higher_order: 1.9680 and -0.8393, within 2 SE). The separation-rule variants on the results page's Table 1 move the intercepts further away: warning rule 1.963 and -0.765, every fit kept 1.642 and -0.675, against our population's 1.9705 and -0.8405. A truncated fit is a different estimator, not the setting removed.",
+              "fix": "Either show a separation rule under which the full 281-size curve's intercept lies within 2 SE of our population's coefficient, or set the status to `open` (two or more hypotheses plus a checklist). Then reword 'within 2 SE when fitted on the sizes where no sample is left out' in both READMEs, and 'holds from n > 370' on the page, as a subset fit that does not explain the cause."
+            }
+          ]
+        },
+        {
+          "key": "claim:c1",
+          "item": "c1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The test ('the mean coefficient lies farther from zero than our population's coefficient at every one of the 281 sizes') covers n up to 1500, but the paper's sentence is about 'studies with small to moderate samples size'. So c1 reads 'partly' because of misses at n = 535 to 1500 that the sentence does not cover.",
+              "evidence": "PMC2724427/results.json claims c1. Paper abstract: 'Logistic regression overestimates odds ratios in studies with small to moderate samples size.' The discrete misses are at n = 100 to 120 and at 19 sizes from 170 and 535 to 1500 (tables.json away_from_null.z.closer_at).",
+              "fix": "Limit the test to the sizes the sentence covers, or state in c1's note and the claims line that the 'every size' reading is stricter than the sentence and that most misses lie at n \u2265 535."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3",
+          "item": "fig3",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Missing claim: the paper's sentence 'Skewed sampling distribution more frequently result in extreme value estimates, the proportion of which decreases with increasing sample sizes' (Results and discussion, Fig. 3) links skewness to extreme estimates. c6 tests only that extremes become rarer, not the link to skewness, and fig3 differs.",
+              "evidence": "paper/PMC2724427.xml, Results and discussion. results.json claims c5 (skewness) and c6 (extremes) are tested separately. Our tables.json gives skewness and outlier_share at the six sizes.",
+              "fix": "Add the sentence as a claim on fig2 and fig3, for example rank correlation of skewness with outlier share across the six sizes, or fold it into c6's test."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc2724427packagereadmemd",
+          "item": "PMC2724427/package/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'The package adds the analytic first-order bias of the estimator ... as an independent check' does not say that the full run fails that check.",
+              "evidence": "tables.json information.ours.analytic_b1: 23.8 and -10.7, against our simulated b1 of 29.0 and -1.89 (fit.json). The continuous b1 is still 2.9 SE above it from n > 370 (higher_order).",
+              "fix": "Add that on the full study the simulated b1 (29.0, -1.9) does not match the analytic value (23.8, -10.7), and link the results page."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc2724427packagetutorialtutorialmd",
+          "item": "PMC2724427/package/tutorial/TUTORIAL.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'The intercept of that fit estimates the large-sample value (in our full run of the paper's design it lies a few SE from the population's coefficient: 3.7 and 9.3 SE)' calls 9.3 SE 'a few' and says the intercept estimates the large-sample value, while on our run that test fails for both exposures.",
+              "evidence": "tables.json fig1_caption_deviance: intercept_minus_population_in_se -3.74 and -9.29, intercept_at_population false. Claims c2 and c9 are partly.",
+              "fix": "Write that on our full run the intercept lies 3.7 and 9.3 SE from the population's coefficient, so it does not estimate it within its SE over all 281 sizes."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc2724427readmemd",
+          "item": "PMC2724427/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'Both also hold at a fifth and a third (c7: continuous n = 465, discrete beyond 1500; c10: largest ratio 0.30)' implies each claim was tested at both thresholds. c7 was tested only at a fifth and c10 only at a third.",
+              "evidence": "results.json claims c7 and c10, assumptions[].sensitivity: c7 'At a fifth the claim also holds'; c10 'the claim also holds at a third'. The same sentence is in figure-reproduction/README.md lines 71-72.",
+              "fix": "Write 'c7 also holds at a fifth (continuous n = 465, discrete beyond 1500) and c10 at a third (largest ratio 0.30)'."
+            },
+            {
+              "problem": "Missing claim: the paper's conclusion 'The magnitude of this analytically derived bias depends on the sample size and on the data structure' (Results and discussion) rests on Table 1 and Fig. 1, both partly or differs, but no entry in `claims` states it. c3 tests only 'convergence intensity differs'.",
+              "evidence": "paper/PMC2724427.xml, Results and discussion, the paragraph after Fig. 3. results.json claims c1 to c10 do not include it.",
+              "fix": "Add it as a claim on table1.continuous, table1.discrete, fig1.continuous and fig1.discrete, with a test, for example |b1| differing between exposures and the bias falling with n, or say why c3 covers it."
+            }
+          ]
+        },
+        {
+          "key": "claim:table1continuous",
+          "item": "table1.continuous",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "A read-off value carries the cause sentences of table1.continuous and table1.discrete and the claims line ('the published spread at n = 1000 needs twice the information any population of Additional file 1's design carries'): the published Fig. 2 SD of 0.177. But the table1 items do not list it as a `read_from_figure` assumption, and the write-up does not say which results depend on it.",
+              "evidence": "results.json: the read_from_figure assumption for the Fig. 2 densities appears only on fig2 and text.figures_vs_table1. The table1.* causes cite 'the published Fig. 2 spread of 0.177' (tables.json information.published_fig2_sd_at_1000 = 0.17695). figure-reproduction/README.md lines 49-51 say these values are read off but name no dependent result.",
+              "fix": "Add the read_from_figure assumption, with its 2% sensitivity, to table1.continuous and table1.discrete. Say in the README which causes and conclusions rest on the read-off SD and IQR (table1.*, fig2, fig3, text.figures_vs_table1, the claims line, Limits)."
+            }
+          ]
+        },
+        {
+          "key": "claim:textawayfromnull",
+          "item": "text.away_from_null",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The cause says the 'every size' field 'depends on the noise of single sizes, not on a setting', but its own supported hypothesis 1 puts 5 of the 24 sizes (n = 100 to 120) down to the separation rule. Yet the claims line says 'the 24 other sizes are within 2 Monte Carlo SEs of the population value', presenting all 24 as noise.",
+              "evidence": "results.json text.away_from_null.cause, hypothesis 1 (supported): under R's warning rule, n = 100 to 120 are no longer closer to zero (tables.json away_from_null.z.warning_rule_closer_at starts at 305). Category is `nondeterminism`.",
+              "fix": "Say that 5 of the 24 sizes (n = 100 to 120) depend on the separation rule and 19 are within Monte Carlo noise. Remove 'not on a setting', or narrow it to the 19 larger sizes."
+            }
+          ]
+        },
+        {
+          "key": "claim:textfiguresvstable1",
+          "item": "text.figures_vs_table1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "'Within one population of the stated design such gaps do not occur (our 21 runs: at most 0.025 at n = 300 to 1000)' gives only the downward bound. The same-population range reaches +0.031 at n = 300.",
+              "evidence": "fresh/cmp/tables.json figures_from_other_populations.fig2_headings_against_table1.range_same_population: n = 300 [-0.0253, 0.031]; n = 1000 [-0.0113, 0.0202].",
+              "fix": "Write 'at most 0.025 below the curve (and 0.031 above) at n = 300 to 1000', or say explicitly that the bound is one-sided."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig2headings",
+          "item": "fig2.headings",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The item's basis line says all six headings lie 'inside our runs' spread', but the paper's n = 150 heading lies outside the range of all 21 of our populations, so the summary a reader sees overstates the agreement.",
+              "evidence": "PMC2724427/results.json, fig2.headings: the n=150 expected value is 2.129 and the 21 noise runs range from 2.13465 to 2.24189, so the paper's value is 0.006 below our lowest population. The item's own note admits this and calls the basis wording 'the checker's fixed wording'. The fig2_ours.png heading reads 2.159 against the published 2.129 in figure-2.jpg.",
+              "fix": "Make the basis wording say what was actually tested: within the width of the noise band, with 5 of 6 headings inside the range and n = 150 outside it. Either change check_results' fixed phrase so it can say this, or state the n = 150 exception in the basis line the README table shows, not only in the note."
+            }
+          ]
+        }
+      ],
+      "decision": "fix"
     }
-  ]
+  ],
+  "outcome": "rounds",
+  "finished": "2026-12-09T21:30:29.113016+00:00",
+  "rounds_path": "PMC2724427/session/review/paper2revise.json"
 }
