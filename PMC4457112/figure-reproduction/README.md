@@ -53,8 +53,8 @@ Both models came back. Retrained on 6,164,168 human-related MEDLINE citations of
 against the paper's 277,789), the CITATION_PLUS_MESH model scores AUC 0.9711 on 2011 and 0.9688 on 2012 (paper 0.973 and
 0.972) and the CITATION_ONLY model 0.9679 and 0.9655 (paper 0.966 and 0.965). Every AUC, average precision, F1 and accuracy
 of Tables 1 and 2 is within 0.009 of the paper's; at the printed three decimals 10 of 42 cells match exactly. Table 3's
-pattern holds: forward selection beats CHISQ filtering, dropping all but the strongest weights costs almost nothing, and
-adding publication types raises AUC a little while average precision, F1 and MSE get worse.
+pattern holds: forward selection beats CHISQ filtering, dropping all but the strongest weights costs almost nothing (though the MeSH model's F1 rises
+by 0.004, more than the paper's 'almost identical' allows), and adding publication types raises AUC a little while average precision, F1 and MSE get worse.
 
 Three settings of the lost supplement were found by search and are now the pipeline's (each is an assumption in
 `results.json`, with its sensitivity). Forward selection uses the rule the same group published in 2018 (largest AUC gain
