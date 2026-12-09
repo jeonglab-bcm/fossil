@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -53,7 +54,23 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("give at least one PSSM file")
     model = train_model(args.train or example_path("example_train_profiles.npz"),
                         args.labels or example_path("example_train_labels.txt"))
-    out = open(args.output, "w", newline="", encoding="utf-8") if args.output else sys.stdout
+    if args.output:
+        with open(args.output, "w", newline="", encoding="utf-8") as out:
+            write_predictions(out, model, args)
+        return 0
+    try:
+        write_predictions(sys.stdout, model, args)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader closed the pipe early (e.g. `spsvm q.pssm | head`): stop quietly, as Unix tools do,
+        # instead of printing a traceback whose appearance depends on process timing.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+    return 0
+
+
+def write_predictions(out, model, args):
+    """Write one CSV row per scored residue of each query in ``args.pssm``."""
     w = csv.writer(out)
     w.writerow(["protein", "position", "residue", "p_local", "p_semipattern", "p_gated", "protein_called"])
     for path in args.pssm:
@@ -64,9 +81,6 @@ def main(argv: list[str] | None = None) -> int:
         for p in sorted(probs):
             v = probs[p]
             w.writerow([chain.name, p + 1, prof.sequence[p], f"{v['local']:.4f}", f"{v['semipattern']:.4f}", f"{v['gated']:.4f}", call])
-    if args.output:
-        out.close()
-    return 0
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ check_package.py runs them from a copy outside the source tree, so they test the
 """
 
 import csv
+import os
 import subprocess
 import sys
 
@@ -61,6 +62,17 @@ def test_command_line_matches_api(model, czib, tmp_path):
     assert len(rows) == len(probs)
     for r in rows:
         assert abs(float(r["p_gated"]) - probs[int(r["position"]) - 1]["gated"]) < 1e-4
+
+
+def test_command_line_closed_pipe_is_quiet():
+    """`spsvm q.pssm | head` must not print a traceback when head exits first (the tutorial pipes into head)."""
+    r, w = os.pipe()
+    os.close(r)  # the reader is gone before anything is written: every write raises EPIPE
+    p = subprocess.run([sys.executable, "-m", "spsvm", str(spsvm.example_path("czib_NP_060357.1.pssm"))],
+                       stdout=w, stderr=subprocess.PIPE, text=True)
+    os.close(w)
+    assert "Traceback" not in p.stderr and "BrokenPipe" not in p.stderr, p.stderr
+    assert p.returncode == 0
 
 
 def test_gating_rule():
