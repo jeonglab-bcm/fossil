@@ -33,7 +33,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1274252/>
 
 <!-- summary from results.json (check_results.py); the full table: python3 figure-reproduction/pipeline/check_results.py results.json --markdown -->
 
-35 results: 6 agree, 15 partly agree, 1 inconclusive, 6 differ, 7 not attempted; 1 open cause.
+35 results: 12 agree, 9 partly agree, 1 inconclusive, 6 differ, 7 not attempted; 1 open cause; 6 verdicts set by a reviewer (Fig. 1A-F, partly to agrees).
 
 | Result | Verdict | Ours against the paper |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1274252/>
 | Fig. 2, the tree | partly | Retrained, the first rules are mouse identity (37.5 against 41.082; 1.031 / -0.13 against 0.827 / -0.163), gene length (996.5, printed 997) and exons (> 31 against > 32) at the root, as in the paper; the other 11 rules differ (5 of 59 fields) |
 | Fig. 3, ROC curves | A agrees, B inconclusive, C partly | A: 92.6% of pixels within 2 px both ways (best control 76%). B: 52% within 2 px, below two controls (the retrained tree 62%); only the AUC agrees (0.693 against 0.69). C: same hull, points on a 50-gene grid |
 | Table 4, feature shares | partly | 5 of 11 at printed precision, 9 of 11 if truncated; paralog identity is empty in the archived files |
-| Table 2 and Fig. 1, disease against control genes | partly | Every significant difference is significant; disease medians come back (gene length 27 k, exons 10, mouse identity 87%, signal peptide 36% against 35%); 54 of 119 histogram bars as printed |
+| Table 2 and Fig. 1, disease against control genes | Table 2 partly; Fig. 1A-F agrees (reviewer; computed partly) | Every significant difference is significant; disease medians come back (gene length 27 k, exons 10, mouse identity 87%, signal peptide 36% against 35%); 54 of 119 histogram bars as printed |
 | Text claims on our run | differs or partly | Spearman 0.70 and 0.39 (0.71, 0.35); 10 and 20 rules worse than 15 on AUC, 10 rules not on accuracy; length-only tree 84% / 58% (69% / 51%, open) |
 | The authors' genome-wide dump | differs | 2 genes over 0.75 (97), 5,155 under 0.3 (4,357): another model than Figure 2 |
 | Claims against the paper's own numbers | agrees | 52 of 58 follow. Not: 36/97 is 37%, not ~33%; 29/219 is 13.2%, not 13.4%; the abstract's "twenty-fold" is the conclusion's 25-fold (Fig. 4 at the top 4%); the two Lopez-Bigas kappas do not follow from the stated rates; the abstract's five-fold 37% reads 38.6% off Fig. 4. Also, "Euler's constant" is e |
