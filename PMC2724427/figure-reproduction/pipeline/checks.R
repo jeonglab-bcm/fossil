@@ -44,14 +44,31 @@ kern <- lapply(c(x = "x", z = "z"), function(tm) {
        max_abs_gap = max(abs(k0$est - (b0 + b1 / d$n))),
        median_se_of_mean = median(d$sd / sqrt(d$used)))
 })
+# The same check on the per-size means under the other two rules for samples without a finite
+# estimate (only R's warned fits left out; every fit kept), each with its own fitted curve
+rules <- list()
+for (rule in c("mean_warning", "mean_all")) for (tm in c("x", "z")) {
+  d <- s[s$term == tm, ]
+  d$mean <- d[[rule]]
+  f <- fit_bias_curve(d, "means")
+  b1 <- f$estimate[f$param == "inv_n"]
+  k1 <- lokerns(d$n, d$mean, deriv = 1, x.out = d$n)
+  inner <- d$n >= 150 & d$n <= 1400
+  par1 <- -b1 / d$n^2
+  ok <- inner & sign(k1$est) == sign(par1) & k1$est != 0
+  slope <- if (sum(ok) > 10) unname(coef(lm(log(abs(k1$est[ok])) ~ log(d$n[ok])))[2]) else NA
+  rules[[length(rules) + 1]] <- sprintf('{"rule": "%s", "term": "%s", "b1": %s, "same_sign_150_1400": %s, "share_same_sign": %s, "loglog_slope": %s}',
+    rule, tm, format(signif(b1, 12)), tolower(all(sign(k1$est[inner]) == sign(par1[inner]))),
+    format(signif(mean(sign(k1$est[inner]) == sign(par1[inner])), 12)), if (is.na(slope)) "null" else format(signif(slope, 12)))
+}
 num <- function(v) paste0("[", paste(format(signif(v, 12), digits = 12, trim = TRUE), collapse = ", "), "]")
 kj <- vapply(kern, function(k) sprintf(
   '{"term": "%s", "same_sign_150_1400": %s, "loglog_slope": %s, "max_abs_gap": %s, "median_se_of_mean": %s, "n": %s, "kernel": %s, "kernel_deriv": %s, "parametric": %s, "parametric_deriv": %s}',
   k$term, tolower(k$same_sign_150_1400), format(signif(k$loglog_slope, 12)), format(signif(k$max_abs_gap, 12)),
   format(signif(k$median_se_of_mean, 12)), num(k$n), num(k$kernel), num(k$kernel_deriv), num(k$parametric),
   num(k$parametric_deriv)), "")
-writeLines(sprintf('{"port": {"passed": %s, "detail": "%s"},\n "kernel": [%s],\n "lokern": "%s"}',
-                   tolower(port$passed), port$detail, paste(kj, collapse = ",\n  "),
+writeLines(sprintf('{"port": {"passed": %s, "detail": "%s"},\n "kernel": [%s],\n "kernel_other_rules": [%s],\n "lokern": "%s"}',
+                   tolower(port$passed), port$detail, paste(kj, collapse = ",\n  "), paste(unlist(rules), collapse = ",\n  "),
                    as.character(packageVersion("lokern"))), out)
 cat("port", same, "\n")
 for (k in kern) cat(k$term, "same sign", k$same_sign_150_1400, "slope", round(k$loglog_slope, 3), "\n")
