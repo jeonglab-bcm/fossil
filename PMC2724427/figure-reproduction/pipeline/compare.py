@@ -798,9 +798,15 @@ claims["c2"] = {"result": "holds" if all(both2) else "partly" if any(ok2) or any
                                       f"{lim2[t]:+.1f} SE" for t in ("x", "z"))}
 se_x, se_z = row(t1, "x", "inv_n")["se"], row(t1, "z", "inv_n")["se"]
 differ = abs(abs(b1x) - abs(b1z)) > 2 * math.hypot(se_x, se_z)
-claims["c3"] = {"result": "holds" if signs and differ and all(ok2) else "partly" if signs or differ else "fails",
-                "detail": f"|b1| {abs(b1x):.1f} and {abs(b1z):.2f} (2 SE of the difference {2 * math.hypot(se_x, se_z):.2f}); "
-                          f"both slopes point away from zero: {yn(signs)}"}
+kern_ok = [kx["same_sign_150_1400"] and in_band(kx["loglog_slope"]), kz["same_sign_150_1400"] and in_band(kz["loglog_slope"])]
+c2_holds = claims["c2"]["result"] == "holds"
+claims["c3"] = {"result": "holds" if signs and differ and c2_holds and all(kern_ok) else "partly" if signs or differ else "fails",
+                "detail": f"|b1| {abs(b1x):.1f} and {abs(b1z):.2f} (2 SE of the difference {2 * math.hypot(se_x, se_z):.2f}; "
+                          f"the paper's 23.9 and 9.524, so our |b1| ratio {abs(b1x) / abs(b1z):.1f} against the paper's "
+                          f"{23.9 / 9.524:.1f}); both slopes point away from zero: {yn(signs)}; the means approach the "
+                          f"population value (c2): {claims['c2']['result']}; kernel derivative with the sign of -b1/n² and "
+                          f"a log-log slope within 2 ± 0.5: continuous {yn(kern_ok[0])} (slope {kx['loglog_slope']:.2f}), "
+                          f"discrete {yn(kern_ok[1])} (slope {kz['loglog_slope']:.2f})"}
 sdx = next(r for r in fit["six_sizes"] if r["n"] == 1000 and r["term"] == "x")["sd"]
 sdz = next(r for r in fit["six_sizes"] if r["n"] == 1000 and r["term"] == "z")["sd"]
 r2x, r2z = row(t1, "x", "intercept")["r2"], row(t1, "z", "intercept")["r2"]
