@@ -4,6 +4,7 @@
 
 PAPER_DIR/README.md gets the summary line and a short table (item, verdict, measure) between
 <!--RESULTS-SUMMARY--> markers; figure-reproduction/README.md gets the full table (with the causes)
+(both with the "For a person" list check_results.py prints after the counts)
 between <!--RESULTS-TABLE--> markers. Run it after results.json changes; never edit those parts by hand.
 """
 import re
@@ -22,6 +23,15 @@ lines = [l for l in r.stdout.splitlines() if l.startswith("|")]
 # the counts line ("3 exact, 4 agrees, ...; 8 open causes."), not the "For a person" list after it
 summary = [l for l in r.stdout.splitlines() if re.search(r"\d+ (exact|agrees|partly|differs)", l)
            and not l.startswith(("|", "OK ", "- "))][-1]
+# the "For a person" list after the counts: items whose claims hold while their cause is open
+person = []
+out_lines = r.stdout.splitlines()
+if "For a person:" in out_lines:
+    for l in out_lines[out_lines.index("For a person:") + 1:]:
+        if not l.startswith("- "):
+            break
+        person.append(l)
+person_block = ("\n\nFor a person (`check_results.py --markdown`):\n\n" + "\n".join(person)) if person else ""
 short = []
 for l in lines:
     cells = [c.strip() for c in l.strip("|").split("|")]
@@ -34,8 +44,8 @@ def put(path, tag, body):
     path.write_text(new)
 
 
-put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
-put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
+put(paper / "README.md", "RESULTS-SUMMARY", summary + person_block + "\n\n" + "\n".join(short))
+put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + person_block + "\n\n" + "\n".join(lines))
 print("READMEs updated:", summary)
 
 # Status cell of the paper's row in the repository README, from the same summary

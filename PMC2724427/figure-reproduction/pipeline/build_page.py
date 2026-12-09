@@ -124,7 +124,30 @@ def main(results, figs, pub, out, tables=None):
     sm = R["summary"]
     T = json.loads(Path(tables).read_text()) if tables else None
 
-    lede = N["lede"].format(**sm, attempted=sm["items"] - sm["not_attempted"])
+    # counts in words: how many agreements are within noise only, and the verb agreeing with the count
+    noise = sum(1 for i in items if i.get("verdict") == "agrees" and str(i.get("basis", "")).startswith("within noise"))
+    verb = lambda k, one, many: f"{sm[k]} {one if sm[k] == 1 else many}"  # noqa: E731
+    words = {"agrees_text": verb("agrees", "agrees", "agree") + (f" ({noise} of them within noise)" if noise else ""),
+             "partly_text": verb("partly", "partly agrees", "partly agree"),
+             "inconclusive_text": verb("inconclusive", "is inconclusive", "are inconclusive"),
+             "differs_text": verb("differs", "differs", "differ"),
+             "not_attempted_text": verb("not_attempted", "was not attempted", "were not attempted")}
+    lede = N["lede"].format(**sm, **words, attempted=sm["items"] - sm["not_attempted"])
+    # the items a person must decide (check_results.py: claims hold but the cause is open)
+    from check_results import verdict_of  # noqa: F401  (same module the measures come from)
+    import subprocess
+    md = subprocess.run([sys.executable, str(HERE / "check_results.py"), results, "--markdown"],
+                        capture_output=True, text=True).stdout.splitlines()
+    person = []
+    if "For a person:" in md:
+        for l in md[md.index("For a person:") + 1:]:
+            if not l.startswith("- "):
+                break
+            person.append(l[2:])
+    if person:  # beside the counts, as check_results.py --markdown prints them
+        ids = [x.split(":", 1)[0] for x in person]
+        lede += (f" For a person: {', '.join(ids[:-1]) + ' and ' + ids[-1] if len(ids) > 1 else ids[0]} rest on claims "
+                 f"that hold while the cause of the gap is open, so a person decides their verdict.")
     label = "".join(
         f'<a class="label-row" href="#{a}"><span>{esc(k)}</span><span>{esc(STAMP.get(worst([by[i]["verdict"] for i in ids]), ("", "Not attempted"))[1])}</span></a>'
         for a, k, ids in N["label_rows"])
@@ -175,7 +198,10 @@ def main(results, figs, pub, out, tables=None):
              f'<header class="station-head"><h2 id="items-head">Every result</h2><p class="caption">{esc(N["items_caption"])}</p></header>'
              f'<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Result</th><th scope="col">Verdict</th>'
              f'<th scope="col">Measure</th><th scope="col">Why</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
-             f'<p class="note">{esc(N["claims_line"])}</p></div></section>')
+             + (f'<p class="note">For a person: these items rest on claims that hold while the cause of their gap is '
+                f'open, so a person decides their verdict.</p><ul class="fields">'
+                + "".join(f"<li>{esc(x)}</li>" for x in person) + "</ul>" if person else "")
+             + f'<p class="note">{esc(N["claims_line"])}</p></div></section>')
 
     recovered = ('<section class="notes" aria-labelledby="back-head"><div class="container"><h2 id="back-head">What came back</h2><dl class="ledger">'
                  + "".join(f'<div class="row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in N["came_back"])

@@ -8,7 +8,10 @@
 # Writes OUTDIR/fig1_ours.png, fig2_ours.png, fig3_ours.png, fig1_own_range.png (Fig. 1 on our own
 # y range), and OUTDIR/controls/<fig>_<name>.png (Fig. 1's wrong input, other_exposure, is the other
 # exposure's means and curve put on this exposure's scale: multiplied by the ratio of the two fitted
-# intercepts, so each panel shows the other condition's relative bias);
+# intercepts, so each panel shows the other condition's relative bias; the t1_* controls are the
+# paper's own curve from Table 1 with the same kinds of error, drawn as the curve alone: the other
+# exposure's Table 1 curve put on this scale, the bias taken out, b1 x1.1 and x0.9, shifted by 1% of
+# the axis range; they land inside the published axes, where most controls built on our series do not);
 # OUTDIR/axes_ours.csv (each panel's axis limits as drawn, par("usr")) and fig3_groups.txt (the box
 # names in their order), for the items' layout.
 # Hypothesis renders (scored by compare.py, never as agreement) go to OUTDIR/hypotheses/:
@@ -49,6 +52,7 @@ panel <- function(id) {
 curve_fit <- fit_bias_curve(s, "means")
 coef_of <- function(tm, prm) curve_fit$estimate[curve_fit$term == tm & curve_fit$param == prm]
 paper_b0 <- c(x = 2.011, z = -0.898)  # Table 1 intercepts, for the population-draw hypothesis
+paper_b1 <- c(x = 23.9, z = -9.524)  # Table 1 slopes, for the controls built on the paper's curve
 other <- if (length(a) >= 7) read.csv(a[7]) else NULL
 fig1_series <- function(variant = "ours") {
   lapply(c(x = "x", z = "z"), function(tm) {
@@ -59,6 +63,7 @@ fig1_series <- function(variant = "ours") {
     span <- lim$yusr1 - lim$yusr0
     m <- switch(variant,
       ours = m, seed1 = m, other_exposure = m,
+      t1_other_exposure = m, t1_no_bias = m, t1_bias_x1.1 = m, t1_bias_x0.9 = m, t1_shift_up = m, t1_shift_down = m,
       no_bias = m - b1 / d$n,
       every_fit_kept = d$mean_all,
       warning_rule = d$mean_warning,
@@ -70,7 +75,20 @@ fig1_series <- function(variant = "ours") {
     k <- switch(variant, no_bias = 0, bias_x1.1 = 1.1, bias_x0.9 = 0.9, 1)
     sh <- switch(variant, shift_up = 0.01 * span, shift_down = -0.01 * span,
                  population = paper_b0[[tm]] - b0, 0)
-    if (variant == "seed1") {
+    if (startsWith(variant, "t1_")) {
+      # controls built on the paper's own curve from Table 1 (curve only: the paper gives no means),
+      # which land inside the published axes where controls built on our series do not
+      p0 <- paper_b0[[tm]]; p1 <- paper_b1[[tm]]
+      to <- if (tm == "x") "z" else "x"
+      m <- rep(NA_real_, length(d$n))
+      cv <- switch(variant,
+        t1_other_exposure = p0 + (p0 / paper_b0[[to]]) * paper_b1[[to]] / d$n,
+        t1_no_bias = p0 + 0 * d$n,
+        t1_bias_x1.1 = p0 + 1.1 * p1 / d$n,
+        t1_bias_x0.9 = p0 + 0.9 * p1 / d$n,
+        t1_shift_up = p0 + p1 / d$n + 0.01 * span,
+        t1_shift_down = p0 + p1 / d$n - 0.01 * span)
+    } else if (variant == "seed1") {
       o <- other[other$term == tm, ]
       o <- o[match(d$n, o$n), ]
       m <- o$mean
@@ -120,7 +138,8 @@ fig1 <- function(file, ser, own_range = FALSE) {
   invisible(dev.off())
 }
 fig1(file.path(out, "fig1_ours.png"), fig1_series("ours"))
-for (v in c("other_exposure", "no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down")) {
+for (v in c("other_exposure", "no_bias", "every_fit_kept", "warning_rule", "bias_x1.1", "bias_x0.9", "shift_up", "shift_down",
+            "t1_other_exposure", "t1_no_bias", "t1_bias_x1.1", "t1_bias_x0.9", "t1_shift_up", "t1_shift_down")) {
   fig1(file.path(out, "controls", paste0("fig1_", v, ".png")), fig1_series(v))
 }
 
@@ -156,7 +175,10 @@ fig2 <- function(file, variant = "ours") {
     title(xlab = paste0("n=", n), cex.lab = ST2$cex.lab, line = ST2$xlab_line)
     if (k %in% c(1, 4)) title(ylab = "Density", cex.lab = ST2$cex.lab, line = ST2$ylab_line)
     if (variant == "ours") usr_log(id)
-    abline(v = 2)
+    # the reference line at 2, put on the centre of the pixel column it falls in, so it is drawn one
+    # pixel wide and black like the published line rather than antialiased across two columns
+    xd <- grconvertX(2, "user", "device")
+    abline(v = grconvertX(floor(xd) + 0.5, "device", "user"), lwd = 96 / 72)  # one pixel at 72 dpi
   }
   invisible(dev.off())
 }
