@@ -51,16 +51,18 @@ paper's seven conclusions (`claims` in `results.json`), five hold on our run, on
 | Fig. 7, reliability counts | not attempted | Need the per-protein reliability levels in Andreini et al. 2006's Supporting Information, which this session could not retrieve (HTTP 403, no subscription) |
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
-histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Its claim of good agreement with the earlier
-curated census does not hold on our run (59% of the previously identified proteins confirmed, against 70%), and the
-AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Their cause is open: we
-tested refitted Platt constants in leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at most); class
-weights and two scales of the descriptor's information column on the CV only (each moves some CV numbers toward the
-paper's and others away; they were not run in leave-one-out, about 30 CPU hours per variant, so the leave-one-out
-AURPCs remain untested against them); and, on a subset of 40 chains, PSI-BLAST with 2 and 5 iterations and with
-inclusion E-value 0.01 (they move the AURPCs and AUCs by as much as the gaps, but both the same way, so the two do
-not come back together; Figs 8 and 9 do not rise). None closes the gaps where it was run, and the paper's 2005 nr
-profiles cannot be rebuilt.
+histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Our predictor confirms 59% (95% CI 53% to
+65%) of the 3,207 previously identified human zinc proteins, below the paper's 70%, so the test we gave the
+abstract's 'good agreement with previous, highly manually curated, efforts' (claim c3: at least the paper's own
+share) fails; the agreement the paper shows in Fig. 7, across reliability levels, is untested because Fig. 7 was
+not attempted. The AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Their
+cause is open: we tested refitted Platt constants in leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at
+most); class weights and two scales of the descriptor's information column on the CV only (each moves some CV
+numbers toward the paper's and others away; they were not run in leave-one-out, about 30 CPU hours per variant, so
+the leave-one-out AURPCs remain untested against them); and, on a subset of 40 chains, PSI-BLAST with 2 and 5
+iterations and with inclusion E-value 0.01 (they move the AURPCs and AUCs by as much as the gaps, but both the same
+way, so the two do not come back together; Figs 8 and 9 do not rise). None closes the gaps where it was run, and
+the paper's 2005 nr profiles cannot be rebuilt.
 
 Kept local and gitignored: `sources/` (the paper, its supplements, the structures and the human proteome),
 `work/` (the BLAST database, PSSMs, Slurm logs and scratch runs) and `.venv/`.
