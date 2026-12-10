@@ -23,9 +23,15 @@ hold on our run, one holds partly and one fails.
   (paper 0.73, 0.65). Zn4 chains are the easiest at protein level and SPCHDE beats SPCH on Zn3 chains (exact).
 - **Tables 1 to 3 and Fig. 2 (partly).** 450 sites in 295 chains against 464 in 305. The 11 multiple-site-type
   counts of Table 1 come back exactly; the other counts are short, mostly in Zn4 (Zn3 is one over). Whether the 9
-  chains Additional file 1 does not list hold the missing sites is untested. The Table 2 and Table 3 sentences
-  (histidines alike in Zn4 and Zn3, D and E more common in Zn3, most Zn4 sites two semi-patterns 8 to 29 apart)
-  hold on our sites.
+  chains Additional file 1 does not list hold the missing sites is untested. The Table 2 sentences (histidines
+  alike in Zn4 and Zn3, D and E more common in Zn3) hold on our sites. "Most structural sites consist of two
+  semi-patterns whose distance ranges between 8 and 29" holds by two sites: 115 of our 227 Zn4 sites (50.7%) are
+  SLS with 8 to 29 residues between the semi-patterns; 20 of our 135 SLS sites lie outside 8 to 29 (gaps up to
+  204). The paper's own share with that limit cannot be recomputed, because Table 3 gives no separations (without
+  the limit it is 141 of 239, 59%). Catalytic sites are mostly SL or LS (80 of our 124 Zn3 sites; the paper's
+  Table 3, 79 of 123). Interface sites (27 of ours have a ligand in another chain of the entry) are a single
+  semi-pattern in each chain in only 5, so that sentence does not hold on our sites (asymmetric unit only). The
+  Fig. 2 semi-pattern covers 73% of our sites and 86% of our chains (95% and 96% in Zn4).
 - **Fig. 1 (agrees).** 95% and 87% of our curves lie within 2 px of the published ones (100% and 99% the other
   way); the best controls reach 62% and 47%.
 - **Figs 3 to 6 (partly, inconclusive or differs).** Our curves are drawn on the paper's own PDF frame (a layout
