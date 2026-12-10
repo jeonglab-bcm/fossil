@@ -1128,7 +1128,7 @@
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1147,12 +1147,12 @@
      },
      {
       "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
@@ -1203,7 +1203,7 @@
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1222,12 +1222,12 @@
      },
      {
       "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
@@ -1278,7 +1278,7 @@
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1297,12 +1297,12 @@
      },
      {
       "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
@@ -2237,7 +2237,7 @@
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The AUCs come back within 0.003 (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "The AUCs come back within 0.003 (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2266,12 +2266,12 @@
      },
      {
       "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV)",
+      "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+      "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
       "result": "inconclusive"
      },
      {
@@ -3094,7 +3094,7 @@
    ]
   ],
   "items_caption": "Every figure panel, table and number of the paper, in the paper's order. Paper and ours are both shown; the verdict is computed from them.",
-  "claims_line": "The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Its claim of good agreement with the earlier curated census fails on our run (59% of the previously identified proteins confirmed, against 70%), and the AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Refitted Platt constants, class weights, two descriptor scales and, on a 40-chain subset, PSI-BLAST settings were tested and none closes these gaps, so their cause is open.",
+  "claims_line": "The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Its claim of good agreement with the earlier curated census fails on our run (59% of the previously identified proteins confirmed, against 70%), and the AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Refitted Platt constants (in leave-one-out and CV), class weights and two descriptor scales (CV only) and, on a 40-chain subset, PSI-BLAST settings were tested; none closes these gaps where it was run, the training variants remain untested in leave-one-out, and their cause is open.",
   "came_back": [
    [
     "The zinc sites",
