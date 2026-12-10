@@ -223,7 +223,7 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         R = rows[("CH", s_)]
         al, ag, z, pval = delong(R, "p_local", "p_gated")
         res.setdefault("delong", {})[s_] = {"auc_local": round(al, 4), "auc_gated": round(ag, 4), "z": round(z, 2), "p": pval}
-        claims[f"{s_}_delong_gated_above_local_p_below_0.05"] = yn(ag > al and pval < 0.05)
+        claims[f"{s_}_delong_gated_above_local_significant"] = yn(ag > al and pval < 0.05)
         # "Zinc-binding residues can be predicted": the gated AUC's 95% interval above chance.
         claims[f"{s_}_gated_auc_above_chance"] = yn(m["gated"]["auc"] - 1.96 * m["gated"]["auc_se"] > 0.5)
         for aa in "CH":

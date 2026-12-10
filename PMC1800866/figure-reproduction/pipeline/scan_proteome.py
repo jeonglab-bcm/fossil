@@ -184,7 +184,7 @@ def scan(model, params, human, sample, margins=None):
            "usp": {"proteins": len(usp), "with_predicted_cx2cx43_50cx2c": len(usp_hit),
                    "with_three_of_four_above_0.7": len(usp_three), "called": sum(called[n] for n in usp)},
            "adamts": {"proteins": len(adam), "with_motif": len(third), "first_two_h_above_0.7": first_two,
-                      "first_two_h_above_0.7_in_all": "yes" if third and first_two == len(third) else "no",
+                      "first_two_h_above_threshold_in_all": "yes" if third and first_two == len(third) else "no",
                       "third_h_mean": round(sum(third) / len(third), 2) if third else None},
            "fig8_top4": sorted(p + 1 for p in sorted(probs[FIG8["protein"]], key=lambda q: -probs[FIG8["protein"]][q]["gated"])[:4]),
            "fig8_called": called[FIG8["protein"]], "fig9_called": called[FIG9["protein"]],
