@@ -58,7 +58,7 @@ def later_structures(dl):
     cz = zinc_ligands(Path(dl) / "5zlq.cif.gz")
     pos = sorted({n for site in cz for _, n, _ in site})
     czib = {"passed": pos == [33, 36, 67, 70],
-            "detail": f"5ZLQ (2018) binds zinc with Cys{', Cys'.join(map(str, pos))} of NP_060357.1, the paper's Cys31, Cys34, Cys65 and Cys68 (CX2CX30C), Cys65 included"}
+            "detail": f"5ZLQ (2018) binds zinc with Cys{', Cys'.join(map(str, pos))} of NP_060357.1, the paper's predicted CX(2)CX(33)C (Cys31, Cys34, Cys68) and its proposed fourth ligand Cys65 (CX2CX30CX2C overall)"}
     us = zinc_ligands(Path(dl) / "2hd5.cif.gz")
     nums = sorted(n for _, n, name in us[0] if name == "CYS") if us else []
     gaps = [b - a - 1 for a, b in zip(nums, nums[1:])]
