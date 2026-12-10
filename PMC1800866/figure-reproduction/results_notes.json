@@ -2980,16 +2980,6 @@
       "name": "CV, paired DeLong test of gated against local AUC, p < 0.05",
       "expected": "yes",
       "observed_from": "evaluation/evaluation.json:claims.cv_delong_gated_above_local_significant"
-     },
-     {
-      "name": "CV, gated above local on C (read from Fig. 4)",
-      "expected": "yes",
-      "observed_from": "evaluation/evaluation.json:claims.cv_gated_above_local_on_C"
-     },
-     {
-      "name": "CV, gated above local on H (read from Fig. 4)",
-      "expected": "yes",
-      "observed_from": "evaluation/evaluation.json:claims.cv_gated_above_local_on_H"
      }
     ]
    },
@@ -3010,9 +3000,9 @@
      "sensitivity": "LOO z = 5.71, p = 1.1e-8; CV z = 7.09, p = 1.3e-12 (evaluation.json delong). The AUC gaps also exceed the sum of the two Hanley-McNeil SEs (a description only: 0.020 against 0.014 in LOO, 0.026 against 0.014 in CV)."
     },
     {
-     "what": "CV, gated above local on C and on H: the paper states the per-residue improvement for leave-one-out only ('both predictions are improved by the use of the gating network'); for CV it says 'The CV procedure gave similar results' and shows the curves in Fig. 4b and 4c. The expected 'yes' is read from those panels: area under the published curves, gated against local, C 0.685 against 0.619 (Fig. 4b) and H 0.267 against 0.223 (Fig. 4c) (evaluation.json published_curve_area)",
-     "source": "read_from_figure",
-     "sensitivity": "Our AURPCs, gated against local: C 0.708 against 0.659, H 0.277 against 0.229; the other nine fields are printed in the text."
+     "what": "The paper prints the per-residue improvement (gated above local on C and on H) for leave-one-out only ('both predictions are improved by the use of the gating network'); for CV it shows Figs 4b and 4c. Those two CV comparisons are not fields of this item, since a value the paper does not print is not a field: they are scored against the published curves in claim c2",
+     "source": "our_choice",
+     "sensitivity": "Ours, CV gated against local AURPC: C {{evaluation/evaluation.json:residue.CH_cv_b.gated.aurpc_ap|.3f}} against {{evaluation/evaluation.json:residue.CH_cv_b.local.aurpc_ap|.3f}}, H {{evaluation/evaluation.json:residue.CH_cv_c.gated.aurpc_ap|.3f}} against {{evaluation/evaluation.json:residue.CH_cv_c.local.aurpc_ap|.3f}}; published curve areas C {{evaluation/evaluation.json:published_curve_area.fig4.b.Gated}} against {{evaluation/evaluation.json:published_curve_area.fig4.b.Local}}, H {{evaluation/evaluation.json:published_curve_area.fig4.c.Gated}} against {{evaluation/evaluation.json:published_curve_area.fig4.c.Local}}"
     }
    ]
   },
