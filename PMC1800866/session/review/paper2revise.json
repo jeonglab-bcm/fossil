@@ -725,6 +725,402 @@
           }
         ]
       }
+    },
+    {
+      "n": 2,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_package",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:c2",
+          "item": "c2",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "c2 is reported as \"holds\" for \"the gating network consistently outperforms the local predictor\", but the test only compares AURPCs, which is weaker than \"consistently\". On our run the gated curve falls below the local curve on Fig. 3c.",
+              "evidence": "results.json claims c2, test \"gated AURPC above local ...\". In fresh/evaluation/curves.json, fig3.c (LOO, histidines) shows the gated interpolated precision below the local at 10 of 99 recall levels (0.18-0.22, 0.68-0.72, 0.79), and fig4.b at recall 0.08. pr-body.md line 57 and both READMEs report c2 as holding.",
+              "fix": "Test curve dominance at every recall level, or say plainly that the test covers only the area under the curve. Report c2 as 'partly' if dominance fails on Fig. 3c, or quote the crossings."
+            }
+          ]
+        },
+        {
+          "key": "claim:c6",
+          "item": "c6",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "c6 lists fig2.a and fig2.b in its items, and the PR counts \"Fig. 2\" among the \"items whose claims hold\", but the c6 test (Zn4 SLS sites with gaps of 8 to 29) does not test anything Fig. 2 shows (coverage by [CHDE] x(0-7) [CHDE]).",
+              "evidence": "results.json claims c6: items [table3, fig2.a, fig2.b]; test \"more than half of the Zn4 sites are SLS ... with 8 to 29 residues between them\". The paper's Fig. 2 sentence is \"Figure 2 shows the fraction of sites (a) and zinc chains (b) containing at least once the semi-pattern [CHDE] x(0-7) [CHDE]. These observations suggest a partial solution...\". pr-body.md line 102.",
+              "fix": "Remove fig2.a and fig2.b from c6. Add a claim for the Fig. 2 conclusion with its own test (for example, most Zn4 sites and chains are covered by the semi-pattern), or list Fig. 2 without a supporting claim."
+            },
+            {
+              "problem": "The write-ups say the Table 3 sentence \"most Zn4 sites two semi-patterns 8 to 29 apart\" holds on our sites without saying that it holds by two sites, or that our SLS gaps run up to 204.",
+              "evidence": "fresh/sites/tables.json claims: zn4_sls_gap_8_29 = 115 of zn4_sites 227 (50.7%); sls_gap_range [8, 204]. The arithmetic check counts 141 of 239 SLS without the 8-29 limit. figure-reproduction/README.md lines 26-28; README.md table row 'Tables 2 and 3, Fig. 2'.",
+              "fix": "Give the count (115 of 227, 50.7%), say that 20 of our 135 SLS sites lie outside 8-29, and recompute the paper's own figure with the same 8-29 limit, or say it cannot be recomputed from Table 3."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3a",
+          "item": "fig3.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause sentence on every leave-one-out residue-level item (fig3.a, fig3.b, fig3.c, text.loo) says \"Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap\", but the class-weight and descriptor-scale variants were run in CV only, never in leave-one-out.",
+              "evidence": "results.json fig3.a/b/c and text.loo cause.hypotheses: the class-weight and information-scale tests quote CV numbers only and say \"(tested on the CV: a LOO run is about 30 CPU hours per variant)\". Only the Platt refit has LOO numbers (0.6782/0.7090). pr-body.md lines 21-23, 40 and 78 and the matching rows on the page state the sentence anyway. PR line 98 concedes \"Not tested: ... any training variant in leave-one-out\". README.md lines 55-60 and figure-reproduction/README.md lines 55-60 list these variants as causes tested for \"the AURPCs\", which includes the LOO AURPCs 0.678/0.709 against 0.590/0.633.",
+              "fix": "For the LOO items, say that class weights and descriptor scales were tested on CV only and remain untested in LOO. Record that as an untested hypothesis in each LOO item's cause, or run the variants in LOO."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig4b",
+          "item": "fig4.b",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "fig4.b (inconclusive) and fig4.c (partly) are not in any claim's items, although c2's own test covers CV on C and on H (\"in CV (Fig. 4)\") and the paper says \"The CV procedure gave similar results\".",
+              "evidence": "results.json claims c2: items [fig3.a, fig3.b, fig3.c], but its test and observed include cv_gated_above_local_on_C and _on_H. c1 lists only fig4.a. Paper: 'The CV procedure gave similar results ... full recall-precision curves are shown in Figure 4.'",
+              "fix": "Add fig4.a, fig4.b and fig4.c to c2's items, or split the CV part into its own claim resting on them."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig5a",
+          "item": "fig5.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Every Fig. 5 panel, plus fig6.b and fig6.c, carries the sentence \"none of the training choices tested moves the curves onto the published ones\" and a hypothesis marked rejected, but the test never compares the variants with the published curves, and its own numbers show the curves do move.",
+              "evidence": "results.json fig5.a/b/c, fig6.b and fig6.c, hypothesis \"A training choice ... moves the protein-level curves\": result rejected. Its test lists only our CV areas per variant (for example Zn4 0.740 to 0.705, Zn1 0.086 to 0.107, All 0.608 to 0.586) and says \"tested on the CV\". It gives no published area and no pixel score, although evaluation.json has published_curve_area (fig6.b Zn4 0.6976, Zn3 0.1719). For Fig. 5 (leave-one-out) no variant was run at all. Only fig6.a's hypothesis gives pixel scores (0.142 to 0.194 against pass 0.9).",
+              "fix": "Score each variant's protein-level curves against the published panels, as was done for fig4.* and fig6.a, and mark the Fig. 5 hypotheses untested in LOO. Until then, reword the result to 'inconclusive' and drop the sentence 'none ... moves the curves onto the published ones' for Fig. 5, 6b and 6c."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig5b",
+          "item": "fig5.b",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Figs 5 and 6 are inconclusive, but the conclusion the paper draws from them, \"As expected, Zn4 sites were the easiest to predict, being the ones showing the strongest regularities and most commonly containing the [CH] x(0-7) [CH] semi-pattern\", is not a top-level claim with fig5.*/fig6.* in its items.",
+              "evidence": "Paper, Results, protein-level paragraph. results.json: this sentence is only a field of text.protein_level. No entry in claims lists fig5.a/b/c or fig6.a/b/c.",
+              "fix": "Add a claim for this sentence with items fig5.b and fig6.b (and the Zn3 comparison for 5c and 6c, if kept), tested by the protein-level areas."
+            }
+          ]
+        },
+        {
+          "key": "claim:table3",
+          "item": "table3",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Table 3 is partly, but the conclusions the paper draws from it besides c6 are missing from claims: \"Catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type). Finally, interface sites are observed as a single semi-pattern in each chain.\"",
+              "evidence": "Paper, Results, 'Patterns of binding sites', just before the Figure 2 sentence. results.json claims c1-c7: none tests catalytic or interface patterns.",
+              "fix": "Add these sentences as claims resting on table3, each with a test our sites compute (for example, the share of Zn3 sites of SL or LS type)."
+            }
+          ]
+        },
+        {
+          "key": "claim:textproteinlevel",
+          "item": "text.protein_level",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The item is \"exact\" and its label says \"SPCHDE better than SPCH only on Zn3\", but the paper's text never says this: the expected \"yes\" comes from reading Figs 5c and 6c, and the word \"only\" is never tested.",
+              "evidence": "The paper's text says only \"Zn4 sites were the easiest to predict\". On SPCHDE at the protein level it has only the captions \"(c) chains with Zn3 sites, comparison with the best SPCHDE-SVM\". The fields \"LOO/CV, SPCHDE above SPCH on Zn3 chains\" expected \"yes\" match the published curve areas in evaluation.json (fig5.c CHDE 0.3181 > CH 0.2565; fig6.c 0.2042 > 0.1719), which were read from the figure. No other site type is compared, so \"only\" is untested. figure-reproduction/README.md line 23 says \"SPCHDE beats SPCH on Zn3 chains (exact)\".",
+              "fix": "Record the Zn3 comparison as an assumption with source read_from_figure, so the checker gives 'agrees', not 'exact'. Drop \"only\" from the label, and do not describe this as a sentence of the paper."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig4c",
+          "item": "fig4.c",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Fig. 4c is reported as `partly` (the README says \"Fig. 4c partly agrees\"), but the overlay shows a clear mismatch, and a variant built from one of our own training choices scores higher than our curves while being left out of the controls.",
+              "evidence": "figure-reproduction/output/evaluation/fig4_overlay.png panel (c): our local-H curve (red) sits about 0.1 precision above the published grey curve from recall 0.1 to 0.3, our gated curve (blue) sits above the published dashed one up to recall 0.5, and our curves have no published spike near precision 1 at recall 0. results.json fig4.c gives s = 0.3919 against threshold 0.9, and the best listed near-miss ('precision x 1.01') scores 0.3861, only 0.006 below ours. The same item's cause.hypotheses record 'Score of this panel ... class_weight+info_unit 0.421', which beats ours (0.392). The class weights and the information scale are open choices of ours (figure-scoring.md counts 'the neighbouring value of any parameter we chose' as a near_miss). With that control included, check_results.py's rule (s <= best near-miss gives inconclusive) makes the panel `inconclusive`, not `partly`. The fresh run is identical (same fig4_overlay.png bytes, same pixels block).",
+              "fix": "Add the training-choice variants already scored for this panel (class_weight, info_unit, entropy, the combinations, refitted Platt) to pixels.controls as near_miss. Recompute the verdict from the checker. Update the README lines (top-level README table row 'Figs 3 to 6' and figure-reproduction/README.md) so they no longer say Fig. 4c partly agrees. Alternatively, use a sharper comparison (a per-column envelope in data units) that can separate ours from those variants."
+            }
+          ]
+        },
+        {
+          "key": "claim:c3",
+          "item": "c3",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The abstract's 'good agreement with previous, highly manually curated, efforts' fails on our run\" rests on a test of whether we match the paper's own 69.9%, not on whether the predictor agrees well with the curated census. The Fig. 7 sentence quoted in `where` (agreement of the distribution across reliability levels) is not tested at all, because Fig. 7 is not attempted.",
+              "evidence": "results.json claims c3: test \"share ... not below the paper's own (3,207 - 965) / 3,207 = 69.9%\"; observed 59% (53% to 65%) in fresh/proteome/proteome.json. pr-body.md line 9; figure-reproduction/README.md line 39; page summary.",
+              "fix": "Say what was tested: 'our predictor confirms 59% (53-65%) of the 3,207, below the paper's 70%'. Note that the Fig. 7 distribution claim is untested, rather than saying the paper's agreement claim fails."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig1a",
+          "item": "fig1.a",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The Fig. 1 definitions (C and H only, separation as residues between, P(X|Y) over pairs) were chosen by comparing the pixel scores of alternatives, which is a search, but they are recorded as read_from_figure, and the write-up does not say that the 'agrees' depends on this choice.",
+              "evidence": "results.json fig1.a assumptions: sensitivity 'Reading d as the index difference scores 62%; P(X bound | some bound residue within d) scores 19%; C, H, D and E residues score 0%'. fig1.b: 'Index difference: 43%'. README.md row 'Fig. 1 | agrees'; figure-reproduction/README.md line 83: 'Fig. 1 matches when ...'.",
+              "fix": "Record the definitions with source found_by_search, give the grid tried and the neighbours' scores, and say in the Fig. 1 row that the verdict rests on this choice."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig2a",
+          "item": "fig2.a",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The not-covered bars come back within 4; the covered bars are short as Table 1 is\" overstates in both directions: three of the five not-covered bars differ, and Zn3 covered is over, not short.",
+              "evidence": "results.json fig2.a: not covered 126/122, 37/36 and 40/38 differ; Zn3 covered 86 vs ours 88; Zn2 covered equal (pr-body.md line 19).",
+              "fix": "Write 'the not-covered bars are within 4; the covered bars are short overall and in Zn4 (215 against 227), and Zn3 is 2 over'."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig7",
+          "item": "fig7",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The write-ups disagree on why Fig. 7 was not attempted. figure-reproduction/README.md says the reliability levels \"are behind a paywall\", while the item's cause says only that the publisher answered HTTP 403 to a scripted client and that \"the data may well exist\"; the cause is still marked data_unavailable and explained.",
+              "evidence": "figure-reproduction/README.md line 188; results.json fig7 and text.reliability cause (category data_unavailable, status explained); pr-body.md lines 33 and 101.",
+              "fix": "Drop 'behind a paywall' unless it was verified. Describe the cause as an access failure that was not resolved, and leave the item for a person to fetch, as the PR's open checks already do."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig9probabilities",
+          "item": "fig9.probabilities",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The last two cysteines come back at 0.98 and 0.95 (paper 0.99)\" says 'come back' for values that do not match, in an item with 0 of 4 fields as printed.",
+              "evidence": "results.json fig9.probabilities: Cys187 0.98 vs 0.99, Cys190 0.95 vs 0.99; verdict differs (pr-body.md line 36; figure-reproduction/README.md line 43).",
+              "fix": "Write 'the last two are 0.98 and 0.95 against 0.99'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textdeauc",
+          "item": "text.de_auc",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The paper's quantitative statement \"While global performances were almost unchanged\" (the SPCHDE-SVM against the SPCH-SVM) is not in results.json, although our run computes it.",
+              "evidence": "Paper, SPCHDE paragraph. fresh/evaluation/evaluation.json has CHDE_loo_all gated AURPC 0.651 and AUC 0.904 (CH 0.709 and 0.913) and CHDE_cv_all 0.482 and 0.873 (CH 0.552 and 0.877), but no item or claim scores the statement.",
+              "fix": "Add a field or claim for 'global performance almost unchanged', with a stated test, and report our numbers."
+            }
+          ]
+        },
+        {
+          "key": "claim:textloo",
+          "item": "text.loo",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The AUCs come back within 0.003\" uses 'come back' for two fields that do not match the printed digits.",
+              "evidence": "results.json text.loo: local AUC 0.893 vs 0.895, gated 0.913 vs 0.914, neither matching; 1 of 6 fields as printed (pr-body.md line 40; page).",
+              "fix": "Write 'Our AUCs are 0.002 and 0.001 below the printed values (0.893 and 0.913 against 0.895 and 0.914)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textmainclaim",
+          "item": "text.main_claim",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The item is 'exact' with expected \"yes\" for \"CV, gated above local on C\" and \"on H\", but the paper states the per-residue improvement only for LOO. For CV it says only \"The CV procedure gave similar results\", so these expected values come from that sentence or from reading Fig. 4.",
+              "evidence": "Paper: 'While cysteines are far better predicted than histidines, both predictions are improved by the use of the gating network' (LOO paragraph); CV paragraph: 'The CV procedure gave similar results.' results.json text.main_claim fields 'CV, gated above local on C/H'.",
+              "fix": "Cite the 'similar results' sentence as the source of the CV fields in an assumption, or record them as read from Fig. 4."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig2a",
+          "item": "fig2.a",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "In our render the bar value labels are placed differently from the published ones: several not-covered counts sit outside and to the right of the bars instead of inside them.",
+              "evidence": "figure-reproduction/output/figures12/fig2_ours.png compared with published/figure-2.jpg: in our (a), '12', '36', '25' and '36' (Zn4, Zn3, Zn2, Zn1) are printed beside the bars; in (b), '7', '21', '17', '6' and '13' are. The published figure prints them inside or on the bars. The axes, bar order and bar heights are on the published frame, and the overlay (fig2_overlay.png) shows one frame.",
+              "fix": "Place the value labels where the published figure has them (inside the segment, or just above it for thin segments)."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig4a",
+          "item": "fig4.a",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Variant scores computed for this panel are in the cause text but are not listed as near_miss controls.",
+              "evidence": "results.json fig4.a cause.hypotheses: 'class_weight+info_unit 0.216, info_unit 0.172, entropy 0.169 ...' against ours 0.1408. pixels.controls holds only curve shifts and scalings (best 0.2064), so the verdict (`inconclusive`) does not change. The same pattern holds for fig4.b (variant 0.194 against ours 0.1203) and fig6.a (variant 0.194 against ours 0.142).",
+              "fix": "List the training-choice variants as near_miss controls on fig4.a, fig4.b and fig6.a (and score them on fig6.b and fig6.c), so the controls include the neighbouring values of the parameters we chose, as figure-scoring.md requires."
+            }
+          ]
+        }
+      ],
+      "decision": "fix",
+      "fix": {
+        "results": [
+          {
+            "key": "claim:c2",
+            "status": "fixed",
+            "what_changed": "evaluate.py computes interpolated precision of gated vs local at 99 recall levels per residue panel (evaluation.json dominance) and claims *_gated_at_or_above_local_at_every_recall_{a,b,c}; c2's test and result_from include them (44c7a89). c2 is now partly: Fig. 3c 10 levels below (0.18-0.22, 0.68, 0.70-0.72, 0.79; up to 0.053), Fig. 4b 1 level (0.08). READMEs, page and PR body updated (392dcd6).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:c6",
+            "status": "fixed",
+            "what_changed": "c6 rests on table3 only; new claim c8 (Fig. 2 semi-pattern covers most sites/chains, overall and Zn4) with items fig2.a and fig2.b, holds (73%, 86%, 95%, 96%), with the paper's own shares in the arithmetic check. c6's test says the paper's 8-29 share cannot be recomputed from Table 3 (141 of 239 without the limit). READMEs give 115 of 227 (50.7%), 20 of 135 SLS outside 8-29, gaps up to 204 (c21ff7d).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig3a",
+            "status": "fixed",
+            "what_changed": "fig3.a/b/c and text.loo cause summaries say Platt refit was tested in LOO (moves values by at most 0.001) while class weights and descriptor scales were tested on CV only and remain untested in LOO; those hypotheses say 'untested in leave-one-out' (still inconclusive). README closing paragraphs and page claims line updated (c507a0d).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig4b",
+            "status": "fixed",
+            "what_changed": "c2 items are now fig3.a-c and fig4.a-c; 'where' cites 'The CV procedure gave similar results ... Figure 4' (182fee3).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig5a",
+            "status": "fixed",
+            "what_changed": "sensitivity.py scores fig6.b and fig6.c per variant; all six variants are scored against Figs 4a-c and 6a-c. fig5.a-c: the training-choice hypothesis is inconclusive and untested in LOO, and the 'none ... moves the curves onto the published ones' sentence is gone. fig6.a-c causes give the variants' best panel scores (0.194, 0.321, 0.251 against ours 0.142, 0.234, 0.191; pass 0.9) (29c1f0f, 0bda6e3, f98b8f6).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig5b",
+            "status": "fixed",
+            "what_changed": "New claim c11 'Zn4 sites were the easiest to predict ... [CH] x(0-7) [CH]' with items fig5.b, fig6.b and text.protein_level, tested by the LOO and CV protein-level areas (Zn4 largest) and the [CH] semi-pattern share by site type (Zn4 89%, Zn3 43%, Zn2 14%, Zn1 0%): holds (7478863).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:table3",
+            "status": "fixed",
+            "what_changed": "Claims c9 (catalytic sites mostly SL/LS: ours 80 of 124, holds; paper's 79 of 123 in the arithmetic check) and c10 (interface sites a single semi-pattern in each chain: 27 interface sites from other-chain contacts in the asymmetric unit, only 5 qualify, 12 in our chain alone; fails). parse_structures.py writes other_chain_ligands.tsv; analyze_sites.py and text_arithmetic.py add the tests (99c9c57).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textproteinlevel",
+            "status": "fixed",
+            "what_changed": "Label drops 'only' and no longer presents the Zn3 comparison as text; a read_from_figure assumption gives the published areas (LOO 0.318 vs 0.257, CV 0.204 vs 0.172). The checker now gives agrees; READMEs updated (080f269).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig4c",
+            "status": "fixed",
+            "what_changed": "build_results.py supports controls_from. fig4.c lists 5 training variants plus refitted Platt as near_miss controls from sensitivity.json. class_weight+info_unit scores 0.421 against ours 0.392, so the checker gives inconclusive; cause and READMEs say so (29c1f0f, 392dcd6).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:c3",
+            "status": "fixed",
+            "what_changed": "c3 test text and the READMEs, page and PR body now say our predictor confirms 59% (53-65%) of the 3,207, below the paper's 70%, so c3's test fails, and that the Fig. 7 distribution agreement is untested (f30b9ae).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig1a",
+            "status": "fixed",
+            "what_changed": "fig1.a/b definition assumptions have source found_by_search, with the grid (residue set, separation, conditional) and neighbour scores (62.5%/42.6%, 18.6%, 0%). README row and Details say the verdict rests on this choice (844067d).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig2a",
+            "status": "fixed",
+            "what_changed": "fig2.a cause: not-covered bars within 4 (one equal); covered Overall 328/338 and Zn4 215/227 short, Zn3 2 over (88/86), Zn2 and Zn1 equal (797f337).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig7",
+            "status": "fixed",
+            "what_changed": "'behind a paywall' removed. fig7 and text.reliability causes describe an unresolved access failure (HTTP 403; openness not established), status open, with 2 rejected hypotheses and a checklist (Wayback search not permitted in this session, left for a person) (dd5e57c).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig9probabilities",
+            "status": "fixed",
+            "what_changed": "Cause and README say 'the last two are 0.98 and 0.95 against 0.99' (847d96f).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textdeauc",
+            "status": "fixed",
+            "what_changed": "evaluate.py chde_vs_ch plus four text.de_auc fields for 'global performances almost unchanged' (AUC within 0.01, AURPC within 0.02, LOO and CV; our_choice assumption). AUC yes (0.904/0.873 vs 0.913/0.877), AURPC no (0.651/0.482 vs 0.709/0.552); on C and H alone all within 0.006 (sensitivity). Item 12 of 16, partly (6ce1def).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textloo",
+            "status": "fixed",
+            "what_changed": "'Our AUCs are 0.002 and 0.001 below the printed values (0.893 and 0.913 against 0.895 and 0.914)' (35a65bb).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textmainclaim",
+            "status": "fixed",
+            "what_changed": "The CV on-C and on-H fields are marked read from Fig. 4, with a read_from_figure assumption citing 'similar results' and the published areas (C 0.685 vs 0.619, H 0.267 vs 0.223). Verdict is now agrees; READMEs updated (12c4ff8).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig2a",
+            "status": "fixed",
+            "what_changed": "figure2.py centres counts on their segments as published; thin light segments get the count on the top edge in dark grey; no counts beside bars. fig2_ours.png regenerated (035fc9f, 392dcd6).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig4a",
+            "status": "fixed",
+            "what_changed": "Training-variant near_miss controls added to fig4.a, fig4.b, fig6.a, fig6.b and fig6.c (fig6.b/c newly scored); hypotheses list the per-variant scores. Verdicts stay inconclusive (0bda6e3).",
+            "hypotheses_tested": []
+          }
+        ]
+      }
     }
   ]
 }
