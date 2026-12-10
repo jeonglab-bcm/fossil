@@ -62,6 +62,10 @@ def main(pub, tables, out):
             for v, col in ((c["covered"], (220, 0, 0)), (c["covered"] + c["not_covered"], (0, 90, 220))):
                 y = row(kind, v)
                 dr.line([(xa - 3, y), (xb + 3, y)], fill=col, width=2)
+    import pixels
+    im = pixels.add_key(im, [[("red = our covered count (top of the dark bar)", (220, 0, 0))],
+                             [("blue = our total, covered + not covered (top of the bar)", (0, 90, 220))]],
+                        title="Key: the published figure as printed; our bar tops in colour")
     im.save(out / "fig2_overlay.png")
 
     # Ours: the published picture with each published bar erased (the panel fill copied from the gap

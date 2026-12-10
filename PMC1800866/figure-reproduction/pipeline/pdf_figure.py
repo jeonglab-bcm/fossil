@@ -8,7 +8,8 @@ region at the 600 dpi of published.py, so ours has the published pixel size, axe
 line styles by construction, and no published curve ink is left.
 
 The overlay is the published region in light grey with our curves on top, one colour per series
-(red, blue, green, magenta in legend order) and each in its published dash pattern.
+(red, blue, green, magenta in legend order) and each in its published dash pattern; a key strip
+below the figure names the series of each colour.
 """
 import io
 
@@ -156,4 +157,14 @@ def draw(pdf, fig, ours, published):
     pub_img = _render(pymupdf.open(pdf)[page_no], fig).convert("L")
     grey = Image.fromarray((np.asarray(pub_img, dtype=float) * 0.45 + 140).astype(np.uint8)).convert("RGBA")
     overlay = Image.alpha_composite(grey, curves).convert("RGB")
+    # The key: which colour is which series of ours, panel by panel (the published legend is the grey one).
+    import pixels
+    lines = []
+    for p in panels:
+        runs = [(f"({p}) ours:", (60, 60, 60))]
+        for i, name in enumerate(ours[f"{fig}.{p}"]):
+            col = OVERLAY_COLORS[i % len(OVERLAY_COLORS)]
+            runs.append((f"{['red', 'blue', 'green', 'magenta'][i % 4]} = {name}", tuple(int(round(255 * v)) for v in col)))
+        lines.append(runs)
+    overlay = pixels.add_key(overlay, lines, scale=4)
     return ours_img, overlay, outside
