@@ -132,7 +132,7 @@ From the repository root, with Python 3.12, `pip install -r PMC1800866/figure-re
 uv, Java 21 and Nextflow 25.04:
 
 ```sh
-nextflow run PMC1800866/figure-reproduction/main.nf --outdir results          # about 15 min on 2 cores
+nextflow run PMC1800866/figure-reproduction/main.nf --outdir results          # about 16 min on 4 cores
 nextflow run PMC1800866/figure-reproduction/main.nf --outdir results --full   # also refetch and parse the 2,314 PDB entries
 sbatch PMC1800866/figure-reproduction/run_skyriver.sbatch                     # the same on the cluster
 ```
