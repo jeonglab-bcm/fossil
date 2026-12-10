@@ -9,13 +9,14 @@ its supplements or the authors' code is in this folder.
 ## Results
 
 Every verdict is computed by `pipeline/check_results.py` from the numbers in `../results.json`; the results page
-is generated from it. 38 results: 1 exact, 6 agree, 21 partly agree, 0 inconclusive, 5 differ, 5 not attempted.
-Of the paper's twelve conclusions listed in `results.json` (`claims`, each with a test our code computes), seven
-hold on our run, three hold partly and two fail.
+is generated from it. 38 results: 2 exact, 5 agree, 21 partly agree, 0 inconclusive, 5 differ, 5 not attempted.
+Of the paper's sixteen conclusions listed in `results.json` (`claims`, each with a test our code computes), nine
+hold on our run, five hold partly and two fail.
 
-- **Main claim (agrees, 11 of 11 comparisons; the two CV comparisons on C and on H are read from Fig. 4, as the text
-  states them for leave-one-out only).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
-  overall and on cysteines and on histidines alone (AURPC); a paired DeLong test on the same residues, C and H together, gives z = 5.71,
+- **Main claim (exact, 9 of 9 printed comparisons).** The gated SPCH-SVM beats the local SVM in leave-one-out and
+  in CV overall, and in leave-one-out on cysteines and on histidines alone (AURPC). The CV comparisons on C and on H,
+  which the paper shows only in Figs 4b and 4c, are not fields of this item (a value the paper does not print is not
+  a field); they are scored against the published curves in claim c2, and hold. In both tests a paired DeLong test on the same residues, C and H together, gives z = 5.71,
   p = 1.1e-8 (LOO) and z = 7.09, p = 1.3e-12 (CV).
 - **LOO (partly).** AUC 0.893 ± 0.007 and 0.913 ± 0.007 (paper 0.895 ± 0.007, 0.914 ± 0.006); AURPC 0.678 and
   0.709 (paper 0.590 and 0.633).
@@ -24,12 +25,17 @@ hold on our run, three hold partly and two fail.
   (paper 0.73, 0.65). For 'global performances were almost unchanged' (no numbers in the paper), our SPCHDE-SVM's
   AUC is within 0.01 of the SPCH-SVM's (0.904 and 0.873 against 0.913 and 0.877), but its AURPC over all four residue
   types is 0.06 and 0.07 lower (0.651 and 0.482 against 0.709 and 0.552); on C and H alone the two are within 0.006.
+  D and E are better than random in both tests (AUC minus 2 SE above 0.5), so the paragraph's conclusion (claim
+  c14: 'global performances were almost unchanged ... significantly better than random') holds partly.
 - **Protein level (exact).** Zn4 chains are the easiest, as the text says, and SPCHDE scores above SPCH on Zn3
   chains in leave-one-out and in CV, as the text also says ('the only difference that can be noted by using [CHDE]
   instead of [CH] is an improvement in the performances for the Zn3 binding sites, as shown in Figures 5(c) and
   6(c)'). That it is the only difference (claim c12: the Zn3 gain larger than the change of every other
   protein-level curve) holds in leave-one-out but not in CV, where Zn1 (-0.052) and Zn4 (-0.031) change by more than
-  Zn3 gains (+0.022), so c12 holds partly.
+  Zn3 gains (+0.022), so c12 holds partly. These CV areas are noisy: drawing the chains with replacement (1,000
+  draws, both models on the same draw) gives bootstrap SDs of 0.039 (Zn1, from 0.086 to 0.034 on about 20 chains),
+  0.013 (Zn4) and 0.010 (Zn3), and neither change exceeds the Zn3 gain by more than twice their combined SD, so the
+  CV 'no' is within the spread and does not show a larger change.
 - **Tables 1 to 3 and Fig. 2 (partly).** 450 sites in 295 chains against 464 in 305. The 11 multiple-site-type
   counts of Table 1 come back exactly; the other counts are short, mostly in Zn4 (Zn3 is one over). The 9 chains Additional file 1
   does not list, with 1H79 (now iron), account for the 10 missing chains, but which of the 14 missing sites they hold
@@ -40,29 +46,43 @@ hold on our run, three hold partly and two fail.
   SLS with 8 to 29 residues between the semi-patterns; 20 of our 135 SLS sites lie outside 8 to 29 (gaps up to
   204). The paper's own share with that limit cannot be recomputed, because Table 3 gives no separations (without
   the limit it is 141 of 239, 59%). Catalytic sites are mostly SL or LS (80 of our 124 Zn3 sites; the paper's
-  Table 3, 79 of 123). Interface sites (27 of ours have a ligand in another chain of the entry) are a single
-  semi-pattern in each chain in only 5, so that sentence does not hold on our sites (asymmetric unit only). The
+  Table 3, 79 of 123). 'Interface sites are observed as a single semi-pattern in each chain' (claim c10) is tested
+  with the paper's own interface sites, Table 1's Zn2 ('2 (interface – Zn2)'): 25 of our 63 Zn2 sites have their two
+  ligands as a single semi-pattern, and the paper's own Fig. 2a gives 25 of 65 (38%), so the sentence does not hold
+  on the paper's data either and its failure does not set our run apart (as another reading, 5 of our 27 zincs with
+  a donor in another chain are a single semi-pattern in each chain). The
   Fig. 2 semi-pattern covers 73% of our sites and 86% of our chains (95% and 96% in Zn4).
 - **Fig. 1 (agrees for a, partly for b).** 95% and 87% of our curves lie within 2 px of the published ones (100%
   and 99% the other way), against the repository's 90% pass mark; the best controls reach 62% and 47%. In (a) the
   C-only and H-only residue sets, whose curves lie inside the axes, score 0% and 2%; in (b) the H-only curve lies
   mostly outside the axes (748 of 1,000 points), so its 5% tests little, and C only scores 0%. Fig. 1 exists only as a 600 × 287
-  raster at 87 ppi, so its 2 px tolerance is about 7 times looser than 2 px at 600 dpi. Our (b) runs about 1% low
+  raster at 87 ppi, so its 2 px tolerance is about 7 times looser than 2 px at 600 dpi, and (a) agrees only at
+  that tolerance: at 1 px it scores 66%, below the 90% mark (at 3 px 98%). Our (b) runs about 1% low
   between separations 10 and 100 (scaled by 1.01 it scores 97%); where that comes from is open. The paper does not
   define the residues, the separation or the conditional; ours were found by scoring alternatives (see Details), so
-  the verdicts rest on that choice.
+  the verdicts rest on that choice. The text's description of the curves (claim c13: the highest peak below a
+  separation of 3, a small one near 20, a residual correlation above zero) holds on ours (peaks at 2 and 19,
+  correlation 0.163 at 1,000) and on the published curves traced from the raster.
 - **Figs 3 to 6 (partly).** The published curves are vector drawings, read out of the PDF as numbers, so each panel
   is compared as values: for every series, the interpolated precision at recall 0.1 to 0.9 and the area under the
   curve, ours against the published series of the same name, within 0.02 (twice the largest tick-label residual of
   the axis calibration). 2 to 23 of 10 to 40 values per panel come within it (Fig. 3a 2 of 20, Fig. 4c 9 of 20,
-  Fig. 6b 23 of 40, where the Zn2 and Zn1 curves lie near zero), so every panel is partly back by the values rule,
-  and the curves themselves do not come back. Drawn on the paper's own PDF frame (a layout record for every panel),
+  Fig. 6b 23 of 40, where the Zn2 and Zn1 curves lie near zero), so every panel is 'partly' by the values rule,
+  which counts fields and has no rule for controls; the curves themselves do not come back. The same count for the
+  wrong inputs (the other test's curves in place of ours; random scores) shows how little it tells: on Fig. 3b and
+  Fig. 6c a wrong input matches as many values as ours (4 and 6), and on Fig. 5b nearly as many (20 against 21). Drawn on the paper's own PDF frame (a layout record for every panel),
   each series of ours is scored against its own published series; the worst series has 5% to 28% of its pixels
-  within 2 px (pooled over the series, as scored before, 8% to 39%). On the CV panels the training variants, each
+  within 2 px (pooled over the series, as scored before, 8% to 39%), and on every panel that is no better than a
+  near-miss control (the pixel rule gives inconclusive), on Fig. 4a no better than a wrong input (0.0468 against the
+  Fig. 3a curves' 0.0474: differs). So the 'partly' on Figs 3 to 6 cannot be told apart from a wrong input or a
+  near-miss variant; a person decides. On the CV panels the training variants, each
   also with Platt constants refitted to its own CV margins (11 runs), match at most 7 to 29 values (class weights
   with the 0-1 information column most often) and reach pixel scores of at most 0.14 to 0.33; none brings a curve
-  back. The gated curve lies at or above the local one at every one of 99 recall levels except on Fig. 3c (10
-  levels, by up to 0.053 in precision) and Fig. 4b (1 level), so 'consistently outperforms' (claim c2) holds partly.
+  back. For 'consistently outperforms' (claim c2), the gated curve at or above the local one at every one of 99
+  recall levels fails on the paper's own curves (1 level of Fig. 3c and 3 of Fig. 4c, by at most 0.003), so c2 asks
+  that it be nowhere more than 0.02 below (the resolution of the curves read from the PDF), which the published
+  curves pass. Ours is below at 10 levels of Fig. 3c, by up to 0.053, and at 1 level of Fig. 4b, by 0.015, so c2
+  holds partly (Fig. 3c).
 - **Human proteome (differs).** About 2,010 zinc proteins from a stratified sample of 300 (95% interval 1,812 to
   3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not
   ruled out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to
@@ -70,6 +90,11 @@ hold on our run, three hold partly and two fail.
   proteins, where the paper confirms 70%: the test of claim c3 (at least the paper's own share) fails; the Fig. 7
   distribution across reliability levels is untested. The SPCHDE-SVM's estimate (2,055) is within 3% of the
   SPCH-SVM's, as the paper says.
+- **Ubiquitin proteases and ADAM-TS (differs).** Only 2 of the 65 proteases get all four cysteines of a
+  CX2CX(43-50)CX2C above 0.7 (21 with three of the four), against about 50, so claim c15 holds partly (its second
+  part, that the family binds zinc there, holds through the later structure 2HD5). In ADAM-TS 13 of 25 motif chains
+  get only the first two histidines above 0.7 and the third histidine averages 0.21 (paper 0.32), so 'the SVMs can
+  predict only a part of the pattern' (c16) holds, though the first two are high in 15 of 25, not in all.
 - **Figs 8 and 9 (differs).** The same four cysteines of NP_060357.1 rank highest but at lower probabilities (0.81,
   0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82), so only two pass 0.7 and the protein is not called. In Fig. 9
   the last two are 0.98 and 0.95 against 0.99, the first two lower (0.54 and 0.81); that protein is called.
@@ -77,26 +102,30 @@ hold on our run, three hold partly and two fail.
   predicted and the fourth it proposed (Cys65, at 0.67); 2HD5 shows the CX2CX43CX2C site predicted for the UBP
   family (Fig. 9).
 - **Not attempted.** Fig. 7 and the 350/100 counts need the per-protein reliability levels in the Supporting
-  Information of Andreini et al. 2006, which this session could not retrieve (the publisher answered HTTP 403 to
-  our scripted client and we have no subscription; a person with ACS access can fetch the file). Also the two
+  Information of Andreini et al. 2006, which this session could not retrieve: the publisher answered HTTP 403 to
+  our scripted client, and why it refused was not established. Also the two
   homology-model renderings, and the authors' code (lost).
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
-histidines (AURPC), and significantly overall (paired DeLong p = 1.1e-8 and 1.3e-12), though not at every recall level (Fig. 3c and
-Fig. 4b dip below the local curve, so c2 holds partly). With [CHDE] the Zn3 chains improve in both tests, but in CV
-the Zn1 and Zn4 curves change by more, so 'the only difference' (c12) holds partly. Our predictor confirms 59% (95% CI 53% to 65%) of the 3,207
-previously identified human zinc proteins, below the paper's 70%, so the test we gave the abstract's 'good
-agreement with previous, highly manually curated, efforts' (claim c3: at least the paper's own share) fails; the
-agreement the paper shows in Fig. 7, across reliability levels, is untested because Fig. 7 was not attempted. The
-sentence that interface sites are a single semi-pattern in each chain (c10) fails on our sites (5 of 27; asymmetric
-unit only), and Fig. 9's protein is called but Fig. 8's is not (c4 partly). The AURPCs, the CV AUCs, the proteome
-count, the recall-precision curves of Figs 3 to 6 and the single probabilities do not come back. Their cause is open: we tested refitted Platt constants in
-leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at most); class weights and two scales of the
-descriptor's information column on the CV only (each moves some CV numbers toward the paper's and others away; they
-were not run in leave-one-out, about 30 CPU hours per variant, so the leave-one-out AURPCs remain untested against
-them); and, on a subset of 40 chains, PSI-BLAST with 2 and 5 iterations and with inclusion E-value 0.01 (they move
-the AURPCs and AUCs by as much as the gaps, but both the same way, so the two do not come back together; Figs 8 and
-9 do not rise). None closes the gaps where it was run, and the paper's 2005 nr profiles cannot be rebuilt.
+histidines (AURPC), and significantly overall (paired DeLong p = 1.1e-8 and 1.3e-12). 'Consistently outperforms'
+(c2) holds partly: our Fig. 3c falls 0.053 below the local curve, more than the 0.02 the paper's own curves stay
+within. With [CHDE] the Zn3 chains improve in both tests; in CV the Zn1 and Zn4 curves change by more than the
+Zn3 gain, though within twice the bootstrap spread, so 'the only difference' (c12) holds partly. Our predictor
+confirms 59% (95% CI 53% to 65%) of the 3,207 previously identified human zinc proteins, below the paper's 70%, so
+the test we gave the abstract's 'good agreement with previous, highly manually curated, efforts' (claim c3: at least
+the paper's own share) fails; the agreement the paper shows in Fig. 7, across reliability levels, is untested
+because Fig. 7 was not attempted. The sentence that interface sites are a single semi-pattern in each chain (c10)
+fails on our Zn2 sites and on the paper's own Fig. 2a. Fig. 9's protein is called but Fig. 8's is not (c4 partly),
+and about 50 proteases with the full CX2CX(43-50)CX2C (c15) do not come back. The AURPCs, the CV AUCs, the proteome
+count, the recall-precision curves of Figs 3 to 6 and the single probabilities do not come back. Their cause is
+open: we tested refitted Platt constants in leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at most);
+class weights and two scales of the descriptor's information column on the CV only (each moves some CV numbers
+toward the paper's and others away); and, on a subset of 40 chains, PSI-BLAST with 2 and 5 iterations and with
+inclusion E-value 0.01 (they move the AURPCs and AUCs by as much as the gaps, but both the same way, so the two do
+not come back together; Figs 8 and 9 do not rise). None closes the gaps where it was run, and the paper's 2005 nr
+profiles cannot be rebuilt. The work stopped short of running the training variants in leave-one-out (about 30 CPU
+hours each, `run_loo.sbatch`), so they are not counted as tested hypotheses of the leave-one-out causes; a person
+should run them.
 
 ## What the code does against the paper
 
@@ -118,8 +147,9 @@ the AURPCs and AUCs by as much as the gaps, but both the same way, so the two do
 
 **Tables 1 to 3 and Figs 1 and 2.** Additional file 1 lists 296 of the 305 zinc chains. Today's 1H79 models its
 four-cysteine metal as iron (FE2), so 295 chains have a zinc site. Counting only side-chain donors of the six
-residue types of Table 2 brings back all 11 multiple-site-type counts; counting every N, O or S atom brings 29
-ligands from other residue types and 3 of the 11 counts off. Fig. 1 matches when X and Y are the C and H of the
+residue types of Table 2 brings back all 11 multiple-site-type counts (and 11 of the 21 values of Table 1);
+counting every N, O or S atom (`output/sites/donors_any/tables.json`) gives 452 sites, 29 ligands from other residue
+types, 2 of the 21 values and 1 of the 11 counts. Fig. 1 matches when X and Y are the C and H of the
 zinc chains, the separation is the number of residues between them, and P(X|Y) is taken over pairs. This was found
 by search: one choice at a time was changed (residue set C and H, C, H, D and E, or all residues; separation as the
 residues between or the index difference; for (a), P(X|Y) over pairs or P(X bound | some bound residue within d)),
@@ -130,7 +160,13 @@ this, because no Zn1 site can hold it.
 
 **Figs 3 to 6.** The published curves are vector drawings; `extract_published_curves.py` reads them out of the PDF,
 and `evaluate.py` compares them with ours as values (interpolated precision at recall 0.1 to 0.9 and the area,
-per series, within 0.02) and as pixels, series by series.
+per series, within 0.02) and as pixels, series by series. The wrong inputs are scored both ways too.
+
+**Overlays.** Each committed `*_overlay.png` has a key strip under the figure that names the colour of each series
+of ours: in Figs 3 and 4 red is our local and blue our gated curve; in Figs 5b and 6b red, blue, green and magenta
+are our Zn4, Zn3, Zn2 and Zn1 curves; in Figs 5c and 6c red is CH Zn3 and blue CHDE Zn3; in Figs 5a and 6a red is
+all chains. The published figure is drawn in grey, its legend included. In Fig. 1 ours is red on the published
+figure (curves and prior line); in Fig. 2 red marks our covered count and blue our total at each bar.
 The printed AURPCs sit 0.031 to 0.035 below the area under the paper's own curves (LOO 0.624 and 0.666, CV
 0.462 and 0.531). On our curves, average precision, the trapezoid and the drawn area differ by 0.002 or less on the C and H
 panels (at most 0.007, CV histidines), and fold-averaging changes nothing. So the gap is not an estimator choice we could find.
@@ -177,7 +213,7 @@ From the repository root, with Python 3.12, `pip install -r PMC1800866/figure-re
 uv, Java 21 and Nextflow 25.04:
 
 ```sh
-nextflow run PMC1800866/figure-reproduction/main.nf --outdir results          # about 16 min on 4 cores
+nextflow run PMC1800866/figure-reproduction/main.nf --outdir results          # about 17 min on 4 cores
 nextflow run PMC1800866/figure-reproduction/main.nf --outdir results --full   # also refetch and parse the 2,314 PDB entries
 sbatch PMC1800866/figure-reproduction/run_skyriver.sbatch                     # the same on the cluster
 ```
@@ -221,7 +257,7 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
 | FETCH | `fetch_inputs.sh` | PDF, Additional files 1 and 3 and the figures from PMC's open-access bucket (Europe PMC as fallback), SHA-256 checked; PDB 5ZLQ and 2HD5; with `--full` the 2,314 PDB entries and the human proteome. |
 | PUBLISHED | `published.py`, `extract_published_curves.py` | The published figures; the curves of Figs 3 to 6 as numbers from the PDF. |
 | STRUCTURES | `parse_structures.py` (`--full`) | SEQRES and zinc contacts of the supplement's chains; otherwise the committed `output/struct`. |
-| SITES | `analyze_sites.py`, `text_arithmetic.py` | Tables 1 to 3, Figs 1 and 2 counts; the text's claims, the significance statements included, from the paper's own tables and printed numbers. |
+| SITES | `analyze_sites.py`, `text_arithmetic.py` | Tables 1 to 3, Figs 1 and 2 counts (again with every N, O, S atom as a donor, `sites/donors_any/`); the text's claims, the significance statements included, from the paper's own tables, printed numbers and published curves. |
 | FIGURES_1_2 | `figure1.py`, `figure2.py` | Renders, overlays and scores with controls. |
 | PREPARE, CV | `run_svm.py` | Candidates on today's SEQRES; five-fold CV of the SPCH- and SPCHDE-SVM. |
 | EVALUATE | `evaluate.py` | AURPC, AUC, protein-level curves, the text's comparisons, Figs 3 to 6 renders, overlays, value fields and series-by-series pixel scores. |
@@ -237,6 +273,8 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
 - Nine zinc chains of the paper are not in Additional file 1, and PDB entries changed after 2005 (1H79).
 - The proteome count is a sample estimate; a full scan needs about 4,000 CPU hours of PSI-BLAST.
 - Fig. 7 needs Andreini et al. 2006's per-protein reliability levels, from its Supporting Information on the
-  publisher's site; the publisher refused this session's scripted client (HTTP 403), and whether the file is openly
-  available was not established. A person with access can fetch it.
+  publisher's site; the publisher answered HTTP 403 to this session's scripted client, and why, or whether the file
+  is openly available, was not established. A person who can fetch it can rerun these items.
+- The training variants (class weights, two descriptor scales) were run on the CV only. A leave-one-out run is about
+  30 CPU hours per variant, and the work stopped short of it; a person should run them with `run_loo.sbatch`.
 - We did not rebuild the homology models of Figs 8 and 9; later crystal structures test their claims instead.
