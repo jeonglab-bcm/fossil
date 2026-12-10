@@ -35,6 +35,8 @@ import spsvm
 
 DPI = 600
 RNG_SEED = 1
+BOOTSTRAP = 1000  # draws of chains for the spread of the protein-level area changes (c12)
+BOOTSTRAP_SEED = 7
 
 
 def read_pred(path):
@@ -97,6 +99,14 @@ def protein_data(rows):
         probs[r["chain"]][int(r["pos"])] = {"gated": r["p_gated"]}
         labels[r["chain"]] |= r["label"]
     return spsvm.protein_scores(probs), dict(labels)
+
+
+def area_of(scores, labels):
+    """Area under the protein-level recall-precision curve (trapezoid over the points, as protein_curve's areas)."""
+    if labels.sum() == 0:
+        return 0.0
+    r, p = spsvm.pr_curve(scores, labels)
+    return float(np.trapezoid(p, r)) if len(r) > 1 else 0.0
 
 
 def protein_curve(scores, labels, keep=None):
@@ -229,6 +239,7 @@ def main(pred, sites_tsv, pub_json, pdf, out):
     types = chain_types(sites_tsv)
     rng = np.random.default_rng(RNG_SEED)
     res = {"residue": {}, "protein": {}, "published_curve_area": {}, "panels": {}}
+    yn = lambda b: "yes" if b else "no"
     rows = {(v, s): read_pred(pred / f"{s}_{v}.tsv") for v in ("CH", "CHDE") for s in ("loo", "cv")}
 
     curves = {}
@@ -271,6 +282,33 @@ def main(pred, sites_tsv, pub_json, pdf, out):
                 c = protein_curve(sc_, lab_, keep)
                 areas.append(float(np.trapezoid(c[:, 1], c[:, 0])) if len(c) > 1 else 0.0)
             diff[t] = {"ch": round(areas[0], 4), "chde": round(areas[1], 4), "change": round(areas[1] - areas[0], 4)}
+        # The spread of these changes: chains drawn with replacement (BOOTSTRAP draws, fixed seed), both
+        # models scored on the same draw, so the change of each area has a bootstrap standard deviation.
+        names = sorted(set(lab) | set(labd))
+        y_ch = np.array([lab.get(n, 0) for n in names])
+        y_chde = np.array([labd.get(n, 0) for n in names])
+        s_ch = np.array([sc.get(n, 0.0) for n in names])
+        s_chde = np.array([scd.get(n, 0.0) for n in names])
+        tmask = {t: np.array([t == "All" or t in types.get(n, ()) for n in names]) for t in ("All", "Zn4", "Zn3", "Zn2", "Zn1")}
+        brng = np.random.default_rng(BOOTSTRAP_SEED)
+        draws = {t: [] for t in tmask}
+        for _ in range(BOOTSTRAP):
+            idx = brng.integers(0, len(names), len(names))
+            for t, tm in tmask.items():
+                a = []
+                for sc_, y_ in ((s_ch, y_ch), (s_chde, y_chde)):
+                    keep = idx[(y_[idx] == 0) | tm[idx]]
+                    a.append(area_of(sc_[keep], y_[keep]))
+                draws[t].append(a[1] - a[0])
+        for t in diff:
+            v = np.array(draws[t])
+            diff[t]["bootstrap_sd"] = round(float(v.std(ddof=1)), 4)
+            diff[t]["bootstrap_95"] = [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]
+        diff["_bootstrap"] = {"draws": BOOTSTRAP, "seed": BOOTSTRAP_SEED, "chains": len(names)}
+        # Is each other curve's change beyond the Zn3 gain by more than the two changes' spread?
+        z3 = diff["Zn3"]
+        diff["_beyond_zn3_gain"] = {t: yn(abs(diff[t]["change"]) - z3["change"] > 2 * math.hypot(diff[t]["bootstrap_sd"], z3["bootstrap_sd"]))
+                                    for t in ("All", "Zn4", "Zn2", "Zn1")}
         res.setdefault("chde_vs_ch_protein", {})[s] = diff
         # Zinc chains (a site in our Table 1 analysis) with no binding C or H among their candidates: the
         # SPCH-SVM cannot call them, and our curves count them as negatives. Each panel again without them.
@@ -295,7 +333,6 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         res.setdefault("our_curve_area", {})[k] = {n: round(published_area(c), 4) for n, c in v.items()}
 
     # The text's comparisons, computed on our run ("yes"/"no").
-    yn = lambda b: "yes" if b else "no"
     claims = {}
     for s_ in ("loo", "cv"):
         m = res["residue"][f"CH_{s_}_a"]
@@ -321,6 +358,9 @@ def main(pred, sites_tsv, pub_json, pdf, out):
             d = dominance(curves[f"{fig_r}.{p}"]["Gated"], curves[f"{fig_r}.{p}"]["Local"])
             res.setdefault("dominance", {})[f"{fig_r}.{p}"] = d
             claims[f"{s_}_gated_at_or_above_local_at_every_recall_{p}"] = yn(d["gated_below_local"] == 0)
+            # The every-level reading fails on the published curves themselves (text_arithmetic.py), so c2
+            # tests the reading the published curves pass: nowhere more than VALUE_TOL below the local curve.
+            claims[f"{s_}_gated_not_below_local_by_more_than_tol_{p}"] = yn(d["largest_shortfall"] <= VALUE_TOL)
         claims[f"{s_}_cysteines_better_than_histidines"] = yn(res["residue"][f"CH_{s_}_b"]["gated"]["aurpc_ap"] > res["residue"][f"CH_{s_}_c"]["gated"]["aurpc_ap"])
         fig = "fig5" if s_ == "loo" else "fig6"
         areas = {t: res["protein"][f"{fig}.b.{t}.area"] for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
@@ -373,7 +413,32 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         for f in (0.95, 0.96, 0.97, 0.98, 0.99, 1.01, 1.02, 1.03, 1.04, 1.05):
             ctl.append((f"precision x {f:.2f}", "near_miss", {n_: scale_precision(c, f) for n_, c in ours.items()}))
         res["panels"][key] = score_panel(key, ours, published, ctl)
-        res["panels"][key]["values"] = values_fields(key, ours, published)
+        vals = values_fields(key, ours, published)
+        # The values comparison gets the wrong inputs too: how many value fields a known-wrong set of
+        # curves matches within the same tolerance. A count of ours that a wrong input reaches cannot
+        # tell our curves from wrong ones.
+        vals["controls"] = []
+        for name, kind, cs in ctl:
+            if kind == "wrong_input":
+                v = values_fields(key, cs, published)
+                vals["controls"].append({"name": name, "kind": kind, "matched": v["matched"], "n": v["n"]})
+        res["panels"][key]["values"] = vals
+        pan = res["panels"][key]
+        wrong = max(vals["controls"], key=lambda c: c["matched"])
+        pw = max((c for c in pan["controls"] if c["kind"] == "wrong_input"), key=lambda c: c["score"])
+        pn = max((c for c in pan["controls"] if c["kind"] == "near_miss"), key=lambda c: c["score"])
+        # The two rules of check_results.py applied to these numbers, for the prose of the cause (the item's
+        # verdict is computed by check_results.py from the values alone; it has no rule for value controls).
+        pixel_rule = ("differs" if pan["score"] <= pw["score"] else "inconclusive" if pan["score"] <= pn["score"] else "partly")
+        pan["control_summary"] = {
+            "values_matched": vals["matched"], "values_n": vals["n"],
+            "values_best_wrong_input": wrong["matched"], "values_best_wrong_input_name": wrong["name"],
+            "values_wrong_input_reaches_ours": yn(wrong["matched"] >= vals["matched"]),
+            "values_vs_wrong_input": ("a wrong input matches as many value fields as ours" if wrong["matched"] == vals["matched"] else
+                                      "a wrong input matches more value fields than ours" if wrong["matched"] > vals["matched"] else
+                                      "ours matches more value fields than any wrong input"),
+            "pixel_score": pan["score"], "pixel_best_wrong_input": pw["score"], "pixel_best_wrong_input_name": pw["name"],
+            "pixel_best_near_miss": pn["score"], "pixel_best_near_miss_name": pn["name"], "pixel_rule": pixel_rule}
 
     # The same scores as a list with dot-free ids, for tools/check_results.py (whose paths split at dots).
     res["panel_list"] = [dict(id=k.replace(".", ""), **v) for k, v in res["panels"].items()]

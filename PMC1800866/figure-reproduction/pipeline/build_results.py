@@ -128,6 +128,8 @@ def main(run, out):
         if "values_from" in it:  # value fields computed by a step (evaluate.py: the curves as numbers)
             v = lookup(run, it.pop("values_from"))
             it["values"] = {"fields": v["fields"], "tolerance": v["tolerance"]}
+            if "controls" in v:  # wrong inputs scored as values (fields matched); check_results.py has no rule for them, the prose reports them
+                it["values"]["controls"] = v["controls"]
         for c in it.pop("controls_from", []):  # controls scored by another step (sensitivity.py's training variants)
             it["pixels"]["controls"].append({"name": c["name"], "kind": c["kind"], "score": lookup(run, c["score_from"])})
         if "layout_from" in it:  # the figure script's record that ours is on the published frame
