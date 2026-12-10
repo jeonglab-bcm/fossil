@@ -169,7 +169,7 @@ def scan(model, params, human, sample, margins=None):
         if three:
             usp_three.append(n)
     adam = [r["protein"] for r in sample if r["group"] == "family:ADAMTS"]
-    third, first_two = [], 0
+    third, first_two, partial = [], 0, 0
     for n in adam:
         seq = human[n].sequence
         for m in ADAMTS_MOTIF.finditer(seq):
@@ -178,6 +178,7 @@ def scan(model, params, human, sample, margins=None):
             if all(p in probs[n] for p in pos):
                 v = [probs[n][p]["gated"] for p in pos]
                 first_two += v[0] > 0.7 and v[1] > 0.7
+                partial += v[0] > 0.7 and v[1] > 0.7 and v[2] <= 0.7  # only a part of the motif predicted
                 third.append(v[2])
                 break
     res = {"proteome": est, "fig8": fig(FIG8), "fig9": fig(FIG9),
@@ -185,7 +186,8 @@ def scan(model, params, human, sample, margins=None):
                    "with_three_of_four_above_0.7": len(usp_three), "called": sum(called[n] for n in usp)},
            "adamts": {"proteins": len(adam), "with_motif": len(third), "first_two_h_above_0.7": first_two,
                       "first_two_h_above_threshold_in_all": "yes" if third and first_two == len(third) else "no",
-                      "third_h_mean": round(sum(third) / len(third), 2) if third else None},
+                      "third_h_mean": round(sum(third) / len(third), 2) if third else None,
+                      "first_two_above_third_not": partial},
            "fig8_top4": sorted(p + 1 for p in sorted(probs[FIG8["protein"]], key=lambda q: -probs[FIG8["protein"]][q]["gated"])[:4]),
            "fig8_called": called[FIG8["protein"]], "fig9_called": called[FIG9["protein"]],
            "_margins": margins}
@@ -268,7 +270,18 @@ def main(cand_dir, human_npz, sample_tsv, dl, out):
         # "Some unprecedented zinc-binding sites could be identified": the two examples called.
         "fig8_protein_called": "yes" if res["fig8_called"] else "no",
         "fig9_protein_called": "yes" if res["fig9_called"] else "no",
-        "spchde_very_similar_to_spch": res["spchde"]["very_similar_to_spch"]}
+        "spchde_very_similar_to_spch": res["spchde"]["very_similar_to_spch"],
+        # "About 50 human chains annotated as ubiquitin-specific protease and predicted to bind zinc with a
+        # CX(2)CX(43-50)CX(2)C pattern": ours within 10% of 50 (45 to 55), as c7's 'very similar'.
+        "usp_about_50_with_predicted_motif": "yes" if 45 <= res["usp"]["with_predicted_cx2cx43_50cx2c"] <= 55 else "no",
+        # "... confirm their potential capability of binding zinc": the homology models are not rebuilt; the
+        # later structure of a UBP-family protease (2HD5) binds zinc at a CX2CX43CX2C.
+        "usp_family_site_in_later_structure": "yes" if res["later"]["usp"]["passed"] else "no",
+        # "In some cases the SVMs ... can predict only a part of the pattern" (ADAM-TS): more than half of
+        # the ADAM-TS chains with the motif get the first two histidines above 0.7 and the third not, and the
+        # third histidine's mean is below 0.5 ('often predicted with very low values').
+        "adamts_only_part_of_motif_in_most": "yes" if res["adamts"]["with_motif"] and res["adamts"]["first_two_above_third_not"] > res["adamts"]["with_motif"] / 2 else "no",
+        "adamts_third_h_low": "yes" if res["adamts"]["third_h_mean"] is not None and res["adamts"]["third_h_mean"] < 0.5 else "no"}
     res["sensitivity_platt_refit"] = sens
     json.dump(res, open(out / "proteome.json", "w"), indent=1)
     print(json.dumps(res, indent=1))
