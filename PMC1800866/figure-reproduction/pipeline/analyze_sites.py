@@ -68,6 +68,12 @@ def patterns(site):
     return out
 
 
+# Table 1 as printed (sites, chains per type; chains per combination of types), to count the fields a
+# donor rule gets back (the hypotheses of the Table 1 cause).
+TABLE1 = {"Zn1": (37, 20), "Zn2": (65, 53), "Zn3": (123, 106), "Zn4": (239, 175), "Any": (464, 305)}
+TABLE1_MULTIPLE = {"{1,2}": 14, "{1,3}": 9, "{1,4}": 3, "{2,3}": 21, "{2,4}": 4, "{3,4}": 8, "{1,2,3}": 7,
+                   "{1,2,4}": 1, "{1,3,4}": 0, "{2,3,4}": 2, "{1,2,3,4}": 0}
+
 TABLE3 = [  # pattern key, printed label, N in the paper, Type column
     ("[CHDE]x4", "[CHDE] x(.) [CHDE] x(.) [CHDE] x(.) [CHDE]", 232, ""),
     ("[CH]x4", "[CH] x(.) [CH] x(.) [CH] x(.) [CH]", 196, ""),
@@ -264,7 +270,7 @@ def main(sup, struct, out, donors="side_chain"):
     # 'Catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type)'.
     zn3 = [s for _, _, s in sites if len(s) == 3]
     zn3_sl_ls = sum(1 for s in zn3 if patterns(s) & {"SL", "LS"})
-    # 'Interface sites are observed as a single semi-pattern in each chain': a site of ours with a
+    # 'Interface sites are observed as a single semi-pattern in each chain'. Supplement: a site of ours with a
     # side-chain donor of another polymer chain of the entry (asymmetric unit) within 3 A of its zinc
     # (struct/other_chain_ligands.tsv); a chain's part is a single semi-pattern when it has exactly two
     # ligands, both C, H, D or E, with 0 to 7 residues between them.
@@ -281,6 +287,12 @@ def main(sup, struct, out, donors="side_chain"):
         pos = sorted(part)
         return len(pos) == 2 and all(part[p] in "CHDE" for p in pos) and 0 <= pos[1] - pos[0] - 1 <= 7
 
+    # The paper's interface sites are its Zn2 sites (Table 1: '2 (interface - Zn2)'): two coordinating
+    # residues in the chain. Such a site is a single semi-pattern in our chain when those two are C, H,
+    # D or E with 0 to 7 residues between them; this is Fig. 2a's covered Zn2 bar.
+    zn2 = [s for _, _, s in sites if len(s) == 2]
+    zn2_single = sum(single_semipattern(s) for s in zn2)
+    # The other reading, kept as a supplement: zincs of ours with a donor of another chain of the entry.
     interface = [(c, z, s) for c, z, s in sites if other.get((c, z))]
     interface_single = [x for x in interface if single_semipattern(x[2]) and all(single_semipattern(p) for p in other[(x[0], x[1])].values())]
     # 'Zn4 sites ... most commonly containing the [CH] x(0-7) [CH] semi-pattern': share of the sites of
@@ -307,6 +319,9 @@ def main(sup, struct, out, donors="side_chain"):
         "sls_sites_outside_gap_8_29": len(sls_gaps) - in_range,
         "zn3_sites": len(zn3), "zn3_sl_or_ls_sites": zn3_sl_ls,
         "most_zn3_sites_sl_or_ls": yn(zn3_sl_ls > len(zn3) / 2),
+        "zn2_sites": len(zn2), "zn2_sites_single_semipattern": zn2_single,
+        "zn2_single_semipattern_share": round(zn2_single / len(zn2), 4) if zn2 else 0.0,
+        "most_zn2_interface_sites_single_semipattern": yn(zn2_single > len(zn2) / 2),
         "interface_sites": len(interface), "interface_sites_single_semipattern_in_each_chain": len(interface_single),
         "interface_sites_single_semipattern_in_our_chain": sum(single_semipattern(x[2]) for x in interface),
         "interface_site_types": dict(Counter(f"Zn{site_type(len(s))}" for _, _, s in interface)),
@@ -319,7 +334,12 @@ def main(sup, struct, out, donors="side_chain"):
         "most_zn4_sites_covered_by_semipattern": yn(cov("sites", "Zn4") > 0.5),
         "most_zn4_chains_covered_by_semipattern": yn(cov("chains", "Zn4") > 0.5),
     }
-    res = {"zinc_chains_in_supplement": len(zinc_chains), "zinc_chains_with_sites": len(types_by_chain),
+    multi_eq = sum(table1["multiple_types"][k] == v for k, v in TABLE1_MULTIPLE.items())
+    t1_eq = sum(table1[k][c] == TABLE1[k][i] for k in TABLE1 for i, c in enumerate(("sites", "chains"))) + multi_eq
+    other_ligands = sum(1 for _, _, s in sites for a in s.values() if a not in AA)
+    res = {"donors": donors, "table1_fields_as_printed": t1_eq, "table1_fields": 2 * len(TABLE1) + len(TABLE1_MULTIPLE),
+           "table1_multiple_types_as_printed": multi_eq, "ligands_of_other_residue_types": other_ligands,
+           "zinc_chains_in_supplement": len(zinc_chains), "zinc_chains_with_sites": len(types_by_chain),
            "table1": table1, "table2": table2, "table3": table3, "fig2": fig2,
            "supplement_check": dict(check), "claims": claims}
     json.dump(res, open(out / "tables.json", "w"), indent=1)
