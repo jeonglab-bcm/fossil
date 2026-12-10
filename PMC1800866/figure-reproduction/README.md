@@ -41,20 +41,22 @@ hold on our run, one holds partly and one fails.
   panels a near miss (the published curve shifted by up to 0.02, or its precision scaled by 0.95 to 1.05) scores as
   well as ours, so they are inconclusive; Fig. 3b differs and Fig. 4c partly agrees.
 - **Human proteome (differs).** About 2,010 zinc proteins from a stratified sample of 300 (95% interval 1,812 to
-3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not ruled
-out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to 88%), where
-the paper called all of them, and confirms 59% (53% to 65%) of the 3,207 previously identified proteins, where the
-paper confirms 70%: the test of claim c3 (at least the paper's own share) fails; the Fig. 7 distribution across
-reliability levels is untested. The SPCHDE-SVM's estimate (2,055) is within 3% of the SPCH-SVM's, as the paper
-says. - **Figs 8 and 9 (differs).** The same four cysteines of NP_060357.1 rank highest but at lower probabilities
-(0.81, 0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82), so only two pass 0.7 and the protein is not called. In
-Fig. 9 the last two come back at 0.98 and 0.95 (paper 0.99), the first two lower; that protein is called. - **Later
-structures (agree).** PDB 5ZLQ (2018) binds zinc with the three cysteines of NP_060357.1 the paper predicted and
-the fourth it proposed (Cys65, at 0.67); 2HD5 shows the CX2CX43CX2C site predicted for the UBP family (Fig. 9). -
-**Not attempted.** Fig. 7 and the 350/100 counts need the per-protein reliability levels in the Supporting
-Information of Andreini et al. 2006, which this session could not retrieve (the publisher answered HTTP 403 to our
-scripted client and we have no subscription; a person with ACS access can fetch the file). Also the two
-homology-model renderings, and the authors' code (lost).
+  3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not
+  ruled out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to
+  88%), where the paper called all of them, and confirms 59% (53% to 65%) of the 3,207 previously identified
+  proteins, where the paper confirms 70%: the test of claim c3 (at least the paper's own share) fails; the Fig. 7
+  distribution across reliability levels is untested. The SPCHDE-SVM's estimate (2,055) is within 3% of the
+  SPCH-SVM's, as the paper says.
+- **Figs 8 and 9 (differs).** The same four cysteines of NP_060357.1 rank highest but at lower probabilities (0.81,
+  0.82, 0.48, 0.54 against 0.90, 0.98, 0.67, 0.82), so only two pass 0.7 and the protein is not called. In Fig. 9
+  the last two are 0.98 and 0.95 against 0.99, the first two lower (0.54 and 0.81); that protein is called.
+- **Later structures (agree).** PDB 5ZLQ (2018) binds zinc with the three cysteines of NP_060357.1 the paper
+  predicted and the fourth it proposed (Cys65, at 0.67); 2HD5 shows the CX2CX43CX2C site predicted for the UBP
+  family (Fig. 9).
+- **Not attempted.** Fig. 7 and the 350/100 counts need the per-protein reliability levels in the Supporting
+  Information of Andreini et al. 2006, which this session could not retrieve (the publisher answered HTTP 403 to
+  our scripted client and we have no subscription; a person with ACS access can fetch the file). Also the two
+  homology-model renderings, and the authors' code (lost).
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
 histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Our predictor confirms 59% (95% CI 53% to
