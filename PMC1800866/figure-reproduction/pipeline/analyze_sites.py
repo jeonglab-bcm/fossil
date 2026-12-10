@@ -296,6 +296,9 @@ def main(sup, struct, out, donors="side_chain"):
     claims = {
         "h_zn4_zn3_fs": [h4, h3],
         "h_similar_in_zn4_and_zn3": yn(max(h4, h3) / min(h4, h3) <= 1.25),
+        # 'cysteines are mainly involved in structural sites': the fs of C highest in Zn4, and above half there.
+        "c_fs_by_type": {k: table2["C"][k]["fs"] for k in ("Zn4", "Zn3", "Zn2", "Zn1")},
+        "c_mainly_in_zn4": yn(max(("Zn4", "Zn3", "Zn2", "Zn1"), key=lambda k: table2["C"][k]["fs"]) == "Zn4" and table2["C"]["Zn4"]["fs"] > 50),
         "de_fa_ratio_zn3_to_zn4": {a: round(table2[a]["Zn3"]["fa"] / table2[a]["Zn4"]["fa"], 2) for a in "DE"},
         "de_much_more_common_in_zn3": yn(all(table2[a]["Zn3"]["fa"] > 2 * table2[a]["Zn4"]["fa"] for a in "DE")),
         "zn4_sites": len(zn4), "zn4_sls_sites": len(sls_gaps), "zn4_sls_gap_8_29": in_range,
