@@ -261,6 +261,17 @@ def main(pred, sites_tsv, pub_json, pdf, out):
                 res["protein"][f"{fig}.{k}.{name}.area"] = float(np.trapezoid(c[:, 1], c[:, 0])) if len(c) > 1 else 0.0  # recall rises along c
         res["protein"][f"{s}_chains"] = len(lab)
         res["protein"][f"{s}_zinc_chains"] = int(sum(lab.values()))
+        # SPCHDE against SPCH on every protein-level curve, not only Zn3 ("the only difference ... is an
+        # improvement in the performances for the Zn3 binding sites"): area of each curve, both models.
+        diff = {}
+        for t in ("All", "Zn4", "Zn3", "Zn2", "Zn1"):
+            areas = []
+            for sc_, lab_ in ((sc, lab), (scd, labd)):
+                keep = None if t == "All" else (lambda n, t=t, lab_=lab_: lab_.get(n, 0) == 0 or t in types.get(n, ()))
+                c = protein_curve(sc_, lab_, keep)
+                areas.append(float(np.trapezoid(c[:, 1], c[:, 0])) if len(c) > 1 else 0.0)
+            diff[t] = {"ch": round(areas[0], 4), "chde": round(areas[1], 4), "change": round(areas[1] - areas[0], 4)}
+        res.setdefault("chde_vs_ch_protein", {})[s] = diff
         # Zinc chains (a site in our Table 1 analysis) with no binding C or H among their candidates: the
         # SPCH-SVM cannot call them, and our curves count them as negatives. Each panel again without them.
         silent = sorted(n for n in lab if lab[n] == 0 and types.get(n))
@@ -315,6 +326,10 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         areas = {t: res["protein"][f"{fig}.b.{t}.area"] for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
         claims[f"{s_}_zn4_easiest"] = yn(max(areas, key=areas.get) == "Zn4")
         claims[f"{s_}_chde_better_on_zn3"] = yn(res["protein"][f"{fig}.c.CHDE Zn3.area"] > res["protein"][f"{fig}.c.CH Zn3.area"])
+        # "The only difference": the Zn3 gain is positive and larger than the change, either way, of the
+        # area of every other protein-level curve (all chains, Zn4, Zn2, Zn1).
+        d = res["chde_vs_ch_protein"][s_]
+        claims[f"{s_}_chde_differs_from_ch_only_on_zn3"] = yn(d["Zn3"]["change"] > 0 and all(abs(d[t]["change"]) < d["Zn3"]["change"] for t in ("All", "Zn4", "Zn2", "Zn1")))
         # "Global performances were almost unchanged" (SPCHDE against SPCH): the gated AUC and AURPC of the
         # SPCHDE-SVM over all its candidates (C, H, D, E) against those of the SPCH-SVM (C, H), and the same
         # on the C and H residues alone (the other reading, kept for the assumption's sensitivity).
