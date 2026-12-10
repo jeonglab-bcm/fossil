@@ -882,7 +882,22 @@
     "figure-reproduction/output/figures12/fig1_ours.png",
     "figure-reproduction/output/figures12/fig1_overlay.png"
    ],
-   "layout_from": "figures12/fig1_scores.json:a.layout"
+   "layout_from": "figures12/fig1_scores.json:a.layout",
+   "cause": {
+    "category": "metric_resolution",
+    "summary": "Agrees only at the 2 px tolerance on the published raster, and the verdict depends on that tolerance: Fig. 1 exists only as a 600 x 287 image at 87 ppi, where 2 px is about 0.58 mm, about 7 times looser than 2 px at the 600 dpi of Figs 3-6. At 2 px {{figures12/fig1_scores.json:a.ours_near_published|.1%}} of our curve is within reach of the published one (pass 90%, best control {{figures12/fig1_scores.json:a.controls.name=ours x 1.05.score|.1%}}); at 1 px it is {{figures12/fig1_scores.json:a.diagnostics.tolerance_px.1|.1%}}, below the pass mark (best near miss {{figures12/fig1_scores.json:a.diagnostics.best_control_at_tolerance_px.1|.1%}}), and at 3 px {{figures12/fig1_scores.json:a.diagnostics.tolerance_px.3|.1%}}. Read the agreement as a match at the resolution of the published raster, not finer.",
+    "evidence": [
+     "figure-reproduction/output/figures12/fig1_scores.json"
+    ],
+    "hypotheses": [
+     {
+      "hypothesis": "The agreement holds at a finer tolerance than the 87 ppi raster's 2 px",
+      "test": "Score at 1 px: {{figures12/fig1_scores.json:a.diagnostics.tolerance_px.1|.3f}} against the 0.9 pass mark",
+      "result": "rejected"
+     }
+    ],
+    "status": "explained"
+   }
   },
   {
    "id": "fig1.b",
