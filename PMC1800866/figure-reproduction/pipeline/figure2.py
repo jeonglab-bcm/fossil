@@ -70,7 +70,6 @@ def main(pub, tables, out):
     pub_rgb = np.array(Image.open(pub).convert("RGB"))
     arr = pub_rgb.copy()
     font = ImageFont.load_default(size=9)
-    small = ImageFont.load_default(size=8)
     for kind in ("sites", "chains"):
         x0 = CAL[kind][3]
         base = int(round(CAL[kind][0]))
@@ -92,14 +91,16 @@ def main(pub, tables, out):
                 dr2.rectangle([xa, ytop_t, xb, ytop_c], fill=(238, 238, 238), outline=(64, 64, 64))
             if c["covered"]:
                 dr2.rectangle([xa, ytop_c, xb, base], fill=(88, 88, 88), outline=(64, 64, 64))
-            for v, y_hi, y_lo, col in ((c["covered"], ytop_c, base, (238, 238, 238)), (c["not_covered"], ytop_t, ytop_c, (60, 60, 60))):
+            # Counts are printed where the published figure prints them: centred on their segment (light on
+            # the dark covered part, mid grey on the light part); a light segment thinner than the text has its
+            # count on its top edge.
+            for v, y_hi, y_lo, col in ((c["covered"], ytop_c, base, (238, 238, 238)), (c["not_covered"], ytop_t, ytop_c, (110, 110, 110))):
                 if not v:
                     continue
-                if y_lo - y_hi >= 11:
-                    dr2.text(((xa + xb) / 2, (y_hi + y_lo) / 2), str(v), fill=col, font=font, anchor="mm")
-                else:  # too short to hold the count: print it right of the bar, at the segment's height
-                    y_mid = (y_hi + y_lo) / 2 - (4 if col == (60, 60, 60) and c["covered"] and base - ytop_c < 11 else 0)
-                    dr2.text((xb + 3, y_mid), str(v), fill=(40, 40, 40), font=small, anchor="lm")
+                y = (y_hi + y_lo) / 2
+                if col[0] < 200 and y_lo - y_hi < 7:  # a thin light segment: the count in dark grey on its top edge, as published
+                    col, y = (60, 60, 60), y_hi - 3
+                dr2.text(((xa + xb) / 2, y), str(v), fill=col, font=font, anchor="mm")
         arr = np.array(im2)
     lx0, lx1, ly0, ly1 = LEGEND
     for dx in (0, 307):  # the legends stay as published
