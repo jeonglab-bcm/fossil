@@ -200,5 +200,7 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
   from the paper's, and the SVM and Platt parameters were tuned on the paper's profiles.
 - Nine zinc chains of the paper are not in Additional file 1, and PDB entries changed after 2005 (1H79).
 - The proteome count is a sample estimate; a full scan needs about 4,000 CPU hours of PSI-BLAST.
-- Fig. 7 needs Andreini et al. 2006's per-protein reliability levels, which are behind a paywall.
+- Fig. 7 needs Andreini et al. 2006's per-protein reliability levels, from its Supporting Information on the
+  publisher's site; the publisher refused this session's scripted client (HTTP 403), and whether the file is openly
+  available was not established. A person with access can fetch it.
 - We did not rebuild the homology models of Figs 8 and 9; later crystal structures test their claims instead.
