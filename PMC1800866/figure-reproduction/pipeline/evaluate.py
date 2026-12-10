@@ -157,6 +157,23 @@ def score_panel(key, ours_curves, published, controls):
             "ours_near_published": round(both["ours_near_published"], 4), "score": round(s, 4), "controls": ctl}
 
 
+RECALL_LEVELS = np.arange(1, 100) / 100  # 0.01 .. 0.99
+
+
+def interpolated_precision(curve, levels=RECALL_LEVELS):
+    """Interpolated precision at each recall level: the highest precision at that recall or above."""
+    c = np.asarray(curve, dtype=float)
+    return np.array([c[c[:, 0] >= r - 1e-9, 1].max() if (c[:, 0] >= r - 1e-9).any() else 0.0 for r in levels])
+
+
+def dominance(gated, local):
+    """Where the gated curve falls below the local one, at the 99 recall levels 0.01 .. 0.99."""
+    g, l = interpolated_precision(gated), interpolated_precision(local)
+    below = [round(float(r), 2) for r, a, b in zip(RECALL_LEVELS, g, l) if a < b - 1e-9]
+    return {"levels": len(RECALL_LEVELS), "gated_below_local": len(below), "recall_levels_below": below,
+            "largest_shortfall": round(float(max(0.0, (l - g).max())), 4)}
+
+
 def published_area(curve):
     """Area under a published curve as drawn: its upper envelope, extended to recall 0."""
     c = np.asarray(curve)
@@ -231,6 +248,12 @@ def main(pred, sites_tsv, pub_json, pdf, out):
             mm = res["residue"][f"CH_{s_}_{k}"]
             claims[f"{s_}_gated_above_local_on_{aa}"] = yn(mm["gated"]["aurpc_ap"] > mm["local"]["aurpc_ap"])
             claims[f"{s_}_gated_auc_above_local_on_{aa}"] = yn(mm["gated"]["auc"] > mm["local"]["auc"])
+        # "Consistently outperforms": the gated curve at or above the local one at every recall level.
+        fig_r = "fig3" if s_ == "loo" else "fig4"
+        for p in "abc":
+            d = dominance(curves[f"{fig_r}.{p}"]["Gated"], curves[f"{fig_r}.{p}"]["Local"])
+            res.setdefault("dominance", {})[f"{fig_r}.{p}"] = d
+            claims[f"{s_}_gated_at_or_above_local_at_every_recall_{p}"] = yn(d["gated_below_local"] == 0)
         claims[f"{s_}_cysteines_better_than_histidines"] = yn(res["residue"][f"CH_{s_}_b"]["gated"]["aurpc_ap"] > res["residue"][f"CH_{s_}_c"]["gated"]["aurpc_ap"])
         fig = "fig5" if s_ == "loo" else "fig6"
         areas = {t: res["protein"][f"{fig}.b.{t}.area"] for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
