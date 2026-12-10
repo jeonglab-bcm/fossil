@@ -1493,7 +1493,7 @@
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.421 (class weights and the 0-1 information column), against ours 0.392 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1507,7 +1507,7 @@
      },
      {
       "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388",
+      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.421, against ours 0.392, so none comes near the pass mark",
       "result": "rejected"
      },
      {
@@ -1527,7 +1527,39 @@
     "figure-reproduction/output/evaluation/fig4_ours.png",
     "figure-reproduction/output/evaluation/fig4_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig4.c.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig4.c.layout",
+   "controls_from": [
+    {
+     "name": "training variant: class weights (CV)",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv.fig4.c score"
+    },
+    {
+     "name": "training variant: information column / log2(20) (CV)",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv.fig4.c score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column (CV)",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv.fig4.c score"
+    },
+    {
+     "name": "training variant: class weights and the entropy (CV)",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.c score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column (CV)",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.c score"
+    },
+    {
+     "name": "training variant: Platt constants refitted to our CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.c score"
+    }
+   ]
   },
   {
    "id": "fig5.a",

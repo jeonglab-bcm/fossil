@@ -89,12 +89,20 @@ def metrics(rows_ch, rows_chde, types, published):
     for t in ("Zn4", "Zn3", "Zn2", "Zn1"):
         c = evaluate.protein_curve(sc, lab, lambda n, t=t: lab[n] == 0 or t in types.get(n, ()))
         m[f"protein {t} area"] = float(np.trapezoid(c[:, 1], c[:, 0]))
-    # Pixel score of the CV panels (Fig. 4a-c residue level, Fig. 6a protein level) with this variant.
+    # Pixel score of the CV panels (Fig. 4a-c residue level, Fig. 6a-c protein level) with this variant.
     sub = {"a": rows_ch, "b": [r for r in rows_ch if r["aa"] == "C"], "c": [r for r in rows_ch if r["aa"] == "H"]}
     for p, rr in sub.items():
         curves = {"Local": evaluate.residue_curve(rr, "p_local"), "Gated": evaluate.residue_curve(rr, "p_gated")}
         m[f"fig4.{p} score"] = evaluate.score_panel(f"fig4.{p}", curves, published, [])["score"]
     m["fig6.a score"] = evaluate.score_panel("fig6.a", {"All": evaluate.protein_curve(sc, lab)}, published, [])["score"]
+    # Fig. 6b (by site type) and Fig. 6c (Zn3, SPCH against SPCHDE), as evaluate.py draws them.
+    by_type = {t: evaluate.protein_curve(sc, lab, lambda n, t=t: lab[n] == 0 or t in types.get(n, ())) for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
+    m["fig6.b score"] = evaluate.score_panel("fig6.b", by_type, published, [])["score"]
+    if rows_chde is not None:
+        scd, labd = evaluate.protein_data(rows_chde)
+        zn3 = {"CH Zn3": evaluate.protein_curve(sc, lab, lambda n: lab.get(n, 0) == 0 or "Zn3" in types.get(n, ())),
+               "CHDE Zn3": evaluate.protein_curve(scd, labd, lambda n: labd.get(n, 0) == 0 or "Zn3" in types.get(n, ()))}
+        m["fig6.c score"] = evaluate.score_panel("fig6.c", zn3, published, [])["score"]
     return {k: round(v, 4) for k, v in m.items()}
 
 

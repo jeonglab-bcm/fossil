@@ -6,6 +6,8 @@ In the notes, a value field gives ``"observed_from": "FILE:PATH"`` and a pixel i
 ``"pixels_from": "FILE:PATH"``; FILE is relative to the run folder and PATH is a dotted path into
 its JSON (list items by index). ``"observed_map"`` turns an observed number into a string such as
 "yes"/"no" by a comparison: {"op": ">", "than_from": "FILE:PATH"} or {"op": ">", "than": 0.5}.
+A pixel item may add ``"controls_from"``: [{name, kind, score_from: FILE:PATH}], controls scored by another
+step (the training variants of sensitivity.py), appended to its controls.
 A check item gives ``"check_from"`` for its ``passed`` and ``detail``; a figure gives ``"layout_from"``
 for its ``layout`` (results-json.md, Layout).
 A claim (top-level ``claims`` of the notes) gives ``"result_from"``: a list of FILE:PATH refs to
@@ -87,6 +89,8 @@ def main(run, out):
             thr = it["pixels"]["threshold"]
             it["pixels"] = {k: p[k] for k in ("tolerance_px", "dpi", "published_near_ours", "ours_near_published", "controls")}
             it["pixels"]["threshold"] = thr
+        for c in it.pop("controls_from", []):  # controls scored by another step (sensitivity.py's training variants)
+            it["pixels"]["controls"].append({"name": c["name"], "kind": c["kind"], "score": lookup(run, c["score_from"])})
         if "layout_from" in it:  # the figure script's record that ours is on the published frame
             it["layout"] = lookup(run, it.pop("layout_from"))
         if "check_from" in it:
