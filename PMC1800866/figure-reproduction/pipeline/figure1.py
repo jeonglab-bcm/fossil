@@ -55,6 +55,53 @@ def curve_px(panel, rows, col, scale=1.0):
     return [to_px(panel, d, scale * r[col]) for d, r in sorted(rows.items())]
 
 
+def published_trace(gray, panel):
+    """The published curve of a panel read from the raster: {d: value}, the mean row of the curve's dark
+    pixels in each column of the axes box (legend and prior line masked), d from the log x axis."""
+    m, _ = published_mask(gray, panel)
+    x0, x1 = BOX[panel]
+    lo, hi = YR[panel]
+    tr = {}
+    for x in range(x0 + 2, x1 - 1):
+        rows = np.where(m[:, x])[0]
+        if len(rows):
+            tr[10 ** ((x - x0) / (x1 - x0) * 3)] = lo + (Y1 - rows.mean()) / (Y1 - Y0) * (hi - lo)
+    return tr
+
+
+def shape_tests(curve):
+    """The text's description of Fig. 1 tested on one curve {d: value}: 'the highest peak for a distance
+    of less then three residues, and a small one for a distance of around twenty residues'."""
+    ds = np.array(sorted(curve))
+    vs = np.array([curve[d] for d in ds])
+    near20 = (ds >= 15) & (ds <= 25)
+    d20 = ds[near20][vs[near20].argmax()]
+    dip = (ds >= 3) & (ds <= d20)
+    return {"highest_peak_at": round(float(ds[vs.argmax()]), 2), "highest_peak": round(float(vs.max()), 4),
+            "second_peak_at": round(float(d20), 2), "second_peak": round(float(vs[near20].max()), 4),
+            "dip_before_second_peak": round(float(vs[dip].min()), 4),
+            "highest_peak_below_3": "yes" if ds[vs.argmax()] < 3 else "no",
+            "second_peak_near_20": "yes" if vs[near20].max() > vs[dip].min() else "no",
+            "value_at_largest_separation": round(float(vs[-1]), 4), "largest_separation": round(float(ds[-1]), 1)}
+
+
+def fig1_claims(gray, ours_rows, col):
+    """Fig. 1's conclusions, on our curves and on the published curves traced from the raster: the highest
+    peak below a separation of 3, a second, small peak between 15 and 25 (the curve rises again after a
+    dip), and in (b) a nonzero residual correlation: at the largest separation still above 0.1, the
+    lowest value on the published axis (a curve falling toward zero would leave the panel)."""
+    res = {}
+    for who in ("ours", "published"):
+        for panel in ("a", "b"):
+            curve = ({d: r[col[panel]] for d, r in ours_rows.items()} if who == "ours" else published_trace(gray, panel))
+            res[f"{who}_{panel}"] = shape_tests(curve)
+        t = (res[f"{who}_a"], res[f"{who}_b"])
+        res[f"{who}_highest_peak_below_3"] = "yes" if all(x["highest_peak_below_3"] == "yes" for x in t) else "no"
+        res[f"{who}_second_peak_near_20"] = "yes" if all(x["second_peak_near_20"] == "yes" for x in t) else "no"
+        res[f"{who}_nonzero_asymptote"] = "yes" if res[f"{who}_b"]["value_at_largest_separation"] > YR["b"][0] else "no"
+    return res
+
+
 def main(pub_jpg, fig1_tsv, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -136,7 +183,10 @@ def main(pub_jpg, fig1_tsv, out):
     ov = np.zeros_like(gray, dtype=bool)
     for m in over_masks:
         ov |= m
-    pixels.overlay(gray, ov).save(out / "fig1_overlay.png")
+    key = [[("red = our curve: (a) P(X bound | Y bound) and our prior (flat line); (b) correlation", (220, 0, 0))],
+           [("C and H residues of the zinc chains", (220, 0, 0))]]
+    pixels.add_key(pixels.overlay(gray, ov), key, title="Key: the published figure as printed (black); ours in red").save(out / "fig1_overlay.png")
+    result["claims"] = fig1_claims(gray, data["CH"], col)
     json.dump(result, open(out / "fig1_scores.json", "w"), indent=1)
     print(json.dumps(result, indent=1))
 
