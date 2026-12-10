@@ -1,0 +1,730 @@
+{
+  "schema": "paper2revise/run/v1",
+  "pr_url": "https://github.com/jeonglab-bcm/fossil/pull/42",
+  "paper": "PMC1800866",
+  "rounds": [
+    {
+      "n": 1,
+      "gate": {
+        "ok": false,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": false,
+            "exit": 1
+          },
+          {
+            "name": "check_results",
+            "ok": false,
+            "exit": 1
+          },
+          {
+            "name": "check_package",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:fig1afig1bfig3acfig4acfig5acfig6ac",
+          "item": "fig1.a, fig1.b, fig3.a-c, fig4.a-c, fig5.a-c, fig6.a-c",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "check_results.py fails with 16 errors, so the verdicts on the page and in the READMEs are not passed by the current checker. figure-reproduction/README.md says \"Our curves are drawn on the published axes\", but no layout record supports it.",
+              "evidence": "python3 .../paper2repro/scripts/check_results.py PMC1800866/results.json gives 'ERROR fig1.a: a figure with a picture of ours needs layout ...' for all 16 scored figure panels. None of these items has a `layout` block. Skill 0.9.1 checker. The PR body (line 68) still says CI is green, but CI runs the older copy in pipeline/check_results.py.",
+              "fix": "Have the pipeline copy compare_figure's layout block (panel_size_difference_px, ink_outside_frame, axes) into each panel, or use {\"drawn_on_published\": true} where that applies. Rerun the current checker until it passes, then regenerate the README, page and PR table."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3acfig4acfig5acfig6actextlootextcvfig8fig9probabilitiestextproteome",
+          "item": "fig3.a-c, fig4.a-c, fig5.a-c, fig6.a-c, text.loo, text.cv, fig8/fig9.probabilities, text.proteome",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The PSI-BLAST setup (3 iterations, default E-value, UniRef100 2010_01) and the descriptor scale ('the one that fits the published widths') are choices that every residue-level result depends on. Their sensitivity is given as 'Not varied', and the write-ups do not say which results depend on them.",
+              "evidence": "results.json assumptions on these items: PSI-BLAST 'Not varied (... another 60 CPU hours)'. The descriptor-scale sensitivity names only the 0-100 extreme. README.md and pr-body.md mention 'unstated PSI-BLAST settings' but give no sensitivity.",
+              "fix": "Vary at least one PSI-BLAST setting on the CV set, or on a subset, and report how far AURPC and AUC move. Record the descriptor scale as found_by_search if it was chosen to fit."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3acfig4acfig5acfig6actextlootextcvtextdeauc",
+          "item": "fig3.a-c, fig4.a-c, fig5.a-c, fig6.a-c, text.loo, text.cv, text.de_auc",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "These open causes list three hypotheses (AURPC = drawn area, fold-averaging, SEQRES mapping), but none tests the gap the item has: curve shape, AUC, D/E AUC, or protein-level curves.",
+              "evidence": "results.json causes for these items: every one copies the same three AURPC-estimator hypotheses. For text.de_auc (CV D 0.70 against 0.73, E 0.63 against 0.65) and for figs 5 and 6 (protein-level curves), the AURPC estimator does not bear on the gap. The stated cause ('profiles are not the paper's') has no test.",
+              "fix": "For each item, test at least two hypotheses that bear on its own gap (PSI-BLAST settings, Platt refit, class weights, the descriptor scale) and record the results. Where none can be tested, state that the cause is untested."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig7",
+          "item": "fig7",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Not attempted because the reliability levels are \"only in that paper's paywalled Supporting Information (HTTP 403 to a scripted client)\". The 403 is a limit of the session's client; it does not show that the data are unavailable.",
+              "evidence": "results.json fig7 cause, category data_unavailable, status explained. The only evidence is the DOI. No manual or Wayback retrieval is recorded, and the same reason carries text.reliability.",
+              "fix": "Retrieve the supplement by another route, or ask the reviewer to. Otherwise state that the session was blocked (not that the data are unavailable) and list it as an open check in the PR."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig8probabilitiesfig9probabilitiestextexamples",
+          "item": "fig8.probabilities, fig9.probabilities, text.examples",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "These open causes do not have two hypotheses that were tested and ruled out. The causes copy 'Sampling error of the 300-protein sample', which does not apply to single-protein probabilities or to whole-family scans. The '2010 database' hypothesis is marked 'not testable', and the Platt refit is inconclusive.",
+              "evidence": "results.json causes for fig8.probabilities, fig9.probabilities and text.examples. Fig. 8, Fig. 9, the 65 USP proteins and the 26 ADAM-TS proteins were all scanned in full, so there is no sampling.",
+              "fix": "Replace the sampling hypothesis with tests that bear on these items, for example PSI-BLAST settings on these few proteins (which is cheap), class weights, or a training-set variant. Record what each test gives."
+            }
+          ]
+        },
+        {
+          "key": "claim:indexhtmlclosingtagline",
+          "item": "index.html (closing tagline)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "\"We dug up a 2007 zinc predictor and got its main result back\" overstates the outcome. The paper's proteome-level result (in its title and abstract) differs, and only directional comparisons are exact.",
+              "evidence": "results.json: text.proteome differs (2,010 against 2,833; 1,314 against 965 not confirmed). Figs 3-6 are partly, inconclusive or differs. Only text.main_claim and text.protein_level (yes/no comparisons) are exact.",
+              "fix": "Say which result came back, for example 'its gated-beats-local comparison came back; its proteome count did not'."
+            }
+          ]
+        },
+        {
+          "key": "claim:indexhtmlwhatcamebackfig8sprotein",
+          "item": "index.html (What came back: Fig. 8's protein)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "\"Our predictor ranks the same four highest\" is shown under 'What came back' without saying that our probabilities fail on all 4 fields and that our predictor does not call the protein. The page also says 5ZLQ binds \"exactly the four cysteines the paper predicted\", but the paper predicted three (CX(2)CX(33)C) and only suggested the fourth.",
+              "evidence": "results.json fig8.probabilities is differs (0 of 4). proteome.json fig8_called is False. Paper: 'these three cysteines are close in space. The metal-binding pattern probably involves another cysteine ... (0.67)'.",
+              "fix": "Add 'at lower probabilities (0 of 4 as printed), and our predictor does not call the protein'. Write 'the three cysteines the paper predicted and the fourth it proposed'."
+            }
+          ]
+        },
+        {
+          "key": "claim:indexhtmlwhatcamebackthemainclaim",
+          "item": "index.html (What came back: The main claim)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Under 'What came back', the page says \"The leave-one-out AUCs are 0.893 and 0.913 (paper 0.895 and 0.914)\". These AUCs come from a partly item whose AUC fields do not match.",
+              "evidence": "results.json text.loo is partly (1 of 6 fields): local AUC 0.893 against 0.895 and gated AUC 0.913 against 0.914 both fail the printed tolerance. pr-body.md:9 also cites them as support for 'Main claim holds'.",
+              "fix": "Move the AUCs out of 'What came back', or label them 'partly: 0.002 and 0.001 below the paper'."
+            }
+          ]
+        },
+        {
+          "key": "claim:indexhtmlwhatwematched",
+          "item": "index.html (What we matched)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The section titled \"What we matched\" lists LOO AURPC 0.678/0.709 against 0.590/0.633, CV AUC 0.852/0.877 against 0.867/0.890, and human zinc proteins about 2,010 against 2,833, none of which match.",
+              "evidence": "index.html lines 307-312 of the extracted text. In results.json, text.loo and text.cv are partly and text.proteome differs (0 of 3).",
+              "fix": "Retitle the section (for example 'Our numbers against the paper's') or keep only items that are exact or agree."
+            }
+          ]
+        },
+        {
+          "key": "claim:readmemdfigurereproductionreadmemdindexhtmlprbodymdclosingline",
+          "item": "README.md / figure-reproduction/README.md / index.html / pr-body.md (closing line)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "\"The paper's main claim holds ... the likely causes, still open, are our 2010 profiles in place of the lost 2005 ones and the Platt constants tuned on those\" names causes that were never tested: the profile/PSI-BLAST hypothesis is 'Not varied', and the Platt refit is 'inconclusive'.",
+              "evidence": "README.md:52-55, figure-reproduction/README.md:36-39, index.html 'What came back' section, pr-body.md:9 and :58. In results.json the PSI-BLAST assumption's sensitivity reads 'Not varied (a second database means another 60 CPU hours of PSI-BLAST)'. The Platt-refit hypothesis is 'inconclusive' (estimate 2,223 against 2,833). No hypothesis varies the profiles.",
+              "fix": "Say the cause is untested, or test it: vary PSI-BLAST iterations or inclusion E-value, refit the Platt constants for the LOO/CV evaluation, and record the results as hypotheses. The closing line should also say that the abstract's proteome-agreement claim does not hold on our run."
+            }
+          ]
+        },
+        {
+          "key": "claim:resultsjsonclaims",
+          "item": "results.json (claims)",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The top-level `claims` list is absent (null). Partly and differs items carry the paper's conclusions, but none of those conclusions is listed with a test and a result.",
+              "evidence": "results.json: 'claims' is null and the summary has no claims count. Missing sentences: Abstract, \"(1) zinc-binding residues can be predicted and (2) modelling the correlation ... significantly improves performance\" (text.loo, text.cv, fig3.*, fig4.*). Results, \"Figure 3 reports full recall-precision curves, showing that the gating network consistently outperforms the local predictor\" (fig3.*). Abstract, \"The present results were in good agreement with the outcomes of previous, highly manually curated, efforts\", and Results, \"Figure 7 shows that the distribution of the chains retrieved by the SPCH-SVM is in agreement with the results of the previously published work\" (text.proteome, differs). Abstract, \"Some unprecedented zinc-binding sites could be identified\" (fig8/fig9.probabilities, text.examples). Table 2 text, \"histidines participate to both Zn4 and Zn3 sites with similar frequency, aspartic and glutamic acids are much more common in catalytic sites\" (table2). \"Most structural sites consist of two semi-patterns whose distance ranges between 8 and 29\" (table3, fig2). \"The results obtained employing the SPCHDE-SVM are very similar to those of the SPCH-SVM\" (proteome; not in results.json at all).",
+              "fix": "Add `claims` with id, text, where, items, a computed test and a result from our run for each sentence above. Report the ones that fail (for example the proteome agreement) in the README's closing line."
+            }
+          ]
+        },
+        {
+          "key": "claim:table2",
+          "item": "table2",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "\"Same sites as Table 1: 1,442 ligands against 1,492, short mostly in Zn4 cysteines (625 against 663), which the missing chains would hold\" states as fact a hypothesis that was recorded as inconclusive.",
+              "evidence": "results.json table2 cause: the hypothesis 'The 9 chains missing from Additional file 1 carry the missing sites' has result 'inconclusive' ('the chains cannot be identified'). text.dataset's cause also says the missing chains are the ones without C/H/D/E residues that passed the profile filter, which makes it less likely that they hold four-cysteine Zn4 sites.",
+              "fix": "Write 'which the 9 missing chains may hold (untested)', or test it, for example by searching the 2005 PDB zinc chains that are absent from Additional file 1."
+            }
+          ]
+        },
+        {
+          "key": "claim:textdataset",
+          "item": "text.dataset",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause is marked `explained`, but it does not close the gap with a number: \"Additional file 1 lists only chains ... that passed the profile filter ... so it has fewer chains\".",
+              "evidence": "results.json text.dataset: 296 against 305 zinc chains and 2,162 against 2,369 metal-free chains. The only evidence is a README quote saying that numbers 'vary because of the filtering procedure'. No count shows the filter removes 9 and 207 chains.",
+              "fix": "Show the count (for example, chains of the 2005 set with no candidate above relative weight 0.015), or set status to open with tested hypotheses."
+            }
+          ]
+        },
+        {
+          "key": "claim:textexamples",
+          "item": "text.examples",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The USP field (\"ours 2\" against \"about 50\") rests on our stricter rule that all four cysteines must be above 0.7. The sensitivity of that rule is not measured, and the paper's own call rule is three residues above 0.7.",
+              "evidence": "results.json text.examples assumption: 'a motif counted when all four cysteines are above 0.7'. Its sensitivity reads 'The paper does not say how it selected the families'. proteome.json: usp called 38, with_predicted_cx2cx43_50cx2c 2. The paper also says the first two ADAM-TS histidines are above 0.7 'for all these chains'; ours is 15 of 25, which is not a field.",
+              "fix": "Report the count under the paper's three-of-four rule as a sensitivity, and add the ADAM-TS 'first two histidines > 0.7 in all chains' as a field (expected yes, observed no)."
+            }
+          ]
+        },
+        {
+          "key": "claim:textmainclaim",
+          "item": "text.main_claim",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The word \"significantly\" is tested as \"AUC difference larger than the two SEs\". That is not a significance call at the paper's alpha, yet the item is reported as 'exact' and 'Main claim holds'.",
+              "evidence": "results.json text.main_claim assumption: \"'Significant' read as the two AUCs differing by more than the sum of their standard errors ... A paired test would be stricter in the other direction; not run.\" text-claims.md requires that a significance call be 'computed from our p at the paper's \u03b1'.",
+              "fix": "Run a paired test on the same residues (DeLong or a bootstrap of the AUC difference) and set observed from p < 0.05. Keep the SE-sum comparison only as a description."
+            }
+          ]
+        },
+        {
+          "key": "claim:textproteome",
+          "item": "text.proteome",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "\"Sampling error is ruled out\" rests on SE 101, but that SE treats the unsampled-heavy stratum (0 of 100 called, 24,165 proteins) as having zero variance.",
+              "evidence": "proteome.json gives strata none n=100, called=0, size=24165, and standard_error 101. The stratified variance computed from the other three strata alone is about 99, so the 'none' stratum adds nothing. A 0/100 result has a 95% upper bound of about 3%, which is up to about 725 proteins. The 'new predictions' field (118 against about 600) also assumes zero from that stratum. pr-body.md:59 and the README repeat 'Sampling error is ruled out'.",
+              "fix": "Give a bound for the zero stratum (exact binomial or rule of three). Report the interval of the estimate and of new_predictions. Do not call sampling error rejected unless the bound excludes the gap."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig2a",
+          "item": "fig2.a",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "fig2_ours.png, the first output listed for fig2.a and fig2.b, is a fresh matplotlib drawing that is not on the published frame. The axes boxes come from plt.subplots/subplots_adjust defaults, the x axis keeps matplotlib's padding, the titles sit above the panel instead of inside it, the legend has moved, and the grey panel fill is missing.",
+              "evidence": "fig2_ours.png against published/figure-2.jpg (both 600x211): the published 'Site coverage' title sits inside a grey panel and ours above a white panel. The published legend is near the centre (x about 160-235 in (a)) and ours is in the top-right corner. Ours has its left spine at column 36 and a top spine at row 34, which the published figure lacks. figure2.py uses f.subplots_adjust(left=0.06, ...) and no measured axes box or xlim. fig2_overlay.png only marks our bar tops on the published picture; that part is fine.",
+              "fix": "Redraw fig2_ours.png with fig.add_axes at the measured published panel boxes, the published xlim/ylim with no padding, the panel fill, title and legend placed as published. Measure it with compare_figure.py --require-frame and record layout."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig3a",
+          "item": "fig3.a",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The Fig. 3-6 renders and overlays are half the published pixel size (2147 px wide against 4292). This applies to all twelve panels fig3.a-fig6.c, which share these four pictures.",
+              "evidence": "published/figure-3.png is 4292x1292; output/evaluation/fig3_ours.png and fig3_overlay.png are 2147x647. The same holds for fig4 (4292x1284 vs 2147x642), fig5 (4292x1309 vs 2147x655) and fig6 (4292x1284 vs 2147x642). In evaluate.py, draw_figure() renders the PDF at dpi=300, but published.py saved the published PNGs at 600 dpi. The scores, by contrast, are computed on a separate 600 dpi mask grid (score_panel/box_px with DPI=600, recorded as dpi 600), so the pictures a reader sees are not the frame that was scored.",
+              "fix": "Draw fig3-6_ours.png and their overlays on the 600 dpi published PNGs in published/ (call draw_figure with dpi=600, or use the published file directly) so they match the published size and the grid the scores were computed on. Then record layout."
+            },
+            {
+              "problem": "In the Fig. 3-6 'ours' pictures, the published traces were not fully erased. Faint dotted copies of the published gated, Zn3, Zn2, Zn1 and CHDE curves stay next to our curves and read as extra series. This applies to fig3.a-c, fig4.a-c, fig5.a-c and fig6.a-c.",
+              "evidence": "fig3_ours.png: dotted ghost curves under our solid curves in (a), (b) and (c), e.g. from about (0.05, 0.97) down to (0.5, 0.6) in (a). fig4_ours.png: a ghost of the published local dip at about (0.05, 0.70) and dotted curves near 0.7-0.75 in (a). fig5_ours.png (b): dotted remnants of the published Zn3 curve near precision 0.4 at recall 0.05-0.3. fig6_ours.png (b): dots at recall about 0.06, precision 0.92, 0.82 and 0.32, from the published Zn1 vertical; (c): dotted ghost of the published CH Zn3 peak near 0.3. Cause: evaluate.py line 141 erases with a mask of width style.width*scale+5, which leaves the dashed and dotted published strokes partly visible.",
+              "fix": "Widen or dilate the erase mask (or erase every non-background pixel inside the axes box that is not a grid line), then check visually that no published curve ink is left in fig*_ours.png."
+            }
+          ]
+        },
+        {
+          "key": "figure:general",
+          "item": "general",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "None of the 16 figure items that have a picture of ours (fig1.a-b, fig2.a-b, fig3.a-c, fig4.a-c, fig5.a-c, fig6.a-c) has a `layout` record, so nothing in results.json shows they are on the published frame. The repository passes its own check only because it ships an older copy of check_results.py that has no layout check.",
+              "evidence": "results.json: 'layout' in item is False for every figure item. Running the skill's scripts/check_results.py on PMC1800866/results.json gives 16 errors of the form 'ERROR figN.x: a figure with a picture of ours needs layout, which says that it is on the published frame'. The repo's figure-reproduction/pipeline/check_results.py has no check_layout function, while the skill's version has one (lines 236-280).",
+              "fix": "Measure each picture with compare_figure.py --require-frame and record layout for each item (panel_size_difference_px, ink_outside_frame, and per axis the published limits and our limits). Validate with the skill's check_results.py, not the stale copy in the repo."
+            },
+            {
+              "problem": "Six panels are called `partly` although our score is about 0.14-0.39 against a 0.90 pass mark and beats the best near-miss control only by a margin within noise. A reader would take `partly` to mean partial agreement, while the overlays show clearly different curves.",
+              "evidence": "results.json: fig5.c ours 0.143 vs best near-miss 0.1407 (margin 0.0023); fig4.a 0.1408 vs 0.1338; fig3.c 0.1452 vs 0.1324; fig5.a 0.1514 vs 0.1275; fig5.b 0.2029 vs 0.1807; fig4.c 0.3919 vs 0.3219. The overlays fig3/4/5_overlay.png show our red curves well away from the published black curves in these panels (e.g. fig3 (c) red gated curve above the published curve from recall 0.4 to 0.7; fig5 (b) red Zn3 peaking at 0.65 against the published 0.57, and red Zn2 peaking at 0.3 against the published 0.1). figure-scoring.md: 'If a near-miss scores as well as ours, the panel is inconclusive'.",
+              "fix": "Treat scores within the control-to-control spread as tied: score more near-miss variants or report a noise band, and classify these panels as inconclusive or differs. Or use a sharper comparison (AURPC or a per-recall precision envelope against published_curves.json) and report the values."
+            },
+            {
+              "problem": "The fresh run produced no figure outputs (no figures12/ or evaluation/), so the committed figure pictures and scores could not be checked against a rerun. Only their inputs could be compared.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/fresh contains only published/, published_curves.json, sites/ and struct/. In those, published/*, published_curves.json, sites/fig1.tsv and sites/tables.json are byte-identical to the committed files. No fresh fig*_ours.png, fig*_overlay.png, fig1_scores.json or evaluation.json exists to compare.",
+              "fix": "Rerun the pipeline through figure1.py, figure2.py and evaluate.py, and compare the regenerated pictures and scores with the committed ones (compare_runs.py)."
+            }
+          ]
+        },
+        {
+          "key": "pipeline:checkresults",
+          "item": "check_results",
+          "area": "pipeline",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "check_results failed in the clean rerun (exit 1).",
+              "evidence": "ERROR fig1.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig1.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig2.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig2.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig3.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig3.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig3.c: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig4.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig4.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig4.c: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig5.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig5.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig5.c: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig6.a: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig6.b: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\nERROR fig6.c: a figure with a picture of ours needs layout, which says that it is on the published frame (see references/figure-matching.md, The published frame)\n",
+              "fix": "Make the step pass from a clean checkout without changing data or pass marks."
+            }
+          ]
+        },
+        {
+          "key": "pipeline:nextflow",
+          "item": "nextflow",
+          "area": "pipeline",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "nextflow failed in the clean rerun (exit 1).",
+              "evidence": "xecuted:\n\n  python3 /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/figure-reproduction/pipeline/check_package.py /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/figure-reproduction/../package --json package.json\n\nCommand exit status:\n  1\n\nCommand output:\n  ok   pyproject.toml metadata: spsvm 0.1.0\n  ok   src layout: src/spsvm\n  ok   README.md with an install command\n  ok   licence file: LICENSE\n  ok   tests: 1 test files\n  ok   example data: 5 files, 605.0 KB\n  ok   tutorial notebook: 5 code cells\n  ok   TUTORIAL.md matches the notebook: 0 images\n  ok   fresh environment: uv, /tmp/paper2repro package check 3oiaz42t/venv\n  ok   wheel builds: spsvm-0.1.0-py3-none-any.whl\n  ok   wheel holds the example data: 5 files\n  ok   wheel installs with its dependencies\n  ok   imports from the installed wheel: /tmp/paper2repro package check 3oiaz42t/venv/lib/python3.12/site-packages/spsvm/__init__.py version 0.1.0\n  ok   command `spsvm --help`\n  ok   test tools install: pytest, nbclient, nbformat, ipykernel\n  ok   package tests pass: 7 passed\n  ok   tutorial runs: 9 s\n  FAIL tutorial outputs match the committed notebook: code cell 5: output differs\n    committed: 'protein,position,residue,p_local,p_semipattern,p_gated,protein_called\\nczib_NP_060357.1,33,C,0.5431,0.6974,0.8617,1\\nczib_NP_060357.1,36,C,0.3931,0.6974,0.8163,1\\nczib_NP_060357.1,67,C,0.5897,0.8173,0.9250,1\\nczib_NP_060357.1,70,C,0.6581,0.8173,0.9375,1\\nczib_NP_060357.1,102,C,0.0643,0.0000,0.0643,1'\n    fresh:     'protein,position,residue,p_local,p_semipattern,p_gated,protein_called\\nczib_NP_060357.1,33,C,0.5431,0.6974,0.8617,1\\nczib_NP_060357.1,36,C,0.3931,0.6974,0.8163,1\\nczib_NP_060357.1,67,C,0.5897,0.8173,0.9250,1\\nczib_NP_060357.1,70,C,0.6581,0.8173,0.9375,1\\nczib_NP_060357.1,102,C,0.0643,0.0000,0.0643,1\\nTrac'\n  FAILED Failed: tutorial outputs match the committed notebook\n\nCommand error:\n  ok   pyproject.toml metadata: spsvm 0.1.0\n  ok   src layout: src/spsvm\n  ok   README.md with an install command\n  ok   licence file: LICENSE\n  ok   tests: 1 test files\n  ok   example data: 5 files, 605.0 KB\n  ok   tutorial notebook: 5 code cells\n  ok   TUTORIAL.md matches the notebook: 0 images\n  ok   fresh environment: uv, /tmp/paper2repro package check 3oiaz42t/venv\n  ok   wheel builds: spsvm-0.1.0-py3-none-any.whl\n  ok   wheel holds the example data: 5 files\n  ok   wheel installs with its dependencies\n  ok   imports from the installed wheel: /tmp/paper2repro package check 3oiaz42t/venv/lib/python3.12/site-packages/spsvm/__init__.py version 0.1.0\n  ok   command `spsvm --help`\n  ok   test tools install: pytest, nbclient, nbformat, ipykernel\n  ok   package tests pass: 7 passed\n  ok   tutorial runs: 9 s\n  FAIL tutorial outputs match the committed notebook: code cell 5: output differs\n    committed: 'protein,position,residue,p_local,p_semipattern,p_gated,protein_called\\nczib_NP_060357.1,33,C,0.5431,0.6974,0.8617,1\\nczib_NP_060357.1,36,C,0.3931,0.6974,0.8163,1\\nczib_NP_060357.1,67,C,0.5897,0.8173,0.9250,1\\nczib_NP_060357.1,70,C,0.6581,0.8173,0.9375,1\\nczib_NP_060357.1,102,C,0.0643,0.0000,0.0643,1'\n    fresh:     'protein,position,residue,p_local,p_semipattern,p_gated,protein_called\\nczib_NP_060357.1,33,C,0.5431,0.6974,0.8617,1\\nczib_NP_060357.1,36,C,0.3931,0.6974,0.8163,1\\nczib_NP_060357.1,67,C,0.5897,0.8173,0.9250,1\\nczib_NP_060357.1,70,C,0.6581,0.8173,0.9375,1\\nczib_NP_060357.1,102,C,0.0643,0.0000,0.0643,1\\nTrac'\n  FAILED Failed: tutorial outputs match the committed notebook\n\nWork dir:\n  /tmp/claude-0/s/761225536285/scratchpad/rev42/nf-work/99/91b777b6c9f9ce7a5c77b954388696\n\nTip: view the complete command output by changing to the process work dir and entering the command `cat .command.out`\n\n -- Check '.nextflow.log' file for details\nWARN: Killing running tasks (4)\n\u001b[33mNextflow 26.10.7 is available - Please consider updating your version to it\u001b[m\u000f\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n",
+              "fix": "Make the step pass from a clean checkout without changing data or pass marks."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig8probabilities",
+          "item": "fig8.probabilities",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The cause summary on the page gives \"with refitted Platt constants 0.85, 0.86, 0.56 and 0.62\" without labelling these as a sensitivity variant.",
+              "evidence": "results.json fig8.probabilities cause summary; the values come from sensitivity_platt_refit in proteome.json. text-claims.md requires sensitivity numbers to be labelled.",
+              "fix": "Add '(sensitivity test, not agreement)' as the PR body does."
+            }
+          ]
+        },
+        {
+          "key": "claim:packagetutorialtutorialmd",
+          "item": "package/tutorial/TUTORIAL.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The tutorial shows \"zinc-binding protein (3 residues above 0.7): True\" for CZIB from the 150-chain example model. It does not say that the full model trained on all chains does not call CZIB.",
+              "evidence": "TUTORIAL.md section 3 output, against proteome.json fig8_called False and results.json fig8.probabilities (0.81, 0.82, 0.48, 0.54).",
+              "fix": "Add one sentence saying the full model ranks the same four cysteines highest but calls only two above 0.7, so it does not call the protein."
+            }
+          ]
+        },
+        {
+          "key": "claim:prbodymdresultstable",
+          "item": "pr-body.md (results table)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The PR table repeats its separator row. The Fig. 1a row is broken by the unescaped '|' in \"P(X bound | Y bound)\", so its verdict column reads \"Y bound) by separation\" and its measure (95.36% within 2 px) is lost.",
+              "evidence": "pr-body.md lines 13-14 and 18. The same label breaks the check_results.py --markdown table.",
+              "fix": "Escape the pipe in the label (\\|) and drop the duplicate separator line."
+            }
+          ]
+        },
+        {
+          "key": "claim:readmemdfigurereproductionreadmemdprbodymdmainclaim",
+          "item": "README.md / figure-reproduction/README.md / pr-body.md (Main claim)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"Yes in LOO and CV, on C and on H\" cites CV per-residue comparisons that are not fields of text.main_claim, which tests C and H only in LOO.",
+              "evidence": "results.json text.main_claim fields: 'LOO, gated above local on C/H' only. evaluation.json does support the statement: CH_cv_b AUC 0.898 against 0.924, CH_cv_c 0.783 against 0.812.",
+              "fix": "Add 'CV, gated above local on C' and 'on H' as fields, or drop 'and CV' from the C/H clause."
+            }
+          ]
+        },
+        {
+          "key": "claim:table2indexhtml",
+          "item": "table2 (index.html)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The page says \"30 of 83 values\", but the checker counts \"30 of 82 fields as printed, 1 paper errors\".",
+              "evidence": "index.html Table 2 row and the check_results.py --markdown output.",
+              "fix": "Generate the page count from the checker's measure."
+            }
+          ]
+        },
+        {
+          "key": "claim:textarithmetic",
+          "item": "text.arithmetic",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"29 of 29 claims come back\" includes a check whose recomputed value differs (C Zn4 fa 69.4 against 69.3). Several quantitative sentences are not recomputed at all: H fs Zn4 45.7 against Zn3 40.3 ('similar frequency'), DE 'much more common in catalytic sites', and the SLS distance 'between 8 and 29'.",
+              "evidence": "output/sites/arithmetic.json check 'Table 2: fa recomputed from Na (24 cells)' has agrees true with a paper_error. The paper's Table 2 and Table 3 text.",
+              "fix": "Write '28 of 29, plus 1 rounding slip', and add the missing table-derived sentences to text_arithmetic.py."
+            }
+          ]
+        },
+        {
+          "key": "claim:textdeaucindexhtmldande",
+          "item": "text.de_auc / index.html (D and E)",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The leave-one-out AUCs of aspartate and glutamate come back as printed: 0.74 and 0.70\" appears under 'What came back' without saying that the CV values do not (0.70 against 0.73, 0.63 against 0.65).",
+              "evidence": "results.json text.de_auc is partly, 10 of 12 fields.",
+              "fix": "Add the CV miss to the same sentence."
+            }
+          ]
+        },
+        {
+          "key": "claim:textloo",
+          "item": "text.loo",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The AUCs come back within 0.002\" and \"the printed AURPCs are also 0.033 below the area under the paper's own curves\" are slightly off the numbers.",
+              "evidence": "evaluation.json: local AUC 0.8926 against 0.895 (0.0024). Published curve area 0.6245 against printed 0.590 (0.0345), and 0.6659 against 0.633 (0.033). CV gaps are 0.0342 and 0.0314, so the overall range is 0.031 to 0.035, not 0.031 to 0.034.",
+              "fix": "Write 'within 0.003' and '0.033 to 0.035' (LOO), and '0.031 to 0.035' overall."
+            }
+          ]
+        },
+        {
+          "key": "claim:textreliability",
+          "item": "text.reliability",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The label \"the 350 and 100 previously known chains not retrieved; 53% and 76%\" presents 53% and 76% as results of this paper, but they are figures from ref. 9 (Andreini et al. 2006).",
+              "evidence": "Paper: 'Of these, 53% were identified independently by all three approaches, and 76% were identified by at least two methods [9].'",
+              "fix": "Drop 53% and 76% from the item, or label them as cited background."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1a",
+          "item": "fig1.a",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "In fig1_ours.png the 'P' of the first legend entry was erased, and our prior line is drawn solid instead of dotted as published.",
+              "evidence": "fig1_ours.png (a): the legend reads \"'r(X=bonded|Y=bonded)\". figure1.py LEGEND['a'] starts at x=118, so the 'P' at about x=113 falls inside the erase region. The prior line at 0.305 is drawn as a solid grey line (ours_arr[m]=80), while the published Pr(X=bonded) line is dotted.",
+              "fix": "Widen LEGEND['a'] to cover the whole legend text and draw the prior line dotted, as published."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig3c",
+          "item": "fig3.c",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Erasing the published traces also erased legend text in fig3_ours.png panel (c).",
+              "evidence": "fig3_ours.png (c): the legend reads 'ocal Predictor on H' and 'ated Predictor on H', because the published local curve passes under the legend's first letters and the erase mask has no legend exclusion.",
+              "fix": "Exclude the legend box from the erase mask, as figure1.py does with LEGEND."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig5b",
+          "item": "fig5.b",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Our Zn3, Zn2 and Zn1 curves are drawn as thin solid lines, while the published figure uses distinct dashed and dotted styles. In ours and in the overlay the three series cannot be told apart. The same applies to the gated and CHDE series in fig3-6.",
+              "evidence": "fig5_ours.png (b): all three lower curves are thin and solid. The published figure-5.png (b) has Zn3 dashed, Zn2 finer dashed and Zn1 dotted. In the overlay every series of ours is the same 2 px red, e.g. fig3_overlay.png, where our local and gated curves cannot be told apart. published_curves.json records the dash patterns, but draw_figure ignores them.",
+              "fix": "Draw each of our series with the published dash pattern from published_curves.json style.dashes. In the overlay, give local and gated, or each Zn type, distinguishable styles."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig6c",
+          "item": "fig6.c",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Erasing the published CH Zn3 curve, which runs up the recall-0 axis, also erased the left axis line of panel (c) in fig6_ours.png. Panel (c) of fig4_ours.png has a similar gap.",
+              "evidence": "fig6_ours.png (c): no vertical axis line at recall 0 between precision 0 and 1, while panels (a) and (b) keep theirs. published_curves.json fig6.c 'CH Zn3' includes the vertical segment [0.0, 0.0]-[0.0, 1.00001].",
+              "fix": "Keep the axes-box border pixels out of the erase mask."
+            }
+          ]
+        }
+      ],
+      "decision": "fix",
+      "fix": {
+        "results": [
+          {
+            "key": "claim:fig1afig1bfig3acfig4acfig5acfig6ac",
+            "status": "fixed",
+            "what_changed": "Every figure panel now has a layout record copied in by the pipeline (build_results.py layout_from): figure1.py and figure2.py record drawn_on_published, and evaluate.py records layout per panel. pipeline/check_results.py is now the installed 0.9.1 checker, which passes. The README, page and PR table were regenerated, and the PR body no longer says CI is green (CI has not run on this head).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig3acfig4acfig5acfig6actextlootextcvfig8fig9probabilitiestextproteome",
+            "status": "needs_human",
+            "what_changed": "PSI-BLAST settings were varied on a subset: 40 CV chains drawn with a fixed seed plus NP_060357.1 and XP_374396.2 (psiblast_sensitivity.py/.sh, output/psiblast_subset). The descriptor scale was varied on the full CV (sensitivity.py, wired into main.nf as the SENSITIVITY processes). The assumptions now give these sensitivities instead of 'Not varied'. The descriptor assumption says the /100 scale follows from the kernel widths and was not fitted to results. The full PSI-BLAST rerun (about 60 CPU h per setting) was not done, and the 2005 nr cannot be rebuilt, so the cause stays open.",
+            "hypotheses_tested": [
+              "Rerunning our own setting (3 iterations) on the subset gives the committed profile for 42 of 42 queries",
+              "2 iterations against our profiles on the subset: local/gated AURPC +0.054/+0.035, AUC +0.017/+0.010. 5 iterations: -0.017/-0.021 and -0.008/-0.004. Inclusion E-value 0.01: -0.002/-0.010 and -0.001/-0.001. These shifts are as large as the gaps, but AURPC and AUC move in the same direction, so no setting closes both gaps (inconclusive)",
+              "Fig. 8 under 2 iterations / 5 iterations / E-value 0.01: 0.77,0.79,0.47,0.54 / 0.63,0.65,0.48,0.55 / 0.69,0.70,0.48,0.54, not called in any. Fig. 9 rises by no more than 0.01 (rejected)",
+              "Information column divided by log2(20): CV AURPC 0.532/0.569, AUC 0.869/0.885. Shannon entropy instead: 0.453/0.515 and 0.847/0.872 (ours 0.494/0.552 and 0.852/0.877)"
+            ]
+          },
+          {
+            "key": "claim:fig3acfig4acfig5acfig6actextlootextcvtextdeauc",
+            "status": "needs_human",
+            "what_changed": "Each open cause now lists hypotheses that bear on that item's own gap, with numbers from output/sensitivity and output/psiblast_subset. Curve panels give their overlay score under each variant, protein-level panels give curve areas per variant, and text.de_auc gives D and E AUC per variant. The AURPC-estimator hypothesis is kept only where it bears on the gap. The causes stay open: LOO variants (about 30 CPU h each) and a full PSI-BLAST rerun were not run.",
+            "hypotheses_tested": [
+              "Platt constants refitted to our CV margins: CV AURPC 0.4937/0.5512 and AUC 0.8516/0.8779 (with the paper's constants 0.4937/0.5520 and 0.8516/0.8773). LOO gated AUC 0.9135 against 0.9127. Rejected",
+              "Class weights: CV AURPC 0.454/0.524, AUC 0.849/0.876, D/E 0.75/0.69 against the paper's 0.73/0.65. Inconclusive",
+              "Class weights + entropy: AURPC 0.425/0.499, within 0.003 of the paper, but AUC drops to 0.845/0.871. Class weights + 0-1 information column: AURPC 0.483/0.537, AUC 0.859/0.879. Inconclusive",
+              "Fig. 4a overlay score per variant ranges 0.141 to 0.216 (0.149 with the Platt refit) against a pass mark of 0.9. Rejected",
+              "Protein-level CV 'All' area per variant ranges 0.586 to 0.614 (ours 0.608). Rejected",
+              "PSI-BLAST subset test as in the previous key. Inconclusive"
+            ]
+          },
+          {
+            "key": "claim:fig7",
+            "status": "needs_human",
+            "what_changed": "The fig7 and text.reliability causes, the READMEs and the PR body now say that this session could not retrieve the Andreini et al. 2006 Supporting Information: the publisher answered HTTP 403 to our scripted client and we have no subscription. They no longer say the data are unavailable. The PR lists it as an open check for a person with ACS access. Fetching the file through other routes was refused by the permission system as unauthorized access, so it was not attempted again.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:fig8probabilitiesfig9probabilitiestextexamples",
+            "status": "needs_human",
+            "what_changed": "The copied sampling hypothesis was removed from fig8, fig9 and text.examples. They now carry tested hypotheses: Platt refit, training variants and PSI-BLAST settings on these two proteins. The proteins were scanned in full, so sampling does not apply. The cause stays open.",
+            "hypotheses_tested": [
+              "Platt refit: Fig. 8 0.85,0.86,0.56,0.62, still not called. Fig. 9 0.62,0.88,0.99,0.97. USP with 4 of 4 cysteines above 0.7: 12. ADAM-TS third H: 0.24. Inconclusive",
+              "Class weights: Fig. 8 0.90,0.92,0.82,0.88, called. Class weights + 0-1 information column: Fig. 8 0.99,0.99,0.95,0.97 and USP 31. Information scale alone: Fig. 8 0.56,0.65,0.47,0.59. Entropy: 0.88,0.87,0.66,0.71. Inconclusive",
+              "PSI-BLAST 2 iterations / 5 iterations / E-value 0.01 on both proteins: no value rises by more than 0.01. Rejected",
+              "USP 4 of 4 / 3 of 4 / ADAM-TS first two H above 0.7, across all variants: at most 31 / 33 / 21 of 25, so none reaches about 50 proteases or all chains. Inconclusive"
+            ]
+          },
+          {
+            "key": "claim:indexhtmlclosingtagline",
+            "status": "fixed",
+            "what_changed": "The closing line now reads: 'We dug up a 2007 zinc predictor: its gated-beats-local result came back; its proteome count and its agreement with the earlier census did not.'",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:indexhtmlwhatcamebackfig8sprotein",
+            "status": "fixed",
+            "what_changed": "The page now says 5ZLQ binds zinc with the three cysteines the paper predicted and the fourth it proposed (the one at 0.67). It adds that our predictor ranks the same four highest but at lower probabilities (0 of 4 as printed) and does not call the protein.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:indexhtmlwhatcamebackthemainclaim",
+            "status": "fixed",
+            "what_changed": "The main-claim entry is now backed by the paired DeLong test (p = 1.1e-8 for LOO, 1.3e-12 for CV). The AUCs are labelled as only partly back (0.893 and 0.913 against 0.895 and 0.914).",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:indexhtmlwhatwematched",
+            "status": "fixed",
+            "what_changed": "The section is retitled 'Our numbers against the paper's' (template heading now comes from the notes). Its intro says none of these comes back as printed, and it adds the confirmed share (59% against 70%) and the estimate's interval.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:readmemdfigurereproductionreadmemdindexhtmlprbodymdclosingline",
+            "status": "needs_human",
+            "what_changed": "The closing lines in both READMEs, the page and the PR body were rewritten. They say the main claim holds (DeLong test), that the abstract's proteome-agreement claim fails on our run (59% [53-65%] confirmed against 70%), and that the cause of the other gaps is open. They list what was tested and what it gave: Platt refit, class weights, two descriptor scales, and a 40-chain PSI-BLAST subset. They say the 2005 profiles cannot be rebuilt. The cause itself remains open.",
+            "hypotheses_tested": [
+              "Platt refit for LOO and CV moves AURPC and AUC by at most 0.001",
+              "Training variants each move some numbers toward the paper and others away. Class weights + 0-1 information column come closest overall; this combination was found by search and is reported, not adopted",
+              "PSI-BLAST iterations and E-value on the subset move AURPC and AUC in the same direction, and Figs 8 and 9 do not rise"
+            ]
+          },
+          {
+            "key": "claim:resultsjsonclaims",
+            "status": "fixed",
+            "what_changed": "Added a top-level claims list c1-c7: the abstract's significance claim, Fig. 3 'consistently outperforms', the proteome agreement, the unprecedented sites, the Table 2 sentence, SLS gaps 8-29, and SPCHDE very similar to SPCH. Each result is computed from yes/no answers our code produces (build_results.py result_from; new fields in evaluation.json, proteome.json and tables.json). Results: 5 hold. c4 is partly (Fig. 9's protein is called, Fig. 8's is not). c3 fails (59% [53-65%] confirmed against 70%). The READMEs and the PR report the failure.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:table2",
+            "status": "fixed",
+            "what_changed": "The summary now says the missing Zn4 cysteines are ones 'which the 9 chains missing from Additional file 1 may hold (untested: those chains cannot be identified)'. The fig2.a and fig2.b summaries no longer state it as fact.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textdataset",
+            "status": "fixed",
+            "what_changed": "The status is now open, with tested hypotheses, instead of explained.",
+            "hypotheses_tested": [
+              "The missing chains are redundant ones the LOO drops anyway: rejected. The LOO set is short by the same 9 zinc chains (221 against 230) and by 193 of the 207 metal-free chains",
+              "Additional file 1 drops chains with no residue passing the profile filter: inconclusive. Testing it needs the 2005 profiles of the missing chains, which cannot be identified"
+            ]
+          },
+          {
+            "key": "claim:textexamples",
+            "status": "fixed",
+            "what_changed": "Added the paper's three-of-four rule as a sensitivity: 21 proteases, against 2 under four of four. Added the field 'ADAM-TS: first two histidines above 0.7 in all chains' (expected yes, observed no: 15 of 25). text.examples now has 3 fields.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textmainclaim",
+            "status": "fixed",
+            "what_changed": "evaluate.py now runs a paired DeLong test of gated against local AUC on the same residues. text.main_claim scores p < 0.05: LOO z=5.71, p=1.1e-8; CV z=7.09, p=1.3e-12. This replaces the SE-sum field, which is kept only as a description in the assumption. Also added the fields CV gated above local on C and on H; the item is now 11 of 11.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textproteome",
+            "status": "fixed",
+            "what_changed": "scan_proteome.py now computes an exact one-sided bound for the zero-call stratum (up to 875 proteins). The estimate's 95% interval is [1,812, 3,083] and includes 2,833. The new-predictions interval is [53, 1,058]. Per-stratum shares get Clopper-Pearson intervals. The text no longer says 'sampling error is ruled out' for the total.",
+            "hypotheses_tested": [
+              "Sampling error explains the total: inconclusive, since the interval [1,812, 3,083] includes 2,833",
+              "Sampling error explains the missed calls: rejected. Ours calls 81 of 100 X/X proteins (95% CI 72-88%) and 10 of 50 -/X proteins (10-34%), where the paper called all of them",
+              "Platt refit raises the estimate to 2,223. Inconclusive",
+              "Training variants give 1,934 to 2,768 (2,768 with class weights + 0-1 information column). Inconclusive"
+            ]
+          },
+          {
+            "key": "figure:fig2a",
+            "status": "fixed",
+            "what_changed": "figure2.py now draws our bars on a copy of the published JPEG. The panel fill, titles, legend and axes are the published ones. A drawn_on_published layout record is written.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig3a",
+            "status": "fixed",
+            "what_changed": "Figs 3-6 are now drawn on the paper's own PDF page at 600 dpi (pdf_figure.py), 4292 px wide like the published PNGs and the scoring grid. The published line art is removed and the axes furniture redrawn.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:general",
+            "status": "fixed",
+            "what_changed": "All 16 pictured panels carry layout records from the figure scripts. The near-miss controls were widened to 20 per panel, so 10 panels are now inconclusive, as the rules require. The installed checker passes.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "pipeline:checkresults",
+            "status": "fixed",
+            "what_changed": "pipeline/check_results.py is now a verbatim copy of the installed 0.9.1 checker, which passes results.json. Answer keys no longer contain dots, so tools/check_results.py now reads all of them: 229 of 229 values within tolerance in a clean run.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "pipeline:nextflow",
+            "status": "fixed",
+            "what_changed": "Cause: a race, not the environment. The tutorial pipes spsvm into head, and under load spsvm sometimes got BrokenPipeError and printed a traceback (2 of 30 runs). The CLI now exits quietly on a closed pipe, with a regression test (8 tests pass); the comparison was not loosened. A clean Nextflow 25.04.6 run of the head passes: 35 of 35 files equal, about 16 min on 4 cores. The README time and the CI timeout and comment were updated for the new SENSITIVITY processes.",
+            "hypotheses_tested": [
+              "Environment difference: rejected. The difference appeared at random in repeated runs in the same environment",
+              "Closed-pipe race in the spsvm CLI: supported. Reproduced under load and gone after the fix"
+            ]
+          },
+          {
+            "key": "claim:fig8probabilities",
+            "status": "fixed",
+            "what_changed": "The refit values in the cause summary are now labelled 'As a sensitivity test, not agreement'.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:packagetutorialtutorialmd",
+            "status": "fixed",
+            "what_changed": "Added a sentence to the notebook markdown, then regenerated TUTORIAL.md with check_package --write: the full model ranks the same four cysteines highest but puts only two above 0.7 (0.81, 0.82, 0.48, 0.54), so it does not call CZIB.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:prbodymdresultstable",
+            "status": "fixed",
+            "what_changed": "Wrote /tmp/claude-0/s/761225536285/scratchpad/rev42/round1-pr-body.md. Its table equals the rows of check_results.py --markdown, with '|' in cells escaped and a single separator. The 'Not exact' bullets are generated from results.json. The CI claim is corrected.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:readmemdfigurereproductionreadmemdprbodymdmainclaim",
+            "status": "fixed",
+            "what_changed": "Added the fields 'CV, gated above local on C' and 'on H' to text.main_claim. Both are yes.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:table2indexhtml",
+            "status": "fixed",
+            "what_changed": "build_page.py now takes counts from the checker's verdict_of measure. The page shows '30 of 82 fields as printed, 1 paper errors'.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textarithmetic",
+            "status": "fixed",
+            "what_changed": "text_arithmetic.py now recomputes H similar in Zn4 and Zn3, D/E more common in Zn3, and the SLS share. The detail reads '31 of 32 claims come back exactly ..., plus 1 with a rounding slip of the paper's'. The 8-29 range is tested on our sites as claim c6.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textdeaucindexhtmldande",
+            "status": "fixed",
+            "what_changed": "The D and E sentence now includes the CV miss (0.70 and 0.63 against 0.73 and 0.65) on the page and in the READMEs.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textloo",
+            "status": "fixed",
+            "what_changed": "The text now says 'within 0.003' and '0.033 to 0.035' for LOO, and '0.031 to 0.035' overall, in the notes and the README.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "claim:textreliability",
+            "status": "fixed",
+            "what_changed": "Dropped 53% and 76% from the label. The cause now says they are background cited from ref. 9 and are not scored.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig1a",
+            "status": "fixed",
+            "what_changed": "LEGEND['a'] now covers the 'P' of the first legend entry, and the prior line is drawn dotted as published.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig3c",
+            "status": "fixed",
+            "what_changed": "The PDF redaction removes only line art and keeps text, so the legend text is intact.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig5b",
+            "status": "fixed",
+            "what_changed": "Our series are drawn with each published series' width and dash pattern. The overlays use a distinct colour per series, in its published dashes.",
+            "hypotheses_tested": []
+          },
+          {
+            "key": "figure:fig6c",
+            "status": "fixed",
+            "what_changed": "The axes box, ticks and grid are redrawn from the page's drawing list after redaction, so the recall-0 axis line is kept in Figs 4c and 6c.",
+            "hypotheses_tested": []
+          }
+        ]
+      }
+    }
+  ]
+}
