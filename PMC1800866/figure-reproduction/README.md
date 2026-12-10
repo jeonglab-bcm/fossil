@@ -20,7 +20,8 @@ hold on our run, one holds partly and one fails.
   0.709 (paper 0.590 and 0.633).
 - **CV (partly).** AUC 0.852 and 0.877 (paper 0.867, 0.890); AURPC 0.494 and 0.552 (paper 0.428, 0.500).
 - **SPCHDE-SVM (partly).** D and E AUCs in LOO 0.74 ± 0.03 and 0.70 ± 0.06, as printed; in CV 0.70 and 0.63
-  (paper 0.73, 0.65). Zn4 chains are the easiest at protein level and SPCHDE beats SPCH on Zn3 chains (exact).
+  (paper 0.73, 0.65). Zn4 chains are the easiest at protein level, as the text says, and SPCHDE scores above SPCH on Zn3 chains, as
+  the published Figs 5c and 6c show (agrees: that comparison is read from the figures; the text does not state it).
 - **Tables 1 to 3 and Fig. 2 (partly).** 450 sites in 295 chains against 464 in 305. The 11 multiple-site-type
   counts of Table 1 come back exactly; the other counts are short, mostly in Zn4 (Zn3 is one over). Whether the 9
   chains Additional file 1 does not list hold the missing sites is untested. The Table 2 sentences (histidines

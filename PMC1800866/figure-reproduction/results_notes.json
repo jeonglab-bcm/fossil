@@ -2615,7 +2615,7 @@
   },
   {
    "id": "text.protein_level",
-   "label": "Text, protein level: Zn4 easiest; SPCHDE better than SPCH only on Zn3",
+   "label": "Protein level: Zn4 chains easiest (text); SPCHDE above SPCH on Zn3 chains (read from Figs 5c and 6c)",
    "kind": "value",
    "source": "reconstructed",
    "method": "values",
@@ -2635,12 +2635,12 @@
       "observed_from": "evaluation/evaluation.json:claims.cv_zn4_easiest"
      },
      {
-      "name": "LOO, SPCHDE above SPCH on Zn3 chains",
+      "name": "LOO, SPCHDE above SPCH on Zn3 chains (read from the figure)",
       "expected": "yes",
       "observed_from": "evaluation/evaluation.json:claims.loo_chde_better_on_zn3"
      },
      {
-      "name": "CV, SPCHDE above SPCH on Zn3 chains",
+      "name": "CV, SPCHDE above SPCH on Zn3 chains (read from the figure)",
       "expected": "yes",
       "observed_from": "evaluation/evaluation.json:claims.cv_chde_better_on_zn3"
      }
@@ -2651,6 +2651,11 @@
      "what": "PSI-BLAST (BLAST+ 2.17.0), 3 iterations, other settings default (inclusion E-value 0.002), against UniRef100 release 2010_01 (9,808,438 sequences): the 2005 NCBI nr is not archived and the paper gives no settings",
      "source": "our_choice",
      "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
+    },
+    {
+     "what": "The Zn3 comparison is not a sentence of the paper: the text says only that Zn4 sites were the easiest to predict, and the captions of Figs 5c and 6c only name the comparison with the SPCHDE-SVM. The expected 'yes' for SPCHDE above SPCH on Zn3 chains is read from those two panels: area under the published curves (read from the PDF) LOO 0.318 against 0.257, CV 0.204 against 0.172 (evaluation.json published_curve_area)",
+     "source": "read_from_figure",
+     "sensitivity": "Our areas: LOO 0.352 against 0.287, CV 0.150 against 0.128; no other site type is compared, so the comparison says nothing about Zn4, Zn2 or Zn1."
     },
     {
      "what": "'Easiest' and 'better' compared by the area under our protein-level curves",
