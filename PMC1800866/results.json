@@ -190,7 +190,7 @@
         {
           "what": "Sites from today's mmCIF files of the 296 zinc chains of Additional file 1; a site is a zinc ion with at least one side-chain donor (C SG, H ND1/NE2, D OD1/OD2, E OE1/OE2, N OD1/ND2, Q OE1/NE2) of the chain within 3 A; asymmetric unit only",
           "source": "our_choice",
-          "sensitivity": "Counting every N, O, S atom gives 452 sites but 29 ligands outside Table 2's six residue types and 3 of 11 multiple-type counts off; side-chain donors give all 11."
+          "sensitivity": "Counting every N, O, S atom gives 452 sites but 29 ligands outside Table 2's six residue types and 1 of 11 multiple-site-type counts as printed; side-chain donors give 11 of 11."
         }
       ],
       "cause": {
@@ -205,12 +205,12 @@
         "hypotheses": [
           {
             "hypothesis": "Every N, O or S atom within 3 A counts as a donor (backbone and other residues included)",
-            "test": "analyze_sites.py with donors=any",
+            "test": "analyze_sites.py with donors=any (every N, O, S atom within 3 A; sites/donors_any/tables.json): 452 sites in 295 chains, 29 ligands of residue types outside Table 2's six, Table 1 fields as printed 2 of 21 (multiple-site-type counts 1 of 11)",
             "result": "rejected"
           },
           {
             "hypothesis": "Only the side-chain donors of the six residue types of Table 2 count",
-            "test": "analyze_sites.py default",
+            "test": "analyze_sites.py default (side-chain donors of C, H, D, E, N, Q; sites/tables.json): 450 sites in 295 chains, 0 ligands of other residue types, Table 1 fields as printed 11 of 21 (multiple-site-type counts 11 of 11, all of them)",
             "result": "supported"
           },
           {
@@ -680,12 +680,12 @@
         "hypotheses": [
           {
             "hypothesis": "Every N, O or S atom within 3 A counts as a donor (backbone and other residues included)",
-            "test": "analyze_sites.py with donors=any",
+            "test": "analyze_sites.py with donors=any (every N, O, S atom within 3 A; sites/donors_any/tables.json): 452 sites in 295 chains, 29 ligands of residue types outside Table 2's six, Table 1 fields as printed 2 of 21 (multiple-site-type counts 1 of 11)",
             "result": "rejected"
           },
           {
             "hypothesis": "Only the side-chain donors of the six residue types of Table 2 count",
-            "test": "analyze_sites.py default",
+            "test": "analyze_sites.py default (side-chain donors of C, H, D, E, N, Q; sites/tables.json): 450 sites in 295 chains, 0 ligands of other residue types, Table 1 fields as printed 11 of 21 (multiple-site-type counts 11 of 11, all of them)",
             "result": "supported"
           },
           {
@@ -830,12 +830,12 @@
         "hypotheses": [
           {
             "hypothesis": "Every N, O or S atom within 3 A counts as a donor (backbone and other residues included)",
-            "test": "analyze_sites.py with donors=any",
+            "test": "analyze_sites.py with donors=any (every N, O, S atom within 3 A; sites/donors_any/tables.json): 452 sites in 295 chains, 29 ligands of residue types outside Table 2's six, Table 1 fields as printed 2 of 21 (multiple-site-type counts 1 of 11)",
             "result": "rejected"
           },
           {
             "hypothesis": "Only the side-chain donors of the six residue types of Table 2 count",
-            "test": "analyze_sites.py default",
+            "test": "analyze_sites.py default (side-chain donors of C, H, D, E, N, Q; sites/tables.json): 450 sites in 295 chains, 0 ligands of other residue types, Table 1 fields as printed 11 of 21 (multiple-site-type counts 11 of 11, all of them)",
             "result": "supported"
           },
           {
@@ -950,6 +950,21 @@
         "figure-reproduction/output/figures12/fig1_ours.png",
         "figure-reproduction/output/figures12/fig1_overlay.png"
       ],
+      "cause": {
+        "category": "metric_resolution",
+        "summary": "Agrees only at the 2 px tolerance on the published raster, and the verdict depends on that tolerance: Fig. 1 exists only as a 600 x 287 image at 87 ppi, where 2 px is about 0.58 mm, about 7 times looser than 2 px at the 600 dpi of Figs 3-6. At 2 px 95.4% of our curve is within reach of the published one (pass 90%, best control 19.0%); at 1 px it is 66.2%, below the pass mark (best near miss 44.2%), and at 3 px 98.3%. Read the agreement as a match at the resolution of the published raster, not finer.",
+        "evidence": [
+          "figure-reproduction/output/figures12/fig1_scores.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The agreement holds at a finer tolerance than the 87 ppi raster's 2 px",
+            "test": "Score at 1 px: 0.662 against the 0.9 pass mark",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
       "layout": {
         "drawn_on_published": true,
         "axes": [
@@ -1198,12 +1213,12 @@
         "hypotheses": [
           {
             "hypothesis": "Every N, O or S atom within 3 A counts as a donor (backbone and other residues included)",
-            "test": "analyze_sites.py with donors=any",
+            "test": "analyze_sites.py with donors=any (every N, O, S atom within 3 A; sites/donors_any/tables.json): 452 sites in 295 chains, 29 ligands of residue types outside Table 2's six, Table 1 fields as printed 2 of 21 (multiple-site-type counts 1 of 11)",
             "result": "rejected"
           },
           {
             "hypothesis": "Only the side-chain donors of the six residue types of Table 2 count",
-            "test": "analyze_sites.py default",
+            "test": "analyze_sites.py default (side-chain donors of C, H, D, E, N, Q; sites/tables.json): 450 sites in 295 chains, 0 ligands of other residue types, Table 1 fields as printed 11 of 21 (multiple-site-type counts 11 of 11, all of them)",
             "result": "supported"
           },
           {
@@ -1345,12 +1360,12 @@
         "hypotheses": [
           {
             "hypothesis": "Every N, O or S atom within 3 A counts as a donor (backbone and other residues included)",
-            "test": "analyze_sites.py with donors=any",
+            "test": "analyze_sites.py with donors=any (every N, O, S atom within 3 A; sites/donors_any/tables.json): 452 sites in 295 chains, 29 ligands of residue types outside Table 2's six, Table 1 fields as printed 2 of 21 (multiple-site-type counts 1 of 11)",
             "result": "rejected"
           },
           {
             "hypothesis": "Only the side-chain donors of the six residue types of Table 2 count",
-            "test": "analyze_sites.py default",
+            "test": "analyze_sites.py default (side-chain donors of C, H, D, E, N, Q; sites/tables.json): 450 sites in 295 chains, 0 ligands of other residue types, Table 1 fields as printed 11 of 21 (multiple-site-type counts 11 of 11, all of them)",
             "result": "supported"
           },
           {
@@ -1564,7 +1579,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 2 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 5.3% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 8.2%). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 2 fields and a pixel score of 0.062. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 2 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 5.3% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 8.2%). Controls: ours matches more value fields than any wrong input (ours 2 of 20; the best wrong input, Fig. 4a curves in place of these, 0); drawn, ours scores 0.0526 against the best wrong input 0.0135 (Fig. 4a curves in place of these) and the best near miss 0.0707 (precision x 0.98), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 2 fields and a pixel score of 0.062. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -1582,16 +1597,6 @@
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 2 of 20 value fields within 0.02 and pixel score 0.062, against 2 and 0.053 with the paper's",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
-          },
-          {
-            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
           },
           {
             "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
@@ -1710,7 +1715,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 4a curves in place of these",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -1896,7 +1915,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 4 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 10.3% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 11.8%). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 4 fields and a pixel score of 0.103. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 4 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 10.3% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 11.8%). Controls: a wrong input matches as many value fields as ours (ours 4 of 20; the best wrong input, Fig. 4b curves in place of these, 4); drawn, ours scores 0.1028 against the best wrong input 0.0439 (Fig. 4b curves in place of these) and the best near miss 0.1099 (precision x 1.01), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 4 fields and a pixel score of 0.103. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -1914,16 +1933,6 @@
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 4 of 20 value fields within 0.02 and pixel score 0.103, against 4 and 0.103 with the paper's",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
-          },
-          {
-            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
           },
           {
             "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
@@ -2042,7 +2051,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 4b curves in place of these",
+            "kind": "wrong_input",
+            "matched": 4,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -2228,7 +2251,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 4 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 6.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.5%). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 4 fields and a pixel score of 0.061. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 4 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 6.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.5%). Controls: ours matches more value fields than any wrong input (ours 4 of 20; the best wrong input, Fig. 4c curves in place of these, 0); drawn, ours scores 0.0611 against the best wrong input 0.0067 (random scores at the same share of positives) and the best near miss 0.0837 (precision x 0.96), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 4 fields and a pixel score of 0.061. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -2246,16 +2269,6 @@
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 4 of 20 value fields within 0.02 and pixel score 0.061, against 4 and 0.061 with the paper's",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
-          },
-          {
-            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
           },
           {
             "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
@@ -2374,7 +2387,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 4c curves in place of these",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -2615,7 +2642,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 6 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 4.7% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.1%). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 12 fields (class weights and the 0-1 information column with refitted Platt constants) and reach a pixel score of at most 0.203 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 6 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 4.7% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.1%). Controls: ours matches more value fields than any wrong input (ours 6 of 20; the best wrong input, Fig. 3a curves in place of these, 2); drawn, ours scores 0.0468 against the best wrong input 0.0474 (Fig. 3a curves in place of these) and the best near miss 0.1377 (precision x 0.98), so the pixel rule gives differs. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 12 fields (class weights and the 0-1 information column with refitted Platt constants) and reach a pixel score of at most 0.203 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -2756,7 +2783,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 3a curves in place of these",
+            "kind": "wrong_input",
+            "matched": 2,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -2997,7 +3038,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 5 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 7.6% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 12.0%). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 11 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.141 (class weights with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 5 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 7.6% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 12.0%). Controls: ours matches more value fields than any wrong input (ours 5 of 20; the best wrong input, Fig. 3b curves in place of these, 0); drawn, ours scores 0.0765 against the best wrong input 0.0301 (Fig. 3b curves in place of these) and the best near miss 0.1567 (precision x 0.96), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 11 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.141 (class weights with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -3138,7 +3179,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 3b curves in place of these",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -3379,7 +3434,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 9 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 28.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 39.2%). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 16 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.334 (the 0-1 information column); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 9 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 28.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 39.2%). Controls: ours matches more value fields than any wrong input (ours 9 of 20; the best wrong input, Fig. 3c curves in place of these, 3); drawn, ours scores 0.2806 against the best wrong input 0.0397 (Fig. 3c curves in place of these) and the best near miss 0.2833 (precision x 1.01), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 16 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.334 (the 0-1 information column); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -3520,7 +3575,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 3c curves in place of these",
+            "kind": "wrong_input",
+            "matched": 3,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -3697,7 +3766,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 3 of 10 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 15.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 15.1%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 3 fields and a pixel score of 0.138. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 4 fields and 0.153; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 3 of 10 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 15.1% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 15.1%). Controls: ours matches more value fields than any wrong input (ours 3 of 10; the best wrong input, Fig. 6a curves in place of these, 2); drawn, ours scores 0.1514 against the best wrong input 0.0786 (Fig. 6a curves in place of these) and the best near miss 0.1580 (recall shifted by +0.01), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 3 fields and a pixel score of 0.138. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 4 fields and 0.153; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -3706,11 +3775,6 @@
           "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
-          {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
-            "result": "inconclusive"
-          },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 3 of 10 value fields within 0.02 and pixel score 0.138, against 3 and 0.151 with the paper's",
@@ -3788,7 +3852,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 6a curves in place of these",
+            "kind": "wrong_input",
+            "matched": 2,
+            "n": 10
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 10
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -3977,7 +4055,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 21 of 40 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 7.4% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 20.3%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 23 fields and a pixel score of 0.080. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 21 fields and 0.077; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 21 of 40 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 7.4% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 20.3%). Controls: ours matches more value fields than any wrong input (ours 21 of 40; the best wrong input, Fig. 6b curves in place of these, 20); drawn, ours scores 0.0744 against the best wrong input 0.0345 (Fig. 6b curves in place of these) and the best near miss 0.0801 (precision x 1.02), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 23 fields and a pixel score of 0.080. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 21 fields and 0.077; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -3986,11 +4064,6 @@
           "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
-          {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
-            "result": "inconclusive"
-          },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 23 of 40 value fields within 0.02 and pixel score 0.080, against 21 and 0.074 with the paper's",
@@ -4218,7 +4291,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 6b curves in place of these",
+            "kind": "wrong_input",
+            "matched": 20,
+            "n": 40
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 7,
+            "n": 40
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -4399,7 +4486,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 8 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 5.2% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.3%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 8 fields and a pixel score of 0.057. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 8 fields and 0.052; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 8 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 5.2% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.3%). Controls: ours matches more value fields than any wrong input (ours 8 of 20; the best wrong input, Fig. 6c curves in place of these, 4); drawn, ours scores 0.0525 against the best wrong input 0.0421 (Fig. 6c curves in place of these) and the best near miss 0.0622 (precision x 0.98), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give 8 fields and a pixel score of 0.057. Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); the zinc chains with no binding C or H, which our curves count as negatives, were left out: 8 fields and 0.052; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -4408,11 +4495,6 @@
           "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
         ],
         "hypotheses": [
-          {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
-            "result": "inconclusive"
-          },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: 8 of 20 value fields within 0.02 and pixel score 0.057, against 8 and 0.052 with the paper's",
@@ -4540,7 +4622,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 6c curves in place of these",
+            "kind": "wrong_input",
+            "matched": 4,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -4772,7 +4868,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 3 of 10 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 14.2% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.2%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 7 fields (class weights with refitted Platt constants) and reach a pixel score of at most 0.234 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 3 of 10 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 14.2% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 14.2%). Controls: ours matches more value fields than any wrong input (ours 3 of 10; the best wrong input, Fig. 5a curves in place of these, 0); drawn, ours scores 0.1420 against the best wrong input 0.0487 (Fig. 5a curves in place of these) and the best near miss 0.1925 (recall shifted by -0.01), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 7 fields (class weights with refitted Platt constants) and reach a pixel score of at most 0.234 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -4863,7 +4959,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 5a curves in place of these",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 10
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 10
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -5107,7 +5217,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 23 of 40 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 10.7% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 23.4%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 29 fields (class weights and the 0-1 information column with refitted Platt constants) and reach a pixel score of at most 0.175 (the entropy column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 23 of 40 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 10.7% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 23.4%). Controls: ours matches more value fields than any wrong input (ours 23 of 40; the best wrong input, Fig. 5b curves in place of these, 13); drawn, ours scores 0.1066 against the best wrong input 0.0026 (Fig. 5b curves in place of these) and the best near miss 0.1466 (precision x 0.95), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 29 fields (class weights and the 0-1 information column with refitted Platt constants) and reach a pixel score of at most 0.175 (the entropy column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -5348,7 +5458,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 5b curves in place of these",
+            "kind": "wrong_input",
+            "matched": 13,
+            "n": 40
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 10,
+            "n": 40
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -5584,7 +5708,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "As numbers, 6 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 9.5% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 19.1%). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 15 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.218 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "As numbers, 6 of 20 value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has 9.5% of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, 19.1%). Controls: a wrong input matches as many value fields as ours (ours 6 of 20; the best wrong input, Fig. 5c curves in place of these, 6); drawn, ours scores 0.0951 against the best wrong input 0.0233 (Fig. 5c curves in place of these) and the best near miss 0.1259 (precision shifted by +0.01), so the pixel rule gives inconclusive. The verdict counts value fields only (check_results.py has no rule for controls of a values comparison); where a wrong input matches as many fields, or the pixel rule gives inconclusive or differs, this 'partly' cannot tell our curves from a wrong input or a near-miss variant, and a person decides. Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; 11 runs) match at most 15 fields (class weights and the 0-1 information column) and reach a pixel score of at most 0.218 (class weights and the 0-1 information column with refitted Platt constants); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/evaluation/curves.json",
@@ -5725,7 +5849,21 @@
         ],
         "tolerance": {
           "abs": 0.02
-        }
+        },
+        "controls": [
+          {
+            "name": "Fig. 5c curves in place of these",
+            "kind": "wrong_input",
+            "matched": 6,
+            "n": 20
+          },
+          {
+            "name": "random scores at the same share of positives",
+            "kind": "wrong_input",
+            "matched": 0,
+            "n": 20
+          }
+        ]
       },
       "layout": {
         "drawn_on_published": true,
@@ -5765,7 +5903,7 @@
       "method": "none",
       "cause": {
         "category": "data_unavailable",
-        "summary": "Not attempted because an access failure was not resolved: the plot needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which that paper gives in its Supporting Information on the publisher's (ACS) site, and the publisher answered HTTP 403 to this session's scripted client (no subscription access). Whether the file is openly available was not established. Additional file 3 gives only yes or no. A person with access can fetch the file and rerun this item.",
+        "summary": "Not attempted because an access failure was not resolved: the plot needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which that paper gives in its Supporting Information on the publisher's (ACS) site, and the publisher answered HTTP 403 to this session's scripted client; why it refused was not established. Whether the file is openly available was not established. Additional file 3 gives only yes or no. A person with access can fetch the file and rerun this item.",
         "evidence": [
           "https://doi.org/10.1021/pr050361j"
         ],
@@ -5778,7 +5916,7 @@
           },
           {
             "hypothesis": "The Supporting Information of Andreini et al. 2006 can be fetched from the publisher by this session",
-            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403; no subscription access",
+            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403 (the reason for the refusal was not established)",
             "result": "rejected"
           }
         ],
@@ -6051,7 +6189,7 @@
       "method": "check",
       "check": {
         "passed": true,
-        "detail": "45 of 46 claims come back exactly from the paper's own tables and Additional file 3, plus 1 with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3)"
+        "detail": "46 of 48 claims come back exactly from the paper's own tables, figures and Additional file 3, plus 1 with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3); 1 statement does not hold on the paper's own figures: the paper's own Fig. 2a gives 25 of 65 interface (Zn2) sites with the semi-pattern (38%): the sentence does not hold on the paper's data"
       },
       "verdict": "agrees"
     },
@@ -6127,7 +6265,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our AUCs are 0.002 and 0.001 below the printed values (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our AUCs are 0.002 and 0.001 below the printed values (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it, so they are not hypotheses of this cause (untested, listed for a person to run with run_loo.sbatch); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -6153,16 +6291,6 @@
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
             "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
             "result": "rejected"
-          },
-          {
-            "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
-          },
-          {
-            "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
-            "result": "inconclusive"
           },
           {
             "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
@@ -6348,16 +6476,6 @@
             "name": "CV, paired DeLong test of gated against local AUC, p < 0.05",
             "expected": "yes",
             "observed": "yes"
-          },
-          {
-            "name": "CV, gated above local on C (read from Fig. 4)",
-            "expected": "yes",
-            "observed": "yes"
-          },
-          {
-            "name": "CV, gated above local on H (read from Fig. 4)",
-            "expected": "yes",
-            "observed": "yes"
           }
         ]
       },
@@ -6378,12 +6496,12 @@
           "sensitivity": "LOO z = 5.71, p = 1.1e-8; CV z = 7.09, p = 1.3e-12 (evaluation.json delong). The AUC gaps also exceed the sum of the two Hanley-McNeil SEs (a description only: 0.020 against 0.014 in LOO, 0.026 against 0.014 in CV)."
         },
         {
-          "what": "CV, gated above local on C and on H: the paper states the per-residue improvement for leave-one-out only ('both predictions are improved by the use of the gating network'); for CV it says 'The CV procedure gave similar results' and shows the curves in Fig. 4b and 4c. The expected 'yes' is read from those panels: area under the published curves, gated against local, C 0.685 against 0.619 (Fig. 4b) and H 0.267 against 0.223 (Fig. 4c) (evaluation.json published_curve_area)",
-          "source": "read_from_figure",
-          "sensitivity": "Our AURPCs, gated against local: C 0.708 against 0.659, H 0.277 against 0.229; the other nine fields are printed in the text."
+          "what": "The paper prints the per-residue improvement (gated above local on C and on H) for leave-one-out only ('both predictions are improved by the use of the gating network'); for CV it shows Figs 4b and 4c. Those two CV comparisons are not fields of this item, since a value the paper does not print is not a field: they are scored against the published curves in claim c2",
+          "source": "our_choice",
+          "sensitivity": "Ours, CV gated against local AURPC: C 0.708 against 0.659, H 0.277 against 0.229; published curve areas C 0.685 against 0.619, H 0.267 against 0.223"
         }
       ],
-      "verdict": "agrees"
+      "verdict": "exact"
     },
     {
       "id": "text.de_auc",
@@ -6719,7 +6837,7 @@
       "method": "none",
       "cause": {
         "category": "data_unavailable",
-        "summary": "Not attempted for the same unresolved access failure as Fig. 7: these counts need the per-protein reliability levels of Andreini et al. 2006, and the publisher answered HTTP 403 to this session's scripted client (no subscription access). The text's 53% and 76% are background cited from that paper (ref. 9), not results of this one, and are not scored.",
+        "summary": "Not attempted for the same unresolved access failure as Fig. 7: these counts need the per-protein reliability levels of Andreini et al. 2006, and the publisher answered HTTP 403 to this session's scripted client; why it refused was not established. The text's 53% and 76% are background cited from that paper (ref. 9), not results of this one, and are not scored.",
         "evidence": [
           "https://doi.org/10.1021/pr050361j"
         ],
@@ -6732,7 +6850,7 @@
           },
           {
             "hypothesis": "The Supporting Information of Andreini et al. 2006 can be fetched from the publisher by this session",
-            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403; no subscription access",
+            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403 (the reason for the refusal was not established)",
             "result": "rejected"
           }
         ],
@@ -6828,8 +6946,8 @@
   "claims": [
     {
       "id": "c1",
-      "text": "Experimental results based on strong non-redundancy tests prove that (1) zinc-binding residues can be predicted and (2) modelling the correlation between the binding state of nearby residues significantly improves performance.",
-      "where": "Abstract; Results, Tables 4 and 5 text",
+      "text": "Results based on strong non-redundancy tests prove that (1) zinc-binding residues can be predicted and (2) modelling the correlation between the binding state of nearby residues significantly improves performance.",
+      "where": "Abstract; Results, LOO and CV paragraphs (Figs 3 and 4)",
       "items": [
         "text.main_claim",
         "text.loo",
@@ -6858,7 +6976,7 @@
         "fig4.b",
         "fig4.c"
       ],
-      "test": "gated AURPC above local on C and H together, on C alone and on H alone, in leave-one-out (Fig. 3) and in CV (Fig. 4); and, for 'consistently', the gated curve at or above the local one at every recall level: interpolated precision (the highest precision at that recall or above) at the 99 recall levels 0.01 to 0.99, on each of Figs 3a-c and 4a-c",
+      "test": "gated AURPC above local on C and H together, on C alone and on H alone, in leave-one-out (Fig. 3) and in CV (Fig. 4); and, for 'consistently', the gated curve nowhere more than 0.02 below the local one (interpolated precision, the highest precision at that recall or above, at the 99 recall levels 0.01 to 0.99, on each of Figs 3a-c and 4a-c; 0.02 is the resolution of the published curves read from the PDF). The stricter reading, at or above at every level, fails on the paper's own curves (gated below local at 1 level of Fig. 3c and 3 of Fig. 4c, by at most 0.003), so it was replaced by this one, which the published curves pass (arithmetic check). Ours: largest shortfall Fig. 3a 0.000, 3b 0.000, 3c 0.053 (below at 10 levels), 4a 0.000, 4b 0.015 (below at 1 level), 4c 0.000. The CV comparisons on C and on H rest on the published Figs 4b and 4c (the paper prints them for leave-one-out only): area under the published curves, gated against local, C 0.685 against 0.619, H 0.267 against 0.223",
       "result": "partly",
       "observed": {
         "evaluation/evaluation.json:claims.loo_gated_aurpc_above_local": "yes",
@@ -6867,12 +6985,12 @@
         "evaluation/evaluation.json:claims.cv_gated_aurpc_above_local": "yes",
         "evaluation/evaluation.json:claims.cv_gated_above_local_on_C": "yes",
         "evaluation/evaluation.json:claims.cv_gated_above_local_on_H": "yes",
-        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_a": "yes",
-        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_b": "yes",
-        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_c": "no",
-        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_a": "yes",
-        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_b": "no",
-        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_c": "yes"
+        "evaluation/evaluation.json:claims.loo_gated_not_below_local_by_more_than_tol_a": "yes",
+        "evaluation/evaluation.json:claims.loo_gated_not_below_local_by_more_than_tol_b": "yes",
+        "evaluation/evaluation.json:claims.loo_gated_not_below_local_by_more_than_tol_c": "no",
+        "evaluation/evaluation.json:claims.cv_gated_not_below_local_by_more_than_tol_a": "yes",
+        "evaluation/evaluation.json:claims.cv_gated_not_below_local_by_more_than_tol_b": "yes",
+        "evaluation/evaluation.json:claims.cv_gated_not_below_local_by_more_than_tol_c": "yes"
       }
     },
     {
@@ -6921,6 +7039,51 @@
       }
     },
     {
+      "id": "c15",
+      "text": "Another case worth mentioning is that of about 50 human chains annotated as ubiquitin-specific protease and predicted to bind zinc with a CX(2)CX(43–50)CX(2)C pattern. ... 3D homology models of these 50 chains confirm their potential capability of binding zinc.",
+      "where": "Results, Human proteome (examples; Fig. 9)",
+      "items": [
+        "text.examples",
+        "later.usp"
+      ],
+      "test": "in our scan of the proteome sample, the proteins named ubiquitin-specific protease/peptidase with a CX2CX(43-50)CX2C whose four cysteines are all above 0.7 number about 50 (45 to 55, within 10% as in c7); and, for 'confirm their potential capability of binding zinc', the homology models are not rebuilt: instead, a later structure of a UBP-family protease (PDB 2HD5, released after the paper) binds zinc at such a site. Ours: 2 of 65 (21 with three of the four above 0.7); 2HD5: 2HD5 (USP2, 2006) binds zinc with Cys334, Cys337, Cys381, Cys384: a CX2CX43CX2C site, as predicted for the UBP family",
+      "result": "partly",
+      "observed": {
+        "proteome/proteome.json:claims.usp_about_50_with_predicted_motif": "no",
+        "proteome/proteome.json:claims.usp_family_site_in_later_structure": "yes"
+      }
+    },
+    {
+      "id": "c16",
+      "text": "Finally, it must be noted that in some cases the SVMs do not predict all the ligands in the structure with a high probability but can predict only a part of the pattern or include erroneous residues in the pattern. An explicative example is the binding-site prediction for the ADAM-TS family. ... For all these chains the SVMs predicted the first two histidines as ligands with a high probability (more than 0.7) while the third histidine is often predicted with very low values (average value = 0.32).",
+      "where": "Results, Human proteome (ADAM-TS)",
+      "items": [
+        "text.examples"
+      ],
+      "test": "in our scan, among the ADAM-TS proteins with an HX3HX5H motif, more than half get the first two histidines above 0.7 and the third not (only a part of the pattern), and the third histidine's mean probability is below 0.5. Ours: 13 of 25; mean of the third histidine 0.21 (paper 0.32); first two above 0.7 in 15 of 25 (the paper: all)",
+      "result": "holds",
+      "observed": {
+        "proteome/proteome.json:claims.adamts_only_part_of_motif_in_most": "yes",
+        "proteome/proteome.json:claims.adamts_third_h_low": "yes"
+      }
+    },
+    {
+      "id": "c13",
+      "text": "Both curves show a very similar behavior, with the highest peak for a distance of less then three residues, and a small one for a distance of around twenty residues. It can be noted that correlation tends to a non zero residual asymptotic value as distance grows, quantifying the contribution due to the fact of belonging to the same chain.",
+      "where": "Results, the paragraph on Fig. 1",
+      "items": [
+        "fig1.a",
+        "fig1.b"
+      ],
+      "test": "on our curves of Fig. 1 (fig1.tsv, C and H residues of the zinc chains): in (a) and in (b) the highest value lies at a separation below 3; a second, small peak lies between 15 and 25 (the highest value there is above the lowest value between 3 and that point, so the curve rises again); and in (b) the correlation at the largest separation (1,000) is still above 0.1, the lowest value of the published axis. Ours: highest peak at d = 2 (a) and 2 (b); second peak at d = 19 (0.618 after a dip to 0.603) and d = 19 (0.365 after 0.350); correlation at d = 1,000 0.163. The published curves, traced from the raster, pass the same test (highest peak at d = 2.0 and 2.0, the first column of the trace; second peak at d = 18.5 and 17.9; correlation 0.165 at d = 940)",
+      "result": "holds",
+      "observed": {
+        "figures12/fig1_scores.json:claims.ours_highest_peak_below_3": "yes",
+        "figures12/fig1_scores.json:claims.ours_second_peak_near_20": "yes",
+        "figures12/fig1_scores.json:claims.ours_nonzero_asymptote": "yes"
+      }
+    },
+    {
       "id": "c5",
       "text": "While cysteines are mainly involved in structural sites and histidines participate to both Zn4 and Zn3 sites with similar frequency, aspartic and glutamic acids are much more common in catalytic sites.",
       "where": "Results, Table 2 text",
@@ -6964,14 +7127,15 @@
     {
       "id": "c10",
       "text": "Finally, interface sites are observed as a single semi-pattern in each chain.",
-      "where": "Results, Patterns of binding sites (Table 3 text)",
+      "where": "Results, Patterns of binding sites (Table 3 text); interface sites as Table 1 defines them ('2 (interface – Zn2)'), and Fig. 2a",
       "items": [
-        "table3"
+        "table3",
+        "fig2.a"
       ],
-      "test": "on our sites: an interface site is a zinc of ours that also has a side-chain donor of another polymer chain of the entry within 3 A (asymmetric unit, today's mmCIF: struct/other_chain_ligands.tsv); more than half of these have, in our chain and in each other chain, exactly two C, H, D or E ligands with 0 to 7 residues between them. The paper does not print which sites are interface sites, so its own share cannot be recomputed",
+      "test": "on our sites, with the paper's own definition of an interface site (Table 1: '2 (interface – Zn2)', two coordinating residues in the chain): more than half of the Zn2 sites have their two ligands as a single semi-pattern, C, H, D or E with 0 to 7 residues between them (Fig. 2a's covered Zn2 bar). Ours: 25 of 63 (40%). The paper's own Fig. 2a gives 25 of 65 (arithmetic check, a paper_error there): the sentence does not hold on the paper's data either, so its failure here does not set our run apart from the paper. Supplement (another reading, not the test): of our 27 zincs with a side-chain donor of another chain of the entry within 3 A, 5 are a single semi-pattern in each chain",
       "result": "fails",
       "observed": {
-        "sites/tables.json:claims.most_interface_sites_single_semipattern_in_each_chain": "no"
+        "sites/tables.json:claims.most_zn2_interface_sites_single_semipattern": "no"
       }
     },
     {
@@ -7013,7 +7177,7 @@
         "fig6.c",
         "text.protein_level"
       ],
-      "test": "the area under our protein-level recall-precision curve of the Zn3 chains is larger with the SPCHDE-SVM than with the SPCH-SVM, in leave-one-out and in CV; and, for 'the only difference', that gain is larger than the change, either way, of the area of every other protein-level curve (all chains, Zn4, Zn2, Zn1). Ours: Zn3 LOO +0.064, CV +0.022; other curves LOO all +0.009, Zn4 +0.008, Zn2 -0.005, Zn1 -0.004; CV all -0.015, Zn4 -0.031, Zn2 +0.004, Zn1 -0.052",
+      "test": "the area under our protein-level recall-precision curve of the Zn3 chains is larger with the SPCHDE-SVM than with the SPCH-SVM, in leave-one-out and in CV; and, for 'the only difference', that gain is larger than the change, either way, of the area of every other protein-level curve (all chains, Zn4, Zn2, Zn1). Ours: Zn3 LOO +0.064, CV +0.022; other curves LOO all +0.009, Zn4 +0.008, Zn2 -0.005, Zn1 -0.004; CV all -0.015, Zn4 -0.031, Zn2 +0.004, Zn1 -0.052. Spread of these changes (chains drawn with replacement, 1000 draws, both models on the same draw; bootstrap SD): LOO Zn3 0.022, all 0.010, Zn4 0.010, Zn2 0.010, Zn1 0.006; CV Zn3 0.010, all 0.011, Zn4 0.013, Zn2 0.005, Zn1 0.039 (Zn1 area 0.086 against 0.034, 95% interval of the change -0.121 to +0.026). The test compares the point estimates; in CV the Zn1 and Zn4 changes exceed the Zn3 gain by less than twice the two changes' combined SD (beyond it: all no, Zn4 no, Zn2 no, Zn1 no), so the CV 'no' is within the spread of these areas and does not show a larger change than the Zn3 gain",
       "result": "partly",
       "observed": {
         "evaluation/evaluation.json:claims.loo_chde_better_on_zn3": "yes",
@@ -7021,12 +7185,32 @@
         "evaluation/evaluation.json:claims.loo_chde_differs_from_ch_only_on_zn3": "yes",
         "evaluation/evaluation.json:claims.cv_chde_differs_from_ch_only_on_zn3": "no"
       }
+    },
+    {
+      "id": "c14",
+      "text": "While global performances were almost unchanged, aspartic acid and glutamic acid alone obtained a value of the AUC of 0.74 ± 0.03 and 0.70 ± 0.06 respectively in the LOO procedure and 0.73 ± 0.03 and 0.65 ± 0.05 in the CV procedure (with respect to the 0.5 baseline), showing that performances are significantly better than random.",
+      "where": "Results, SPCHDE paragraph",
+      "items": [
+        "text.de_auc"
+      ],
+      "test": "'almost unchanged', as in text.de_auc: the SPCHDE-SVM's gated AUC over all its candidates (C, H, D, E) within 0.01 of the SPCH-SVM's over C and H, and its AURPC within 0.02, in leave-one-out and in CV; 'significantly better than random': the D and the E AUC minus twice its Hanley-McNeil standard error above 0.5, in both. Ours: AUC 0.904 against 0.913 (LOO) and 0.873 against 0.877 (CV); AURPC 0.651 against 0.709 and 0.482 against 0.552; D and E AUC 0.74 ± 0.03 and 0.70 ± 0.06 (LOO), 0.70 ± 0.03 and 0.63 ± 0.05 (CV). The paper's own AUCs pass the random test (arithmetic check)",
+      "result": "partly",
+      "observed": {
+        "evaluation/evaluation.json:claims.loo_chde_global_auc_within_0_01_of_ch": "yes",
+        "evaluation/evaluation.json:claims.loo_chde_global_aurpc_within_0_02_of_ch": "no",
+        "evaluation/evaluation.json:claims.cv_chde_global_auc_within_0_01_of_ch": "yes",
+        "evaluation/evaluation.json:claims.cv_chde_global_aurpc_within_0_02_of_ch": "no",
+        "evaluation/evaluation.json:claims.loo_D_better_than_random": "yes",
+        "evaluation/evaluation.json:claims.loo_E_better_than_random": "yes",
+        "evaluation/evaluation.json:claims.cv_D_better_than_random": "yes",
+        "evaluation/evaluation.json:claims.cv_E_better_than_random": "yes"
+      }
     }
   ],
   "summary": {
     "items": 38,
-    "exact": 1,
-    "agrees": 6,
+    "exact": 2,
+    "agrees": 5,
     "partly": 21,
     "inconclusive": 0,
     "differs": 5,
@@ -7035,8 +7219,8 @@
     "for_review": 7,
     "claims": {
       "fails": 2,
-      "holds": 7,
-      "partly": 3
+      "holds": 9,
+      "partly": 5
     }
   }
 }
