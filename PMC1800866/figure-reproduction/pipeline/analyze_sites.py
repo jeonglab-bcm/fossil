@@ -242,7 +242,8 @@ def main(sup, struct, out, donors="side_chain"):
         bound[c].update(s)
     seqs = {c: chains[c]["sequence"] for c in zinc_chains if c in chains}
     variants = {"CH": (set("CH"), 1), "CH_index_difference": (set("CH"), 0),
-                "CHDE": (set("CHDE"), 1), "all": (set("ACDEFGHIKLMNPQRSTVWYX"), 1)}
+                "CHDE": (set("CHDE"), 1), "all": (set("ACDEFGHIKLMNPQRSTVWYX"), 1),
+                "C": (set("C"), 1), "H": (set("H"), 1)}  # wrong inputs whose curves fall inside the published axes
     with open(out / "fig1.tsv", "w") as f:
         f.write("residues\td\tprior\tconditional\tcorrelation\tneighbour\n")
         for name, (rs, off) in variants.items():
