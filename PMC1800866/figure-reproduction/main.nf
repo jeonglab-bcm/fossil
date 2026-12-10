@@ -68,12 +68,15 @@ process SITES {
     input:
     path downloads
     path struct
+    path published_curves
     output:
     path 'sites'
     script:
     """
     ${params.python} ${pipe}/analyze_sites.py ${downloads}/s1/SVM_evaluation_data ${struct} sites
-    ${params.python} ${pipe}/text_arithmetic.py ${pipe}/params/published_tables.json ${downloads}/s1/SVM_evaluation_data ${downloads}/1471-2105-8-39-S3.TXT sites
+    ${params.python} ${pipe}/analyze_sites.py ${downloads}/s1/SVM_evaluation_data ${struct} donors_any any > /dev/null
+    mkdir -p sites/donors_any && cp donors_any/tables.json sites/donors_any/
+    ${params.python} ${pipe}/text_arithmetic.py ${pipe}/params/published_tables.json ${downloads}/s1/SVM_evaluation_data ${downloads}/1471-2105-8-39-S3.TXT sites ${published_curves}
     """
 }
 
@@ -229,7 +232,7 @@ workflow {
     dl = FETCH()
     pub = PUBLISHED(dl)
     st = STRUCTURES(dl)
-    si = SITES(dl, st)
+    si = SITES(dl, st, pub.curves)
     f12 = FIGURES_1_2(dl, si)
     sv = PREPARE(dl, st)
     variants = Channel.of('CH', 'CHDE')

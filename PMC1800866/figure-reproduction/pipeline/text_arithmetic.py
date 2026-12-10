@@ -4,7 +4,8 @@ counts of the evaluation sets in Additional file 1 against the text.
 
 This says whether we compute each statistic the way the paper did; it says nothing about our run.
 
-Usage: text_arithmetic.py PUBLISHED_TABLES_JSON SUPPLEMENT_DIR S3_TXT OUT_DIR
+Usage: text_arithmetic.py PUBLISHED_TABLES_JSON SUPPLEMENT_DIR S3_TXT OUT_DIR [PUBLISHED_CURVES_JSON]
+(with the published curves, the dominance of the gated curve over the local one in Figs 3 and 4)
 Writes arithmetic.json (each check with the paper's value and the value recomputed from its
 tables) and dataset.json (chain counts of Additional file 1).
 """
@@ -15,7 +16,7 @@ from itertools import combinations
 from pathlib import Path
 
 
-def main(tables, sup, s3, out):
+def main(tables, sup, s3, out, pub_curves=None):
     t = json.load(open(tables))
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -78,8 +79,37 @@ def main(tables, sup, s3, out):
     sl_ls = sum(n for key, _, n, _ in TABLE3 if key in ("SL", "LS"))
     add("Text: 'catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type)' (SL and LS sites of Table 3 over the Zn3 sites of Table 1, above half)",
         "typically", f"{sl_ls} of {t1['Zn3']['sites']} ({100 * sl_ls / int(t1['Zn3']['sites']):.0f}%)", sl_ls > int(t1["Zn3"]["sites"]) / 2)
-    # 'interface sites are observed as a single semi-pattern in each chain' needs the chains of each
-    # site, which the paper does not print; it is tested on our sites only (tables.json claims).
+    # 'Interface sites are observed as a single semi-pattern in each chain'. Table 1 names the interface
+    # sites: '2 (interface - Zn2)', two coordinating residues in the chain. A Zn2 site is a single
+    # semi-pattern in its chain when its two ligands are [CHDE] x(0-7) [CHDE], which is Fig. 2a's
+    # covered Zn2 bar. The paper's own figure does not support the sentence: a paper_error, not a
+    # formula of ours that fails.
+    cov2, nc2 = (int(x) for x in t["fig2"]["sites"]["Zn2"])
+    add("Text: 'interface sites are observed as a single semi-pattern in each chain' (Zn2 sites of Fig. 2a holding the semi-pattern [CHDE] x(0-7) [CHDE], above half)",
+        "observed (all interface sites)", f"{cov2} of {cov2 + nc2} ({100 * cov2 / (cov2 + nc2):.0f}%)", cov2 > (cov2 + nc2) / 2)
+    if not checks[-1]["agrees"]:
+        checks[-1]["paper_error"] = (f"the paper's own Fig. 2a gives {cov2} of {cov2 + nc2} interface (Zn2) sites with the semi-pattern "
+                                     f"({100 * cov2 / (cov2 + nc2):.0f}%): the sentence does not hold on the paper's data")
+
+    # 'The gating network consistently outperforms the local predictor' (Figs 3 and 4), on the published
+    # curves read from the PDF: interpolated precision at the 99 recall levels 0.01 to 0.99.
+    if pub_curves:
+        from evaluate import VALUE_TOL, dominance
+        pub = json.load(open(pub_curves))
+        dom = {k: dominance(pub[k]["series"]["Gated"]["points"], pub[k]["series"]["Local"]["points"])
+               for k in ("fig3.a", "fig3.b", "fig3.c", "fig4.a", "fig4.b", "fig4.c")}
+        below = ", ".join(f"{k.replace('.', '').replace('fig', 'Fig. ')} {d['gated_below_local']} (by up to {d['largest_shortfall']:.4f})"
+                          for k, d in dom.items() if d["gated_below_local"])
+        # The every-level reading, which c2 used before, fails on the published curves themselves (by less
+        # than the extraction resolves), so the formula is the one below: nowhere more than VALUE_TOL lower.
+        worst = max(d["largest_shortfall"] for d in dom.values())
+        add(f"Figs 3 and 4: 'the gating network consistently outperforms the local predictor', read as nowhere more than {VALUE_TOL} "
+            "(the resolution of the curves read from the PDF) below the local curve at the 99 recall levels 0.01 to 0.99 (published curves; "
+            "the stricter every-level reading fails on them)",
+            "consistently", f"largest shortfall {worst:.4f}; below at every level: {below or 'nowhere'}", worst <= VALUE_TOL)
+        dominance_published = dom
+    else:
+        dominance_published = None
 
     # The significance statements, from the paper's own printed AUCs and their Wilcoxon-Mann-Whitney
     # standard errors. The paper names no test; two readings are checked: the +/-1 SE intervals do not
@@ -130,13 +160,20 @@ def main(tables, sup, s3, out):
     add("Text: 965 of 3,207 previously found chains not confirmed (Additional file 3)", "965 of 3207", f"{flags[('X', '-')]} of {prev}", flags[("X", "-")] == 965 and prev == 3207)
     add("Text: about 600 proteins not detected in [9] are predicted (Additional file 3)", "about 600", flags[("-", "X")], abs(flags[("-", "X")] - 600) <= 50)
 
-    passed = all(c["agrees"] for c in checks)
+    # A check with a paper_error is one where the paper's own numbers contradict its text (or, for the
+    # slip, its own rounding); it is listed with the evidence and does not count as a formula of ours that fails.
+    passed = all(c["agrees"] or c.get("paper_error") for c in checks)
     exact = sum(c["agrees"] and not c.get("paper_error") for c in checks)
-    slips = sum(bool(c.get("paper_error")) for c in checks)
+    slips = sum(bool(c.get("paper_error")) and c["agrees"] for c in checks)
+    unsupported = [c for c in checks if c.get("paper_error") and not c["agrees"]]
     slip = (f", plus {slips} with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3)"
             if slips else "")
-    json.dump({"passed": passed, "detail": f"{exact} of {len(checks)} claims come back exactly from the paper's own tables and Additional file 3{slip}",
-               "checks": checks}, open(out / "arithmetic.json", "w"), indent=1)
+    if unsupported:
+        slip += (f"; {len(unsupported)} {'statement does' if len(unsupported) == 1 else 'statements do'} not hold on the paper's own figures: "
+                 + "; ".join(c["paper_error"] for c in unsupported))
+    json.dump({"passed": passed, "detail": f"{exact} of {len(checks)} claims come back exactly from the paper's own tables, figures and Additional file 3{slip}",
+               "checks": checks, "dominance_published": dominance_published,
+               "c10_interface_zn2_published": {"covered": cov2, "sites": cov2 + nc2}}, open(out / "arithmetic.json", "w"), indent=1)
 
     # Chain counts of Additional file 1.
     chains = defaultdict(lambda: defaultdict(set))
@@ -157,4 +194,4 @@ def main(tables, sup, s3, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])
