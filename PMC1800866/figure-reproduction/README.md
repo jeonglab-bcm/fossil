@@ -9,9 +9,9 @@ its supplements or the authors' code is in this folder.
 ## Results
 
 Every verdict is computed by `pipeline/check_results.py` from the numbers in `../results.json`; the results page
-is generated from it. 38 results: 2 exact, 6 agree, 9 partly agree, 10 inconclusive, 6 differ, 5 not attempted.
-Of the paper's seven conclusions listed in `results.json` (`claims`, each with a test our code computes), five
-hold on our run, one holds partly and one fails.
+is generated from it. 38 results: 0 exact, 8 agree, 8 partly agree, 11 inconclusive, 6 differ, 5 not attempted.
+Of the paper's eleven conclusions listed in `results.json` (`claims`, each with a test our code computes), seven
+hold on our run, two hold partly and two fail.
 
 - **Main claim (agrees, 11 of 11 comparisons; the two CV comparisons on C and on H are read from Fig. 4, as the text
   states them for leave-one-out only).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
@@ -39,10 +39,14 @@ hold on our run, one holds partly and one fails.
 - **Fig. 1 (agrees).** 95% and 87% of our curves lie within 2 px of the published ones (100% and 99% the other
   way); the best controls reach 62% and 47%. The paper does not define the residues, the separation or the
   conditional; ours were found by scoring alternatives (see Details), so the verdict rests on that choice.
-- **Figs 3 to 6 (partly, inconclusive or differs).** Our curves are drawn on the paper's own PDF frame (a layout
-  record in `results.json` for every panel); 8% to 39% of our curve lies within 2 px of the published one. On ten
-  panels a near miss (the published curve shifted by up to 0.02, or its precision scaled by 0.95 to 1.05) scores as
-  well as ours, so they are inconclusive; Fig. 3b differs and Fig. 4c partly agrees.
+- **Figs 3 to 6 (inconclusive or differs).** Our curves are drawn on the paper's own PDF frame (a layout record in
+  `results.json` for every panel); 8% to 39% of our curve lies within 2 px of the published one. On eleven panels a
+  near miss scores as well as ours, so they are inconclusive: on ten, our curve shifted by up to 0.02 or its
+  precision scaled by 0.95 to 1.05; on Fig. 4c, one of our own training variants (class weights with the 0-1
+  information column, 42% against our 39%), now listed with the other variants as near-miss controls of Figs 4 and
+  6. Fig. 3b differs. The gated curve lies at or above the local one at every one of 99 recall levels except on
+  Fig. 3c (10 levels, by up to 0.053 in precision) and Fig. 4b (1 level), so 'consistently outperforms' (claim c2)
+  holds partly.
 - **Human proteome (differs).** About 2,010 zinc proteins from a stratified sample of 300 (95% interval 1,812 to
   3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not
   ruled out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to
@@ -62,18 +66,20 @@ hold on our run, one holds partly and one fails.
   homology-model renderings, and the authors' code (lost).
 
 The paper's main claim holds: the gated predictor beats the local one in both tests, on cysteines and on
-histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12). Our predictor confirms 59% (95% CI 53% to
-65%) of the 3,207 previously identified human zinc proteins, below the paper's 70%, so the test we gave the
-abstract's 'good agreement with previous, highly manually curated, efforts' (claim c3: at least the paper's own
-share) fails; the agreement the paper shows in Fig. 7, across reliability levels, is untested because Fig. 7 was
-not attempted. The AURPCs, the CV AUCs, the proteome count and the single probabilities do not come back. Their
-cause is open: we tested refitted Platt constants in leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at
-most); class weights and two scales of the descriptor's information column on the CV only (each moves some CV
-numbers toward the paper's and others away; they were not run in leave-one-out, about 30 CPU hours per variant, so
-the leave-one-out AURPCs remain untested against them); and, on a subset of 40 chains, PSI-BLAST with 2 and 5
-iterations and with inclusion E-value 0.01 (they move the AURPCs and AUCs by as much as the gaps, but both the same
-way, so the two do not come back together; Figs 8 and 9 do not rise). None closes the gaps where it was run, and
-the paper's 2005 nr profiles cannot be rebuilt.
+histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12), though not at every recall level (Fig. 3c and
+Fig. 4b dip below the local curve, so c2 holds partly). Our predictor confirms 59% (95% CI 53% to 65%) of the 3,207
+previously identified human zinc proteins, below the paper's 70%, so the test we gave the abstract's 'good
+agreement with previous, highly manually curated, efforts' (claim c3: at least the paper's own share) fails; the
+agreement the paper shows in Fig. 7, across reliability levels, is untested because Fig. 7 was not attempted. The
+sentence that interface sites are a single semi-pattern in each chain (c10) fails on our sites (5 of 27; asymmetric
+unit only), and Fig. 9's protein is called but Fig. 8's is not (c4 partly). The AURPCs, the CV AUCs, the proteome
+count and the single probabilities do not come back. Their cause is open: we tested refitted Platt constants in
+leave-one-out and in CV (the AURPCs and AUCs move by 0.001 at most); class weights and two scales of the
+descriptor's information column on the CV only (each moves some CV numbers toward the paper's and others away; they
+were not run in leave-one-out, about 30 CPU hours per variant, so the leave-one-out AURPCs remain untested against
+them); and, on a subset of 40 chains, PSI-BLAST with 2 and 5 iterations and with inclusion E-value 0.01 (they move
+the AURPCs and AUCs by as much as the gaps, but both the same way, so the two do not come back together; Figs 8 and
+9 do not rise). None closes the gaps where it was run, and the paper's 2005 nr profiles cannot be rebuilt.
 
 ## What the code does against the paper
 

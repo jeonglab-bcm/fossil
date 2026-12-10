@@ -887,9 +887,9 @@
       },
       "assumptions": [
         {
-          "what": "Residues: the C and H of the zinc chains; separation d: the number of residues between X and Y; P(X|Y) over the pairs within d",
-          "source": "read_from_figure",
-          "sensitivity": "The prior is then 0.305 (published line at 0.309). Reading d as the index difference scores 62%; P(X bound | some bound residue within d) scores 19%; C, H, D and E residues score 0%."
+          "what": "Residues: the C and H of the zinc chains; separation d: the number of residues between X and Y; P(X|Y) over the pairs within d. The paper does not define them; they were chosen by scoring alternatives against the published curves",
+          "source": "found_by_search",
+          "sensitivity": "Grid tried, one choice changed at a time from the one kept: residue set (C and H; C, H, D and E; all residues), separation (residues between; index difference), and for (a) the conditional (over the pairs within d; P(X bound | some bound residue within d)). Scores, (a) and (b), against ours 95.4% and 87.1%: index difference 62.5% and 42.6%; P(X bound | some bound residue within d) 18.6% (a only); C, H, D and E 0% and 0%; all residues 0% and 0%. The prior is then 0.305 (published line at 0.309). The agrees verdict rests on this choice."
         },
         {
           "what": "Axes from the JPEG: boxes x 46-271 and 362-587, y 49-256; log10 x from 1 to 1000; y 0.1-1 (a) and 0.1-0.6 (b)",
@@ -973,9 +973,9 @@
       },
       "assumptions": [
         {
-          "what": "As Fig. 1a: C and H residues of the zinc chains, separation = residues between, Pearson correlation over the pairs within d",
-          "source": "read_from_figure",
-          "sensitivity": "Index difference: 43%; x 1.05: 47%."
+          "what": "As Fig. 1a (found by search): C and H residues of the zinc chains, separation = residues between, Pearson correlation over the pairs within d",
+          "source": "found_by_search",
+          "sensitivity": "Same grid as Fig. 1a: index difference 42.6%; C, H, D and E 0%; all residues 0% (ours 87.1%); ours x 1.05: 47.4%. The agrees verdict rests on this choice."
         }
       ],
       "outputs": [
@@ -1078,7 +1078,7 @@
       "assumptions": [],
       "cause": {
         "category": "data_differs",
-        "summary": "The not-covered bars come back within 4; the covered bars are short as Table 1 is (Zn4 215 against 227).",
+        "summary": "The not-covered bars are within 4 (one equal); of the covered bars, Overall (328 against 338) and Zn4 (215 against 227) are short as Table 1 is, Zn3 is 2 over (88 against 86) and Zn2 and Zn1 are equal.",
         "evidence": [
           "figure-reproduction/output/sites/tables.json",
           "figure-reproduction/output/struct/chains.tsv",
@@ -1427,7 +1427,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1446,12 +1446,12 @@
           },
           {
             "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
@@ -1635,7 +1635,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1654,12 +1654,12 @@
           },
           {
             "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
@@ -1843,7 +1843,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -1862,12 +1862,12 @@
           },
           {
             "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV: a LOO run is about 30 CPU hours per variant)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
@@ -2023,6 +2023,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.1335
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.1429
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.1718
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.1686
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.1562
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.2161
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.1486
           }
         ],
         "threshold": 0.9
@@ -2051,7 +2081,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.216 (class weights and the 0-1 information column), against ours 0.141 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2065,7 +2095,7 @@
           },
           {
             "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.141, class_weight 0.143, info_unit 0.172, entropy 0.169, class_weight+entropy 0.156, class_weight+info_unit 0.216; with refitted Platt constants 0.149",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.141, class_weight 0.143, info_unit 0.172, entropy 0.169, class_weight+entropy 0.156, class_weight+info_unit 0.216; with refitted Platt constants 0.149. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.216, against ours 0.141, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -2226,6 +2256,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.0944
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.1589
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.1364
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.1729
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.1087
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.194
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.1221
           }
         ],
         "threshold": 0.9
@@ -2254,7 +2314,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.194 (class weights and the 0-1 information column), against ours 0.120 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2268,7 +2328,7 @@
           },
           {
             "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.120, class_weight 0.159, info_unit 0.136, entropy 0.173, class_weight+entropy 0.109, class_weight+info_unit 0.194; with refitted Platt constants 0.122",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.120, class_weight 0.159, info_unit 0.136, entropy 0.173, class_weight+entropy 0.109, class_weight+info_unit 0.194; with refitted Platt constants 0.122. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.194, against ours 0.120, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -2429,6 +2489,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.3079
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.3603
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.359
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.3468
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.2921
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.4213
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.3876
           }
         ],
         "threshold": 0.9
@@ -2457,7 +2547,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.421 (class weights and the 0-1 information column), against ours 0.392 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2471,7 +2561,7 @@
           },
           {
             "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.421, against ours 0.392, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -2519,7 +2609,7 @@
           }
         ]
       },
-      "verdict": "partly"
+      "verdict": "inconclusive"
     },
     {
       "id": "fig5.a",
@@ -2655,7 +2745,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2663,9 +2753,9 @@
         ],
         "hypotheses": [
           {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
-            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
-            "result": "rejected"
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
+            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+            "result": "inconclusive"
           },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
@@ -2848,7 +2938,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -2856,9 +2946,9 @@
         ],
         "hypotheses": [
           {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
-            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
-            "result": "rejected"
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
+            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+            "result": "inconclusive"
           },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
@@ -3041,7 +3131,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -3049,9 +3139,9 @@
         ],
         "hypotheses": [
           {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
-            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091 (tested on the CV: a LOO run is about 30 CPU hours per variant)",
-            "result": "rejected"
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
+            "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+            "result": "inconclusive"
           },
           {
             "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
@@ -3211,6 +3301,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.0662
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.1382
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.1861
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.1676
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.1137
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.1942
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.1645
           }
         ],
         "threshold": 0.9
@@ -3234,7 +3354,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.194, against ours 0.142 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -3243,7 +3363,7 @@
         "hypotheses": [
           {
             "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194; with refitted Platt constants 0.165",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194; with refitted Platt constants 0.165. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.194, against ours 0.142, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -3404,6 +3524,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.2327
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.1648
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.207
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.2838
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.2629
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.321
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.2256
           }
         ],
         "threshold": 0.9
@@ -3427,7 +3577,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.321, against ours 0.234 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -3435,8 +3585,8 @@
         ],
         "hypotheses": [
           {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
-            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091; the Fig. 6a overlay score base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.234, class_weight 0.165, info_unit 0.207, entropy 0.284, class_weight+entropy 0.263, class_weight+info_unit 0.321; with refitted Platt constants 0.226. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.321, against ours 0.234, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -3597,6 +3747,36 @@
             "name": "precision x 1.05",
             "kind": "near_miss",
             "score": 0.206
+          },
+          {
+            "name": "training variant: class weights (CV)",
+            "kind": "near_miss",
+            "score": 0.1628
+          },
+          {
+            "name": "training variant: information column / log2(20) (CV)",
+            "kind": "near_miss",
+            "score": 0.1143
+          },
+          {
+            "name": "training variant: Shannon entropy as the information column (CV)",
+            "kind": "near_miss",
+            "score": 0.1655
+          },
+          {
+            "name": "training variant: class weights and the entropy (CV)",
+            "kind": "near_miss",
+            "score": 0.2449
+          },
+          {
+            "name": "training variant: class weights and the 0-1 information column (CV)",
+            "kind": "near_miss",
+            "score": 0.2505
+          },
+          {
+            "name": "training variant: Platt constants refitted to our CV margins",
+            "kind": "near_miss",
+            "score": 0.1647
           }
         ],
         "threshold": 0.9
@@ -3620,7 +3800,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4), and none of the training choices tested moves the curves onto the published ones. The cause is open.",
+        "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.251, against ours 0.191 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -3628,8 +3808,8 @@
         ],
         "hypotheses": [
           {
-            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves",
-            "test": "Area under our protein-level CV curves with each variant: base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091; the Fig. 6a overlay score base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194",
+            "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
+            "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.191, class_weight 0.163, info_unit 0.114, entropy 0.166, class_weight+entropy 0.245, class_weight+info_unit 0.251; with refitted Platt constants 0.165. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.251, against ours 0.191, so none comes near the pass mark",
             "result": "rejected"
           },
           {
@@ -3687,11 +3867,29 @@
       "method": "none",
       "cause": {
         "category": "data_unavailable",
-        "summary": "Needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which that paper gives in its Supporting Information on the publisher's (ACS) site. This session could not retrieve it: the publisher answered HTTP 403 to our scripted client and we have no subscription access. The data may well exist; a person with ACS access can fetch the file and rerun this item. Additional file 3 gives only yes or no.",
+        "summary": "Not attempted because an access failure was not resolved: the plot needs the reliability level of each of the 3,207 proteins of Andreini et al. 2006, which that paper gives in its Supporting Information on the publisher's (ACS) site, and the publisher answered HTTP 403 to this session's scripted client (no subscription access). Whether the file is openly available was not established. Additional file 3 gives only yes or no. A person with access can fetch the file and rerun this item.",
         "evidence": [
           "https://doi.org/10.1021/pr050361j"
         ],
-        "status": "explained"
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Additional file 3 of this paper gives the reliability levels",
+            "test": "Read Additional file 3: each previously identified protein is flagged X or - only, with no level",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The Supporting Information of Andreini et al. 2006 can be fetched from the publisher by this session",
+            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403; no subscription access",
+            "result": "rejected"
+          }
+        ],
+        "checklist": {
+          "wayback": "not searched: this session's requests to the Wayback Machine for the publisher's supplement page were not permitted, so a person should search web.archive.org for pubs.acs.org/doi/suppl/10.1021/pr050361j",
+          "references": "the reliability levels are defined and listed only in ref. 9 (Andreini et al. 2006) itself; Additional file 3 of this paper gives yes or no only",
+          "leakage": "n/a: nothing is trained, tuned or selected for this item",
+          "convergence": "n/a: nothing iterates for this item"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -3835,7 +4033,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The last two cysteines come back at 0.98 and 0.95 (paper 0.99); the first two are lower (0.54 and 0.81). Refitted Platt constants and the training variants raise them (sensitivity tests, not agreement) but none gives all four at 0.99; the cause is open.",
+        "summary": "The last two cysteines are 0.98 and 0.95 against 0.99; the first two are lower (0.54 and 0.81 against 0.99). Refitted Platt constants and the training variants raise them (sensitivity tests, not agreement) but none gives all four at 0.99; the cause is open.",
         "evidence": [
           "figure-reproduction/output/proteome/proteome.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -3955,7 +4153,7 @@
       "method": "check",
       "check": {
         "passed": true,
-        "detail": "31 of 32 claims come back exactly from the paper's own tables and Additional file 3, plus 1 with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3)"
+        "detail": "36 of 37 claims come back exactly from the paper's own tables and Additional file 3, plus 1 with a rounding slip of the paper's (Table 2 fa, C in Zn4: 663/956 = 69.35%, printed 69.3)"
       },
       "verdict": "agrees"
     },
@@ -4031,7 +4229,7 @@
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The AUCs come back within 0.003 (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+        "summary": "Our AUCs are 0.002 and 0.001 below the printed values (0.893 and 0.913 against 0.895 and 0.914) and the local standard error at the printed 0.007 (gated 0.007 against 0.006); our AURPCs are higher (0.678 and 0.709 against 0.590 and 0.633). The printed AURPCs are also 0.033 to 0.035 below the area under the paper's own curves. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json",
@@ -4060,12 +4258,12 @@
           },
           {
             "hypothesis": "The paper's SVMs weighted the two classes (LIBSVM -wi; the paper does not say)",
-            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away (tested on the CV)",
+            "test": "CV with class weights inversely proportional to class size: AURPC 0.454 and 0.524, AUC 0.849 and 0.876 (ours AURPC 0.494 and 0.552, AUC 0.852 and 0.877; paper AURPC 0.428 and 0.500, AUC 0.867 and 0.890): the AURPCs move toward the paper's, the AUCs away. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The descriptor's information column is on another scale than ours (the paper names 'the entropy' and gives no scale)",
-            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way (tested on the CV)",
+            "test": "CV with the information divided by log2(20): AURPC 0.532 and 0.569, AUC 0.869 and 0.885; with the Shannon entropy of the frequencies in its place: AURPC 0.453 and 0.515, AUC 0.847 and 0.872; with class weights as well: AURPC 0.425 and 0.499, AUC 0.845 and 0.871 and AURPC 0.483 and 0.537, AUC 0.859 and 0.879. No variant brings back the AURPCs and the AUCs together: class weights with the entropy come within 0.003 of the paper's AURPCs but lower the AUCs further, class weights with the 0-1 scale move both part of the way. Untested in leave-one-out: the variant was run on the CV only (a leave-one-out run is about 30 CPU hours per variant), so whether it moves the leave-one-out AURPCs (ours 0.678 and 0.709, paper 0.590 and 0.633) and AUCs is not known.",
             "result": "inconclusive"
           },
           {
@@ -4254,12 +4452,12 @@
             "observed": "yes"
           },
           {
-            "name": "CV, gated above local on C",
+            "name": "CV, gated above local on C (read from Fig. 4)",
             "expected": "yes",
             "observed": "yes"
           },
           {
-            "name": "CV, gated above local on H",
+            "name": "CV, gated above local on H (read from Fig. 4)",
             "expected": "yes",
             "observed": "yes"
           }
@@ -4280,13 +4478,18 @@
           "what": "'Significantly improves' read as a paired DeLong test of the gated against the local AUC on the same residues (all LOO residues; the five CV test folds pooled), two-sided, at 0.05 (the paper names no level)",
           "source": "our_choice",
           "sensitivity": "LOO z = 5.71, p = 1.1e-8; CV z = 7.09, p = 1.3e-12 (evaluation.json delong). The AUC gaps also exceed the sum of the two Hanley-McNeil SEs (a description only: 0.020 against 0.014 in LOO, 0.026 against 0.014 in CV)."
+        },
+        {
+          "what": "CV, gated above local on C and on H: the paper states the per-residue improvement for leave-one-out only ('both predictions are improved by the use of the gating network'); for CV it says 'The CV procedure gave similar results' and shows the curves in Fig. 4b and 4c. The expected 'yes' is read from those panels: area under the published curves, gated against local, C 0.685 against 0.619 (Fig. 4b) and H 0.267 against 0.223 (Fig. 4c) (evaluation.json published_curve_area)",
+          "source": "read_from_figure",
+          "sensitivity": "Our AURPCs, gated against local: C 0.708 against 0.659, H 0.277 against 0.229; the other nine fields are printed in the text."
         }
       ],
-      "verdict": "exact"
+      "verdict": "agrees"
     },
     {
       "id": "text.de_auc",
-      "label": "Text, SPCHDE-SVM: AUC on aspartate and glutamate",
+      "label": "Text, SPCHDE-SVM: global performance almost unchanged, and the AUC on aspartate and glutamate",
       "kind": "value",
       "source": "reconstructed",
       "method": "values",
@@ -4295,6 +4498,26 @@
           "printed": true
         },
         "fields": [
+          {
+            "name": "LOO, global AUC almost unchanged (SPCHDE gated AUC over C, H, D, E within 0.01 of SPCH's over C, H)",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "LOO, global AURPC almost unchanged (within 0.02)",
+            "expected": "yes",
+            "observed": "no"
+          },
+          {
+            "name": "CV, global AUC almost unchanged (SPCHDE gated AUC over C, H, D, E within 0.01 of SPCH's over C, H)",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "CV, global AURPC almost unchanged (within 0.02)",
+            "expected": "yes",
+            "observed": "no"
+          },
           {
             "name": "LOO D AUC",
             "expected": "0.74",
@@ -4367,11 +4590,16 @@
           "what": "D and E candidates are the supplement's (already filtered by Pr(D)+Pr(E) >= 0.8 on the paper's profiles); D/E semi-patterns kept for gaps 1-3 only",
           "source": "paper",
           "sensitivity": "Our profiles are not used to filter, so the candidate set is the paper's."
+        },
+        {
+          "what": "'While global performances were almost unchanged' (SPCHDE-SVM against SPCH-SVM) read as: the gated AUC of the SPCHDE-SVM over all its candidates (C, H, D and E) within 0.01 of the SPCH-SVM's over C and H (about 1.5 times the printed AUC standard errors, 0.006-0.007), and its AURPC within 0.02; the paper gives no numbers for this sentence",
+          "source": "our_choice",
+          "sensitivity": "Ours: LOO AUC 0.904 against 0.913, AURPC 0.651 against 0.709; CV AUC 0.873 against 0.877, AURPC 0.482 against 0.552 (evaluation.json chde_vs_ch). Read on the C and H residues alone, the SPCHDE-SVM gives LOO AUC 0.913 and AURPC 0.708, CV AUC 0.882 and AURPC 0.547, within 0.006 of the SPCH-SVM on all four."
         }
       ],
       "cause": {
         "category": "data_unavailable",
-        "summary": "The leave-one-out AUCs come back as printed; in CV ours are 0.70 and 0.63 against 0.73 and 0.65. Refitted Platt constants do not move them; class weights move them past the paper's. The cause is open.",
+        "summary": "Global performance: our SPCHDE-SVM's AUC is within 0.01 of the SPCH-SVM's (LOO 0.904 against 0.913, CV 0.873 against 0.877), but its AURPC over all four residue types is 0.06 and 0.07 lower (0.651 against 0.709, 0.482 against 0.552); on the C and H residues alone the two are within 0.006. The leave-one-out AUCs come back as printed; in CV ours are 0.70 and 0.63 against 0.73 and 0.65. Refitted Platt constants do not move them; class weights move them past the paper's. The cause is open.",
         "evidence": [
           "figure-reproduction/output/evaluation/evaluation.json",
           "figure-reproduction/output/sensitivity/sensitivity.json"
@@ -4399,7 +4627,7 @@
     },
     {
       "id": "text.protein_level",
-      "label": "Text, protein level: Zn4 easiest; SPCHDE better than SPCH only on Zn3",
+      "label": "Protein level: Zn4 chains easiest (text); SPCHDE above SPCH on Zn3 chains (read from Figs 5c and 6c)",
       "kind": "value",
       "source": "reconstructed",
       "method": "values",
@@ -4419,12 +4647,12 @@
             "observed": "yes"
           },
           {
-            "name": "LOO, SPCHDE above SPCH on Zn3 chains",
+            "name": "LOO, SPCHDE above SPCH on Zn3 chains (read from the figure)",
             "expected": "yes",
             "observed": "yes"
           },
           {
-            "name": "CV, SPCHDE above SPCH on Zn3 chains",
+            "name": "CV, SPCHDE above SPCH on Zn3 chains (read from the figure)",
             "expected": "yes",
             "observed": "yes"
           }
@@ -4437,12 +4665,17 @@
           "sensitivity": "Varied on a subset only (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001. Fig. 8 (NP_060357.1) committed 0.81, 0.82, 0.48, 0.54; not called; 2 iterations 0.77, 0.79, 0.47, 0.54; not called; 5 iterations 0.63, 0.65, 0.48, 0.55; not called; E-value 0.01 0.69, 0.70, 0.48, 0.54; not called. Fig. 9 (XP_374396.2) committed 0.54, 0.81, 0.98, 0.95; called; 2 iterations 0.54, 0.79, 0.97, 0.93; called; 5 iterations 0.46, 0.75, 0.98, 0.95; called; E-value 0.01 0.55, 0.81, 0.97, 0.95; called. The full rerun of 2,850 sequences per setting (about 60 CPU hours each) was not done; the 2005 nr itself is not archived, so the profiles of the paper cannot be rebuilt. The tuned SVM and Platt parameters of Additional file 1 were kept although they were fitted on 2005 profiles (refit: see the Platt assumption)."
         },
         {
+          "what": "The Zn3 comparison is not a sentence of the paper: the text says only that Zn4 sites were the easiest to predict, and the captions of Figs 5c and 6c only name the comparison with the SPCHDE-SVM. The expected 'yes' for SPCHDE above SPCH on Zn3 chains is read from those two panels: area under the published curves (read from the PDF) LOO 0.318 against 0.257, CV 0.204 against 0.172 (evaluation.json published_curve_area)",
+          "source": "read_from_figure",
+          "sensitivity": "Our areas: LOO 0.352 against 0.287, CV 0.150 against 0.128; no other site type is compared, so the comparison says nothing about Zn4, Zn2 or Zn1."
+        },
+        {
           "what": "'Easiest' and 'better' compared by the area under our protein-level curves",
           "source": "our_choice",
           "sensitivity": "The paper compares the curves by eye."
         }
       ],
-      "verdict": "exact"
+      "verdict": "agrees"
     },
     {
       "id": "text.proteome",
@@ -4588,11 +4821,29 @@
       "method": "none",
       "cause": {
         "category": "data_unavailable",
-        "summary": "These counts need the per-protein reliability levels of Andreini et al. 2006, as Fig. 7 does; this session could not retrieve them (HTTP 403 to our scripted client, no subscription access). The text's 53% and 76% are background cited from that paper (ref. 9), not results of this one, and are not scored.",
+        "summary": "Not attempted for the same unresolved access failure as Fig. 7: these counts need the per-protein reliability levels of Andreini et al. 2006, and the publisher answered HTTP 403 to this session's scripted client (no subscription access). The text's 53% and 76% are background cited from that paper (ref. 9), not results of this one, and are not scored.",
         "evidence": [
           "https://doi.org/10.1021/pr050361j"
         ],
-        "status": "explained"
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Additional file 3 of this paper gives the reliability levels",
+            "test": "Read Additional file 3: each previously identified protein is flagged X or - only, with no level",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The Supporting Information of Andreini et al. 2006 can be fetched from the publisher by this session",
+            "test": "Scripted request to the publisher's (ACS) supplement page: HTTP 403; no subscription access",
+            "result": "rejected"
+          }
+        ],
+        "checklist": {
+          "wayback": "not searched: this session's requests to the Wayback Machine for the publisher's supplement page were not permitted, so a person should search web.archive.org for pubs.acs.org/doi/suppl/10.1021/pr050361j",
+          "references": "the reliability levels are defined and listed only in ref. 9 (Andreini et al. 2006) itself; Additional file 3 of this paper gives yes or no only",
+          "leakage": "n/a: nothing is trained, tuned or selected for this item",
+          "convergence": "n/a: nothing iterates for this item"
+        }
       },
       "verdict": "not_attempted"
     },
@@ -4676,21 +4927,30 @@
     {
       "id": "c2",
       "text": "Figure 3 reports full recall-precision curves, showing that the gating network consistently outperforms the local predictor.",
-      "where": "Results, Fig. 3",
+      "where": "Results, Fig. 3; and 'The CV procedure gave similar results ... full recall-precision curves are shown in Figure 4'",
       "items": [
         "fig3.a",
         "fig3.b",
-        "fig3.c"
+        "fig3.c",
+        "fig4.a",
+        "fig4.b",
+        "fig4.c"
       ],
-      "test": "gated AURPC above local on C and H together, on C alone and on H alone, in leave-one-out (Fig. 3) and in CV (Fig. 4)",
-      "result": "holds",
+      "test": "gated AURPC above local on C and H together, on C alone and on H alone, in leave-one-out (Fig. 3) and in CV (Fig. 4); and, for 'consistently', the gated curve at or above the local one at every recall level: interpolated precision (the highest precision at that recall or above) at the 99 recall levels 0.01 to 0.99, on each of Figs 3a-c and 4a-c",
+      "result": "partly",
       "observed": {
         "evaluation/evaluation.json:claims.loo_gated_aurpc_above_local": "yes",
         "evaluation/evaluation.json:claims.loo_gated_above_local_on_C": "yes",
         "evaluation/evaluation.json:claims.loo_gated_above_local_on_H": "yes",
         "evaluation/evaluation.json:claims.cv_gated_aurpc_above_local": "yes",
         "evaluation/evaluation.json:claims.cv_gated_above_local_on_C": "yes",
-        "evaluation/evaluation.json:claims.cv_gated_above_local_on_H": "yes"
+        "evaluation/evaluation.json:claims.cv_gated_above_local_on_H": "yes",
+        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_a": "yes",
+        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_b": "yes",
+        "evaluation/evaluation.json:claims.loo_gated_at_or_above_local_at_every_recall_c": "no",
+        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_a": "yes",
+        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_b": "no",
+        "evaluation/evaluation.json:claims.cv_gated_at_or_above_local_at_every_recall_c": "yes"
       }
     },
     {
@@ -4700,10 +4960,27 @@
       "items": [
         "text.proteome"
       ],
-      "test": "share of the 3,207 previously identified proteins that our predictor confirms (stratified sample estimate, 95% interval) not below the paper's own (3,207 - 965) / 3,207 = 69.9%",
+      "test": "share of the 3,207 previously identified proteins that our predictor confirms (stratified sample estimate, 95% interval) not below the paper's own (3,207 - 965) / 3,207 = 69.9%. This tests whether our predictor confirms as many of the curated census as the paper's did; the agreement the paper describes in Fig. 7 (the distribution of the retrieved proteins across reliability levels) is not tested, because Fig. 7 was not attempted",
       "result": "fails",
       "observed": {
         "proteome/proteome.json:claims.confirmed_share_not_below_paper": "no"
+      }
+    },
+    {
+      "id": "c11",
+      "text": "As expected, Zn4 sites were the easiest to predict, being the ones showing the strongest regularities and most commonly containing the [CH] x(0-7) [CH] semi-pattern.",
+      "where": "Results, protein-level paragraph (Figs 5b and 6b)",
+      "items": [
+        "fig5.b",
+        "fig6.b",
+        "text.protein_level"
+      ],
+      "test": "the area under our protein-level recall-precision curve of the chains with Zn4 sites is the largest of the four site types in leave-one-out (Fig. 5b) and in CV (Fig. 6b), and on our sites the share holding a [CH] x(0-7) [CH] semi-pattern is highest in Zn4",
+      "result": "holds",
+      "observed": {
+        "evaluation/evaluation.json:claims.loo_zn4_easiest": "yes",
+        "evaluation/evaluation.json:claims.cv_zn4_easiest": "yes",
+        "sites/tables.json:claims.zn4_most_commonly_ch_semipattern": "yes"
       }
     },
     {
@@ -4740,14 +5017,55 @@
       "text": "Most structural sites consist of two semi-patterns whose distance ranges between 8 and 29.",
       "where": "Results, Table 3 text",
       "items": [
-        "table3",
-        "fig2.a",
-        "fig2.b"
+        "table3"
       ],
-      "test": "on our sites: more than half of the Zn4 sites are SLS (two short semi-patterns) with 8 to 29 residues between them",
+      "test": "on our sites: more than half of the Zn4 sites are SLS (two short semi-patterns) with 8 to 29 residues between them. The paper's own share with the 8-29 limit cannot be recomputed: Table 3 gives no separations (without the limit, 141 SLS of 239 Zn4 sites, 59%, arithmetic check)",
       "result": "holds",
       "observed": {
         "sites/tables.json:claims.most_zn4_sites_sls_with_gap_8_29": "yes"
+      }
+    },
+    {
+      "id": "c9",
+      "text": "Catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type).",
+      "where": "Results, Patterns of binding sites (Table 3 text)",
+      "items": [
+        "table3"
+      ],
+      "test": "on our sites: more than half of the Zn3 sites are of SL or LS type (three C, H, D or E ligands, one pair with 0 to 7 residues between them and the third more than 7 away); the paper's own share from Table 3 and Table 1 is in the arithmetic check (55 + 24 of 123, 64%)",
+      "result": "holds",
+      "observed": {
+        "sites/tables.json:claims.most_zn3_sites_sl_or_ls": "yes"
+      }
+    },
+    {
+      "id": "c10",
+      "text": "Finally, interface sites are observed as a single semi-pattern in each chain.",
+      "where": "Results, Patterns of binding sites (Table 3 text)",
+      "items": [
+        "table3"
+      ],
+      "test": "on our sites: an interface site is a zinc of ours that also has a side-chain donor of another polymer chain of the entry within 3 A (asymmetric unit, today's mmCIF: struct/other_chain_ligands.tsv); more than half of these have, in our chain and in each other chain, exactly two C, H, D or E ligands with 0 to 7 residues between them. The paper does not print which sites are interface sites, so its own share cannot be recomputed",
+      "result": "fails",
+      "observed": {
+        "sites/tables.json:claims.most_interface_sites_single_semipattern_in_each_chain": "no"
+      }
+    },
+    {
+      "id": "c8",
+      "text": "Figure 2 shows the fraction of sites (a) and zinc chains (b) containing at least once the semi-pattern [CHDE] x(0-7) [CHDE]. These observations suggest a partial solution to the relational auto-correlation problem based on binary classification of semi-patterns to predict binding sites.",
+      "where": "Results, Patterns of binding sites, Fig. 2",
+      "items": [
+        "fig2.a",
+        "fig2.b"
+      ],
+      "test": "on our sites: the semi-pattern covers more than half of all sites, of all zinc chains, of the Zn4 sites and of the chains with a Zn4 site (Fig. 2's bars); the paper's own shares are in the arithmetic check (338 of 464, 261 of 305, 227 of 239, 168 of 175)",
+      "result": "holds",
+      "observed": {
+        "sites/tables.json:claims.most_sites_covered_by_semipattern": "yes",
+        "sites/tables.json:claims.most_chains_covered_by_semipattern": "yes",
+        "sites/tables.json:claims.most_zn4_sites_covered_by_semipattern": "yes",
+        "sites/tables.json:claims.most_zn4_chains_covered_by_semipattern": "yes"
       }
     },
     {
@@ -4766,18 +5084,18 @@
   ],
   "summary": {
     "items": 38,
-    "exact": 2,
-    "agrees": 6,
-    "partly": 9,
-    "inconclusive": 10,
+    "exact": 0,
+    "agrees": 8,
+    "partly": 8,
+    "inconclusive": 11,
     "differs": 6,
     "not_attempted": 5,
-    "open_causes": 25,
-    "for_review": 10,
+    "open_causes": 27,
+    "for_review": 7,
     "claims": {
-      "fails": 1,
-      "holds": 5,
-      "partly": 1
+      "fails": 2,
+      "holds": 7,
+      "partly": 2
     }
   }
 }
