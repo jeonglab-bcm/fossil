@@ -178,12 +178,14 @@ process SENSITIVITY {
     input:
     path variants
     path loo
+    path sites
+    path published_curves
     output:
     path 'sensitivity'
     script:
     """
     mkdir sensitivity
-    ${params.python} ${pipe}/sensitivity.py summarize . sensitivity/sensitivity.json ${variants} > /dev/null
+    ${params.python} ${pipe}/sensitivity.py summarize . ${sites}/sites.tsv ${published_curves} sensitivity/sensitivity.json ${variants} > /dev/null
     """
 }
 
@@ -236,7 +238,7 @@ workflow {
     ev = EVALUATE(dl, sv, cv.collect(), loo, si, pub.curves)
     pr = PROTEOME(dl, sv)
     sens_variants = Channel.of('base', 'class_weight', 'info_unit', 'entropy', 'class_weight+entropy', 'class_weight+info_unit')
-    sens = SENSITIVITY(SENSITIVITY_CV(sv, si, pub.curves, sens_variants).collect(), loo)
+    sens = SENSITIVITY(SENSITIVITY_CV(sv, si, pub.curves, sens_variants).collect(), loo, si, pub.curves)
     pk = PACKAGE()
     RESULTS(pub.figures, pub.curves, st, si, f12, ev.figures, ev.predictions, pr, sens, pk)
 }

@@ -18,7 +18,7 @@ paper tuned its sigmoids by cross validation on its own profiles).
 
 Usage:
   sensitivity.py cv SVM_DIR VARIANT HUMAN_PROFILES_NPZ SAMPLE_TSV SITES_TSV PUBLISHED_CURVES OUT_JSON
-  sensitivity.py summarize LOO_DIR OUT_JSON VARIANT_JSON...
+  sensitivity.py summarize LOO_DIR SITES_TSV PUBLISHED_CURVES OUT_JSON VARIANT_JSON...
 """
 import csv
 import json
@@ -71,6 +71,35 @@ def gated_from(rows, params):
     return out
 
 
+def panel(m, key, curves, published):
+    m[f"{key} score"] = evaluate.score_panel(key, curves, published, [])["score"]
+    v = evaluate.values_fields(key, curves, published)
+    m[f"{key} values matched"] = v["matched"]
+    m[f"{key} values fields"] = v["n"]
+
+
+def loo_panels(rows_ch, rows_chde, types, published):
+    """The leave-one-out panels (Fig. 3a-c residue level, Fig. 5a-c protein level) from LOO rows."""
+    m = {}
+    sub = {"a": rows_ch, "b": [r for r in rows_ch if r["aa"] == "C"], "c": [r for r in rows_ch if r["aa"] == "H"]}
+    for p, rr in sub.items():
+        panel(m, f"fig3.{p}", {"Local": evaluate.residue_curve(rr, "p_local"), "Gated": evaluate.residue_curve(rr, "p_gated")}, published)
+    sc, lab = evaluate.protein_data(rows_ch)
+    scd, labd = evaluate.protein_data(rows_chde)
+    c = evaluate.protein_curve(sc, lab)
+    m["protein All area"] = float(np.trapezoid(c[:, 1], c[:, 0]))
+    panel(m, "fig5.a", {"All": c}, published)
+    by_type = {t: evaluate.protein_curve(sc, lab, lambda n, t=t: lab[n] == 0 or t in types.get(n, ())) for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
+    for t, c in by_type.items():
+        m[f"protein {t} area"] = float(np.trapezoid(c[:, 1], c[:, 0]))
+    panel(m, "fig5.b", by_type, published)
+    zn3 = {"CH Zn3": by_type["Zn3"],
+           "CHDE Zn3": evaluate.protein_curve(scd, labd, lambda n: labd.get(n, 0) == 0 or "Zn3" in types.get(n, ()))}
+    m["protein CHDE Zn3 area"] = float(np.trapezoid(zn3["CHDE Zn3"][:, 1], zn3["CHDE Zn3"][:, 0]))
+    panel(m, "fig5.c", zn3, published)
+    return {k: round(v, 4) for k, v in m.items()}
+
+
 def metrics(rows_ch, rows_chde, types, published):
     m = {}
     a = evaluate.residue_metrics(rows_ch, "p_local"), evaluate.residue_metrics(rows_ch, "p_gated")
@@ -89,20 +118,19 @@ def metrics(rows_ch, rows_chde, types, published):
     for t in ("Zn4", "Zn3", "Zn2", "Zn1"):
         c = evaluate.protein_curve(sc, lab, lambda n, t=t: lab[n] == 0 or t in types.get(n, ()))
         m[f"protein {t} area"] = float(np.trapezoid(c[:, 1], c[:, 0]))
-    # Pixel score of the CV panels (Fig. 4a-c residue level, Fig. 6a-c protein level) with this variant.
+    # The CV panels (Fig. 4a-c residue level, Fig. 6a-c protein level) with this variant: pixel score
+    # (series by series, as evaluate.py scores them) and the number of value fields within tolerance.
     sub = {"a": rows_ch, "b": [r for r in rows_ch if r["aa"] == "C"], "c": [r for r in rows_ch if r["aa"] == "H"]}
     for p, rr in sub.items():
-        curves = {"Local": evaluate.residue_curve(rr, "p_local"), "Gated": evaluate.residue_curve(rr, "p_gated")}
-        m[f"fig4.{p} score"] = evaluate.score_panel(f"fig4.{p}", curves, published, [])["score"]
-    m["fig6.a score"] = evaluate.score_panel("fig6.a", {"All": evaluate.protein_curve(sc, lab)}, published, [])["score"]
-    # Fig. 6b (by site type) and Fig. 6c (Zn3, SPCH against SPCHDE), as evaluate.py draws them.
+        panel(m, f"fig4.{p}", {"Local": evaluate.residue_curve(rr, "p_local"), "Gated": evaluate.residue_curve(rr, "p_gated")}, published)
+    panel(m, "fig6.a", {"All": evaluate.protein_curve(sc, lab)}, published)
     by_type = {t: evaluate.protein_curve(sc, lab, lambda n, t=t: lab[n] == 0 or t in types.get(n, ())) for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
-    m["fig6.b score"] = evaluate.score_panel("fig6.b", by_type, published, [])["score"]
+    panel(m, "fig6.b", by_type, published)
     if rows_chde is not None:
         scd, labd = evaluate.protein_data(rows_chde)
         zn3 = {"CH Zn3": evaluate.protein_curve(sc, lab, lambda n: lab.get(n, 0) == 0 or "Zn3" in types.get(n, ())),
                "CHDE Zn3": evaluate.protein_curve(scd, labd, lambda n: labd.get(n, 0) == 0 or "Zn3" in types.get(n, ()))}
-        m["fig6.c score"] = evaluate.score_panel("fig6.c", zn3, published, [])["score"]
+        panel(m, "fig6.c", zn3, published)
     return {k: round(v, 4) for k, v in m.items()}
 
 
@@ -174,9 +202,12 @@ def run_cv(svm_dir, variant, human_npz, sample_tsv, sites_tsv, pub_json, out_jso
     print(json.dumps(res))
 
 
-def summarize(pred_dir, out_json, *variant_jsons):
+def summarize(pred_dir, sites_tsv, pub_json, out_json, *variant_jsons):
     """Collect the variants, and score the committed leave-one-out predictions with the Platt
-    constants refitted on the CV of our base run (the LOO itself is too slow to rerun here)."""
+    constants refitted on the CV of our base run (the LOO itself is too slow to rerun here): the
+    residue-level numbers and the leave-one-out panels of Figs 3 and 5 (pixel score and value fields)."""
+    types = evaluate.chain_types(sites_tsv)
+    published = json.load(open(pub_json))
     variants = {}
     for p in variant_jsons:
         v = json.load(open(p))
@@ -184,6 +215,27 @@ def summarize(pred_dir, out_json, *variant_jsons):
     order = ["base", "class_weight", "info_unit", "entropy", "class_weight+entropy", "class_weight+info_unit"]
     variants = {k: variants[k] for k in sorted(variants, key=lambda k: (order.index(k) if k in order else len(order), k))}
     res = {"paper": PAPER, "variants": variants}
+    # The best of the training variants on each CV panel (each variant with the paper's Platt constants
+    # and with constants refitted to its own CV margins; our own run is not a variant), by pixel score
+    # and by value fields within tolerance: the numbers the causes of Figs 4 and 6 cite.
+    names = {"base": "our training", "class_weight": "class weights", "info_unit": "the 0-1 information column",
+             "entropy": "the entropy column"}
+    best = {}
+    for key in [f"fig4.{p}" for p in "abc"] + [f"fig6.{p}" for p in "abc"]:
+        runs = []
+        for vname, v in variants.items():
+            for mode, suffix in (("cv", ""), ("cv_platt_refit", " with refitted Platt constants")):
+                if (vname, mode) == ("base", "cv") or f"{key} score" not in v.get(mode, {}):
+                    continue
+                runs.append((" and ".join(names.get(x, x) for x in vname.split("+")) + suffix, v[mode]))
+        if not runs:
+            continue
+        bs = max(runs, key=lambda r: r[1][f"{key} score"])
+        bv = max(runs, key=lambda r: r[1][f"{key} values matched"])
+        best[key] = {"runs": len(runs), "score": bs[1][f"{key} score"], "score_variant": bs[0],
+                     "values_matched": bv[1][f"{key} values matched"], "values_variant": bv[0],
+                     "values_fields": bv[1][f"{key} values fields"]}
+    res["best_variant"] = best
     if "base" in variants:
         refit = {}
         for v, c in variants["base"]["platt_refit"].items():
@@ -200,6 +252,7 @@ def summarize(pred_dir, out_json, *variant_jsons):
                 m[f"{label} AURPC"], m[f"{label} AUC"] = round(x["aurpc_ap"], 4), round(x["auc"], 4)
             for aa in "DE":
                 m[f"{aa} AUC"] = round(evaluate.residue_metrics([r for r in chde if r["aa"] == aa], "p_gated")["auc"], 4)
+            m["panels"] = loo_panels(ch, chde, types, published)
             out[name] = m
         res["loo"] = out
     json.dump(res, open(out_json, "w"), indent=1)
