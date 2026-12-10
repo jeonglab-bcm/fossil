@@ -7,8 +7,11 @@ ion in the entry the residues of that chain whose donor atoms (N, O, S) lie with
 
 Usage: parse_structures.py SUPPLEMENT_DIR CIF_DIR OUT_DIR
 Writes chains.tsv (chain, entry, auth chain, sequence, the offset from the supplement's
-positions to today's SEQRES and the letters that still differ) and ligands.tsv (chain, zinc id,
-SEQRES index, residue, atom, distance).
+positions to today's SEQRES and the letters that still differ), ligands.tsv (chain, zinc id,
+SEQRES index, residue, atom, distance) and other_chain_ligands.tsv: for each zinc that binds a
+residue of a zinc chain of the supplement (a chain with a positive residue), the donor atoms of the
+entry's other polymer chains within 3 A of it (chain, zinc id, other chain, author residue number,
+residue, atom, distance), so that interface sites can be told apart (asymmetric unit only).
 """
 import gzip
 import sys
@@ -80,12 +83,34 @@ def pick_chain(st, code):
     return None
 
 
+def other_chain_contacts(model, chain, auth, zincs, zinc_ids):
+    """Donor atoms of the entry's other polymer chains within the cutoff of the zincs in zinc_ids."""
+    out = []
+    for zc, zr, za in zincs:
+        zid = f"ZN_{zr.seqid.num}_{zc}"
+        if zid not in zinc_ids:
+            continue
+        for ch in model:
+            if ch.name == auth or ch.get_polymer().length() == 0:
+                continue
+            for res in ch.get_polymer():
+                for atom in res:
+                    if atom.element.name not in DONORS:
+                        continue
+                    d = atom.pos.dist(za.pos)
+                    if d <= CUTOFF:
+                        aa = gemmi.find_tabulated_residue(res.name).one_letter_code.upper().strip() if gemmi.find_tabulated_residue(res.name) else ""
+                        aa = aa or "X"
+                        out.append((chain, zid, ch.name, f"{res.seqid.num}{res.seqid.icode.strip()}", aa, atom.name, f"{d:.3f}"))
+    return out
+
+
 def main(sup, cif_dir, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     chains = supplement_chains(sup)
     entries = sorted({c[:4] for c in chains})
-    rows, lig_rows, problems = [], [], []
+    rows, lig_rows, other_rows, problems = [], [], [], []
     for e in entries:
         st = read_entry(cif_dir, e)
         st.remove_alternative_conformations()
@@ -115,6 +140,8 @@ def main(sup, cif_dir, out):
                         d = atom.pos.dist(za.pos)
                         if d <= CUTOFF:
                             lig_rows.append((chain, zid, index[key], seq[index[key]], atom.name, f"{d:.3f}"))
+            if any(cls == "1" for _, _, cls, _ in chains[chain]):
+                other_rows += other_chain_contacts(model, chain, auth, zincs, {r[1] for r in lig_rows if r[0] == chain})
     with open(out / "chains.tsv", "w") as f:
         f.write("chain\tentry\tauth_chain\tsequence\tsupplement_rows\tletter_mismatches\tshift\tmismatches_after_shift\n")
         for r in rows:
@@ -122,6 +149,10 @@ def main(sup, cif_dir, out):
     with open(out / "ligands.tsv", "w") as f:
         f.write("chain\tzinc\tpos\taa\tatom\tdistance\n")
         for r in lig_rows:
+            f.write("\t".join(map(str, r)) + "\n")
+    with open(out / "other_chain_ligands.tsv", "w") as f:
+        f.write("chain\tzinc\tother_chain\tresidue_number\taa\tatom\tdistance\n")
+        for r in other_rows:
             f.write("\t".join(map(str, r)) + "\n")
     with open(out / "parse_problems.tsv", "w") as f:
         f.write("\n".join(problems) + ("\n" if problems else ""))

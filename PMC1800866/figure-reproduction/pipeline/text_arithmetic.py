@@ -75,12 +75,23 @@ def main(tables, sup, s3, out):
         "most", f"{sls} of {t1['Zn4']['sites']} ({100 * sls / int(t1['Zn4']['sites']):.0f}%)", sls > int(t1["Zn4"]["sites"]) / 2)
     # 'whose distance ranges between 8 and 29' needs the separations of single sites, which the paper
     # does not print; it is tested on our sites only (tables.json claims).
+    sl_ls = sum(n for key, _, n, _ in TABLE3 if key in ("SL", "LS"))
+    add("Text: 'catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type)' (SL and LS sites of Table 3 over the Zn3 sites of Table 1, above half)",
+        "typically", f"{sl_ls} of {t1['Zn3']['sites']} ({100 * sl_ls / int(t1['Zn3']['sites']):.0f}%)", sl_ls > int(t1["Zn3"]["sites"]) / 2)
+    # 'interface sites are observed as a single semi-pattern in each chain' needs the chains of each
+    # site, which the paper does not print; it is tested on our sites only (tables.json claims).
 
     f2 = t["fig2"]
     for kind, col in (("sites", "sites"), ("chains", "chains")):
         for k, (cov, nc) in f2[kind].items():
             ref = t1["Any" if k == "Overall" else k][col]
             add(f"Fig. 2 {kind} {k}: covered + not covered = Table 1", ref, int(cov) + int(nc), int(cov) + int(nc) == int(ref))
+
+    for kind in ("sites", "chains"):
+        for k in ("Overall", "Zn4"):
+            cov, nc = (int(x) for x in f2[kind][k])
+            add(f"Fig. 2: most {'' if k == 'Overall' else k + ' '}{kind} contain the semi-pattern [CHDE] x(0-7) [CHDE] (covered share above half)",
+                "most (Fig. 2)", f"{cov} of {cov + nc} ({100 * cov / (cov + nc):.0f}%)", cov > (cov + nc) / 2)
 
     flags = defaultdict(int)
     for line in open(s3, encoding="latin-1"):

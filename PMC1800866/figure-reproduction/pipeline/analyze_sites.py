@@ -9,7 +9,8 @@ N, Q and residues the profile filter dropped are counted too.
 Usage: analyze_sites.py SUPPLEMENT_DIR STRUCT_DIR OUT_DIR [side_chain|any]
 (side_chain, the default: only side-chain donors of C, H, D, E, N, Q; any: every N, O, S atom)
 Writes sites.tsv, tables.json (Tables 1-3, Fig. 2 counts, the check of our ligands against the
-supplement's positive residues) and fig1.tsv (the two curves of Fig. 1).
+supplement's positive residues, the text's statements about Tables 2 and 3 and Fig. 2 tested on our
+sites; interface sites from STRUCT_DIR/other_chain_ligands.tsv) and fig1.tsv (the two curves of Fig. 1).
 """
 import csv
 import json
@@ -259,6 +260,38 @@ def main(sup, struct, out, donors="side_chain"):
     in_range = sum(8 <= g <= 29 for g in sls_gaps)
     h4, h3 = table2["H"]["Zn4"]["fs"], table2["H"]["Zn3"]["fs"]
     yn = lambda b: "yes" if b else "no"
+    # 'Catalytic sites typically contain a semi-pattern and a single residue (SL or LS Type)'.
+    zn3 = [s for _, _, s in sites if len(s) == 3]
+    zn3_sl_ls = sum(1 for s in zn3 if patterns(s) & {"SL", "LS"})
+    # 'Interface sites are observed as a single semi-pattern in each chain': a site of ours with a
+    # side-chain donor of another polymer chain of the entry (asymmetric unit) within 3 A of its zinc
+    # (struct/other_chain_ligands.tsv); a chain's part is a single semi-pattern when it has exactly two
+    # ligands, both C, H, D or E, with 0 to 7 residues between them.
+    other = defaultdict(lambda: defaultdict(dict))
+    oc = Path(struct) / "other_chain_ligands.tsv"
+    if oc.exists():
+        for r in csv.DictReader(open(oc), delimiter="\t"):
+            if donors == "side_chain" and r["atom"] not in SIDE_CHAIN_DONORS.get(r["aa"], ()):
+                continue
+            num = int("".join(ch for ch in r["residue_number"] if ch in "-0123456789"))
+            other[(r["chain"], r["zinc"])][r["other_chain"]][num] = r["aa"]
+
+    def single_semipattern(part):
+        pos = sorted(part)
+        return len(pos) == 2 and all(part[p] in "CHDE" for p in pos) and 0 <= pos[1] - pos[0] - 1 <= 7
+
+    interface = [(c, z, s) for c, z, s in sites if other.get((c, z))]
+    interface_single = [x for x in interface if single_semipattern(x[2]) and all(single_semipattern(p) for p in other[(x[0], x[1])].values())]
+    # 'Zn4 sites ... most commonly containing the [CH] x(0-7) [CH] semi-pattern': share of the sites of
+    # each type with two C or H ligands with 0 to 7 residues between them.
+    def has_ch_semipattern(site):
+        pos = sorted(p for p, a in site.items() if a in "CH")
+        return any(0 <= b - a - 1 <= 7 for a, b in combinations(pos, 2))
+    ch_share = {}
+    for k in range(1, 5):
+        ss = [s for _, _, s in sites if site_type(len(s)) == k]
+        ch_share[f"Zn{k}"] = round(sum(has_ch_semipattern(s) for s in ss) / len(ss), 4) if ss else 0.0
+    cov = lambda kind, key: fig2[kind][key]["covered"] / (fig2[kind][key]["covered"] + fig2[kind][key]["not_covered"])
     claims = {
         "h_zn4_zn3_fs": [h4, h3],
         "h_similar_in_zn4_and_zn3": yn(max(h4, h3) / min(h4, h3) <= 1.25),
@@ -267,6 +300,20 @@ def main(sup, struct, out, donors="side_chain"):
         "zn4_sites": len(zn4), "zn4_sls_sites": len(sls_gaps), "zn4_sls_gap_8_29": in_range,
         "sls_gap_range": [min(sls_gaps), max(sls_gaps)] if sls_gaps else None,
         "most_zn4_sites_sls_with_gap_8_29": yn(in_range > len(zn4) / 2),
+        "sls_sites_outside_gap_8_29": len(sls_gaps) - in_range,
+        "zn3_sites": len(zn3), "zn3_sl_or_ls_sites": zn3_sl_ls,
+        "most_zn3_sites_sl_or_ls": yn(zn3_sl_ls > len(zn3) / 2),
+        "interface_sites": len(interface), "interface_sites_single_semipattern_in_each_chain": len(interface_single),
+        "interface_sites_single_semipattern_in_our_chain": sum(single_semipattern(x[2]) for x in interface),
+        "interface_site_types": dict(Counter(f"Zn{site_type(len(s))}" for _, _, s in interface)),
+        "most_interface_sites_single_semipattern_in_each_chain": yn(len(interface_single) > len(interface) / 2) if interface else "no",
+        "ch_semipattern_share_by_type": ch_share,
+        "zn4_most_commonly_ch_semipattern": yn(max(ch_share, key=ch_share.get) == "Zn4"),
+        "semipattern_covered_share": {f"{kind} {key}": round(cov(kind, key), 4) for kind in ("sites", "chains") for key in ("Overall", "Zn4")},
+        "most_sites_covered_by_semipattern": yn(cov("sites", "Overall") > 0.5),
+        "most_chains_covered_by_semipattern": yn(cov("chains", "Overall") > 0.5),
+        "most_zn4_sites_covered_by_semipattern": yn(cov("sites", "Zn4") > 0.5),
+        "most_zn4_chains_covered_by_semipattern": yn(cov("chains", "Zn4") > 0.5),
     }
     res = {"zinc_chains_in_supplement": len(zinc_chains), "zinc_chains_with_sites": len(types_by_chain),
            "table1": table1, "table2": table2, "table3": table3, "fig2": fig2,
