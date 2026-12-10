@@ -1121,6 +1121,357 @@
           }
         ]
       }
+    },
+    {
+      "n": 3,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_package",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:fig4a",
+          "item": "fig4.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "This sentence is false: \"Scored against this panel, the training variants reach at most 0.216\". The same holds for 0.194 (4b), 0.421 (4c), 0.194 (6a) and 0.251 (6c). With refitted Platt constants, the class-weight plus 0-1 information variant scores higher on each of these panels, and that run is missing from the controls.",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/fresh/sensitivity/sensitivity.json, variants.class_weight+info_unit.cv_platt_refit scores fig4.a 0.2517, fig4.b 0.1915, fig4.c 0.4283, fig6.a 0.2341, fig6.b 0.3215 and fig6.c 0.3078. The stated maxima are 0.216, 0.194, 0.421, 0.194, 0.321 and 0.251. The wrong sentence is in the causes of fig4.a-c and fig6.a-c in results.json, at /tmp/claude-0/s/761225536285/scratchpad/rev42/pr-body.md:24-32,75-81,106, and on the results page. The figure-reproduction README says each variant was 'also [run] with Platt constants refitted to its own CV margins'.",
+              "fix": "Add every refitted-Platt variant to the near-miss controls of Figs 4 and 6. Regenerate the best-control numbers and the 'at most' sentences."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig5a",
+          "item": "fig5.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The open cause of Figs 5a-c rules out only one hypothesis, and that one with a test on another quantity. The cause says the training variants were not run in leave-one-out, \"so their effect on these curves is untested\". The PSI-BLAST test used a CV subset, and the one rejected hypothesis (Platt) reports residue-level AURPC/AUC, not these protein-level curves.",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json, the fig5.a/b/c cause.hypotheses are: training choice 'inconclusive' with test 'Untested in leave-one-out'; Platt 'rejected', reporting LOO AURPC 0.7090 and AUC 0.9135 at residue level; PSI-BLAST subset 'inconclusive'.",
+              "fix": "Score the LOO protein-level curves with the refitted Platt constants (the LOO predictions already exist) and record the panel scores. Run at least one more hypothesis on LOO protein-level outputs, or say plainly that fewer than two hypotheses were tested on this item."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig5c",
+          "item": "fig5.c",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Figs 5c and 6c are inconclusive, but no entry in claims rests on them. The paper draws a conclusion from these two panels: \"the only difference ... is an improvement in the performances for the Zn3 binding sites, as shown in Figures 5(c) and 6(c)\".",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json, no claim lists fig5.c or fig6.c in items. Fresh /tmp/claude-0/s/761225536285/scratchpad/rev42/fresh/evaluation/evaluation.json gives claims.loo_chde_better_on_zn3 = yes and cv_chde_better_on_zn3 = yes. Protein-level areas: LOO 0.352 against 0.287, CV 0.150 against 0.128.",
+              "fix": "Add a claim with this sentence, where = 'Results, SPCHDE paragraph', items = [fig5.c, fig6.c, text.protein_level], and a test our code computes. The test should also cover 'the only difference', i.e. the other site types do not change. The checker can then route fig5.c and fig6.c."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig7",
+          "item": "fig7",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The not-attempted reason, \"the publisher answered HTTP 403 to this session's scripted client (no subscription access)\", blames a missing subscription without any test. A 403 to a scripted client is often bot-blocking, and ACS Supporting Information is usually free to read. The same reason is given for text.reliability.",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json, the fig7 cause hypothesis test reads 'Scripted request ... HTTP 403; no subscription access'. The same text also says 'Whether the file is openly available was not established', and the Wayback entry is 'not searched'. See /tmp/claude-0/s/761225536285/scratchpad/rev42/pr-body.md:9,33,47,113.",
+              "fix": "Remove '(no subscription access)' unless it is tested, or fetch the SI another way (a browser, or a person) and record the result."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc1800866resultspage",
+          "item": "PMC1800866 results page",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The page headline counts inconclusive items as \"11 cannot be told apart\". A reader can take this to mean our curves cannot be told apart from the published ones. It actually means the score cannot tell ours from a known-wrong near-miss variant.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/fresh/site/index.html:28 says 'Of 38 results, 0 came back exactly, 8 agree, 8 partly agree, 11 cannot be told apart, 6 differ'. All 11 are inconclusive, with best near-miss controls at or above ours, e.g. Fig. 4c 0.421 against 0.392.",
+              "fix": "Write '11 inconclusive (the score cannot tell ours from a near-miss variant)'."
+            },
+            {
+              "problem": "\"Fig. 8's protein\" is listed under \"What came back\", although fig8.probabilities differs (0 of 4) and the protein is not called. What came back is the 2018 structure (later.czib).",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/fresh/site/index.html, section 'What came back'. fresh proteome.json gives fig8_called false and fig8 values 0.81, 0.82, 0.48, 0.54.",
+              "fix": "Retitle the tile 'Fig. 8's site, in a later structure', or move the probabilities to 'Our numbers against the paper's'."
+            }
+          ]
+        },
+        {
+          "key": "claim:table1",
+          "item": "table1",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The open cause shared by table1, table2, table3, fig2.a and fig2.b names \"the 9 chains missing from Additional file 1\" as a likely carrier of the deficit. That hypothesis has no test ('the chains cannot be identified'). Only one hypothesis, donors=any, is actually ruled out by a test.",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json, the table1 cause.hypotheses[2] test reads 'deficit by site type ... the chains cannot be identified', with result inconclusive. The table2 Why at /tmp/claude-0/s/761225536285/scratchpad/rev42/pr-body.md:15 says '(untested: those chains cannot be identified)'.",
+              "fix": "Test a second hypothesis on this item. For example, look up the June 2005 PDB zinc entries that are not in Additional file 1 and count their Zn4 sites, or test the 2005 snapshots of the changed entries. Otherwise drop the untested carrier from the causal wording."
+            }
+          ]
+        },
+        {
+          "key": "claim:textarithmetic",
+          "item": "text.arithmetic",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The paper's significance statements are not recomputed from its own printed numbers. These are \"confirming that the gating network attains a significant improvement\" (LOO, from 0.895 \u00b1 0.007 against 0.914 \u00b1 0.006), \"still significantly higher\" (CV, from 0.867 \u00b1 0.007 against 0.890 \u00b1 0.006) and D/E \"significantly better than random\" (0.74 \u00b1 0.03, 0.70 \u00b1 0.06, 0.73 \u00b1 0.03, 0.65 \u00b1 0.05). The text.* items compare them with our run without that arithmetic check.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/fresh/sites/arithmetic.json lists 37 checks and none of these is among them. The only related numbers are our own SE sums, in the text.main_claim assumption, marked 'a description only'.",
+              "fix": "Add arithmetic checks that apply the paper's own test (WMW SE) to its printed AUCs and SEs. Also add the other recomputable statements: '100 chains ... about 3%' (100/3,207) and 'half of [DE] ... in Zn3' (already present)."
+            }
+          ]
+        },
+        {
+          "key": "claim:textproteinlevel",
+          "item": "text.protein_level",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The write-ups say the paper never states the Zn3 result: \"SPCHDE above SPCH on Zn3 chains, as read from the published Figs 5c and 6c (the text does not say this)\" and \"The Zn3 comparison is not a sentence of the paper\". The paper does state it.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/paper/PMC1800866.xml, Results, SPCHDE paragraph: 'the only difference that can be noted by using [CHDE] instead of [CH] is an improvement in the performances for the Zn3 binding sites, as shown in Figures 5(c) and 6(c)'. The false wording is at /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/README.md:42, /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/figure-reproduction/README.md:27, /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json:4668 (assumption, source read_from_figure), /tmp/claude-0/s/761225536285/scratchpad/rev42/pr-body.md:44, and the label shown on the results page.",
+              "fix": "Quote the paper's sentence as the source of the expected 'yes'. Change the assumption source from read_from_figure to paper, or remove the assumption. Delete \"the text does not say this\" from the READMEs, the page and the PR."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1b",
+          "item": "fig1.b",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Fig. 1 uses a hand-set pass mark of 0.85, below the 0.9 used for every other pixel panel in the repository and no reason is recorded for it. fig1.b's score of 0.8712 clears 0.85 but would not clear 0.9, so the `agrees` verdict depends on that choice.",
+              "evidence": "In figure-reproduction/results_notes.json, pixels.threshold is 0.85 for fig1.a and fig1.b (lines 844 and 872) and 0.9 for fig3.a onward. In results.json, fig1.b has ours_near_published 0.8712, published_near_ours 0.9914 and best control 0.4736. Neither README.md nor results_notes.json justifies 0.85. In fig1_overlay.png panel (b), the red curve departs from the black published trace around d = 10-30 and near 0.17-0.2 at large d.",
+              "fix": "Use one pass mark per repository, or record in the item why Fig. 1 (a 600 px web raster) needs a different one. Derive it from the controls or the raster's resolution, not from the observed score. Then apply the verdict rule to fig1.b as computed."
+            }
+          ]
+        },
+        {
+          "key": "figure:general",
+          "item": "general",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Eleven panels of Figs 3-6 (fig3.a, fig3.c, fig4.a-c, fig5.a-c, fig6.a-c) whose curves clearly do not overlay the published ones are given the verdict `inconclusive`, and the site shows that with the `partly` stamp. A reader sees a curve that does not come back marked as partly reproduced.",
+              "evidence": "I opened fig3_overlay.png to fig6_overlay.png in wt/PMC1800866/figure-reproduction/output/evaluation/. In every panel the red and blue curves of ours sit visibly apart from the grey published curves over most of the recall range: fig3.a local is about 0.1 above in precision at recall 0.2-0.7, fig4.a/b are high at low recall, fig5.a/c and fig6.c are off. Scores are 8%-39% within 2 px against a pass mark of 90% (results.json). They count as `inconclusive` only because near-miss controls built by shifting or scaling our own wrong curve (recall \u00b10.01/0.02, precision \u00d70.95-1.05) move it towards the published one and score higher, e.g. fig3.a: ours 0.0824, 'precision x 0.96' 0.2242. fresh/site/index.html shows `<span class=\"stamp\" data-v=\"partly\">Inconclusive</span>` for 'Fig. 3a ... 8.24% within 2 px'. Only fig3.b got `differs`, with the same visual mismatch.",
+              "fix": "Settle these panels with a comparison that can tell a match from a mismatch. The published curves are already available as numbers (see the next finding), so compare per-recall precision in data units, or extracted AURPC, with a tolerance, and let the verdict follow from that. Do not let near-miss controls built from a curve that is far from the published one decide whether a panel is `inconclusive`."
+            },
+            {
+              "problem": "The published curves of Figs 3-6 were recovered as numbers from the vector PDF, yet the figure items are scored only by pixels and never compared as `values`. figure-scoring.md ('When the numbers are available') requires the values comparison, and it is the sharper comparison the inconclusive rule calls for.",
+              "evidence": "pipeline/published.py and extract_published_curves.py read the gnuplot vector curves out of PMC1800866.1.pdf into output/published_curves.json. That file has every series of every panel as data points, e.g. fig3.a Local 1338 points and Gated 1310, with axis calibration residuals of 0.009/0.012. evaluate.py uses these numbers only to rasterise 2 px masks (score_panel) and to compute published_curve_area. Every fig3.*-fig6.* item in results.json has `method: pixels` and no `values` block.",
+              "fix": "Add a `values` comparison to each fig3-fig6 panel from published_curves.json against evaluation/curves.json, for example interpolated precision at fixed recall levels and the area under each series, with a stated tolerance. Keep the pixel score as the check of the drawing."
+            },
+            {
+              "problem": "The pixel score of each multi-series panel in Figs 3-6 pools all series, so a curve of ours is credited for lying on a different published series (local on gated, Zn3 on Zn4, CH on CHDE). The score does not check that the same series is drawn in the same place.",
+              "evidence": "evaluate.py score_panel builds one mask from all published series and one from all of ours, then scores pub_mask against ours_mask. I recomputed per series in memory from output/published_curves.json and output/evaluation/curves.json, using the same 2 px lines and tolerance. Several series of ours lie closer to the wrong published series than to their own. Share within 2 px of its own series vs of the other series: fig3.c Local 0.071 vs 0.115; fig4.a Gated 0.056 vs 0.122; fig5.c CH Zn3 0.088 vs 0.132; fig6.c CHDE Zn3 0.133 vs 0.263. The pooled score is what sets each verdict against the controls, e.g. fig3.a pooled 0.0824 vs wrong input 0.0535 gives `inconclusive` rather than `differs`.",
+              "fix": "Score each series of ours against its own published series (masks per series name), report the per-series shares, take the panel score as the smallest, and recompute the controls the same way."
+            }
+          ]
+        },
+        {
+          "key": "claim:authorscode",
+          "item": "authors_code",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"no copy of the code was found\" is given as an explained cause. Its only evidence is a planning file, and it does not record a Wayback search of zincfinder.dsi.unifi.it.",
+              "evidence": "In /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json, the authors_code cause.evidence is ['availability-audit/reproduction_plans/PMC1800866.md'], with no hypotheses and no checklist.",
+              "fix": "Record the Wayback and other searches done for the Zinc Finder code and binaries, with what each found."
+            }
+          ]
+        },
+        {
+          "key": "claim:c5",
+          "item": "c5",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Claim c5 quotes only part of the paper's sentence and drops the cysteine clause: \"While cysteines are mainly involved in structural sites and histidines participate ...\".",
+              "evidence": "Paper XML, Table 2 text, against the c5 text in /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json. Our C fs in Zn4 is 91.2 (results page, Table 2).",
+              "fix": "Quote the full sentence and add 'fs of C highest in Zn4' to the c5 test."
+            }
+          ]
+        },
+        {
+          "key": "claim:laterczib",
+          "item": "later.czib",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The detail \"the paper's Cys31, Cys34, Cys65 and Cys68 (CX2CX30C)\" misstates the paper's predicted pattern. The paper gives CX(2)CX(33)C for its three predicted cysteines (Cys31, Cys34, Cys68), with Cys65 the fourth at 0.67.",
+              "evidence": "Paper XML, human proteome section: 'predicted binding cysteines (CX(2)CX(33)C)'. The wrong pattern is at /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json:4858 and :3938, and at /tmp/claude-0/s/761225536285/scratchpad/rev42/pr-body.md:48.",
+              "fix": "Write 'the paper's predicted CX(2)CX(33)C (Cys31, Cys34, Cys68) and its proposed fourth ligand Cys65 (CX2CX30CX2C overall)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:pmc1800866readmemd",
+          "item": "PMC1800866/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "This sentence is garbled: \"'Global performances almost unchanged': the AUC is (0.904 and 0.873 against SPCH's 0.913 and 0.877)\". The criterion is missing.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/README.md:41. evaluation.json chde_vs_ch gives auc_chde_all 0.9037/0.8726 and auc_ch 0.9127/0.8773.",
+              "fix": "Write 'the AUC is within 0.01 (0.904 and 0.873 against 0.913 and 0.877)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textloo",
+          "item": "text.loo",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The PSI-BLAST hypothesis test in results.json says the settings move AURPC and AUC \"again in opposite directions (fewer iterations raise both, more lower both)\". This contradicts itself and the READMEs, which say they move \"both the same way\".",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/results.json:1459 (repeated in the text.cv, fig3/4/5/6 and other causes) against /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/README.md:66. Subset deltas: 2 iterations +0.054/+0.035 AURPC, +0.017/+0.010 AUC.",
+              "fix": "Write: 'the settings move AURPC and AUC in the same direction, while the gaps to the paper go in opposite directions'."
+            }
+          ]
+        },
+        {
+          "key": "claim:textmainclaim",
+          "item": "text.main_claim",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "This sentence suggests a significance test for each residue type: \"the gated predictor beats the local one in both tests, on cysteines and on histidines, and significantly (paired DeLong p = 1.1e-8 and 1.3e-12)\". DeLong was run only on C and H pooled.",
+              "evidence": "/tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/README.md:53-54, /tmp/claude-0/s/761225536285/scratchpad/rev42/wt/PMC1800866/figure-reproduction/README.md:68-69 and the results page. fresh evaluation.json delong has only loo and cv pooled entries; the per-residue comparisons are AURPC only.",
+              "fix": "Write 'on cysteines and on histidines (AURPC), and significantly overall (paired DeLong ...)'."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1a",
+          "item": "fig1.a",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The 2 px tolerance for Fig. 1 is applied to a low-resolution raster, and the resolution is recorded as `dpi: null` although it is known.",
+              "evidence": "results.json fig1.a and fig1.b: pixels.dpi is null and tolerance_px is 2. pdfimages -list on the paper PDF shows Fig. 1 embedded as a 600x287 raster at 87 ppi, so 2 px is about 0.6 mm, against the repository's 2 px at 600 dpi used for Figs 3-6. figure-scoring.md requires the tolerance to be recorded when the figure's resolution forces another one.",
+              "fix": "Record dpi 87 (or the effective resolution) for fig1.a and fig1.b, and state in the item that the tolerance is about 7 times looser than for Figs 3-6 because only the raster exists."
+            },
+            {
+              "problem": "The 'all residues' wrong-input control of Fig. 1 lies entirely below the published y range (0.1), outside the axes box, in both panels. Its score of 0.0 holds trivially and tests nothing about how well the score tells curves apart.",
+              "evidence": "output/sites/fig1.tsv, rows for 'all': conditional 0.020-0.097 and correlation 0.008-0.079, all below 0.1. In figure1.py the control masks are not clipped to the box, so the curve is drawn below row 256 where no published ink is. fig1_scores.json gives 0.0 for this control in both panels.",
+              "fix": "Replace it with, or add, a wrong input whose curve falls inside the published axes (for example another residue subset or another dataset split), and report how many points of each control fall outside the axes."
+            }
+          ]
+        }
+      ],
+      "decision": "fix",
+      "fix": {
+        "results": [
+          {
+            "key": "claim:fig4a",
+            "status": "fixed",
+            "what_changed": "sensitivity.py: panel() and summarize() score every training variant with and without refitted Platt constants (11 runs) against each CV panel, values and per-series pixels, and record best_variant (score, values_matched, which variant, runs). main.nf passes sites and published_curves to SENSITIVITY. The Fig. 4/6 causes now cite those computed numbers through {{FILE:PATH|FORMAT}} templates in build_results.py instead of hand-written ones. Best variant fields/pixels: 4a 12/0.203, 4b 11/0.141, 4c 16/0.334, 6a 7/0.234, 6b 29/0.175, 6c 15/0.218. Commits 045a845, 5d289a6, 4e15c09."
+          },
+          {
+            "key": "claim:fig5a",
+            "status": "fixed",
+            "what_changed": "The Figs 5a-c causes now record 3 hypotheses with tests on these panels: (1) refitted Platt constants rescored on the existing LOO predictions (sensitivity.json loo.platt_refit.panels: 5a 3 fields/0.138, 5b 23/0.080, 5c 8/0.057, against ours 3/0.151, 21/0.074, 8/0.052), rejected; (2) zinc chains with no binding C or H counted as negatives, left out (evaluate.py protein_hypotheses: 5 LOO / 7 CV chains; 5a 4/0.153, 5b 21/0.077, 5c 8/0.052), rejected; (3) the CV training variants untested in LOO (about 30 CPU h each, not run), inconclusive. Cause open. Commits 5d289a6, 045a845, 4e15c09."
+          },
+          {
+            "key": "claim:fig5c",
+            "status": "fixed",
+            "what_changed": "New claim c12 quotes the paper's 'the only difference ... is an improvement in the performances for the Zn3 binding sites, as shown in Figures 5(c) and 6(c)', with items fig5.c, fig6.c and text.protein_level. Its test is computed in evaluate.py chde_vs_ch_protein: the Zn3 area gain is >0 and larger than the change of every other protein-level curve. Result partly: LOO holds (Zn3 +0.064, others within 0.009); in CV the Zn3 gain is +0.022 but Zn4 -0.031 and Zn1 -0.052. Commits ebc7f53, 4e15c09."
+          },
+          {
+            "key": "claim:pmc1800866resultspage",
+            "status": "fixed",
+            "what_changed": "The page lede no longer says 'cannot be told apart'. It defines inconclusive as 'the score cannot tell ours from a near-miss variant', and with the new scoring there are 0 inconclusive items. The Fig. 8 tile names the later structure ('Fig. 8's site, in a later structure'). The page was rebuilt with build_page.py and tools/site_install.py --write. Commits d6be420, 4e15c09."
+          },
+          {
+            "key": "claim:table1",
+            "status": "fixed",
+            "what_changed": "The Table 1 cause shared by table1-3 and fig2.a/b no longer names the 9 missing chains as a likely carrier. It says the 10 missing chains are accounted for (9 unlisted plus 1H79 now modelled with iron), and that which of the 14 missing sites those chains hold cannot be tested because they are not named (inconclusive). A second hypothesis was tested and rejected: new pipeline/cutoff_test.sh, with parse_structures.py taking an optional CUTOFF, gives 450 sites at 3.0/3.2/3.5 A (Zn4 227/228/234) and 11/10/9 of 21 fields (output/cutoff_test/table1_by_cutoff.json), so a wider cutoff adds no site and breaks the multiple-type counts. Cause open. Commits 3e8da6f, 4e15c09."
+          },
+          {
+            "key": "claim:textarithmetic",
+            "status": "fixed",
+            "what_changed": "text_arithmetic.py and the params/published_tables.json 'text' block recompute the paper's significance statements from its printed AUC \u00b1 SE: SE non-overlap and a two-sided z test (LOO z = 2.06, p = 0.039; CV z = 2.49, p = 0.013; D/E z = 8.0, 3.3, 7.7, 3.0). They also recompute 'about 3%' as 100/3207 = 3.1%. The item now reads 45 of 46 claims exact plus 1 rounding slip of the paper's. Commits ea96cf9, 4e15c09."
+          },
+          {
+            "key": "claim:textproteinlevel",
+            "status": "fixed",
+            "what_changed": "The item and the READMEs now quote the paper's own Zn3 sentence (SPCHDE better on Zn3, 'as shown in Figures 5(c) and 6(c)') as the source and no longer say it is read from the figures. Label, fields and assumption were updated, and the item is exact (4 of 4). Commits cc74444, 4e15c09."
+          },
+          {
+            "key": "figure:fig1b",
+            "status": "fixed",
+            "what_changed": "The hand-set 0.85 mark is removed and Fig. 1 uses the repository's 0.9. fig1.b is now partly (0.871; best control 0.474) by the computed rule. The open cause records 4 hypotheses: index difference rejected (0.426); other residue sets including the new in-axes C-only and H-only wrong inputs rejected; amplitude scale inconclusive (x1.01 gives 0.972, which locates a gap of about 1% but not its source); drawing width rejected (published trace 2 px; 1 px 0.956, 3 px 0.831). Commits 72a57bf, 4e15c09."
+          },
+          {
+            "key": "figure:general",
+            "status": "fixed",
+            "what_changed": "evaluate.py: (1) every fig3-fig6 panel now has a values block from published_curves.json against our curves. The fields are interpolated precision at recall 0.1-0.9 plus the area, per series, with tolerance abs 0.02 (twice the 0.0115 axis-calibration residual), and the verdict comes from it. (2) The pixel score is per series against its own published series, the panel score is the worst series, controls are scored the same way, and the pooled score is kept for reference. Matched fields: 3a 2/20, 3b 4/20, 3c 4/20, 4a 6/20, 4b 5/20, 4c 9/20, 5a 3/10, 5b 21/40, 5c 8/20, 6a 3/10, 6b 23/40, 6c 6/20. Worst-series pixel scores 0.047-0.281. build_results.py supports values_from and per_series. Caveat: by the skill's values rule all 12 panels are now 'partly', since some fields match, while the text says 'Our curves do not come back'. No verdict was hand-set; this is listed under 'Open checks for a person'. Commits 5d289a6, 4e15c09."
+          },
+          {
+            "key": "claim:authorscode",
+            "status": "fixed",
+            "what_changed": "The cause is now open, not explained. It records 3 rejected searches as hypotheses: the zincfinder.dsi.unifi.it 404 page, metaldetector.dsi.unifi.it redirecting to the lab home page, and no GitHub repository. It also records that the Wayback Machine was not searched (not permitted in this session) and adds a checklist entry. The Wayback search is listed for a person in the PR body. Commit b3bbfcc."
+          },
+          {
+            "key": "claim:c5",
+            "status": "fixed",
+            "what_changed": "c5 quotes the full Table 2 sentence, cysteine clause included. analyze_sites.py adds the computed checks c_fs_by_type and c_mainly_in_zn4 (C fs highest in Zn4 and above 50%), so the claim tests all three clauses. Result still holds. Commits a3065f3, 4e15c09."
+          },
+          {
+            "key": "claim:laterczib",
+            "status": "fixed",
+            "what_changed": "scan_proteome.py: the later.czib detail now states the paper's predicted CX(2)CX(33)C (Cys31, Cys34, Cys68) and its proposed fourth ligand Cys65 (CX2CX30CX2C overall). The proteome output was rerun and only that string changed. Commits f3520e2, 4e15c09."
+          },
+          {
+            "key": "claim:pmc1800866readmemd",
+            "status": "fixed",
+            "what_changed": "The garbled README sentence is rewritten with the criterion: the SPCHDE-SVM's AUC is within 0.01 of the SPCH-SVM's (0.904 and 0.873 against 0.913 and 0.877), while its AURPC over all four residue types is 0.06-0.07 lower. Commit 46dd51f."
+          },
+          {
+            "key": "claim:textloo",
+            "status": "fixed",
+            "what_changed": "The PSI-BLAST hypothesis now says the settings move AURPC and AUC in the same direction, while our gaps from the paper go in opposite directions (AURPC higher, AUC lower), so no setting tested closes both. Commit 513e72d."
+          },
+          {
+            "key": "claim:textmainclaim",
+            "status": "fixed",
+            "what_changed": "The page's closing line and the README say the DeLong test was run on C and H together, with the per-residue-type results as AURPC comparisons ('(AURPC), and significantly overall'), not a significance test per type. Commits 2fa871e, 4e15c09."
+          },
+          {
+            "key": "figure:fig1a",
+            "status": "fixed",
+            "what_changed": "figure1.py records the raster resolution as DPI = 87 instead of null, with a docstring on what 2 px means at that resolution. Diagnostics show the tolerance's effect (1 px and 3 px tolerance scores, best control at each). The wrong inputs now include in-axes C-only and H-only residue sets, and every control records points_outside_axes. fig1.a agrees at 0.954 against best control 0.625. Commits 72a57bf, 4e15c09."
+          }
+        ]
+      }
     }
   ]
 }
