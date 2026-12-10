@@ -44,8 +44,9 @@ hold on our run, three hold partly and two fail.
   semi-pattern in each chain in only 5, so that sentence does not hold on our sites (asymmetric unit only). The
   Fig. 2 semi-pattern covers 73% of our sites and 86% of our chains (95% and 96% in Zn4).
 - **Fig. 1 (agrees for a, partly for b).** 95% and 87% of our curves lie within 2 px of the published ones (100%
-  and 99% the other way), against the repository's 90% pass mark; the best controls reach 62% and 47%, and the
-  C-only and H-only residue sets, whose curves lie inside the axes, 0% to 5%. Fig. 1 exists only as a 600 × 287
+  and 99% the other way), against the repository's 90% pass mark; the best controls reach 62% and 47%. In (a) the
+  C-only and H-only residue sets, whose curves lie inside the axes, score 0% and 2%; in (b) the H-only curve lies
+  mostly outside the axes (748 of 1,000 points), so its 5% tests little, and C only scores 0%. Fig. 1 exists only as a 600 × 287
   raster at 87 ppi, so its 2 px tolerance is about 7 times looser than 2 px at 600 dpi. Our (b) runs about 1% low
   between separations 10 and 100 (scaled by 1.01 it scores 97%); where that comes from is open. The paper does not
   define the residues, the separation or the conditional; ours were found by scoring alternatives (see Details), so
