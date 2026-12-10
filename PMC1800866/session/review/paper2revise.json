@@ -1804,6 +1804,284 @@
         ],
         "summary": "38 items: 2 exact, 5 agrees, 21 partly, 0 inconclusive, 5 differs, 5 not attempted; 29 open causes; 7 for a person (table2, fig1.b, fig2.b, fig5.b, fig6.b, text.loo, text.cv). Claims: 16 in total; 9 hold, 5 partly (c2, c4, c12, c14, c15), 2 fail (c3, c10). Before this round: 1 exact, 6 agrees, and 12 claims (7 hold, 3 partly, 2 fail). The installed check_results.py 0.9.1 exits 0, and tools/check_results.py --committed finds 231 of 231 values within tolerance. A Nextflow 25.04.6 run from a clean worktree of HEAD ecbb5f8 passed: 37 of 37 files agree, 15m22s on 4 cores. The earlier run took 16m41s. site_install --write was rerun and the site page rebuilt. 18 commits on pmc1800866-zinc-binding after 0c89627, not pushed."
       }
+    },
+    {
+      "n": 5,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_package",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:fig1a",
+          "item": "fig1.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The cause summary, which the README table, the PR table and the PR's 'Not exact, and why' list repeat, says \"At 2 px 95.4% of our curve is within reach of the published one (pass 90%, best control 19.0%)\". The best control at 2 px is in fact the index-difference near miss at 62.5%, so the sentence overstates the margin over the controls by more than three times.",
+              "evidence": "PMC1800866/results.json fig1.a.pixels.controls: 'separation as index difference (off by one)' near_miss score 0.6247. fresh/figures12/fig1_scores.json a.controls gives the same 0.6247. The item's own Measure column says 'best control 62.5%'. The tolerance assumption's sensitivity also gives the 2 px best near miss as '0.190 (x 1.05)' when it is 0.6247. Repeated in pr-body.md lines 17 and 86 and in the generated page fresh/site/index.html.",
+              "fix": "Change the cause summary and the tolerance assumption's sensitivity to 'best control 62.5% (index difference)' at 2 px, then regenerate the README table, the page and the PR body."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3a",
+          "item": "fig3.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Every Fig. 3 to 6 panel is labelled 'partly' and 'Partly agrees' on the page, and counted in '21 results ... partly agree', although each panel scores no better than a near-miss control. The pixel rule gives inconclusive for each, and the item text itself says 'Our curves do not come back'.",
+              "evidence": "fresh/evaluation/evaluation.json panels.fig3.a through fig6.c control_summary.pixel_rule: 'inconclusive' for every panel except fig4.a ('differs'). Example: fig3.a pixel_score 0.0526 against best near miss 0.0707. The 'Partly agrees' stamp is in fresh/site/index.html. PMC1800866/README.md line 31 and figure-reproduction/README.md line 12 say '21 partly agree'.",
+              "fix": "Give these panels the verdict their controls support (inconclusive), or have a reviewer set it with a reason. Reword the summary lines so that panels whose curves do not come back are not described as 'partly agree'."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3b",
+          "item": "fig3.b",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Fig. 3b and Fig. 6c are rated 'partly' on value fields, although a wrong input (the other protocol's published curves) matches as many fields as ours (4 of 20 and 6 of 20). The count therefore does not separate ours from a known-wrong input, and by the controls rule the verdict is differs, not 'partly'.",
+              "evidence": "fresh/evaluation/evaluation.json panels.fig3.b.control_summary values_matched 4, values_best_wrong_input 4, values_wrong_input_reaches_ours 'yes'. The fig6.c entry is the same: 6 against 6.",
+              "fix": "Set fig3.b and fig6.c to differs, or to a reviewed verdict with a reason. Do not count them as 'partly agree'."
+            },
+            {
+              "problem": "Missing claim: the paper draws \"While cysteines are far better predicted than histidines, both predictions are improved by the use of the gating network\" from Fig. 3b and 3c, which are both 'partly'. The 'cysteines far better than histidines' conclusion is not a top-level claim with fig3.b/fig3.c in its items. It appears only as a field of text.main_claim.",
+              "evidence": "paper/PMC1800866.xml, Results, LOO paragraph after 'consistently outperforms the local predictor'. No entry in PMC1800866/results.json claims lists it. text.main_claim has the field 'LOO, cysteines better predicted than histidines'.",
+              "fix": "Add a claim with that sentence, items [fig3.b, fig3.c, text.main_claim], and a test such as our C AURPC far above our H AURPC in LOO (0.793 against 0.574 gated)."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig4a",
+          "item": "fig4.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The verdict 'partly' (counted in '21 partly agree' and shown as 'Partly agrees' on the page) disagrees with the item's own scores. Drawn, ours scores 0.0468 against a wrong input's 0.0474, so the pixel rule gives differs.",
+              "evidence": "fresh/evaluation/evaluation.json panels.fig4.a.control_summary: pixel_score 0.0468, pixel_best_wrong_input 0.0474, pixel_rule 'differs'. PMC1800866/results.json fig4.a verdict 'partly'.",
+              "fix": "Record the controls of the values comparison so that the verdict follows them: set fig4.a to differs, or have a reviewer override it with a stated reason. Stop counting it as 'partly agree' in the README summaries (PMC1800866/README.md line 31, figure-reproduction/README.md line 12)."
+            }
+          ]
+        },
+        {
+          "key": "claim:prbodymd",
+          "item": "pr-body.md",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The PR body says \"the main-claim item is exact (9 of 9 fields), with the CV comparisons on C and on H taken as our own reading\". This presents the CV C and H comparisons as part of what is exact. text.main_claim has no CV C or H field, and the figure README says they are not fields of this item.",
+              "evidence": "PMC1800866/results.json text.main_claim.values.fields: 6 LOO fields (including 'cysteines better predicted than histidines') and 3 CV fields (AURPC, AUC, DeLong), none on CV C or H. figure-reproduction/README.md lines 17-19: 'The CV comparisons on C and on H ... are not fields of this item'. pr-body.md line 9.",
+              "fix": "Rewrite as in PMC1800866/README.md line 37: 9 of 9 printed comparisons are exact; the CV comparisons on C and on H are scored in claim c2 against the published Figs 4b and 4c."
+            }
+          ]
+        },
+        {
+          "key": "claim:textexamples",
+          "item": "text.examples",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Claim c16 is reported as \"'only a part of the pattern' (c16) holds\", but its quoted text includes \"For all these chains the SVMs predicted the first two histidines as ligands with a high probability (more than 0.7)\". On ours this holds in 15 of 25 chains. The test (more than half get the first two high and the third not: 13 of 25) is weaker than the sentence it scores.",
+              "evidence": "fresh/proteome/proteome.json adamts: first_two_h_above_0.7 15, first_two_h_above_threshold_in_all 'no', first_two_above_third_not 13 of 25. PMC1800866/results.json claim c16 result 'holds'. PMC1800866/README.md line 48, figure-reproduction/README.md line 97, pr-body.md line 71.",
+              "fix": "Either cut c16's text to the sentence the test checks, or add the 'first two histidines above 0.7 in all chains' part to the test. The claim would then be 'partly' (it holds on 13 of 25, barely more than half)."
+            }
+          ]
+        },
+        {
+          "key": "claim:textloo",
+          "item": "text.loo",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The leave-one-out causes leave the reader's first hypothesis untested because the compute budget ran out: \"Class weights and two descriptor scales were not run in leave-one-out: each leave-one-out run is about 30 CPU hours and the compute budget of this work stopped short of it\". The script exists, and in CV that variant moves the AURPCs toward the paper's and lifts Fig. 8 to 'called'.",
+              "evidence": "PMC1800866/results.json causes of text.loo, fig3.a-c, fig5.a-c and text.de_auc ('LOO not rerun (about 30 CPU hours)'). The relevant tests in fig3.a-c are Platt (rejected) and PSI-BLAST on a 40-chain CV subset (inconclusive); the hypothesis 'printed AURPC is the area under the drawn curve' does not bear on why the drawn curves differ. CV evidence: text.cv hypothesis gives class weights AURPC 0.454/0.524 against ours 0.494/0.552 and the paper's 0.428/0.500. README lines 71-73 and the PR 'Not run' paragraph say the work stopped short.",
+              "fix": "Run the class-weight and descriptor-scale variants in leave-one-out with run_loo.sbatch and record their results as hypotheses. Until then, state in every write-up that the leave-one-out causes are untested, not just open."
+            }
+          ]
+        },
+        {
+          "key": "claim:textproteinlevel",
+          "item": "text.protein_level",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The README says of claim c12: \"both exceed the gain by less than twice the bootstrap spread of the changes ... so the CV difference is within the noise of these areas\". The PR body and figure-reproduction/README.md line 37-38 say the same. But the CV Zn4 change (-0.031) has a bootstrap 95% interval that excludes zero, so in CV the SPCHDE model changes Zn4 by more than noise, which contradicts 'the only difference'.",
+              "evidence": "fresh/evaluation/evaluation.json chde_vs_ch_protein.cv.Zn4: change -0.0313, bootstrap_95 [-0.059, -0.008]. Zn3: change +0.0224, bootstrap_95 [0.0046, 0.0423]. Sentences at PMC1800866/README.md lines 42 and 57-58, figure-reproduction/README.md lines 35-38, pr-body.md line 9.",
+              "fix": "State that the CV Zn4 area falls by 0.031 (95% interval -0.059 to -0.008), a change beyond the bootstrap noise, so 'the only difference' fails in CV. Drop 'within the noise' for the Zn4 change."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1a",
+          "item": "fig1.a",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The item says `agrees` (score 0.9536, pass mark 0.9), but amplitude near-misses of our own curve score higher than ours, so the rule in figure-scoring.md makes this panel `inconclusive` on amplitude.",
+              "evidence": "figure-reproduction/output/figures12/fig1_scores.json a.diagnostics.scale: x1.01 = 0.9817 and x1.02 = 0.9734, against ours 0.9536. Drawn at 1 px line width it scores 0.9795. None of these is in pixels.controls, so the pass mark and verdict ignore them. figure-scoring.md: 'If a near-miss scores as well as ours, the panel is inconclusive'; near misses include amplitude changes and the neighbouring value of any parameter. The overlay (fig1_overlay.png) shows our red curve sitting close on the published black one, so the visual match is real, but at this resolution the score cannot separate ours from a curve 1-2% higher.",
+              "fix": "Add the x0.98-x1.03 scalings, and the line width actually used, to pixels.controls as near_miss. Then either use a sharper comparison (per-column envelope in data units, or peak heights against published_a from claims) that confirms amplitude, or record the panel as inconclusive on amplitude."
+            },
+            {
+              "problem": "The cause and the tolerance assumption give the best control at 2 px as 19.0% (x1.05), but the item's own controls include a near-miss at 62.5%.",
+              "evidence": "results.json fig1.a pixels.controls: 'separation as index difference (off by one)' near_miss 0.6247. cause.summary says 'pass 90%, best control 19.0%'. assumptions[2].sensitivity says 'best near miss ... 0.190 (x 1.05)' at 2 px.",
+              "fix": "Report the best control as 0.6247 (index difference) everywhere, and add the scale diagnostics above."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig1b",
+          "item": "fig1.b",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The item says `partly` (score 0.8712), but scaled near-misses of our curve score well above ours, so under the verdict rules it is `inconclusive`. The listed controls leave out the near-misses that beat it.",
+              "evidence": "fig1_scores.json b.diagnostics.scale: x1.01 = 0.9719, x1.02 = 0.9547, against ours 0.8712. Line width 1 px scores 0.9563. pixels.controls only lists near misses up to 0.4736. results-json.md verdict rules: 'inconclusive: s is no better than the best near-miss control'. The cause itself says ours runs about 1% low and that x1.01 scores 97.2%.",
+              "fix": "Put the scaled curves and the line-width variant in pixels.controls as near_miss and let the verdict follow the rules (inconclusive), or confirm amplitude with a data-unit comparison."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig6c",
+          "item": "fig6.c",
+          "area": "figure",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The values verdict is `partly`, yet a wrong input (the Fig. 5c curves) matches as many value fields as ours, 6 of 20, so the comparison cannot tell our curves from a wrong input. The overlay shows our curves well off the published ones.",
+              "evidence": "results.json fig6.c values.controls: 'Fig. 5c curves in place of these' matched 6 of 20; ours 6 of 20 within 0.02. Pixels: ours 0.0951, best near miss 0.2181, so inconclusive. fig6_overlay.png (c): our red CH Zn3 stays near 0.1-0.15 at low recall, while the published grey solid peaks near 0.3 at recall about 0.08. The cause concedes 'Our curves do not come back'.",
+              "fix": "Apply the same control rule to values as to pixels: a wrong input that matches as many fields gives `differs`. Make check_results.py enforce it, or record the item as differs, with the cause kept."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig8structure",
+          "item": "fig8.structure",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The Fig. 8 homology model is 'not_attempted' with category not_a_result, although it is a computed result the paper uses as validation (claim c4: 'further validated through structural modelling'). Its method and template are named (Modeller on PDB 1ZSO).",
+              "evidence": "PMC1800866/results.json fig8.structure cause category 'not_a_result'; the paper's Results (Fig. 8) names Modeller and 1ZSO.",
+              "fix": "Change the category to say why the model was not rebuilt (for example, replaced by the 2018 crystal structure 5ZLQ, item later.czib), and do not call it not_a_result."
+            }
+          ]
+        },
+        {
+          "key": "claim:figreproductionreadmemd",
+          "item": "figure-reproduction/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"Fig. 1 matches when X and Y are the C and H of the zinc chains ...\" uses 'matches' for Fig. 1 as a whole, although fig1.b is 'partly' (87.1% against the 90% mark) and fig1.a agrees only at the loose 2 px tolerance of an 87 ppi raster.",
+              "evidence": "figure-reproduction/README.md line 152; PMC1800866/results.json fig1.b verdict 'partly', ours_near_published 0.8712.",
+              "fix": "Write 'Fig. 1a agrees and Fig. 1b partly agrees (at 2 px on the 87 ppi raster) when X and Y are ...'."
+            }
+          ]
+        },
+        {
+          "key": "claim:table1",
+          "item": "table1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"The 11 multiple-site-type counts of Table 1 come back exactly\" rests on a donor definition that was picked by scoring two alternatives against Table 1 (side-chain donors 11 of 11 against every N, O, S atom 1 of 11). It is recorded as source our_choice, not found_by_search.",
+              "evidence": "PMC1800866/results.json table1.assumptions[0] source 'our_choice', with sensitivity 'side-chain donors give 11 of 11'. table1.cause.hypotheses gives the donor choice as 'supported' because it matches. figure-reproduction/README.md lines 39-40 and 149-150.",
+              "fix": "Record the donor rule as found_by_search (grid: two donor definitions) and say in the README that the exact multiple-site-type counts depend on it."
+            }
+          ]
+        },
+        {
+          "key": "claim:textarithmetic",
+          "item": "text.arithmetic",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The write-ups state as fact that the interface-site sentence \"does not hold on the paper's data\" and call it a paper error. That rests on our reading of 'interface sites are observed as a single semi-pattern in each chain' as 'more than half of the Zn2 sites', which the paper does not state.",
+              "evidence": "text.arithmetic.check.detail; claim c10 test. PMC1800866/README.md lines 44 and 62-63. The paper (Results, Patterns of binding sites) gives no share, and Table 3 lists '[CHDE] x(\u00b7) [CHDE] 62' with no S/L split.",
+              "fix": "Say that under our 'most' reading the paper's own Fig. 2a (25 of 65) does not support the sentence, and do not call it a paper error without that qualifier."
+            }
+          ]
+        },
+        {
+          "key": "claim:textcv",
+          "item": "text.cv",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"None closes the gaps where it was run\" and \"none closes the gap\" hide the fact that class weights with the entropy bring the CV AURPCs to 0.425 and 0.499 against the printed 0.428 and 0.500, while the AUCs move away (0.845 and 0.871 against 0.867 and 0.890).",
+              "evidence": "text.cv cause hypothesis on the information column; pr-body.md line 122; PMC1800866/README.md lines 69-70.",
+              "fix": "Say that one variant brings back the CV AURPCs but moves the AUCs further from the paper's, so no variant brings back both."
+            }
+          ]
+        },
+        {
+          "key": "figure:fig5b",
+          "item": "fig5.b",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The values `partly` (21 of 40 fields) is barely above a wrong-input control (the Fig. 6b curves, 20 of 40), and the pixel score (0.0744) is below the best near miss (0.0801). The verdict says almost nothing about whether this panel came back.",
+              "evidence": "results.json fig5.b values.controls: 'Fig. 6b curves in place of these' matched 20 of 40; 'random scores' 7 of 40; ours 21 of 40. Pixels: worst series Zn3 0.0744; near miss 'precision x 1.02' 0.0801. fig5_overlay.png (b): our blue Zn3 peaks near 0.65 at recall 0.2, while the published grey dashed Zn3 peaks near 0.57 at recall 0.05 and about 0.45 at 0.12.",
+              "fix": "State in the cause that the values comparison only separates ours from the wrong input by one field. Use a sharper values test (per-series AURPC or a finer recall grid) so the control margin is meaningful."
+            }
+          ]
+        },
+        {
+          "key": "figure:general",
+          "item": "general",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "For several panels the cause gives a 'best near miss' that is lower than the highest near_miss score in the item's own pixels.controls. Training-variant controls that score higher are left out of the text.",
+              "evidence": "results.json, cause text against pixels.controls. fig4.a: text 0.1377 (precision x 0.98), controls max 0.2027 (class weights + 0-1 information column, Platt refitted). fig4.c: text 0.2833, controls max 0.3338 (information column / log2(20)). fig6.a: text 0.1925, controls max 0.2341. fig6.b: text 0.1466, controls max 0.1754 (Shannon entropy variant). fig6.c: text 0.1259, controls max 0.2181.",
+              "fix": "Generate the cause's best-control numbers from the same controls list the verdict uses."
+            },
+            {
+              "problem": "Every overlay has a text key strip added below the published frame, so the overlay is taller than the published picture and not on exactly the published frame size.",
+              "evidence": "Pixel sizes, published against overlay: figure-1 600x287 vs fig1_overlay 600x333; figure-2 600x211 vs 600x257; figure-3 4292x1292 vs 4292x1532; figure-4 4292x1284 vs 4292x1524; figure-5 4292x1309 vs 4292x1549; figure-6 4292x1284 vs 4292x1524. Above the key the axes, ticks, legend and title line up with the published picture: one frame, no doubled axes.",
+              "fix": "Keep the overlay at the published size and put the colour key in the README or a separate legend image."
+            }
+          ]
+        }
+      ],
+      "decision": "fix"
     }
-  ]
+  ],
+  "outcome": "rounds",
+  "finished": "2026-12-10T04:35:43.778043+00:00",
+  "rounds_path": "PMC1800866/session/review/paper2revise.json"
 }
