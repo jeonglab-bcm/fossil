@@ -34,7 +34,8 @@ hold on our run, one holds partly and one fails.
   semi-pattern in each chain in only 5, so that sentence does not hold on our sites (asymmetric unit only). The
   Fig. 2 semi-pattern covers 73% of our sites and 86% of our chains (95% and 96% in Zn4).
 - **Fig. 1 (agrees).** 95% and 87% of our curves lie within 2 px of the published ones (100% and 99% the other
-  way); the best controls reach 62% and 47%.
+  way); the best controls reach 62% and 47%. The paper does not define the residues, the separation or the
+  conditional; ours were found by scoring alternatives (see Details), so the verdict rests on that choice.
 - **Figs 3 to 6 (partly, inconclusive or differs).** Our curves are drawn on the paper's own PDF frame (a layout
   record in `results.json` for every panel); 8% to 39% of our curve lies within 2 px of the published one. On ten
   panels a near miss (the published curve shifted by up to 0.02, or its precision scaled by 0.95 to 1.05) scores as
@@ -91,7 +92,11 @@ the paper's 2005 nr profiles cannot be rebuilt.
 four-cysteine metal as iron (FE2), so 295 chains have a zinc site. Counting only side-chain donors of the six
 residue types of Table 2 brings back all 11 multiple-site-type counts; counting every N, O or S atom brings 29
 ligands from other residue types and 3 of the 11 counts off. Fig. 1 matches when X and Y are the C and H of the
-zinc chains, the separation is the number of residues between them, and P(X|Y) is taken over pairs. In Fig. 2b a
+zinc chains, the separation is the number of residues between them, and P(X|Y) is taken over pairs. This was found
+by search: one choice at a time was changed (residue set C and H, C, H, D and E, or all residues; separation as the
+residues between or the index difference; for (a), P(X|Y) over pairs or P(X bound | some bound residue within d)),
+and the neighbours score 62% and 43% (index difference), 19% (the other conditional) and 0% (other residue sets),
+against 95% and 87%. In Fig. 2b a
 chain counts as covered when any of its sites holds the semi-pattern; the published 13 covered Zn1 chains need
 this, because no Zn1 site can hold it.
 
