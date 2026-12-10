@@ -1472,6 +1472,338 @@
           }
         ]
       }
+    },
+    {
+      "n": 4,
+      "gate": {
+        "ok": true,
+        "steps": [
+          {
+            "name": "nextflow",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_results",
+            "ok": true,
+            "exit": 0
+          },
+          {
+            "name": "check_package",
+            "ok": true,
+            "exit": 0
+          }
+        ]
+      },
+      "findings": [
+        {
+          "key": "claim:c10",
+          "item": "c10",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Claim c10 ('interface sites are observed as a single semi-pattern in each chain') is reported as failing on our sites (\"interface sites are a single semi-pattern in each chain in only 5 of 27\"). The test, however, redefines interface sites as zincs with a donor in another chain. The paper's Table 1 defines them as Zn2 sites ('2 (interface \u2013 Zn2)'). The claim's note that 'The paper does not print which sites are interface sites, so its own share cannot be recomputed' is wrong.",
+              "evidence": "paper/PMC1800866.xml Table 1 reads '2 (interface \u2013 Zn2) 65 53'. results.json claims c10 test. fresh/sites/tables.json interface_site_types = {Zn2 19, Zn3 3, Zn1 5}: Zn1 sites cannot hold a semi-pattern in our chain by construction. The paper's own Fig. 2a gives 25 of 65 Zn2 sites covered (38%), and ours is also 25 (of 63), so the sentence fails on the paper's own figure as well. Write-up: README.md line 44 and line 60, figure-reproduction/README.md lines 43-44 and 90, pr-body.md line 9.",
+              "fix": "Test c10 with the paper's definition (Zn2 sites). Recompute the paper's own share in text.arithmetic (25 of 65 from Fig. 2a). Report that the sentence does not hold on the paper's own data, rather than presenting the failure as a difference in our run."
+            }
+          ]
+        },
+        {
+          "key": "claim:c2",
+          "item": "c2",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The write-ups say \"though not at every recall level (Fig. 3c and Fig. 4b dip below the local curve, so c2 holds partly)\". But the 'every recall level' test was never applied to the paper's own curves, and those fail it too.",
+              "evidence": "fresh/published_curves.json, interpolated precision at the 99 recall levels 0.01 to 0.99. The published gated curve is below the published local curve at 1 level in Fig. 3c (0.63) and at 3 levels in Fig. 4c (0.44 to 0.46). Ours is below at 10 levels in fig3.c and 1 level in fig4.b (fresh/evaluation/evaluation.json dominance). Write-up: README.md lines 46 and 53-55, figure-reproduction/README.md lines 63-64 and 83-85, pr-body.md line 9.",
+              "fix": "Add the paper's own dominance counts to text.arithmetic. Then either use a test that the paper's own figure passes, or say that 'consistently' as 'every level' already fails on the published curves, so c2's 'partly' does not set our run apart from the paper."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig1a",
+          "item": "fig1.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The 'agrees' verdict for Fig. 1a rests on a 2 px tolerance on an 87 ppi raster. At 1 px the score falls to 0.662, below the 0.9 pass mark. No write-up gives that number, and the pull request row omits the looser tolerance altogether (\"95.36% within 2 px (pass 90.0%, best control 62.5%)\").",
+              "evidence": "results.json fig1.a, third assumption (our_choice): 'Score at 1, 2 and 3 px: 0.662, 0.954 ..., 0.983'. The repository's 2 px at 600 dpi is about 0.3 px on this raster. pr-body.md line 17. README.md line 45 and figure-reproduction/README.md lines 48-49 say only '7 times looser'.",
+              "fix": "State in every write-up that Fig. 1a agrees only at the 2 px raster tolerance and scores 66% at 1 px. Treat the tolerance as a sensitivity the verdict depends on."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig1b",
+          "item": "fig1.b",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "Fig. 1b is partly back, but the paper's conclusion drawn from it is not in claims: \"Both curves show a very similar behavior, with the highest peak for a distance of less then three residues, and a small one for a distance of around twenty residues. It can be noted that correlation tends to a non zero residual asymptotic value as distance grows\".",
+              "evidence": "paper/PMC1800866.xml, the Results paragraph on Fig. 1. results.json claims: no claim lists fig1.a or fig1.b in its items.",
+              "fix": "Add this conclusion as a claim with items fig1.a and fig1.b, with a test computed on fresh/sites/fig1.tsv (location of the peaks, nonzero asymptote)."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig3a",
+          "item": "fig3.a",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The pull request says of Figs 3 to 6 that \"2 to 23 fields per panel match, so each is partly back\", but on several panels a wrong-input control matches as many value fields as our run, and on every panel the pixel scores are no better than the near-miss controls.",
+              "evidence": "results.json fig3.b to fig6.c, and pr-body.md lines 9 and 114. Value fields within 0.02 when the other test's curves stand in for ours: fig3.b 4 against our 4, fig6.c 6 against our 6, fig5.b 20 against our 21, fig5.a 2 against our 3. Pixels: fig4.a scores 0.0468, which is below its own wrong-input control 'Fig. 3a curves in place of these' at 0.0474, so the pixel rule gives differs. In every other panel ours is below the best near-miss control (for example fig4.a 0.047 against 0.203, fig6.c 0.095 against 0.218), so the pixel rule gives inconclusive. pr-body.md line 114 itself calls the variants 'near-miss controls of those panels'.",
+              "fix": "Add wrong-input controls to the values comparison. Where a control matches as many fields as ours, report the panel as inconclusive or differs, not 'partly back'. At the least, state in the README, the page and the pull request that the 'partly' value counts on Figs 3 to 6 cannot be told apart from a wrong-input control or from a near-miss variant."
+            }
+          ]
+        },
+        {
+          "key": "claim:fig7",
+          "item": "fig7",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "The reason given for not attempting Fig. 7 and text.reliability is \"the publisher answered HTTP 403 to this session's scripted client (no subscription access)\". 'No subscription access' was not tested, and 'Whether the file is openly available was not established.'",
+              "evidence": "results.json fig7 and text.reliability, hypothesis 2 (test: one scripted request, HTTP 403). pr-body.md lines 33, 47 and 123. README.md line 51. A 403 to a scripted client is not evidence that a subscription is needed: ACS Supporting Information is normally open to download.",
+              "fix": "Check whether the Supporting Information can be fetched without a subscription (browser user agent, Europe PMC, author copies), or remove 'no subscription access' and state only what was observed."
+            }
+          ]
+        },
+        {
+          "key": "claim:textdeauc",
+          "item": "text.de_auc",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "text.de_auc is partly, but the paper's conclusions from it are not in claims: \"While global performances were almost unchanged ... showing that performances are significantly better than random\".",
+              "evidence": "paper/PMC1800866.xml, the SPCHDE paragraph. results.json: text.de_auc is in no claim's items.",
+              "fix": "Add a claim for these sentences, with a test (for example D and E AUC minus 2 SE above 0.5, and the global change) and text.de_auc in its items."
+            }
+          ]
+        },
+        {
+          "key": "claim:textexamples",
+          "item": "text.examples",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "text.examples differs, but the paper's conclusions from it are not in claims: \"about 50 human chains annotated as ubiquitin-specific protease and predicted to bind zinc with a CX(2)CX(43\u201350)CX(2)C pattern ... 3D homology models of these 50 chains confirm their potential capability\" and \"in some cases the SVMs ... can predict only a part of the pattern\" (ADAM-TS).",
+              "evidence": "paper/PMC1800866.xml Results. results.json: text.examples is in no claim's items.",
+              "fix": "Add these as claims with text.examples (and later.usp) in their items, each with a computed test."
+            }
+          ]
+        },
+        {
+          "key": "claim:textloo",
+          "item": "text.loo",
+          "area": "claim",
+          "severity": "blocking",
+          "problems": [
+            {
+              "problem": "For the leave-one-out items, the most plausible hypotheses are left untested for compute time (\"Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant)\"), yet they are listed as inconclusive hypotheses of an open cause. The method and the data are both available.",
+              "evidence": "results.json text.loo, fig3.a-c and fig5.a-c cause hypotheses ('Untested in leave-one-out ... about 30 CPU hours per variant'). In CV, class weights move the AURPCs toward the paper's (0.454 and 0.524 against our 0.494 and 0.552). pr-body.md lines 9, 21-23, 27-29 and 120.",
+              "fix": "Run at least the class-weight variant in leave-one-out and record its result as a test. Otherwise do not count the variant as a hypothesis of these causes, and say plainly that the work stopped short."
+            }
+          ]
+        },
+        {
+          "key": "claim:c1",
+          "item": "c1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The claim misquotes the paper and cites a place that does not exist: text \"Experimental results based on strong non-redundancy tests prove ...\", where \"Abstract; Results, Tables 4 and 5 text\".",
+              "evidence": "paper/PMC1800866.xml: the abstract reads 'Results based on strong non-redundancy tests prove ...', and the paper has only Tables 1 to 3. results.json claims c1. pr-body.md line 58.",
+              "fix": "Quote the abstract verbatim and cite 'Abstract; Results, LOO and CV paragraphs (Figs 3 and 4)'."
+            }
+          ]
+        },
+        {
+          "key": "claim:c12",
+          "item": "c12",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "c12 is marked partly because in CV 'Zn1 (-0.052) and Zn4 (-0.031) change by more than Zn3 gains (+0.022)', but no noise band is given for areas under curves of about 20 Zn1 chains (Zn1 area 0.086 against 0.034).",
+              "evidence": "fresh/evaluation/evaluation.json chde_vs_ch_protein.cv. README.md line 42, pr-body.md line 9.",
+              "fix": "Report the run-to-run or bootstrap spread of these protein-level areas before calling the CV change larger than the Zn3 gain."
+            }
+          ]
+        },
+        {
+          "key": "claim:figreproductionreadmemd",
+          "item": "figure-reproduction/README.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "\"the C-only and H-only residue sets, whose curves lie inside the axes, 0% to 5%\" is false for Fig. 1b, where the H-only control curve lies mostly outside the axes.",
+              "evidence": "results.json fig1.b controls: H only has points_outside_axes 748 of 1000 (score 0.0451), and C only has 5. figure-reproduction/README.md lines 47-48.",
+              "fix": "Limit the sentence to Fig. 1a, or say that in (b) the H-only curve lies mostly outside the axes and its score tests little."
+            }
+          ]
+        },
+        {
+          "key": "claim:indexjson",
+          "item": "index.json",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The 'recovered' list includes \"Fig. 1 and the leave-one-out test against the paper\", although Fig. 1b is partly and every leave-one-out number (text.loo, Figs 3 and 5) is partly.",
+              "evidence": "PMC1800866/index.json recovered[2]. results.json: fig1.b partly, text.loo partly (1 of 6 fields).",
+              "fix": "Rename it, for example 'Fig. 1a and the leave-one-out comparison (partly)', or list only what agrees."
+            }
+          ]
+        },
+        {
+          "key": "claim:prbodymd",
+          "item": "pr-body.md",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The summary line is given twice: line 53 \"1 exact, 6 agrees, 21 partly, 5 differs, 5 not attempted; 29 open causes.\" and line 55 with '0 inconclusive' added. The run time is also inconsistent: \"about 21 min on 4 cores\" against the README's \"about 16 min on 4 cores\".",
+              "evidence": "pr-body.md lines 53, 55 and 133. figure-reproduction/README.md line 179.",
+              "fix": "Keep the one line that check_results.py --markdown prints, and give a single measured run time."
+            }
+          ]
+        },
+        {
+          "key": "claim:table1",
+          "item": "table1",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "The first two hypotheses of the cause shared by table1, table2, table3, fig2.a and fig2.b record only a command as the test, with no result: \"analyze_sites.py with donors=any\" (rejected) and \"analyze_sites.py default\" (supported).",
+              "evidence": "results.json table1, table2, table3, fig2.a and fig2.b cause.hypotheses[0..1]. The numbers exist only in figure-reproduction/README.md lines 119-121 ('29 ligands from other residue types and 3 of the 11 counts off').",
+              "fix": "Put the result (counts matched, ligands added) into each hypothesis's test."
+            }
+          ]
+        },
+        {
+          "key": "claim:textmainclaim",
+          "item": "text.main_claim",
+          "area": "claim",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "Two of the 11 fields behind 'Main claim ... agrees (11 of 11 comparisons)' have an expected value the paper does not print: it is read from Fig. 4b/4c ('CV, gated above local on C (read from Fig. 4)').",
+              "evidence": "results.json text.main_claim, fields 10-11 and the read_from_figure assumption. README.md line 37, pr-body.md lines 9 and 42. Rule: 'A value the paper does not print is not a field.'",
+              "fix": "Score those two comparisons against the published curves as a separate figure-based check, or drop them from the text item, and give the count as 9 of 9 printed comparisons."
+            }
+          ]
+        },
+        {
+          "key": "figure:general",
+          "item": "general",
+          "area": "figure",
+          "severity": "minor",
+          "problems": [
+            {
+              "problem": "None of the committed overlays (fig1, fig2, fig3, fig4, fig5, fig6 *_overlay.png) has a key that says which colour stands for which of our series, and the README does not say either. The only legend in each overlay is the published one, greyed out, so a reader has to guess which of our curves is which, for example in fig5.b with four series.",
+              "evidence": "Opened wt/PMC1800866/figure-reproduction/output/evaluation/fig3..fig6_overlay.png and output/figures12/fig1_overlay.png, fig2_overlay.png. Fig3/4 overlays draw ours in red (solid) and blue (dashed). Fig5.b and fig6.b draw ours in red, blue, green and magenta. Fig2 draws red and blue bar-top marks. In every case the only legend is the published grey one. grep of figure-reproduction/README.md and README.md finds no colour key. The site template (pipeline/page_template.html) builds its own ink-and-green overlay, so the committed PNGs are not explained anywhere.",
+              "fix": "Add a small key to each committed overlay (or a caption line in the README) that maps each overlay colour to its series, e.g. red = our Local or Zn4, blue = our Gated or Zn3, green = Zn2, magenta = Zn1; for fig2, red = our covered height, blue = our total height."
+            }
+          ]
+        }
+      ],
+      "decision": "fix",
+      "fix": {
+        "results": [
+          {
+            "key": "claim:textloo",
+            "status": "fixed",
+            "what_changed": "I took the finding's second option. In text.loo, fig3.a-c and fig5.a-c, the hypotheses about class weights and the two descriptor scales that were never run in leave-one-out were removed from results_notes.json. Each cause summary now says plainly that these variants were not run because each leave-one-out run is about 30 CPU hours and the compute budget stopped short, so they are not hypotheses of the cause. They are listed for a person to run with run_loo.sbatch. The same item was added to the README limits and to the PR body's open checks. No leave-one-out training was run. It is not marked needs_human because the rules did not require it (commit 7b6a09d)."
+          },
+          {
+            "key": "claim:c10",
+            "status": "fixed",
+            "what_changed": "analyze_sites.py now tests c10 with the paper's own definition of an interface site (Zn2 sites whose two ligands form a single semi-pattern): ours 25 of 63. text_arithmetic.py adds a check on the paper's own Fig. 2a: 25 of 65, recorded as a paper error. c10 still fails, now with the paper's own data shown failing too. The other-chain contact reading (5 of 27) is kept as a supplement (ef1752c)."
+          },
+          {
+            "key": "claim:c2",
+            "status": "fixed",
+            "what_changed": "I added the published curves as an input to text_arithmetic.py. The strict reading, gated at or above local at every level, fails on the paper's own curves: below at 1 level of Fig. 3c and 3 levels of Fig. 4c, by at most 0.003. So the test is now 'gated nowhere more than 0.02 below local' on each of Figs 3a-c and 4a-c. The published curves pass it. Ours fails on Fig. 3c (0.053 below), so c2 is partly (398824b)."
+          },
+          {
+            "key": "claim:fig1a",
+            "status": "fixed",
+            "what_changed": "The cause now explains the resolution limit and how the verdict depends on the tolerance: 95.4% of our curve within 2 px, 66.2% within 1 px (best near miss 44.2%), 98.3% within 3 px, on the 87 ppi raster. The verdict stays agrees, set by the checker (cab2209)."
+          },
+          {
+            "key": "claim:fig1b",
+            "status": "fixed",
+            "what_changed": "figure1.py now traces the published curve and runs shape tests on both curves (fig1_scores.json claims). New claim c13 holds on ours and on the published curve. The overlays now carry a key (746d479)."
+          },
+          {
+            "key": "claim:textdeauc",
+            "status": "fixed",
+            "what_changed": "New claim c14: 'almost unchanged' is tested as AUC within 0.01 and AURPC within 0.02, and 'better than random' is tested with Hanley-McNeil intervals for D and E, in LOO and CV. Result partly: the AURPC drops more than 0.02 (0b4cc11)."
+          },
+          {
+            "key": "claim:textexamples",
+            "status": "fixed",
+            "what_changed": "scan_proteome.py adds two claims. c15 (USP, partly): 2 of 65 proteases get all four cysteines above 0.7, but PDB 2HD5 shows the predicted site. c16 (ADAM-TS, holds): 13 of 25 have the first two histidines above 0.7 and the third below; mean probability of the third histidine 0.21 (b794296)."
+          },
+          {
+            "key": "claim:fig3a",
+            "status": "fixed",
+            "what_changed": "evaluate.py adds wrong-input controls to the values comparison for every panel of Figs 3-6: the other protocol's published curves and random scores. It also records the pixel rule against wrong input and near miss (control_summary). Results: on Figs 3b and 6c a wrong input matches as many fields as ours; the pixel rule gives inconclusive on every panel except Fig. 4a, which is differs (0.0468 vs 0.0474). The checker has no rule for controls of a values comparison, so the verdicts stay partly as the checker computes them. The prose says a person decides. No verdict was set by hand and no tolerance was changed (995e4fe)."
+          },
+          {
+            "key": "claim:c1",
+            "status": "fixed",
+            "what_changed": "c1 now quotes the abstract verbatim, and its location is corrected to 'Abstract; Results, LOO and CV paragraphs (Figs 3 and 4)' (3c9624a)."
+          },
+          {
+            "key": "claim:c12",
+            "status": "fixed",
+            "what_changed": "evaluate.py adds a bootstrap over chains (1000 draws, seed 7) for every protein-level area change. Bootstrap SD of the change: Zn1 0.039, Zn4 0.013, Zn3 0.010. No other change exceeds the Zn3 gain by more than twice the combined SD. c12 stays partly on the point estimates, with the uncertainty now stated (f537666)."
+          },
+          {
+            "key": "claim:textmainclaim",
+            "status": "fixed",
+            "what_changed": "I removed the two CV fields that were 'read from Fig. 4' and the read-from-figure assumption, and added an our-choice assumption. The checker now gives exact, 9 of 9 (2871d32)."
+          },
+          {
+            "key": "claim:table1",
+            "status": "fixed",
+            "what_changed": "analyze_sites.py records the printed Table 1 fields and the donor test. The pipeline now runs a second pass that counts every N, O and S atom as a donor (sites/donors_any/tables.json): 452 sites, 2 of 21 fields, 1 of 11 multiple-site-type counts, 29 ligands of other residue types. That hypothesis is rejected. The default side-chain donors give 11 of 21 fields and 11 of 11 multiple-site-type counts. The README's '3 of the 11 counts off' was corrected (6170658)."
+          },
+          {
+            "key": "claim:indexjson",
+            "status": "fixed",
+            "what_changed": "In index.json, the recovered entry now reads 'Fig. 1a, and the leave-one-out comparison with the paper (partly)'. build_index and check_index_links pass (8a9af1a)."
+          },
+          {
+            "key": "claim:figreproductionreadmemd",
+            "status": "fixed",
+            "what_changed": "Both READMEs: Results and details rewritten from the current numbers, a paragraph on the overlay keys, run time about 17 min, Fig. 7 limits without the untested reason, the leave-one-out stop-short limit, and the SITES step row (c13ad98, ecbb5f8)."
+          },
+          {
+            "key": "claim:prbodymd",
+            "status": "fixed",
+            "what_changed": "I wrote /tmp/claude-0/s/761225536285/scratchpad/rev42/round4-pr-body.md from round3-pr-body.md. Its Results section is the current check_results --markdown output: 38 rows, each once, one summary line and the for-a-person list. The duplicate summary line is gone. The conclusions (16 claims) and 'Not exact, and why' are regenerated from results.json, and the summary paragraph and open checks are rewritten. The Run line now says 15 to 17 min on 4 cores, 37 of 37 files equal, 231 of 231 values. The word 'subscription' does not appear."
+          },
+          {
+            "key": "figure:general",
+            "status": "fixed",
+            "what_changed": "The overlays of Figs 1-6 now carry a drawn key saying which colour is ours and which is published (pixels.add_key, used in figure1, figure2 and pdf_figure) (48ba3f2)."
+          }
+        ],
+        "summary": "38 items: 2 exact, 5 agrees, 21 partly, 0 inconclusive, 5 differs, 5 not attempted; 29 open causes; 7 for a person (table2, fig1.b, fig2.b, fig5.b, fig6.b, text.loo, text.cv). Claims: 16 in total; 9 hold, 5 partly (c2, c4, c12, c14, c15), 2 fail (c3, c10). Before this round: 1 exact, 6 agrees, and 12 claims (7 hold, 3 partly, 2 fail). The installed check_results.py 0.9.1 exits 0, and tools/check_results.py --committed finds 231 of 231 values within tolerance. A Nextflow 25.04.6 run from a clean worktree of HEAD ecbb5f8 passed: 37 of 37 files agree, 15m22s on 4 cores. The earlier run took 16m41s. site_install --write was rerun and the site page rebuilt. 18 commits on pmc1800866-zinc-binding after 0c89627, not pushed."
+      }
     }
   ]
 }
