@@ -34,7 +34,7 @@ paper's seven conclusions (`claims` in `results.json`), five hold on our run, on
 
 | Result | Verdict | Ours against the paper |
 | --- | --- | --- |
-| Main claim: gated beats local | exact | Yes in LOO and CV, overall and on C and on H; paired DeLong test on the same residues p = 1.1e-8 (LOO) and 1.3e-12 (CV) (11 of 11 comparisons) |
+| Main claim: gated beats local | agrees | Yes in LOO and CV, overall and on C and on H; paired DeLong test on the same residues p = 1.1e-8 (LOO) and 1.3e-12 (CV) (11 of 11 comparisons; the two CV comparisons on C and on H are read from Fig. 4, as the text states them for LOO only) |
 | LOO, AUC | partly | 0.893 ± 0.007 and 0.913 ± 0.007 against 0.895 ± 0.007 and 0.914 ± 0.006 |
 | LOO, AURPC | partly | 0.678 and 0.709 against 0.590 and 0.633 |
 | CV, AUC and AURPC | partly | AUC 0.852 and 0.877 against 0.867 and 0.890; AURPC 0.494 and 0.552 against 0.428 and 0.500 |

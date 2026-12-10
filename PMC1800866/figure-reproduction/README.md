@@ -13,7 +13,8 @@ is generated from it. 38 results: 2 exact, 6 agree, 9 partly agree, 10 inconclus
 Of the paper's seven conclusions listed in `results.json` (`claims`, each with a test our code computes), five
 hold on our run, one holds partly and one fails.
 
-- **Main claim (exact, 11 of 11 comparisons).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
+- **Main claim (agrees, 11 of 11 comparisons; the two CV comparisons on C and on H are read from Fig. 4, as the text
+  states them for leave-one-out only).** The gated SPCH-SVM beats the local SVM in leave-one-out and in CV,
   overall and on cysteines and on histidines alone; a paired DeLong test on the same residues gives z = 5.71,
   p = 1.1e-8 (LOO) and z = 7.09, p = 1.3e-12 (CV).
 - **LOO (partly).** AUC 0.893 ± 0.007 and 0.913 ± 0.007 (paper 0.895 ± 0.007, 0.914 ± 0.006); AURPC 0.678 and
