@@ -81,6 +81,32 @@ def main(tables, sup, s3, out):
     # 'interface sites are observed as a single semi-pattern in each chain' needs the chains of each
     # site, which the paper does not print; it is tested on our sites only (tables.json claims).
 
+    # The significance statements, from the paper's own printed AUCs and their Wilcoxon-Mann-Whitney
+    # standard errors. The paper names no test; two readings are checked: the +/-1 SE intervals do not
+    # overlap, and a two-sided z test of the difference with the two SEs combined as independent
+    # (sqrt(se1^2 + se2^2)) at the 0.05 level. (The printed SEs cannot give a paired test.)
+    import math
+    from statistics import NormalDist
+    tx = t["text"]
+    for proc, label, quote in (("loo", "LOO", "confirming that the gating network attains a significant improvement"),
+                               ("cv", "CV", "the performance of the gating network is still significantly higher")):
+        (pal, psl), (pag, psg) = tx[f"{proc}_auc"]["local"], tx[f"{proc}_auc"]["gated"]
+        al, sl, ag, sg = float(pal), float(psl), float(pag), float(psg)
+        d, z = ag - al, (ag - al) / math.hypot(sl, sg)
+        pz = 2 * (1 - NormalDist().cdf(abs(z)))
+        add(f"Text ({label}): '{quote}' (AUC {pag} +/- {psg} against {pal} +/- {psl}: difference above the sum of the SEs)",
+            "significant", f"difference {d:.3f}, sum of SEs {sl + sg:.3f}", d > sl + sg)
+        add(f"Text ({label}): '{quote}' (two-sided z test of the difference, SEs combined as independent, p < 0.05)",
+            "significant", f"z = {z:.2f}, p = {pz:.3f}", pz < 0.05)
+    for proc in ("loo", "cv"):
+        for a, (auc, se) in tx["de_auc"][proc].items():
+            z = (float(auc) - 0.5) / float(se)
+            add(f"Text ({proc.upper()}): {a} AUC {auc} +/- {se} 'significantly better than random' (z against 0.5 above 1.96)",
+                "significantly better than random", f"z = {z:.1f}", z > 1.96)
+    share = int(tx["not_confirmed_no_reason"]) / int(tx["previously_predicted"])
+    add("Text: 'About 100 chains ... corresponding to about 3% of the previously predicted human zinc-proteome' (100 / 3,207, 2.5% to 3.5%)",
+        "about 3%", f"{100 * share:.1f}%", 0.025 <= share < 0.035)
+
     f2 = t["fig2"]
     for kind, col in (("sites", "sites"), ("chains", "chains")):
         for k, (cov, nc) in f2[kind].items():
