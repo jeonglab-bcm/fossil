@@ -191,11 +191,12 @@
    ],
    "cause": {
     "category": "data_differs",
-    "summary": "We count 450 sites in 295 chains against 464 in 305. Additional file 1 lists 296 of the 305 zinc chains, and in one of those (1H79) the metal is now modelled as iron. The deficit sits almost all in Zn4 (12 sites, 8 chains). With the donor atoms restricted to side chains of C, H, D, E, N and Q, the multiple-site-type counts of Table 1 come back exactly.",
+    "summary": "We count 450 sites in 295 chains against 464 in 305. Additional file 1 lists 296 of the 305 zinc chains, and in one of those (1H79) the metal is now modelled as iron: that accounts for the 10 missing chains, but which of the 14 missing sites the 9 unlisted chains hold cannot be tested, because they are not named. The deficit sits almost all in Zn4 (12 sites, 8 chains). With the donor atoms restricted to side chains of C, H, D, E, N and Q, the multiple-site-type counts of Table 1 come back exactly; a wider cutoff (3.2 or 3.5 A) adds no site and breaks those counts. The cause is open.",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
-     "figure-reproduction/README.md#tables-1-3-and-figs-1-2"
+     "figure-reproduction/README.md#tables-1-3-and-figs-1-2",
+     "figure-reproduction/output/cutoff_test/table1_by_cutoff.json"
     ],
     "hypotheses": [
      {
@@ -210,13 +211,18 @@
      },
      {
       "hypothesis": "The 9 chains missing from Additional file 1 carry the missing sites",
-      "test": "deficit by site type: Zn4 -12 sites, Zn2 -2, Zn1 -1, Zn3 +1, all but Zn3 short; the chains cannot be identified",
+      "test": "Chains: 305 - 295 = 10, the 9 chains Additional file 1 does not list plus 1H79 (its metal now iron), so these account for the missing chains. Sites: 464 - 450 = 14 (Zn4 -12, Zn2 -2, Zn1 -1, Zn3 +1); which of them the 9 chains hold cannot be tested, because the paper and its supplements do not name them",
       "result": "inconclusive"
      },
      {
       "hypothesis": "PDB entries changed since 2005",
       "test": "1H79: the 4-Cys metal of the supplement's ZN_1588_A is now FE2; 1AW5 Cys219 is now beyond 3 A",
       "result": "supported"
+     },
+     {
+      "hypothesis": "Ligands just beyond 3 A in today's coordinates (refinement since 2005, as for 1AW5 Cys219) turn Zn4 sites of the paper into Zn3 or smaller sites of ours",
+      "test": "Today's mmCIF of the 292 entries of the 296 zinc chains, ligands found at 3.0, 3.2 and 3.5 A (pipeline/cutoff_test.sh, output/cutoff_test/table1_by_cutoff.json): 450 sites in 295 chains at every cutoff (the paper 464 in 305); Zn4 227, 228 and 234 sites (paper 239), Zn3 124, 124 and 119 (paper 123); Table 1 values equal 11, 10 and 9 of 21, multiple-site-type counts 11, 10 and 9 of 11. A wider cutoff moves sites from Zn3 to Zn4 but adds none and breaks the multiple-site-type counts, so it does not explain the deficit",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -659,11 +665,12 @@
    },
    "cause": {
     "category": "data_differs",
-    "summary": "Same sites as Table 1: 1,442 ligands against 1,492, short mostly in Zn4 cysteines (625 against 663), which the 9 chains missing from Additional file 1 may hold (untested: those chains cannot be identified).",
+    "summary": "Same sites as Table 1: 1,442 ligands against 1,492, short mostly in Zn4 cysteines (625 against 663), where Table 1 is short too; the cause is Table 1's, open.",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
-     "figure-reproduction/README.md#tables-1-3-and-figs-1-2"
+     "figure-reproduction/README.md#tables-1-3-and-figs-1-2",
+     "figure-reproduction/output/cutoff_test/table1_by_cutoff.json"
     ],
     "hypotheses": [
      {
@@ -678,13 +685,18 @@
      },
      {
       "hypothesis": "The 9 chains missing from Additional file 1 carry the missing sites",
-      "test": "deficit by site type: Zn4 -12 sites, Zn2 -2, Zn1 -1, Zn3 +1, all but Zn3 short; the chains cannot be identified",
+      "test": "Chains: 305 - 295 = 10, the 9 chains Additional file 1 does not list plus 1H79 (its metal now iron), so these account for the missing chains. Sites: 464 - 450 = 14 (Zn4 -12, Zn2 -2, Zn1 -1, Zn3 +1); which of them the 9 chains hold cannot be tested, because the paper and its supplements do not name them",
       "result": "inconclusive"
      },
      {
       "hypothesis": "PDB entries changed since 2005",
       "test": "1H79: the 4-Cys metal of the supplement's ZN_1588_A is now FE2; 1AW5 Cys219 is now beyond 3 A",
       "result": "supported"
+     },
+     {
+      "hypothesis": "Ligands just beyond 3 A in today's coordinates (refinement since 2005, as for 1AW5 Cys219) turn Zn4 sites of the paper into Zn3 or smaller sites of ours",
+      "test": "Today's mmCIF of the 292 entries of the 296 zinc chains, ligands found at 3.0, 3.2 and 3.5 A (pipeline/cutoff_test.sh, output/cutoff_test/table1_by_cutoff.json): 450 sites in 295 chains at every cutoff (the paper 464 in 305); Zn4 227, 228 and 234 sites (paper 239), Zn3 124, 124 and 119 (paper 123); Table 1 values equal 11, 10 and 9 of 21, multiple-site-type counts 11, 10 and 9 of 11. A wider cutoff moves sites from Zn3 to Zn4 but adds none and breaks the multiple-site-type counts, so it does not explain the deficit",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -806,7 +818,8 @@
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
-     "figure-reproduction/README.md#tables-1-3-and-figs-1-2"
+     "figure-reproduction/README.md#tables-1-3-and-figs-1-2",
+     "figure-reproduction/output/cutoff_test/table1_by_cutoff.json"
     ],
     "hypotheses": [
      {
@@ -821,13 +834,18 @@
      },
      {
       "hypothesis": "The 9 chains missing from Additional file 1 carry the missing sites",
-      "test": "deficit by site type: Zn4 -12 sites, Zn2 -2, Zn1 -1, Zn3 +1, all but Zn3 short; the chains cannot be identified",
+      "test": "Chains: 305 - 295 = 10, the 9 chains Additional file 1 does not list plus 1H79 (its metal now iron), so these account for the missing chains. Sites: 464 - 450 = 14 (Zn4 -12, Zn2 -2, Zn1 -1, Zn3 +1); which of them the 9 chains hold cannot be tested, because the paper and its supplements do not name them",
       "result": "inconclusive"
      },
      {
       "hypothesis": "PDB entries changed since 2005",
       "test": "1H79: the 4-Cys metal of the supplement's ZN_1588_A is now FE2; 1AW5 Cys219 is now beyond 3 A",
       "result": "supported"
+     },
+     {
+      "hypothesis": "Ligands just beyond 3 A in today's coordinates (refinement since 2005, as for 1AW5 Cys219) turn Zn4 sites of the paper into Zn3 or smaller sites of ours",
+      "test": "Today's mmCIF of the 292 entries of the 296 zinc chains, ligands found at 3.0, 3.2 and 3.5 A (pipeline/cutoff_test.sh, output/cutoff_test/table1_by_cutoff.json): 450 sites in 295 chains at every cutoff (the paper 464 in 305); Zn4 227, 228 and 234 sites (paper 239), Zn3 124, 124 and 119 (paper 123); Table 1 values equal 11, 10 and 9 of 21, multiple-site-type counts 11, 10 and 9 of 11. A wider cutoff moves sites from Zn3 to Zn4 but adds none and breaks the multiple-site-type counts, so it does not explain the deficit",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -954,7 +972,8 @@
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
-     "figure-reproduction/README.md#tables-1-3-and-figs-1-2"
+     "figure-reproduction/README.md#tables-1-3-and-figs-1-2",
+     "figure-reproduction/output/cutoff_test/table1_by_cutoff.json"
     ],
     "hypotheses": [
      {
@@ -969,13 +988,18 @@
      },
      {
       "hypothesis": "The 9 chains missing from Additional file 1 carry the missing sites",
-      "test": "deficit by site type: Zn4 -12 sites, Zn2 -2, Zn1 -1, Zn3 +1, all but Zn3 short; the chains cannot be identified",
+      "test": "Chains: 305 - 295 = 10, the 9 chains Additional file 1 does not list plus 1H79 (its metal now iron), so these account for the missing chains. Sites: 464 - 450 = 14 (Zn4 -12, Zn2 -2, Zn1 -1, Zn3 +1); which of them the 9 chains hold cannot be tested, because the paper and its supplements do not name them",
       "result": "inconclusive"
      },
      {
       "hypothesis": "PDB entries changed since 2005",
       "test": "1H79: the 4-Cys metal of the supplement's ZN_1588_A is now FE2; 1AW5 Cys219 is now beyond 3 A",
       "result": "supported"
+     },
+     {
+      "hypothesis": "Ligands just beyond 3 A in today's coordinates (refinement since 2005, as for 1AW5 Cys219) turn Zn4 sites of the paper into Zn3 or smaller sites of ours",
+      "test": "Today's mmCIF of the 292 entries of the 296 zinc chains, ligands found at 3.0, 3.2 and 3.5 A (pipeline/cutoff_test.sh, output/cutoff_test/table1_by_cutoff.json): 450 sites in 295 chains at every cutoff (the paper 464 in 305); Zn4 227, 228 and 234 sites (paper 239), Zn3 124, 124 and 119 (paper 123); Table 1 values equal 11, 10 and 9 of 21, multiple-site-type counts 11, 10 and 9 of 11. A wider cutoff moves sites from Zn3 to Zn4 but adds none and breaks the multiple-site-type counts, so it does not explain the deficit",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -1058,11 +1082,12 @@
    ],
    "cause": {
     "category": "data_differs",
-    "summary": "Within 2 of every bar except the covered ones overall (253 against 261) and in Zn4 (160 against 168), where Table 1 is short too (whether the 9 missing chains hold these sites is untested).",
+    "summary": "Within 2 of every bar except the covered ones overall (253 against 261) and in Zn4 (160 against 168), where Table 1 is short too; the cause is Table 1's, open.",
     "evidence": [
      "figure-reproduction/output/sites/tables.json",
      "figure-reproduction/output/struct/chains.tsv",
-     "figure-reproduction/README.md#tables-1-3-and-figs-1-2"
+     "figure-reproduction/README.md#tables-1-3-and-figs-1-2",
+     "figure-reproduction/output/cutoff_test/table1_by_cutoff.json"
     ],
     "hypotheses": [
      {
@@ -1077,13 +1102,18 @@
      },
      {
       "hypothesis": "The 9 chains missing from Additional file 1 carry the missing sites",
-      "test": "deficit by site type: Zn4 -12 sites, Zn2 -2, Zn1 -1, Zn3 +1, all but Zn3 short; the chains cannot be identified",
+      "test": "Chains: 305 - 295 = 10, the 9 chains Additional file 1 does not list plus 1H79 (its metal now iron), so these account for the missing chains. Sites: 464 - 450 = 14 (Zn4 -12, Zn2 -2, Zn1 -1, Zn3 +1); which of them the 9 chains hold cannot be tested, because the paper and its supplements do not name them",
       "result": "inconclusive"
      },
      {
       "hypothesis": "PDB entries changed since 2005",
       "test": "1H79: the 4-Cys metal of the supplement's ZN_1588_A is now FE2; 1AW5 Cys219 is now beyond 3 A",
       "result": "supported"
+     },
+     {
+      "hypothesis": "Ligands just beyond 3 A in today's coordinates (refinement since 2005, as for 1AW5 Cys219) turn Zn4 sites of the paper into Zn3 or smaller sites of ours",
+      "test": "Today's mmCIF of the 292 entries of the 296 zinc chains, ligands found at 3.0, 3.2 and 3.5 A (pipeline/cutoff_test.sh, output/cutoff_test/table1_by_cutoff.json): 450 sites in 295 chains at every cutoff (the paper 464 in 305); Zn4 227, 228 and 234 sites (paper 239), Zn3 124, 124 and 119 (paper 123); Table 1 values equal 11, 10 and 9 of 21, multiple-site-type counts 11, 10 and 9 of 11. A wider cutoff moves sites from Zn3 to Zn4 but adds none and breaks the multiple-site-type counts, so it does not explain the deficit",
+      "result": "rejected"
      }
     ],
     "status": "open"

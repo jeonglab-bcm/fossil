@@ -5,7 +5,8 @@ For every chain named in the supplement this writes its SEQRES sequence, and for
 ion in the entry the residues of that chain whose donor atoms (N, O, S) lie within 3 A of it
 (the paper's cutoff). Positions are 0-based SEQRES indices, the numbering the supplement uses.
 
-Usage: parse_structures.py SUPPLEMENT_DIR CIF_DIR OUT_DIR
+Usage: parse_structures.py SUPPLEMENT_DIR CIF_DIR OUT_DIR [CUTOFF]
+(CUTOFF in A, default 3.0, the paper's; another value only for the cutoff test of Table 1's cause.)
 Writes chains.tsv (chain, entry, auth chain, sequence, the offset from the supplement's
 positions to today's SEQRES and the letters that still differ), ligands.tsv (chain, zinc id,
 SEQRES index, residue, atom, distance) and other_chain_ligands.tsv: for each zinc that binds a
@@ -160,4 +161,6 @@ def main(sup, cif_dir, out):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 4:
+        CUTOFF = float(sys.argv[4])
     main(*sys.argv[1:4])
