@@ -38,7 +38,7 @@ paper's seven conclusions (`claims` in `results.json`), five hold on our run, on
 | LOO, AUC | partly | 0.893 ± 0.007 and 0.913 ± 0.007 against 0.895 ± 0.007 and 0.914 ± 0.006 |
 | LOO, AURPC | partly | 0.678 and 0.709 against 0.590 and 0.633 |
 | CV, AUC and AURPC | partly | AUC 0.852 and 0.877 against 0.867 and 0.890; AURPC 0.494 and 0.552 against 0.428 and 0.500 |
-| D and E (SPCHDE-SVM) | partly | LOO 0.74 ± 0.03 and 0.70 ± 0.06 as printed; CV 0.70 and 0.63 against 0.73 and 0.65 |
+| SPCHDE-SVM: global, D and E | partly | LOO D and E AUC 0.74 ± 0.03 and 0.70 ± 0.06 as printed; CV 0.70 and 0.63 against 0.73 and 0.65. 'Global performances almost unchanged': the AUC is (0.904 and 0.873 against SPCH's 0.913 and 0.877), the AURPC over all four residue types is not (0.651 and 0.482 against 0.709 and 0.552) |
 | Protein level | agrees | Zn4 chains easiest, in LOO and CV (the text's claim); SPCHDE above SPCH on Zn3 chains, as read from the published Figs 5c and 6c (the text does not say this) |
 | Table 1 | partly | 11 of 21 values; the 11 multiple-site-type counts exactly; 450 sites in 295 chains against 464 in 305 |
 | Tables 2 and 3, Fig. 2 | partly | Short where Table 1 is, mostly in Zn4; whether the 9 chains Additional file 1 does not list hold them is untested. The Table 2 sentences hold on our sites. 'Most structural sites are two semi-patterns 8 to 29 apart' holds by two sites: 115 of our 227 Zn4 sites (50.7%); 20 of our 135 SLS sites lie outside 8 to 29 (gaps up to 204), and the paper's own share with that limit cannot be recomputed from Table 3. Catalytic sites are mostly SL or LS (80 of 124); interface sites are a single semi-pattern in each chain in 5 of 27 only. The Fig. 2 semi-pattern covers most sites and chains (73% and 86%) |

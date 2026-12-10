@@ -259,6 +259,17 @@ def main(pred, sites_tsv, pub_json, pdf, out):
         areas = {t: res["protein"][f"{fig}.b.{t}.area"] for t in ("Zn4", "Zn3", "Zn2", "Zn1")}
         claims[f"{s_}_zn4_easiest"] = yn(max(areas, key=areas.get) == "Zn4")
         claims[f"{s_}_chde_better_on_zn3"] = yn(res["protein"][f"{fig}.c.CHDE Zn3.area"] > res["protein"][f"{fig}.c.CH Zn3.area"])
+        # "Global performances were almost unchanged" (SPCHDE against SPCH): the gated AUC and AURPC of the
+        # SPCHDE-SVM over all its candidates (C, H, D, E) against those of the SPCH-SVM (C, H), and the same
+        # on the C and H residues alone (the other reading, kept for the assumption's sensitivity).
+        mc, md = res["residue"][f"CH_{s_}_a"]["gated"], res["residue"][f"CHDE_{s_}_all"]["gated"]
+        Dch = [r for r in rows[("CHDE", s_)] if r["aa"] in "CH"]
+        mdch = residue_metrics(Dch, "p_gated")
+        res.setdefault("chde_vs_ch", {})[s_] = {
+            "auc_ch": round(mc["auc"], 4), "auc_chde_all": round(md["auc"], 4), "auc_chde_on_ch": round(mdch["auc"], 4),
+            "aurpc_ch": round(mc["aurpc_ap"], 4), "aurpc_chde_all": round(md["aurpc_ap"], 4), "aurpc_chde_on_ch": round(mdch["aurpc_ap"], 4)}
+        claims[f"{s_}_chde_global_auc_within_0_01_of_ch"] = yn(abs(md["auc"] - mc["auc"]) <= 0.01)
+        claims[f"{s_}_chde_global_aurpc_within_0_02_of_ch"] = yn(abs(md["aurpc_ap"] - mc["aurpc_ap"]) <= 0.02)
         for aa in "DE":
             m3 = res["residue"][f"CHDE_{s_}_{aa}"]["gated"]
             claims[f"{s_}_{aa}_better_than_random"] = yn(m3["auc"] - 2 * m3["auc_se"] > 0.5)
