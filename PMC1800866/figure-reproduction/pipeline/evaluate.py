@@ -10,9 +10,13 @@ zinc-binding at threshold t when at least three residues exceed t). (a) all chai
 are the zinc chains with a site of the given type, negatives all non-zinc chains; (c) Zn3 with
 SPCH against SPCHDE.
 
-Curves are compared with the published ones read from the PDF (extract_published_curves.py): both
-are drawn as 2 px lines on the 600 dpi grid of the published axes box and scored both ways
-within 2 px, with controls.
+Curves are compared with the published ones read from the PDF (extract_published_curves.py) in two
+ways. As values: for each series, the interpolated precision at recall 0.1, 0.2, ..., 0.9 and the
+area under the curve as drawn, ours against the published series of the same name, within
+VALUE_TOL. As pixels (the check of the drawing): each series of ours and its own published series
+are drawn as 2 px lines on the 600 dpi grid of the published axes box and scored both ways within
+2 px; the panel's score is that of its worst series, so a curve of ours is never credited for
+lying on another published series. Controls are scored the same way.
 
 Usage: evaluate.py PRED_DIR SITES_TSV PUBLISHED_CURVES_JSON PAPER_PDF OUT_DIR
 """
@@ -145,16 +149,31 @@ def draw_figure(fig, panels, ours, published, pdf, out):
 
 
 def score_panel(key, ours_curves, published, controls):
+    """Pixel score of a panel, series by series: each series of ours (a dict, name -> curve) against
+    the published series of the same name, both ways within 2 px. The panel's two shares are the
+    smallest over its series, so its score is that of its worst series. Each control is a
+    (name, kind, {series name: curve}) scored the same way."""
     pub = published[key]
     size = box_px(pub["box"])
-    pub_mask = mask_of([np.array(s["points"]) for s in pub["series"].values()], pub["axes"], size)
-    ours_mask = mask_of(list(ours_curves.values()), pub["axes"], size)
-    s, both = pixels.score(pub_mask, ours_mask)
-    ctl = []
-    for name, kind, curves in controls:
-        ctl.append({"name": name, "kind": kind, "score": round(pixels.score(pub_mask, mask_of(curves, pub["axes"], size))[0], 4)})
-    return {"tolerance_px": pixels.TOL_PX, "dpi": DPI, "published_near_ours": round(both["published_near_ours"], 4),
-            "ours_near_published": round(both["ours_near_published"], 4), "score": round(s, 4), "controls": ctl}
+    pub_masks = {n: mask_of([np.array(s["points"])], pub["axes"], size) for n, s in pub["series"].items()}
+
+    def per_series(curves):
+        return {n: pixels.two_way(pub_masks[n], mask_of([c], pub["axes"], size)) for n, c in curves.items()}
+
+    def panel(ps):
+        pno = min(v["published_near_ours"] for v in ps.values())
+        onp = min(v["ours_near_published"] for v in ps.values())
+        return pno, onp, min(pno, onp)
+
+    ps = per_series(ours_curves)
+    pno, onp, s = panel(ps)
+    # The earlier pooled score (all published series in one mask, all of ours in another), kept to show what it hid.
+    pooled = pixels.score(mask_of([np.array(x["points"]) for x in pub["series"].values()], pub["axes"], size),
+                          mask_of(list(ours_curves.values()), pub["axes"], size))[0]
+    ctl = [{"name": name, "kind": kind, "score": round(panel(per_series(curves))[2], 4)} for name, kind, curves in controls]
+    return {"tolerance_px": pixels.TOL_PX, "dpi": DPI, "published_near_ours": round(pno, 4),
+            "ours_near_published": round(onp, 4), "score": round(s, 4), "pooled_score": round(pooled, 4),
+            "per_series": {n: {k: round(v, 4) for k, v in x.items()} for n, x in ps.items()}, "controls": ctl}
 
 
 RECALL_LEVELS = np.arange(1, 100) / 100  # 0.01 .. 0.99
@@ -180,6 +199,27 @@ def published_area(curve):
     g = np.linspace(0, 1, 4001)
     env = [c[c[:, 0] >= x, 1].max() if (c[:, 0] >= x).any() else 0.0 for x in g]
     return float(np.trapezoid(env, g))
+
+
+# Values comparison of a panel: interpolated precision at these recall levels and the area under each
+# series, ours against the published series of the same name. VALUE_TOL is 0.02 in data units, twice
+# the largest tick-label residual of the axis calibration of these panels (0.0115,
+# published_curves.json): a field misses only when the gap is larger than the extraction can resolve.
+VALUE_RECALLS = np.round(np.arange(1, 10) / 10, 1)
+VALUE_TOL = 0.02
+
+
+def values_fields(key, ours, published):
+    fields = []
+    for name, c in ours.items():
+        pub = np.asarray(published[key]["series"][name]["points"], dtype=float)
+        pi, oi = interpolated_precision(pub, VALUE_RECALLS), interpolated_precision(c, VALUE_RECALLS)
+        for r, a, b in zip(VALUE_RECALLS, pi, oi):
+            fields.append({"name": f"{name}: precision at recall {r:.1f}", "expected": round(float(a), 3), "observed": round(float(b), 3)})
+        fields.append({"name": f"{name}: area under the curve", "expected": round(published_area(pub), 3), "observed": round(published_area(c), 3)})
+    within = lambda tol: int(sum(abs(f["expected"] - f["observed"]) <= tol + 1e-12 for f in fields))
+    return {"fields": fields, "tolerance": {"abs": VALUE_TOL}, "matched": within(VALUE_TOL), "n": len(fields),
+            "matched_at": {"0.01": within(0.01), "0.03": within(0.03), "0.05": within(0.05)}}
 
 
 def main(pred, sites_tsv, pub_json, pdf, out):
@@ -221,6 +261,22 @@ def main(pred, sites_tsv, pub_json, pdf, out):
                 res["protein"][f"{fig}.{k}.{name}.area"] = float(np.trapezoid(c[:, 1], c[:, 0])) if len(c) > 1 else 0.0  # recall rises along c
         res["protein"][f"{s}_chains"] = len(lab)
         res["protein"][f"{s}_zinc_chains"] = int(sum(lab.values()))
+        # Zinc chains (a site in our Table 1 analysis) with no binding C or H among their candidates: the
+        # SPCH-SVM cannot call them, and our curves count them as negatives. Each panel again without them.
+        silent = sorted(n for n in lab if lab[n] == 0 and types.get(n))
+        silent_d = sorted(n for n in labd if labd[n] == 0 and types.get(n))
+        out_ = lambda n: n not in silent
+        alt = {"a": {"All": protein_curve(sc, lab, out_)},
+               "b": {t: protein_curve(sc, lab, lambda n, t=t: out_(n) and (lab[n] == 0 or t in types.get(n, ()))) for t in ("Zn4", "Zn3", "Zn2", "Zn1")},
+               "c": {"CH Zn3": protein_curve(sc, lab, lambda n: out_(n) and (lab[n] == 0 or "Zn3" in types.get(n, ()))),
+                     "CHDE Zn3": protein_curve(scd, labd, lambda n: n not in silent_d and (labd[n] == 0 or "Zn3" in types.get(n, ())))}}
+        for k, cs in alt.items():
+            v = values_fields(f"{fig}.{k}", cs, published)
+            res.setdefault("protein_hypotheses", {})[f"{fig}.{k}"] = {
+                "hypothesis": "without the zinc chains that have no binding C or H (counted as negatives in our curves)",
+                "chains_left_out": len(silent), "chains_left_out_chde": len(silent_d),
+                "values_matched": v["matched"], "values_fields": v["n"],
+                "score": score_panel(f"{fig}.{k}", cs, published, [])["score"]}
 
     for k, v in published.items():
         res["published_curve_area"][k] = {n: round(published_area(s["points"]), 4) for n, s in v["series"].items()}
@@ -281,27 +337,28 @@ def main(pred, sites_tsv, pub_json, pdf, out):
     other = {"fig3": "fig4", "fig4": "fig3", "fig5": "fig6", "fig6": "fig5"}
     for key, ours in curves.items():
         fig, p = key.split(".")
-        ctl = [(f"{other[fig].replace('fig', 'Fig. ')}{p} curves in place of these", "wrong_input", list(curves[f"{other[fig]}.{p}"].values()))]
-        shuffled = []
-        for c in ours.values():
+        ctl = [(f"{other[fig].replace('fig', 'Fig. ')}{p} curves in place of these", "wrong_input", dict(curves[f"{other[fig]}.{p}"]))]
+        shuffled = {}
+        for n_, c in ours.items():
             prev = c[-1, 1]  # final precision = share of positives
             y = rng.permutation(np.r_[np.ones(int(round(prev * 1000))), np.zeros(1000 - int(round(prev * 1000)))])
             r_, p_ = spsvm.pr_curve(rng.random(len(y)), y)
-            shuffled.append(np.c_[r_, p_])
+            shuffled[n_] = np.c_[r_, p_]
         ctl.append(("random scores at the same share of positives", "wrong_input", shuffled))
         # Near misses on both sides, about 1-2% of the axis range (figure-scoring.md): a score of ours
         # that a near miss matches cannot tell our curve from a slightly wrong one.
         for axis, name in ((0, "recall"), (1, "precision")):
             for d in (-0.02, -0.01, 0.01, 0.02):
-                shifted = []
-                for c in ours.values():
+                shifted = {}
+                for n_, c in ours.items():
                     c2 = np.array(c, dtype=float)
                     c2[:, axis] = np.clip(c2[:, axis] + d, 0, 1)
-                    shifted.append(c2)
+                    shifted[n_] = c2
                 ctl.append((f"{name} shifted by {d:+.2f}", "near_miss", shifted))
         for f in (0.95, 0.96, 0.97, 0.98, 0.99, 1.01, 1.02, 1.03, 1.04, 1.05):
-            ctl.append((f"precision x {f:.2f}", "near_miss", [scale_precision(c, f) for c in ours.values()]))
+            ctl.append((f"precision x {f:.2f}", "near_miss", {n_: scale_precision(c, f) for n_, c in ours.items()}))
         res["panels"][key] = score_panel(key, ours, published, ctl)
+        res["panels"][key]["values"] = values_fields(key, ours, published)
 
     # The same scores as a list with dot-free ids, for tools/check_results.py (whose paths split at dots).
     res["panel_list"] = [dict(id=k.replace(".", ""), **v) for k, v in res["panels"].items()]

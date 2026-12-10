@@ -9,7 +9,11 @@ its JSON (list items by index). ``"observed_map"`` turns an observed number into
 A pixel item may add ``"controls_from"``: [{name, kind, score_from: FILE:PATH}], controls scored by another
 step (the training variants of sensitivity.py), appended to its controls.
 A check item gives ``"check_from"`` for its ``passed`` and ``detail``; a figure gives ``"layout_from"``
-for its ``layout`` (results-json.md, Layout).
+for its ``layout`` (results-json.md, Layout), and may give ``"values_from"`` for a ``values`` block
+computed by a step (fields and tolerance), next to its pixel score.
+Any string of an item or a claim may cite a number of the run as ``{{FILE:PATH}}`` or
+``{{FILE:PATH|FORMAT}}`` (a Python format spec; floats default to 3 decimals), so the prose of a
+cause is written from the numbers and cannot drift from them.
 A claim (top-level ``claims`` of the notes) gives ``"result_from"``: a list of FILE:PATH refs to
 "yes"/"no" answers our code computed; its ``result`` is holds when all are yes, fails when none is,
 partly otherwise, and ``observed`` lists each answer.
@@ -18,6 +22,7 @@ Usage: build_results.py RUN_DIR OUT_JSON
 """
 import copy
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -33,12 +38,18 @@ def lookup(run, ref):
     i = 0
     while i < len(parts):
         if isinstance(obj, list):
-            if "=" in parts[i]:  # key=value picks the list item whose key equals value
-                k, v = parts[i].split("=", 1)
-                obj = next(x for x in obj if str(x.get(k)) == v)
+            if "=" in parts[i]:  # key=value picks the list item whose key equals value (the value may hold dots)
+                for j in range(len(parts), i, -1):
+                    k, v = ".".join(parts[i:j]).split("=", 1)
+                    hit = next((x for x in obj if str(x.get(k)) == v), None)
+                    if hit is not None:
+                        obj, i = hit, j
+                        break
+                else:
+                    raise KeyError(f"{ref}: no list item {parts[i]!r}")
             else:
                 obj = obj[int(parts[i])]
-            i += 1
+                i += 1
             continue
         # keys may contain dots ("fig3.a", "CHDE Zn3.area"): take the longest key that exists
         for j in range(len(parts), i, -1):
@@ -49,6 +60,29 @@ def lookup(run, ref):
                 break
         else:
             raise KeyError(f"{ref}: no key {parts[i]!r}")
+    return obj
+
+
+TEMPLATE = re.compile(r"\{\{(.+?)\}\}")
+FORMAT_SPEC = re.compile(r"[<>=^]?[+\- ]?#?0?\d*[,_]?(\.\d+)?[bcdeEfFgGnosxX%]?")
+
+
+def fill(run, obj):
+    """Replace {{FILE:PATH|FORMAT}} in every string of obj with the run's number (FORMAT after the last |)."""
+    if isinstance(obj, str):
+        def sub(m):
+            ref, spec = m.group(1), None
+            if "|" in ref and FORMAT_SPEC.fullmatch(ref.rsplit("|", 1)[1]):
+                ref, spec = ref.rsplit("|", 1)
+            v = lookup(run, ref.strip())
+            if spec is not None:
+                return format(v, spec)
+            return f"{v:.3f}" if isinstance(v, float) else str(v)
+        return TEMPLATE.sub(sub, obj)
+    if isinstance(obj, list):
+        return [fill(run, x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: fill(run, v) for k, v in obj.items()}
     return obj
 
 
@@ -88,7 +122,12 @@ def main(run, out):
             p = lookup(run, it.pop("pixels_from"))
             thr = it["pixels"]["threshold"]
             it["pixels"] = {k: p[k] for k in ("tolerance_px", "dpi", "published_near_ours", "ours_near_published", "controls")}
+            if "per_series" in p:  # each series of ours against its own published series
+                it["pixels"]["per_series"] = p["per_series"]
             it["pixels"]["threshold"] = thr
+        if "values_from" in it:  # value fields computed by a step (evaluate.py: the curves as numbers)
+            v = lookup(run, it.pop("values_from"))
+            it["values"] = {"fields": v["fields"], "tolerance": v["tolerance"]}
         for c in it.pop("controls_from", []):  # controls scored by another step (sensitivity.py's training variants)
             it["pixels"]["controls"].append({"name": c["name"], "kind": c["kind"], "score": lookup(run, c["score_from"])})
         if "layout_from" in it:  # the figure script's record that ours is on the published frame
@@ -96,7 +135,7 @@ def main(run, out):
         if "check_from" in it:
             c = lookup(run, it.pop("check_from"))
             it["check"] = {"passed": bool(c["passed"]), "detail": c["detail"]}
-        res["items"].append(it)
+        res["items"].append(fill(run, it))
     claims = []
     for c in notes.get("claims", []):
         c = copy.deepcopy(c)
@@ -107,7 +146,7 @@ def main(run, out):
         yes = sum(a == "yes" for _, a in answers)
         c["result"] = "holds" if yes == len(answers) else ("fails" if yes == 0 else "partly")
         c["observed"] = {ref: a for ref, a in answers}
-        claims.append(c)
+        claims.append(fill(run, c))
     if claims:
         res["claims"] = claims
     Path(out).write_text(json.dumps(res, indent=1) + "\n")

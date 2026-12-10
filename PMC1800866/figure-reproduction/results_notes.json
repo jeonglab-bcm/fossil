@@ -1171,7 +1171,7 @@
    "label": "Fig. 3a, Leave-one-out, residue level, C and H",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig3.a",
    "pixels": {
     "threshold": 0.9
@@ -1196,13 +1196,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig3.a.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig3.a.values.matched}}, {{evaluation/evaluation.json:panels.fig3.a.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig3.a.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig3.a.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig3.a.values.matched}} of {{evaluation/evaluation.json:panels.fig3.a.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig3.a.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig3.a.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.a values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.a score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1214,7 +1221,7 @@
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.a values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.a values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.a score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.a values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.a score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
@@ -1239,14 +1246,15 @@
     "figure-reproduction/output/evaluation/fig3_ours.png",
     "figure-reproduction/output/evaluation/fig3_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig3.a.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig3.a.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig3.a.values"
   },
   {
    "id": "fig3.b",
    "label": "Fig. 3b, Leave-one-out, residue level, C",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig3.b",
    "pixels": {
     "threshold": 0.9
@@ -1271,13 +1279,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig3.b.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig3.b.values.matched}}, {{evaluation/evaluation.json:panels.fig3.b.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig3.b.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig3.b.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig3.b.values.matched}} of {{evaluation/evaluation.json:panels.fig3.b.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig3.b.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig3.b.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.b values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.b score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1289,7 +1304,7 @@
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.b values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.b values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.b score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.b values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.b score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
@@ -1314,14 +1329,15 @@
     "figure-reproduction/output/evaluation/fig3_ours.png",
     "figure-reproduction/output/evaluation/fig3_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig3.b.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig3.b.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig3.b.values"
   },
   {
    "id": "fig3.c",
    "label": "Fig. 3c, Leave-one-out, residue level, H",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig3.c",
    "pixels": {
     "threshold": 0.9
@@ -1346,13 +1362,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig3.c.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig3.c.values.matched}}, {{evaluation/evaluation.json:panels.fig3.c.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig3.c.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig3.c.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out and move the AURPCs and AUCs by 0.001 at most; class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig3.c.values.matched}} of {{evaluation/evaluation.json:panels.fig3.c.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig3.c.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig3.c.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.c values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.c score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1364,7 +1387,7 @@
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.c values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.c values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig3.c score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.c values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig3.c score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
@@ -1389,14 +1412,15 @@
     "figure-reproduction/output/evaluation/fig3_ours.png",
     "figure-reproduction/output/evaluation/fig3_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig3.c.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig3.c.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig3.c.values"
   },
   {
    "id": "fig4.a",
    "label": "Fig. 4a, Five-fold CV, residue level, C and H",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig4.a",
    "pixels": {
     "threshold": 0.9
@@ -1421,13 +1445,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig4.a.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig4.a.values.matched}}, {{evaluation/evaluation.json:panels.fig4.a.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig4.a.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig4.a.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.216 (class weights and the 0-1 information column), against ours 0.141 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig4.a.values.matched}} of {{evaluation/evaluation.json:panels.fig4.a.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig4.a.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig4.a.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig4.a.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig4.a.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.a.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig4.a.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.a.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1438,8 +1469,8 @@
       "result": "rejected"
      },
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.141, class_weight 0.143, info_unit 0.172, entropy 0.169, class_weight+entropy 0.156, class_weight+info_unit 0.216; with refitted Platt constants 0.149. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.216, against ours 0.141, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig4.a.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig4.a.values.matched}} and {{evaluation/evaluation.json:panels.fig4.a.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.a values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.a score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.a score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.a score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.a score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.a score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.a score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig4.a.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig4.a.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.a.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig4.a.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.a.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -1490,15 +1521,41 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.a score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.a score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.a score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.a score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.a score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.a score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig4.a.values"
   },
   {
    "id": "fig4.b",
    "label": "Fig. 4b, Five-fold CV, residue level, C",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig4.b",
    "pixels": {
     "threshold": 0.9
@@ -1523,13 +1580,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig4.b.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig4.b.values.matched}}, {{evaluation/evaluation.json:panels.fig4.b.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig4.b.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig4.b.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.194 (class weights and the 0-1 information column), against ours 0.120 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig4.b.values.matched}} of {{evaluation/evaluation.json:panels.fig4.b.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig4.b.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig4.b.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig4.b.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig4.b.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.b.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig4.b.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.b.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1540,8 +1604,8 @@
       "result": "rejected"
      },
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.120, class_weight 0.159, info_unit 0.136, entropy 0.173, class_weight+entropy 0.109, class_weight+info_unit 0.194; with refitted Platt constants 0.122. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.194, against ours 0.120, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig4.b.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig4.b.values.matched}} and {{evaluation/evaluation.json:panels.fig4.b.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.b values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.b score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.b score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.b score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.b score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.b score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.b score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig4.b.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig4.b.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.b.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig4.b.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.b.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -1592,15 +1656,41 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.b score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.b score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.b score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.b score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.b score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.b score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig4.b.values"
   },
   {
    "id": "fig4.c",
    "label": "Fig. 4c, Five-fold CV, residue level, H",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig4.c",
    "pixels": {
     "threshold": 0.9
@@ -1625,13 +1715,20 @@
      "what": "Supplement positions mapped to today's SEQRES; 15 chains need an offset (remediation added or removed leading residues); 28 of 13,837 LOO residues (16 whose letter differs and 12 of two chains that no longer exist) are left out",
      "source": "our_choice",
      "sensitivity": "0.2% of the residues."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig4.c.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig4.c.values.matched}}, {{evaluation/evaluation.json:panels.fig4.c.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig4.c.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig4.c.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "Our curves do not overlay the published ones. The labels, folds and residues are the paper's own. Refitted Platt constants, class weights and two descriptor scales were tested and none closes the gap; PSI-BLAST settings were tested on a subset only, and the 2005 nr profiles of the paper cannot be rebuilt (not archived), so the cause is open. Scored against this panel, the training variants reach at most 0.421 (class weights and the 0-1 information column), against ours 0.392 and the pass mark 0.9; they are near-miss controls of the panel, and one scores above ours, so the panel cannot tell our curves from that variant's.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig4.c.values.matched}} of {{evaluation/evaluation.json:panels.fig4.c.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig4.c.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig4.c.pooled_score|.1%}}). Our curves do not come back. The labels, folds and residues are the paper's own. The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig4.c.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig4.c.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.c.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig4.c.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.c.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
@@ -1642,8 +1739,8 @@
       "result": "rejected"
      },
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.392, class_weight 0.360, info_unit 0.359, entropy 0.347, class_weight+entropy 0.292, class_weight+info_unit 0.421; with refitted Platt constants 0.388. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.421, against ours 0.392, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig4.c.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig4.c.values.matched}} and {{evaluation/evaluation.json:panels.fig4.c.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.c values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.c score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig4.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.c score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig4.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.c score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig4.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.c score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig4.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.c score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig4.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.c score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig4.c.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig4.c.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig4.c.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig4.c.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig4.c.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -1694,15 +1791,41 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig4.c score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig4.c score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig4.c score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig4.c score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig4.c score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig4.c score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig4.c.values"
   },
   {
    "id": "fig5.a",
    "label": "Fig. 5a, Leave-one-out, protein level, all chains",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig5.a",
    "pixels": {
     "threshold": 0.9
@@ -1722,31 +1845,43 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig5.a.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig5.a.values.matched}}, {{evaluation/evaluation.json:panels.fig5.a.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig5.a.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig5.a.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig5.a.values.matched}} of {{evaluation/evaluation.json:panels.fig5.a.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig5.a.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig5.a.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.a values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.a score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: {{evaluation/evaluation.json:protein_hypotheses.fig5.a.values_matched}} fields and {{evaluation/evaluation.json:protein_hypotheses.fig5.a.score|.3f}}; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.a values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.a values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.a score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.a values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.a score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig5.a.chains_left_out}} such leave-one-out chains: {{evaluation/evaluation.json:protein_hypotheses.fig5.a.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig5.a.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig5.a.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig5.a.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig5.a.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -1755,14 +1890,15 @@
     "figure-reproduction/output/evaluation/fig5_ours.png",
     "figure-reproduction/output/evaluation/fig5_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig5.a.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig5.a.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig5.a.values"
   },
   {
    "id": "fig5.b",
    "label": "Fig. 5b, Leave-one-out, protein level, by site type",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig5.b",
    "pixels": {
     "threshold": 0.9
@@ -1782,31 +1918,43 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig5.b.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig5.b.values.matched}}, {{evaluation/evaluation.json:panels.fig5.b.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig5.b.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig5.b.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig5.b.values.matched}} of {{evaluation/evaluation.json:panels.fig5.b.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig5.b.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig5.b.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.b values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.b score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: {{evaluation/evaluation.json:protein_hypotheses.fig5.b.values_matched}} fields and {{evaluation/evaluation.json:protein_hypotheses.fig5.b.score|.3f}}; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.b values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.b values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.b score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.b values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.b score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig5.b.chains_left_out}} such leave-one-out chains: {{evaluation/evaluation.json:protein_hypotheses.fig5.b.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig5.b.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig5.b.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig5.b.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig5.b.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -1815,14 +1963,15 @@
     "figure-reproduction/output/evaluation/fig5_ours.png",
     "figure-reproduction/output/evaluation/fig5_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig5.b.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig5.b.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig5.b.values"
   },
   {
    "id": "fig5.c",
    "label": "Fig. 5c, Leave-one-out, protein level, Zn3, SPCH against SPCHDE",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig5.c",
    "pixels": {
     "threshold": 0.9
@@ -1842,31 +1991,43 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig5.c.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig5.c.values.matched}}, {{evaluation/evaluation.json:panels.fig5.c.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig5.c.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig5.c.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training choices tested on the CV move the protein-level areas (Zn1 0.086 to 0.107, All 0.586 to 0.614), but none was run in leave-one-out, so their effect on these curves is untested. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig5.c.values.matched}} of {{evaluation/evaluation.json:panels.fig5.c.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig5.c.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig5.c.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Refitted Platt constants were tested in leave-one-out: they move the AURPCs and AUCs by 0.001 at most, and on this panel give {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.c values matched}} fields and a pixel score of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.c score|.3f}}. Class weights and two descriptor scales were tested on the CV only and remain untested in leave-one-out (about 30 CPU hours per variant); the zinc chains with no binding C or H, which our curves count as negatives, were left out: {{evaluation/evaluation.json:protein_hypotheses.fig5.c.values_matched}} fields and {{evaluation/evaluation.json:protein_hypotheses.fig5.c.score|.3f}}; PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) moves the protein-level curves onto the published ones",
-      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and scored on the Fig. 6 panels they stay far below the pass mark (see Fig. 6), but how they would move these leave-one-out curves is not known",
+      "test": "Untested in leave-one-out: the variants were run on the CV only (a leave-one-out run is about 30 CPU hours per variant). On the CV they move the protein-level areas (base All 0.608, Zn4 0.740, Zn3 0.128, Zn2 0.039, Zn1 0.086; class_weight All 0.614, Zn4 0.738, Zn3 0.140, Zn2 0.041, Zn1 0.107; info_unit All 0.609, Zn4 0.751, Zn3 0.117, Zn2 0.043, Zn1 0.102; entropy All 0.586, Zn4 0.705, Zn3 0.129, Zn2 0.045, Zn1 0.064; class_weight+entropy All 0.595, Zn4 0.708, Zn3 0.140, Zn2 0.049, Zn1 0.062; class_weight+info_unit All 0.609, Zn4 0.724, Zn3 0.146, Zn2 0.052, Zn1 0.091), and on the Fig. 6 panels they move part of the way without bringing the curves back (see Fig. 6), but how they would move these leave-one-out curves is not known",
       "result": "inconclusive"
      },
      {
       "hypothesis": "The Platt constants of Additional file 1 do not fit margins from our profiles",
-      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most",
+      "test": "Constants refitted to our held-out CV margins (SPCH local 2.95 and -0.18, semi-pattern 3.23 and 0.19, against 2.63 and -0.50, 3.27 and -0.08): CV AURPC 0.4937 and 0.5512, AUC 0.8516 and 0.8779 (paper constants 0.4937 and 0.5520, 0.8516 and 0.8773); LOO AURPC 0.6782 and 0.7090, AUC 0.8926 and 0.9135 (paper constants 0.6782 and 0.7089, 0.8926 and 0.9127). The rankings barely change, so the AURPCs and AUCs move by 0.001 at most. On this leave-one-out panel, with the refitted constants: {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.c values matched}} of {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.c values fields}} value fields within 0.02 and pixel score {{sensitivity/sensitivity.json:loo.platt_refit.panels.fig5.c score|.3f}}, against {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.c values matched}} and {{sensitivity/sensitivity.json:loo.paper_platt.panels.fig5.c score|.3f}} with the paper's",
       "result": "rejected"
      },
      {
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig5.c.chains_left_out}} such leave-one-out chains: {{evaluation/evaluation.json:protein_hypotheses.fig5.c.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig5.c.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig5.c.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig5.c.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig5.c.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -1875,14 +2036,15 @@
     "figure-reproduction/output/evaluation/fig5_ours.png",
     "figure-reproduction/output/evaluation/fig5_overlay.png"
    ],
-   "layout_from": "evaluation/evaluation.json:panels.fig5.c.layout"
+   "layout_from": "evaluation/evaluation.json:panels.fig5.c.layout",
+   "values_from": "evaluation/evaluation.json:panels.fig5.c.values"
   },
   {
    "id": "fig6.a",
    "label": "Fig. 6a, Five-fold CV, protein level, all chains",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig6.a",
    "pixels": {
     "threshold": 0.9
@@ -1902,20 +2064,27 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig6.a.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig6.a.values.matched}}, {{evaluation/evaluation.json:panels.fig6.a.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig6.a.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig6.a.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.194, against ours 0.142 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig6.a.values.matched}} of {{evaluation/evaluation.json:panels.fig6.a.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig6.a.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig6.a.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig6.a.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig6.a.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.a.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig6.a.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.a.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.142, class_weight 0.138, info_unit 0.186, entropy 0.168, class_weight+entropy 0.114, class_weight+info_unit 0.194; with refitted Platt constants 0.165. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.194, against ours 0.142, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig6.a.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig6.a.values.matched}} and {{evaluation/evaluation.json:panels.fig6.a.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.a values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.a score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.a score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.a score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.a score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.a score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.a score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.a values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.a score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig6.a.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig6.a.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.a.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig6.a.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.a.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -1927,6 +2096,11 @@
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig6.a.chains_left_out}} such CV chains: {{evaluation/evaluation.json:protein_hypotheses.fig6.a.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig6.a.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig6.a.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig6.a.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig6.a.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -1966,15 +2140,41 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.a score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.a score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.a score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.a score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.a score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.a score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig6.a.values"
   },
   {
    "id": "fig6.b",
    "label": "Fig. 6b, Five-fold CV, protein level, by site type",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig6.b",
    "pixels": {
     "threshold": 0.9
@@ -1994,20 +2194,27 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig6.b.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig6.b.values.matched}}, {{evaluation/evaluation.json:panels.fig6.b.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig6.b.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig6.b.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.321, against ours 0.234 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig6.b.values.matched}} of {{evaluation/evaluation.json:panels.fig6.b.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig6.b.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig6.b.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig6.b.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig6.b.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.b.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig6.b.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.b.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.234, class_weight 0.165, info_unit 0.207, entropy 0.284, class_weight+entropy 0.263, class_weight+info_unit 0.321; with refitted Platt constants 0.226. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.321, against ours 0.234, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig6.b.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig6.b.values.matched}} and {{evaluation/evaluation.json:panels.fig6.b.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.b values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.b score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.b score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.b score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.b score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.b score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.b score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.b values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.b score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig6.b.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig6.b.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.b.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig6.b.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.b.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -2019,6 +2226,11 @@
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig6.b.chains_left_out}} such CV chains: {{evaluation/evaluation.json:protein_hypotheses.fig6.b.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig6.b.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig6.b.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig6.b.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig6.b.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -2058,15 +2270,41 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.b score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.b score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.b score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.b score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.b score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.b score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig6.b.values"
   },
   {
    "id": "fig6.c",
    "label": "Fig. 6c, Five-fold CV, protein level, Zn3, SPCH against SPCHDE",
    "kind": "figure",
    "source": "reconstructed",
-   "method": "pixels",
+   "method": "values",
    "pixels_from": "evaluation/evaluation.json:panels.fig6.c",
    "pixels": {
     "threshold": 0.9
@@ -2086,20 +2324,27 @@
      "what": "A chain's score is its third-highest gated probability; for (b) and (c) the positives are the zinc chains with a site of that type and the negatives all chains without zinc; site types from our Table 1 analysis",
      "source": "our_choice",
      "sensitivity": "Not stated in the paper."
+    },
+    {
+     "what": "Value fields: interpolated precision (the highest precision at that recall or above) at recall 0.1, 0.2, ..., 0.9 and the area under each curve as drawn, ours against the published series of the same name read out of the PDF's vector drawing; within 0.02 in data units, twice the largest tick-label residual of the axis calibration (0.0115)",
+     "source": "our_choice",
+     "sensitivity": "Fields within 0.01, 0.02, 0.03 and 0.05: {{evaluation/evaluation.json:panels.fig6.c.values.matched_at.0.01}}, {{evaluation/evaluation.json:panels.fig6.c.values.matched}}, {{evaluation/evaluation.json:panels.fig6.c.values.matched_at.0.03}} and {{evaluation/evaluation.json:panels.fig6.c.values.matched_at.0.05}} of {{evaluation/evaluation.json:panels.fig6.c.values.n}}."
     }
    ],
    "cause": {
     "category": "data_unavailable",
-    "summary": "The chain call and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). Scored against this published panel, the training choices tested (class weights, two descriptor scales, refitted Platt constants) reach at most 0.251, against ours 0.191 and the pass mark 0.9, so none brings the curves onto the published ones. The cause is open.",
+    "summary": "As numbers, {{evaluation/evaluation.json:panels.fig6.c.values.matched}} of {{evaluation/evaluation.json:panels.fig6.c.values.n}} value fields (precision at recall 0.1 to 0.9 and the area, each series) are within 0.02 of the published curves read from the PDF; drawn, the worst series of ours has {{evaluation/evaluation.json:panels.fig6.c.score|.1%}} of its pixels within 2 px of its own published series (pass 90%; pooled over the series, as scored before, {{evaluation/evaluation.json:panels.fig6.c.pooled_score|.1%}}). Our curves do not come back. The chain call (at least three residues above the threshold) and the site types are as the text describes; the residue probabilities behind these curves are ours (Figs 3 and 4). The training variants (class weights, two descriptor scales, two combinations, each also with refitted Platt constants; {{sensitivity/sensitivity.json:best_variant.fig6.c.runs}} runs) match at most {{sensitivity/sensitivity.json:best_variant.fig6.c.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.c.values_variant}}) and reach a pixel score of at most {{sensitivity/sensitivity.json:best_variant.fig6.c.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.c.score_variant}}); none brings the curves back. PSI-BLAST settings were tested on a subset only, and the paper's 2005 nr profiles cannot be rebuilt (not archived), so the cause is open.",
     "evidence": [
      "figure-reproduction/output/evaluation/evaluation.json",
+     "figure-reproduction/output/evaluation/curves.json",
+     "figure-reproduction/output/published_curves.json",
      "figure-reproduction/output/sensitivity/sensitivity.json",
      "figure-reproduction/output/psiblast_subset/psiblast_subset.json"
     ],
     "hypotheses": [
      {
-      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale) bends our curves away from the published ones",
-      "test": "Score of this panel (share within 2 px, pass 0.9) with each variant's CV curves: base 0.191, class_weight 0.163, info_unit 0.114, entropy 0.166, class_weight+entropy 0.245, class_weight+info_unit 0.251; with refitted Platt constants 0.165. These are listed as near-miss controls of the panel (the neighbouring values of choices of ours); the best reaches 0.251, against ours 0.191, so none comes near the pass mark",
+      "hypothesis": "A training choice the paper leaves open (class weights, the descriptor's information scale, the Platt constants) bends our curves away from the published ones",
+      "test": "Each variant's CV curves on this panel, as value fields within 0.02 (of {{evaluation/evaluation.json:panels.fig6.c.values.n}}) and pixel score: ours {{evaluation/evaluation.json:panels.fig6.c.values.matched}} and {{evaluation/evaluation.json:panels.fig6.c.score|.3f}}; our training with refitted Platt constants {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.c values matched}} fields and {{sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.c score|.3f}}; class weights {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv.fig6.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.c score|.3f}}; information column / log2(20) {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv.fig6.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.c score|.3f}}; Shannon entropy as the information column {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv.fig6.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.c score|.3f}}; class weights and the entropy {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv.fig6.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.c score|.3f}}; class weights and the 0-1 information column {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv.fig6.c score|.3f}}, with refitted Platt constants {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.c values matched}} and {{sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.c score|.3f}}. The best of the {{sensitivity/sensitivity.json:best_variant.fig6.c.runs}} runs matches {{sensitivity/sensitivity.json:best_variant.fig6.c.values_matched}} fields ({{sensitivity/sensitivity.json:best_variant.fig6.c.values_variant}}) and scores {{sensitivity/sensitivity.json:best_variant.fig6.c.score|.3f}} ({{sensitivity/sensitivity.json:best_variant.fig6.c.score_variant}}): some move part of the way, none brings the curves back (a variant found by search is not adopted)",
       "result": "rejected"
      },
      {
@@ -2111,6 +2356,11 @@
       "hypothesis": "Our PSI-BLAST settings (3 iterations, inclusion E-value 0.002; the paper gives none) explain the gaps",
       "test": "Subset test (40 CV chains drawn at random (20 with zinc; 321 C and H candidates, 78 binding) and the two proteins of Figs 8 and 9, PSI-BLAST rerun and predicted by the models trained on the committed profiles): committed profiles AURPC 0.767 and 0.811, AUC 0.860 and 0.898; 2 iterations AURPC 0.821 and 0.846, AUC 0.877 and 0.908; 5 iterations AURPC 0.750 and 0.789, AUC 0.852 and 0.894; inclusion E-value 0.01 AURPC 0.765 and 0.800, AUC 0.859 and 0.897; change against the committed profiles on the same chains: 2 iterations local AURPC +0.054, gated AURPC +0.035, local AUC +0.017, gated AUC +0.010; 5 iterations local AURPC -0.017, gated AURPC -0.021, local AUC -0.008, gated AUC -0.004; E-value 0.01 local AURPC -0.002, gated AURPC -0.010, local AUC -0.001, gated AUC -0.001; rerunning our own setting (3 iterations) gives the committed profile for 42 of 42 queries. On this subset the settings move the AURPCs and AUCs by as much as the gaps to the paper, and move AURPC and AUC in the same direction (fewer iterations raise both, more lower both), while the gaps to the paper go in opposite directions (our AURPCs are above the paper's, our AUCs below), so no setting brings both back. Not run on the full set (about 60 CPU hours per setting); the 2005 nr itself is not archived.",
       "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Zinc chains with no binding C or H among their candidates (the SPCH-SVM cannot call them) are counted as negatives in our curves, where the paper may have left them out",
+      "test": "This panel again without the {{evaluation/evaluation.json:protein_hypotheses.fig6.c.chains_left_out}} such CV chains: {{evaluation/evaluation.json:protein_hypotheses.fig6.c.values_matched}} of {{evaluation/evaluation.json:protein_hypotheses.fig6.c.values_fields}} value fields within 0.02 (ours {{evaluation/evaluation.json:panels.fig6.c.values.matched}}) and pixel score {{evaluation/evaluation.json:protein_hypotheses.fig6.c.score|.3f}} (ours {{evaluation/evaluation.json:panels.fig6.c.score|.3f}}): the curves barely move",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -2150,8 +2400,34 @@
      "name": "training variant: Platt constants refitted to our CV margins",
      "kind": "near_miss",
      "score_from": "sensitivity/sensitivity.json:variants.base.cv_platt_refit.fig6.c score"
+    },
+    {
+     "name": "training variant: class weights, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight.cv_platt_refit.fig6.c score"
+    },
+    {
+     "name": "training variant: information column / log2(20), Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.info_unit.cv_platt_refit.fig6.c score"
+    },
+    {
+     "name": "training variant: Shannon entropy as the information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.entropy.cv_platt_refit.fig6.c score"
+    },
+    {
+     "name": "training variant: class weights and the entropy, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+entropy.cv_platt_refit.fig6.c score"
+    },
+    {
+     "name": "training variant: class weights and the 0-1 information column, Platt constants refitted to its CV margins",
+     "kind": "near_miss",
+     "score_from": "sensitivity/sensitivity.json:variants.class_weight+info_unit.cv_platt_refit.fig6.c score"
     }
-   ]
+   ],
+   "values_from": "evaluation/evaluation.json:panels.fig6.c.values"
   },
   {
    "id": "fig7",
