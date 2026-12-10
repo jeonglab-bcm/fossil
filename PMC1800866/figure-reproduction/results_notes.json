@@ -3167,11 +3167,35 @@
    "method": "none",
    "cause": {
     "category": "data_unavailable",
-    "summary": "The project page (zincfinder.dsi.unifi.it) now returns a 'Resource not found' page and no copy of the code was found; the method is implemented from the paper's text.",
+    "summary": "No copy of the authors' Zinc Finder code or binaries was found: the project page (zincfinder.dsi.unifi.it) answers with a '404 - Resource not found' page, its successor's address (metaldetector.dsi.unifi.it) now opens the lab's home page, and GitHub has no repository of it. The Wayback Machine was not searched (this session's requests to it were not permitted), so the cause stays open; the method is implemented from the paper's text.",
     "evidence": [
-     "availability-audit/reproduction_plans/PMC1800866.md"
+     "availability-audit/reproduction_plans/PMC1800866.md",
+     "http://zincfinder.dsi.unifi.it/"
     ],
-    "status": "explained"
+    "hypotheses": [
+     {
+      "hypothesis": "The software is still served at the address the paper gives",
+      "test": "HTTP request to http://zincfinder.dsi.unifi.it/ (December 2026): status 200 with an error page titled 'We've got some trouble | 404 - Resource not found'; no download",
+      "result": "rejected"
+     },
+     {
+      "hypothesis": "The group's later metal-site predictor (MetalDetector) page hosts the Zinc Finder code",
+      "test": "HTTP request to http://metaldetector.dsi.unifi.it/: it opens the 'AI Lab - Home' page, with no software of either predictor",
+      "result": "rejected"
+     },
+     {
+      "hypothesis": "A copy was deposited on GitHub",
+      "test": "GitHub repository search for 'zincfinder', '\"zinc finder\" passerini', 'semi-pattern zinc' and 'zinc binding svm passerini': 0 repositories each",
+      "result": "rejected"
+     }
+    ],
+    "status": "open",
+    "checklist": {
+     "wayback": "not searched: this session's requests to the Wayback Machine were not permitted, so a person should search web.archive.org for zincfinder.dsi.unifi.it (2007 to 2010 captures)",
+     "references": "the paper's Availability section names only zincfinder.dsi.unifi.it; the first author's software page (disi.unitn.it/~passerini/software.html) could not be read from this session (its TLS certificate did not verify)",
+     "leakage": "n/a: nothing is trained, tuned or selected in looking for the code",
+     "convergence": "n/a: no computation is involved in looking for the code"
+    }
    }
   },
   {
