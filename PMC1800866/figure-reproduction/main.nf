@@ -192,6 +192,18 @@ process SENSITIVITY {
     """
 }
 
+process MODEL {
+    publishDir "${params.outdir}", mode: 'copy'
+    input:
+    path downloads
+    output:
+    path 'model'
+    script:
+    """
+    ${params.python} ${pipe}/model_fig8.py ${downloads} ${committed}/psiblast_subset/subset.fa model
+    """
+}
+
 process PACKAGE {
     publishDir "${params.outdir}", mode: 'copy'
     output:
@@ -214,6 +226,7 @@ process RESULTS {
     path predictions
     path proteome
     path sensitivity
+    path model
     path package_json
     output:
     path 'results.json', emit: results
@@ -221,7 +234,7 @@ process RESULTS {
     path 'site', emit: site
     script:
     """
-    mkdir run && cp -r ${struct} ${sites} ${figures12} ${evaluation} ${predictions} ${proteome} ${sensitivity} run/ && cp ${published_curves} ${package_json} run/
+    mkdir run && cp -r ${struct} ${sites} ${figures12} ${evaluation} ${predictions} ${proteome} ${sensitivity} ${model} run/ && cp ${published_curves} ${package_json} run/
     ${params.python} ${pipe}/build_results.py run results.json
     ${params.python} ${pipe}/check_reproduction.py results.json run ${committed} report.md ${params.full ? '--full' : ''}
     ${params.python} ${pipe}/build_page.py results.json run ${published} site/index.html
@@ -242,6 +255,7 @@ workflow {
     pr = PROTEOME(dl, sv)
     sens_variants = Channel.of('base', 'class_weight', 'info_unit', 'entropy', 'class_weight+entropy', 'class_weight+info_unit')
     sens = SENSITIVITY(SENSITIVITY_CV(sv, si, pub.curves, sens_variants).collect(), loo, si, pub.curves)
+    md = MODEL(dl)
     pk = PACKAGE()
-    RESULTS(pub.figures, pub.curves, st, si, f12, ev.figures, ev.predictions, pr, sens, pk)
+    RESULTS(pub.figures, pub.curves, st, si, f12, ev.figures, ev.predictions, pr, sens, md, pk)
 }

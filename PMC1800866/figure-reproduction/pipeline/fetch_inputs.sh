@@ -30,8 +30,9 @@ get() {  # name url [fallback]
   curl -sfL --retry 3 -o "$f" "$2" || { [ -n "${3:-}" ] && curl -sfL --retry 3 -o "$f" "$3"; }
 }
 for f in $files; do get "$f" "$PMC/$f" "$EPMC/$f"; done
-# Two structures released after the paper (Figs 8 and 9 checks). Not checksummed: RCSB may remediate them.
-for e in 5zlq 2hd5; do get "$e.cif.gz" "https://files.rcsb.org/download/$e.cif.gz" "https://files.wwpdb.org/pub/pdb/data/structures/divided/mmCIF/${e:1:2}/$e.cif.gz"; done
+# Two structures released after the paper (Figs 8 and 9 checks) and 1ZSO, the template of the paper's
+# Fig. 8 model (released 2005-06-07). Not checksummed: RCSB may remediate them.
+for e in 5zlq 2hd5 1zso; do get "$e.cif.gz" "https://files.rcsb.org/download/$e.cif.gz" "https://files.wwpdb.org/pub/pdb/data/structures/divided/mmCIF/${e:1:2}/$e.cif.gz"; done
 if [ "$full" = 1 ]; then
   get protein.fa.gz https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/BUILD.35.1/protein/protein.fa.gz
 fi

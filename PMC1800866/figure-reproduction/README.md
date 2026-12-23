@@ -9,7 +9,7 @@ its supplements or the authors' code is in this folder.
 ## Results
 
 Every verdict is computed by `pipeline/check_results.py` from the numbers in `../results.json`; the results page
-is generated from it. 38 results: 2 exact, 5 agree, 21 partly agree, 0 inconclusive, 5 differ, 5 not attempted.
+is generated from it. 39 results: 2 exact, 9 agree, 17 partly agree, 0 inconclusive, 6 differ, 5 not attempted.
 Of the paper's sixteen conclusions listed in `results.json` (`claims`, each with a test our code computes), nine
 hold on our run, five hold partly and two fail.
 
@@ -52,7 +52,7 @@ hold on our run, five hold partly and two fail.
   on the paper's data either and its failure does not set our run apart (as another reading, 5 of our 27 zincs with
   a donor in another chain are a single semi-pattern in each chain). The
   Fig. 2 semi-pattern covers 73% of our sites and 86% of our chains (95% and 96% in Zn4).
-- **Fig. 1 (agrees for a, partly for b).** 95% and 87% of our curves lie within 2 px of the published ones (100%
+- **Fig. 1 (agrees; (b) partly by the numbers, agrees as reviewed).** 95% and 87% of our curves lie within 2 px of the published ones (100%
   and 99% the other way), against the repository's 90% pass mark; the best controls reach 62% and 47%. In (a) the
   C-only and H-only residue sets, whose curves lie inside the axes, score 0% and 2%; in (b) the H-only curve lies
   mostly outside the axes (748 of 1,000 points), so its 5% tests little, and C only scores 0%. Fig. 1 exists only as a 600 × 287
@@ -62,8 +62,9 @@ hold on our run, five hold partly and two fail.
   define the residues, the separation or the conditional; ours were found by scoring alternatives (see Details), so
   the verdicts rest on that choice. The text's description of the curves (claim c13: the highest peak below a
   separation of 3, a small one near 20, a residual correlation above zero) holds on ours (peaks at 2 and 19,
-  correlation 0.163 at 1,000) and on the published curves traced from the raster.
-- **Figs 3 to 6 (partly).** The published curves are vector drawings, read out of the PDF as numbers, so each panel
+  correlation 0.163 at 1,000) and on the published curves traced from the raster. The review of #42 sets (b) from
+  partly to agrees, so the figure agrees.
+- **Figs 3 to 6 (partly; Fig. 4 agrees as reviewed).** The published curves are vector drawings, read out of the PDF as numbers, so each panel
   is compared as values: for every series, the interpolated precision at recall 0.1 to 0.9 and the area under the
   curve, ours against the published series of the same name, within 0.02 (twice the largest tick-label residual of
   the axis calibration). 2 to 23 of 10 to 40 values per panel come within it (Fig. 3a 2 of 20, Fig. 4c 9 of 20,
@@ -83,6 +84,9 @@ hold on our run, five hold partly and two fail.
   that it be nowhere more than 0.02 below (the resolution of the curves read from the PDF), which the published
   curves pass. Ours is below at 10 levels of Fig. 3c, by up to 0.053, and at 1 level of Fig. 4b, by 0.015, so c2
   holds partly (Fig. 3c).
+  The review of #42 sets Fig. 4's three panels from partly to agrees, judging the difference to be noise rather than
+  performance, and keeps Fig. 3 at partly with the note that our curves run above the published ones: ours is the
+  higher value at 18, 19 and 15 of the 20 value fields of (a), (b) and (c).
 - **Human proteome (differs).** About 2,010 zinc proteins from a stratified sample of 300 (95% interval 1,812 to
   3,083, with an exact bound for the stratum where none of 100 is called), against 2,833: sampling error is not
   ruled out on the total. But ours calls only 81 of the 100 sampled proteins both methods called (95% CI 72% to
@@ -101,6 +105,16 @@ hold on our run, five hold partly and two fail.
 - **Later structures (agree).** PDB 5ZLQ (2018) binds zinc with the three cysteines of NP_060357.1 the paper
   predicted and the fourth it proposed (Cys65, at 0.67); 2HD5 shows the CX2CX43CX2C site predicted for the UBP
   family (Fig. 9).
+- **Fig. 8's model, on the paper's own template (differs).** Built on PDB 1ZSO, which the paper names (BLOSUM62
+  alignment, 28% identity over 155 residues). Modeller 6v2 needs a licence key and cannot run here, so the model
+  keeps the template's backbone and CB at every aligned position and places each cysteine SG at the three
+  canonical chi1 rotamers. Three of the four cysteines come together (Cys33, Cys36 and Cys67, within 7.5 A
+  CB-CB, the threshold an ideal Cys4 site allows); Cys70 stays 11.29 A from Cys33 and 10.65 A from Cys36, and
+  8.09 A at the closest rotamers, against 3.7 to 3.9 A SG-SG in 5ZLQ, where all four hold the zinc. Superposed
+  on 5ZLQ the model is 0.40 to 1.12 A out at the first three cysteines and 6.56 A out at Cys70, and its backbone
+  is 4.98 A out over residues 65 to 72 against 2.26 A elsewhere: the template is a zinc-free homologue with no
+  cysteine at any of the four positions, so the loop that carries the last ligand is not held in place. Whether
+  Modeller's loop refinement closes the gap is untested, so the cause stays open.
 - **Not attempted.** Fig. 7 and the 350/100 counts need the per-protein reliability levels in the Supporting
   Information of Andreini et al. 2006, which this session could not retrieve: the publisher answered HTTP 403 to
   our scripted client, and why it refused was not established. Also the two
@@ -254,7 +268,7 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
 
 | Process | Script | Does |
 | --- | --- | --- |
-| FETCH | `fetch_inputs.sh` | PDF, Additional files 1 and 3 and the figures from PMC's open-access bucket (Europe PMC as fallback), SHA-256 checked; PDB 5ZLQ and 2HD5; with `--full` the 2,314 PDB entries and the human proteome. |
+| FETCH | `fetch_inputs.sh` | PDF, Additional files 1 and 3 and the figures from PMC's open-access bucket (Europe PMC as fallback), SHA-256 checked; PDB 5ZLQ, 2HD5 and 1ZSO; with `--full` the 2,314 PDB entries and the human proteome. |
 | PUBLISHED | `published.py`, `extract_published_curves.py` | The published figures; the curves of Figs 3 to 6 as numbers from the PDF. |
 | STRUCTURES | `parse_structures.py` (`--full`) | SEQRES and zinc contacts of the supplement's chains; otherwise the committed `output/struct`. |
 | SITES | `analyze_sites.py`, `text_arithmetic.py` | Tables 1 to 3, Figs 1 and 2 counts (again with every N, O, S atom as a donor, `sites/donors_any/`); the text's claims, the significance statements included, from the paper's own tables, printed numbers and published curves. |
@@ -263,6 +277,7 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
 | EVALUATE | `evaluate.py` | AURPC, AUC, protein-level curves, the text's comparisons, Figs 3 to 6 renders, overlays, value fields and series-by-series pixel scores. |
 | PROTEOME | `scan_proteome.py` | The sample scan, Figs 8 and 9 probabilities, the families, the later structures, the Platt-refit sensitivity. |
 | SENSITIVITY_CV, SENSITIVITY | `sensitivity.py` | The five-fold CV of both models and the proteome examples again under each training choice the paper leaves open (class weights, the information column's scale, the Shannon entropy, two combinations), each also with Platt constants refitted to its own CV margins; the committed LOO scored with the refitted constants. Hypothesis tests for the causes, never agreement. |
+| MODEL | `model_fig8.py` | Fig. 8's homology model on the paper's template 1ZSO: the alignment, the model (`model/model_fig8.pdb`), the cysteine geometry with 5ZLQ as a positive control, and the hypothesis tests behind its cause. |
 | PACKAGE | `check_package.py` | The package built, installed fresh, tested, its tutorial rerun. |
 | RESULTS | `build_results.py`, `check_reproduction.py`, `build_page.py` | `results.json` with computed verdicts; the comparison with `output/` (`compare_runs.py`); the results page. |
 
@@ -277,4 +292,7 @@ python PMC1800866/figure-reproduction/pipeline/psiblast_sensitivity.py evaluate 
   is openly available, was not established. A person who can fetch it can rerun these items.
 - The training variants (class weights, two descriptor scales) were run on the CV only. A leave-one-out run is about
   30 CPU hours per variant, and the work stopped short of it; a person should run them with `run_loo.sbatch`.
-- We did not rebuild the homology models of Figs 8 and 9; later crystal structures test their claims instead.
+- Fig. 8's model is rebuilt on the paper's own template, but not with Modeller 6v2, which needs a licence key: the
+  model carries no loop or side-chain refinement, so it cannot settle whether refinement would bring the fourth
+  cysteine in. Fig. 9's model is not rebuilt at all, as the paper names no template; for both, later crystal
+  structures test the claims instead. The renderings themselves are not reproduced.
