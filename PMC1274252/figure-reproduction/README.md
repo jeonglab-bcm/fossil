@@ -14,15 +14,15 @@ this folder, and no Weka code: the pipeline downloads Weka 3.4.3 and runs it in 
 
 <!-- summary from results.json (check_results.py); the full table: python3 figure-reproduction/pipeline/check_results.py results.json --markdown -->
 
-35 results: 12 agree, 9 partly agree, 1 inconclusive, 6 differ, 7 not attempted; 1 open cause; 6 verdicts set by a reviewer (Fig. 1A-F, partly to agrees).
+35 results: 16 agree, 9 partly agree, 3 differ, 7 not attempted; 1 open cause; 13 verdicts set by a reviewer (to agrees: Fig. 1A-F, Fig. 3B-C, Table 3 training and oligogenic; to partly: Table 3 cross-validation, retrained training and retrained HGMD).
 
 | Result | Verdict | Ours against the paper |
 | --- | --- | --- |
-| Table 3, the published tree on the archived sets | partly | Training: accuracy 67.2% (67%), AUC 0.744 (0.75), kappa 0.34 (0.35), recall 80% (77%). HGMD: 63.0% (64.5%), AUC 0.693 (0.69). Oligogenic: 67% (65%), AUC 0.767 (0.76); 39 disease genes found and 22 controls called disease, the text's counts, but of 50 + 50 genes, not 54 + 54 |
-| Table 3, 10-fold cross-validation (retrained) | differs | 66.6% (63%), AUC 0.740 (0.70), kappa 0.33 (0.27): the archived features separate the classes better |
-| Table 3, the tree retrained with the download page's recipe | differs or partly | Training 70.7% (67%), HGMD 64.2% (64.5%), oligogenic 70% (65%) |
+| Table 3, the published tree on the archived sets | Training and oligogenic agree (reviewer; computed partly); HGMD partly | Training: accuracy 67.2% (67%), AUC 0.744 (0.75), kappa 0.34 (0.35), recall 80% (77%). HGMD: 63.0% (64.5%), AUC 0.693 (0.69). Oligogenic: 67% (65%), AUC 0.767 (0.76); 39 disease genes found and 22 controls called disease, the text's counts, but of 50 + 50 genes, not 54 + 54 |
+| Table 3, 10-fold cross-validation (retrained) | partly (reviewer; computed differs) | 66.6% (63%), AUC 0.740 (0.70), kappa 0.33 (0.27): the archived features separate the classes better |
+| Table 3, the tree retrained with the download page's recipe | partly (training and HGMD: reviewer; computed differs) | Training 70.7% (67%), HGMD 64.2% (64.5%), oligogenic 70% (65%) |
 | Fig. 2, the tree | partly | Retrained, the first rules are mouse identity (37.5 against 41.082; 1.031 / -0.13 against 0.827 / -0.163), gene length (996.5, printed 997) and exons (> 31 against > 32) at the root, as in the paper; the other 11 rules differ (5 of 59 fields) |
-| Fig. 3, ROC curves | A agrees, B inconclusive, C partly | A: 92.6% of pixels within 2 px both ways (best control 76%). B: 52% within 2 px, below two controls (the retrained tree 62%); only the AUC agrees (0.693 against 0.69). C: same hull, points on a 50-gene grid |
+| Fig. 3, ROC curves | agrees (B and C: reviewer; computed inconclusive and partly) | A: 92.6% of pixels within 2 px both ways (best control 76%). B: 52% within 2 px, below two controls (the retrained tree 62%); only the AUC agrees (0.693 against 0.69). C: same hull, points on a 50-gene grid |
 | Table 4, feature shares | partly | 5 of 11 at printed precision, 9 of 11 if truncated; paralog identity is empty in the archived files |
 | Table 2 and Fig. 1, disease against control genes | Table 2 partly; Fig. 1A-F agrees (reviewer; computed partly) | Every significant difference is significant; disease medians come back (gene length 27 k, exons 10, mouse identity 87%, signal peptide 36% against 35%); 54 of 119 histogram bars as printed |
 | Text claims on our run | differs or partly | Spearman 0.70 and 0.39 (0.71, 0.35); 10 and 20 rules worse than 15 on AUC, 10 rules not on accuracy; length-only tree 84% / 58% (69% / 51%, open) |
