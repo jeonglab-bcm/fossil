@@ -525,16 +525,27 @@ def main():
     for item in items:
         item.pop("_basis", None)
 
+    # summary holds the keys the shared checker (tools/paper2repro/check_results.py) computes, and
+    # only those: it checks this file too, and rejects a summary of any other shape. What this paper
+    # counts on top of them sits beside it, in for_review and in claims_summary.
     summary = {"items": len(items), **counts, "open_causes": open_causes}
     if reviewed:
         summary["reviewed"] = reviewed
-    if for_review:
-        summary["for_review"] = len(for_review)
-    if data.get("claims"):
-        summary["claims"] = {r: sum(c.get("result") == r for c in data["claims"]) for r in sorted(CLAIM_RESULTS)}
     if data.get("summary") != summary:
         stale.append("summary is out of date")
         data["summary"] = summary
+    beside = {}
+    if for_review:
+        beside["for_review"] = len(for_review)
+    if data.get("claims"):
+        beside["claims_summary"] = {r: sum(c.get("result") == r for c in data["claims"]) for r in sorted(CLAIM_RESULTS)}
+    for key in ("for_review", "claims_summary"):
+        if data.get(key) != beside.get(key):
+            stale.append(f"{key} is out of date")
+            if key in beside:
+                data[key] = beside[key]
+            else:
+                data.pop(key, None)
 
     if args.write and not errors:
         with open(args.results, "w", encoding="utf-8") as f:
