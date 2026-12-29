@@ -164,6 +164,15 @@ def main(results, figs, pub, out):
                  "CLOSING": esc(N["closing"])}.items():
         page = page.replace(f"<!--__{k}__-->", v)
     page = page.replace("/*__FIGS__*/[]", json.dumps(figjs))
+    # The install block of the package, as the repository's tools/site_install.py writes it (CI checks it)
+    tools = HERE.parents[2] / "tools"
+    if (tools / "site_install.py").exists():
+        sys.path.insert(0, str(tools))
+        import site_install  # noqa: E402
+
+        block = site_install.block(HERE.parents[1].name)
+        if block and site_install.ANCHOR in page:
+            page = page.replace(site_install.ANCHOR, site_install.ANCHOR + "    " + block, 1)
     out = Path(out) / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page)
