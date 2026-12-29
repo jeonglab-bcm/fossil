@@ -20,7 +20,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from check_results import field_matches, verdict_of  # noqa: E402
+from check_results import apply_review, field_matches, verdict_of  # noqa: E402
 
 esc = html.escape
 STAMP = {"exact": ("agrees", "Exact"), "agrees": ("agrees", "Agrees"), "partly": ("partly", "Partly agrees"),
@@ -67,7 +67,9 @@ def worst(vs):
 
 
 def measure(it):
-    return verdict_of(it, [])[1]
+    """As check_results.py reports it: what was compared, and who set the verdict when a reviewer did."""
+    v, m = verdict_of(it, [])
+    return apply_review(it, v, m, [])[1] if v else m
 
 
 def fmt(v):
