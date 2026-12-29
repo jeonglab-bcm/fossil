@@ -183,7 +183,12 @@ REVIEWS = {
                "note": "Review of PMC3446288 at d7e53cf (#102), Fig. 5: \"A seems to partly agree while B differs\". "
                        "The pixel score (40.4%) sits among the near-miss controls (a 3-nt shift scores 44.3%), so the "
                        "numbers alone call it inconclusive; the reviewer reads the curves' shape as partly agreeing. "
-                       "Fig. 5b keeps its computed verdict, differs. The cause below stays as written."},
+                       "Fig. 5b keeps its computed verdict, differs. The cause below stays as written.",
+               "reason": {"kind": "judgment",
+                          "text": "The exclusion-event curves keep the published shape (conserved exons, low introns, "
+                                  "regulated introns above unregulated ones), but the event groups differ in size, so the "
+                                  "reviewer reads the panel as partly agreeing; the 3-nt shift control that ties the "
+                                  "pixel score is within the curves' own spread."}},
 }
 for it in items:
     if it["id"] in REVIEWS:
