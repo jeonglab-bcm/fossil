@@ -8,7 +8,8 @@ Usage:
 
 site/index.html is the template. Its <tbody> holds <!--PAPER-ROWS--> and its footer links hold
 <!--PAPER-LINKS-->; this fills both (the footer as a gallery of cards, each with the first figure on the
-paper's results page as its thumbnail), and the data-count numbers, from the papers. No pull request edits
+paper's results page as its thumbnail), the data-count numbers and the data-tally sentence
+(how many papers have each verdict), from the papers. No pull request edits
 the rows by hand, so two paper pull requests never touch the same file (issue #129).
 
 PMC…/index.json, one per paper:
@@ -196,6 +197,32 @@ def write_thumbs(folder, entries):
         im.save(folder / f'{d["pmcid"]}.jpg', "JPEG", quality=82, optimize=True, progressive=True)
 
 
+TALLY = {  # the data-tally sentence's phrase for each verdict: (one paper, several papers)
+    "agrees": ("{n} agrees with its paper", "{n} agree with their papers"),
+    "partly": ("{n} partly", "{n} partly"),
+    "differs": ("{n} differs", "{n} differ"),
+    "running": ("{n} is still running", "{n} are still running"),
+}
+
+
+def tally(counts):
+    """'Seven agree with their papers, sixteen partly and one differs.' from {verdict: count}; site/index.html's
+    script writes the same sentence. Verdicts with no papers are left out."""
+    parts = []
+    for v in VERDICTS:
+        n = counts.get(v, 0)
+        if not n:
+            continue
+        phrase = TALLY[v][n != 1]
+        if v == "partly" and not counts.get("agrees"):
+            phrase += " agrees" if n == 1 else " agree"
+        parts.append(phrase.format(n=count_text(v, n, False)))
+    if not parts:
+        return ""
+    text = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + (" and " if len(parts) > 2 else ", ") + parts[-1]
+    return text[:1].upper() + text[1:] + "."
+
+
 def count_text(key, n, cap):
     t = str(n) if "year" in key or n > 20 else WORDS[n]
     return t[:1].upper() + t[1:] if cap else t
@@ -234,6 +261,7 @@ def build():
         return f"{m.group(1)}{count_text(key, values[key], 'data-cap' in m.group(1))}</span>"
 
     page = re.sub(r'(<span data-count="([\w-]+)"[^>]*>)[^<]*</span>', fill, page)
+    page = re.sub(r'(<span data-tally[^>]*>)[^<]*</span>', lambda m: m.group(1) + tally(values) + "</span>", page)
     return page, []
 
 
