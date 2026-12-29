@@ -9,7 +9,7 @@ comparison (see [`published/README.md`](published/README.md)).
 
 <!-- full table from ../results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-TABLE-->
-3 agrees, 12 partly, 1 inconclusive, 20 differs, 9 not attempted; 30 open causes.
+3 agrees, 13 partly, 20 differs, 9 not attempted; 30 open causes; 1 verdicts set by a reviewer.
 
 | Item | Verdict | Measure | Why |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ comparison (see [`published/README.md`](published/README.md)).
 | Text: of 19 liver factors with AS-NMD, 10 deregulated more than 1.5-fold (5 up, 5 down) | partly | 1 of 4 fields as printed | We find a PTC+ event for 8 of the liver factors against 19, and 5 of them are deregulated more than 1.5-fold (all down). The count follows from the PTC calls. |
 | Table S7, PTC-upon-inclusion SES events up in both tissues | differs | 0 of 1 fields as printed | We call fewer PTC+ junctions than the paper: 28% of its count in BMM (1,139 against 4,047) and 24% in liver (3,446 against 14,387); counts built on them come back at 24% to 77% of the paper's. Our PTC rule and the false-positive filter do not explain the gap. Junctions we must exclude as unannotated (no TROMER) are numerous enough to explain it, but that is not shown. |
 | Table S8, PTC-upon-exclusion SES events up in both tissues | differs | 0 of 2 fields as printed | We call fewer PTC+ junctions than the paper: 28% of its count in BMM (1,139 against 4,047) and 24% in liver (3,446 against 14,387); counts built on them come back at 24% to 77% of the paper's. Our PTC rule and the false-positive filter do not explain the gap. Junctions we must exclude as unannotated (no TROMER) are numerous enough to explain it, but that is not shown. |
-| Fig. 5a, conservation around exclusion events, liver | inconclusive | 40.36% within 3 px (pass 90.0%, best control 44.3%) | The curves have the paper's shape (exons high, introns low) but the event groups are smaller and differently composed, and the score cannot tell ours from a curve shifted by 3 nt. |
+| Fig. 5a, conservation around exclusion events, liver | partly | 40.36% within 3 px (pass 90.0%, best control 44.3%); computed inconclusive, reviewer partly | The curves have the paper's shape (exons high, introns low) but the event groups are smaller and differently composed, and the score cannot tell ours from a curve shifted by 3 nt. |
 | Fig. 5b, conservation around inclusion events, liver | differs | 31.37% within 3 px (pass 90.0%, best control 39.8%) | Inclusion events: ours scores below the exclusion events drawn in their place, so the comparison cannot confirm this panel. |
 | Fig. 5 caption: events per group, liver, and mm9 RefSeq exons | differs | 0 of 6 fields as printed | Fewer SES events in most groups (liver exclusion PTC+ 310 against 439, unregulated 1,845 against 3,494), more in the inclusion groups (97 and 171 against 64 and 162); RefSeq exons 180,246 unique internal exons against 274,281. |
 | Fig. S4, conservation around SES events, BMM (event counts) | differs | 0 of 6 fields as printed | As Fig. 5: fewer BMM events in most groups. |

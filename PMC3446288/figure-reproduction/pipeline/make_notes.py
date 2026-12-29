@@ -176,6 +176,19 @@ for it in items:
     if c:
         it["cause"] = c
 
+# Verdicts a reviewer set on the pull request (check_results.py takes the item's verdict from "review")
+REVIEWS = {
+    "fig5.a": {"verdict": "partly", "computed": "inconclusive", "by": "SophSM",
+               "url": "https://github.com/jeonglab-bcm/fossil/pull/102#issuecomment-8168542876",
+               "note": "Review of PMC3446288 at d7e53cf (#102), Fig. 5: \"A seems to partly agree while B differs\". "
+                       "The pixel score (40.4%) sits among the near-miss controls (a 3-nt shift scores 44.3%), so the "
+                       "numbers alone call it inconclusive; the reviewer reads the curves' shape as partly agreeing. "
+                       "Fig. 5b keeps its computed verdict, differs. The cause below stays as written."},
+}
+for it in items:
+    if it["id"] in REVIEWS:
+        it["review"] = REVIEWS[it["id"]]
+
 notes = {
     "paper": {"id": "PMC3446288", "title": "Mammalian tissues defective in nonsense-mediated mRNA decay display highly aberrant splicing patterns",
               "citation": "Weischenfeldt J, Waage J, Tian G, Zhao J, Damgaard I, Jakobsen JS, Kristiansen K, Krogh A, Wang J, Porse BT. "

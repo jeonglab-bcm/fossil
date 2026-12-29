@@ -36,7 +36,7 @@ Install the package: `pip install "git+https://github.com/jeonglab-bcm/fossil#su
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-3 agrees, 12 partly, 1 inconclusive, 20 differs, 9 not attempted; 30 open causes.
+3 agrees, 13 partly, 20 differs, 9 not attempted; 30 open causes; 1 verdicts set by a reviewer.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Install the package: `pip install "git+https://github.com/jeonglab-bcm/fossil#su
 | Text: of 19 liver factors with AS-NMD, 10 deregulated more than 1.5-fold (5 up, 5 down) | partly | 1 of 4 fields as printed |
 | Table S7, PTC-upon-inclusion SES events up in both tissues | differs | 0 of 1 fields as printed |
 | Table S8, PTC-upon-exclusion SES events up in both tissues | differs | 0 of 2 fields as printed |
-| Fig. 5a, conservation around exclusion events, liver | inconclusive | 40.36% within 3 px (pass 90.0%, best control 44.3%) |
+| Fig. 5a, conservation around exclusion events, liver | partly | 40.36% within 3 px (pass 90.0%, best control 44.3%); computed inconclusive, reviewer partly |
 | Fig. 5b, conservation around inclusion events, liver | differs | 31.37% within 3 px (pass 90.0%, best control 39.8%) |
 | Fig. 5 caption: events per group, liver, and mm9 RefSeq exons | differs | 0 of 6 fields as printed |
 | Fig. S4, conservation around SES events, BMM (event counts) | differs | 0 of 6 fields as printed |

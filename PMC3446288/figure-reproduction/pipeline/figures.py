@@ -349,28 +349,39 @@ def value_renders(an, fd, cons, out):
     fig.savefig(f"{out}/fig2a_ours.png", dpi=150)
     plt.close(fig)
     ps.side_by_side(f"{PUB}/fig2a.png", f"{out}/fig2a_ours.png", f"{out}/fig2a_overlay.png", height=500)
-    # Fig. 3a pies
-    fig, axs = plt.subplots(2, 3, figsize=(9, 6))
+    # Fig. 3a pies, laid out as the paper: for canonical and then alternative junctions, the
+    # regulation pie (up, unregulated, down) and below it the PTC+/PTC- split of the up-regulated ones
+    fig, axs = plt.subplots(4, 3, figsize=(8, 11))
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.02, hspace=0.35)
     for col, t_ in enumerate(("BMM", "Liver", "Common")):
         src = an["common"]["fig3a"] if t_ == "Common" else an["tissues"][t_]["fig3a"]
-        for row, kind in enumerate(("canonical", "alternative")):
+        for k, kind in enumerate(("canonical", "alternative")):
             v = [src[kind][r] for r in ("up", "unregulated", "down")]
-            axs[row, col].pie(v, colors=["#d6332b", "#f2b24a", "#6aa84f"], autopct="%.0f%%", startangle=90)
-            axs[row, col].set_title(f"{t_} {kind}\nPTC+ of up: {src[kind]['ptc_of_up']:.0f}%", fontsize=9)
+            ax = axs[2 * k, col]
+            ax.pie(v, colors=["#d6332b", "#f2b24a", "#6aa84f"], autopct="%.0f%%", startangle=90, counterclock=False,
+                   textprops={"fontsize": 8})
+            ax.set_title(f"{t_}, {kind} junctions", fontsize=9)
+            p_ = src[kind]["ptc_of_up"]
+            ax = axs[2 * k + 1, col]
+            ax.pie([p_, 100 - p_], colors=["#111111", "#808080"], autopct="%.0f%%", startangle=90, counterclock=False,
+                   textprops={"fontsize": 8, "color": "white"})
+            ax.set_title("Up-regulated: PTC+ (black), PTC- (grey)", fontsize=7)
     fig.savefig(f"{out}/fig3a_ours.png", dpi=110)
     plt.close(fig)
-    ps.side_by_side(f"{PUB}/fig3a.png", f"{out}/fig3a_ours.png", f"{out}/fig3a_overlay.png", height=500)
+    ps.side_by_side(f"{PUB}/fig3a.png", f"{out}/fig3a_ours.png", f"{out}/fig3a_overlay.png", height=700)
     # Fig. 3b scatter
     fig, axs = plt.subplots(2, 2, figsize=(7, 7), sharex=True, sharey=True)
     for col, t_ in enumerate(("BMM", "Liver")):
         for row, (idx, lab) in enumerate(((1, "AS junctions"), (2, "PTC+ junctions"))):
             ax = axs[row, col]
-            for s, c in ((f"{t_}_KO", "#b03030"), (f"{t_}_WT", "#3070c0")):
+            # WT first and KO over it, as the paper draws them (each sample has 12,300 to 13,100 genes)
+            for s, c in ((f"{t_}_WT", "#3070c0"), (f"{t_}_KO", "#b03030")):
                 arr = np.array(fd["fig3b_per_gene"][s], float)
                 ax.scatter(arr[:, 0], arr[:, idx], s=3, color=c, alpha=0.4)
                 sl = an["fig3b"][s]["slope_as" if idx == 1 else "slope_ptc"]
                 ax.plot([0, 200], [0, 200 * sl], color=c)
-                ax.text(150, 200 * sl + 4, f"a={sl:.2f}", color=c, fontsize=8)
+                wt = s.endswith("_WT")  # WT's label under its line, KO's over it, so close slopes stay legible
+                ax.text(150, max(150 * sl - 12, 2) if wt else 150 * sl + 8, f"a={sl:.2f}", color=c, fontsize=8)
             ax.plot([0, 200], [0, 200], color="black", lw=0.8)
             ax.set_xlim(0, 200)
             ax.set_ylim(0, 200)
