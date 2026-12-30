@@ -2,15 +2,15 @@
 
 | Measure | Value |
 | --- | --- |
-| Started / ended (UTC) | 2026-12-30T13:51:35+00:00 / 2026-12-30T19:17:56+00:00 |
-| Wall clock | 326.3 min |
+| Started / ended (UTC) | 2026-12-30T13:51:35+00:00 / 2026-12-30T20:10:24+00:00 |
+| Wall clock | 378.8 min |
 | Models | claude-fable-5-2, claude-haiku-5-5 |
 | Human prompts | 1 (0 sent mid-turn) |
 | System notifications (not prompts) | 0 |
-| Assistant responses (API calls) | 274 + 17 in subagents |
-| Tool calls | 293 + 19 in subagents |
-| Tokens: input / cache write / cache read / output | 584 / 1,053,678 / 56,086,737 / 384,300 |
-| Tokens: total (incl. subagents) | 57,525,299 |
+| Assistant responses (API calls) | 325 + 49 in subagents |
+| Tool calls | 344 + 60 in subagents |
+| Tokens: input / cache write / cache read / output | 750 / 1,480,083 / 78,940,416 / 485,440 |
+| Tokens: total (incl. subagents) | 80,906,689 |
 
 ## Conversation
 
@@ -788,3 +788,153 @@ The clean pipeline run passed in 5 minutes with fresh downloads. Installing the 
 - `Bash` Commit the reproduction; run skill check; read ledger usage
 
 - `Bash` Write and check the redacted session ledger
+
+- `Bash` Commit the ledger, push the branch, find the PR template
+
+- `Bash` Re-read publishing rules and the definition of done
+
+- `Bash` Check for a CI image; read ledger totals
+
+- `Bash` Draft the PR body and verify its ruled-out statements
+
+### Claude · 2026-12-30 19:18:46
+
+Opening the draft pull request.
+
+- `Bash` Create the draft pull request
+
+- `Agent` Blind check of write-up
+
+- `Bash` Check CI status on the pull request
+
+### Claude · 2026-12-30 19:23:14
+
+Draft PR #153 is open; the results checks pass, the reproduce workflow is running on x86-64, and an independent reviewer subagent is checking the write-up against the numbers.
+
+- `Bash` Wait for the reproduce workflow
+
+### Claude · 2026-12-30 19:29:56
+
+The reviewer found real problems (missed edges of Fig. 3, several sentences that overstate, wrong statements about additional files 3 and 4), and the CI run on x86-64 failed. Looking at CI first.
+
+- `Bash` Read the failed CI log
+
+- `Bash` Find which output differs on x86-64
+
+- `Bash` Download the CI artifact and read the differences
+
+- `Bash` Read CI report differences; list unstable sorts
+
+- `Bash` Outline the network reader
+
+- `Bash` Read the network reading code
+
+- `Bash` Read box detection and list boxes and loose lines
+
+- `Bash` Dump the vector paths around the misread boxes
+
+- `Bash` Dump the multi-item path with the misread boxes
+
+- `Bash` Fix box detection and reread the figures
+
+- `Bash` Widen the box tolerance slightly and recheck
+
+### Claude · 2026-12-30 19:31:43
+
+Fixed the reader: Figure 3 draws 44 box pairs (not 40), and 43 of them are in our graph. Updating the package data, texts and the unstable rank correlation.
+
+- `Bash` Find edge counts quoted in the package
+
+- `Bash` Stable rank correlations; rerun analysis; look at example-data script
+
+### Claude · 2026-12-30 19:33:06
+
+Fixing a scoping slip in the analysis script, then regenerating the analysis and the package's example data.
+
+- `Bash` Rerun analysis and regenerate example data
+
+- `Bash` Update package texts and rerun the package check
+
+### Claude · 2026-12-30 19:35:40
+
+Package now reports 43 of 44 Figure 3 edges. Next: correcting the sentences the reviewer flagged in the notes, page text and READMEs.
+
+- `Bash` Read causes text in the notes generator
+
+- `Bash` Verify galactose reading and additional files 3 and 4
+
+- `Bash` Locate sentences to correct
+
+- `Bash` Correct the flagged sentences in the notes generator
+
+- `Bash` Find the published Table 2 lists in the outputs
+
+- `Bash` Apply the corrections to the notes generator
+
+### Claude · 2026-12-30 19:37:01
+
+Still correcting the flagged sentences in the notes generator (one replacement pattern did not match; applying them one by one).
+
+- `Bash` Apply corrections one by one and list any that did not match
+
+- `Bash` Correct page text and top README
+
+- `Bash` Correct READMEs, pipeline header and galactose docstring
+
+- `Bash` Rebuild comparison, notes and results
+
+### Claude · 2026-12-30 19:39:12
+
+Results rebuilt with the corrections (same verdict counts; Figure 3 is now 43 of 44 published edges). Rerunning the clean pipeline check, then pushing.
+
+- `Bash` Update READMEs, rerun the pipeline in a clean copy, refresh the page
+
+- `Bash` Commit and push the corrections
+
+### Claude · 2026-12-30 19:45:06
+
+Corrections are pushed; updating the PR body with the new table while CI reruns on x86-64.
+
+- `Bash` Prepare the new PR body and wait for CI
+
+- `Bash` Check CI status
+
+### Claude · 2026-12-30 19:57:04
+
+The reproduce workflow now passes on x86-64 (11 min). The ready gate fails; reading why.
+
+- `Bash` Read the ready gate log and platform differences
+
+- `Bash` Reproduce the gate's check locally
+
+- `Bash` Compare the repository's checker with the skill's copy
+
+- `Bash` Check the repository's checker version and main's state
+
+### Claude · 2026-12-30 19:57:27
+
+Main moved while I worked: it now ships a checker for skill 0.9.1 and a CI image. Merging main into the branch and looking at what the image requires.
+
+- `Bash` Merge main and inspect the CI image change
+
+- `Bash` Read the CI image definition and a workflow that uses it
+
+- `Bash` Move the workflow to the repository's CI image
+
+- `Bash` Read the ready-gate conditions
+
+- `Bash` Commit the workflow change, push, update the PR body
+
+- `Bash` Update the PR body through the REST API
+
+- `Bash` Post the self-review on the pull request
+
+- `Bash` Wait for the reproduce workflow in the CI image
+
+### Claude · 2026-12-30 20:08:08
+
+Self-review is posted on PR #153; waiting for the reproduce run in the repository's CI image and for the ready gate.
+
+- `Bash` Wait for the reproduce workflow and the gate
+
+- `Bash` Read platform differences from CI; write the final ledger
