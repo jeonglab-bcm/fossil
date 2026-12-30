@@ -3,7 +3,9 @@
 Each panel's axes come from its frame and the zero line; the y scale from the frame (0 to the top tick) and
 the tick marks. Each bar is a non-white run of columns just above the zero line; its height is the topmost
 non-white pixel of its centre column. 13 groups of 4 bars (GeCON, ARACNE, CLR, MRNET). The legend hides
-the top of D11's GeCON bar in each panel; that bar is left out.
+the top of D11's GeCON bar in each panel; that bar is left out. The legend stays on top in our pictures
+too: a bar of ours that rises behind it is cut at its lower edge in fig4_ours.png and in the overlay alike,
+and listed (ours_hidden_by_legend).
 
 Two comparisons, kept apart:
 - our run (dream.json) against the figure: each bar of ours against the height read off the published bar
@@ -143,6 +145,19 @@ def main():
                                        "ours": round(run["datasets"][f["name"].split()[0]][f["name"].split()[1]][rk], 4)} for f in fields]
             res[key]["y_limits"] = [0, PANELS[key]["ymax"]]
             res[key]["ours_outside_published_limits"] = int(sum(not 0 <= f["ours"] <= PANELS[key]["ymax"] for f in res[key]["run_fields"]))
+            # bars of ours whose top is behind the legend box
+            res[key]["ours_hidden_by_legend"] = [f["name"] for f, bar in zip(res[key]["run_fields"], p["bars"])
+                                                 if p["legend"][0] - 2 <= bar["centre"] <= p["legend"][1] + 2 and a * f["ours"] + b <= p["legend"][3]]
+            # which method has the tallest bar in each dataset: the published bars (not D11, whose GeCON bar is hidden) and ours
+            tall = []
+            for d in range(13):
+                grp = res[key]["run_fields"][4 * d:4 * d + 4]
+                if any(f["published_bar"] is None for f in grp):
+                    continue
+                tall.append({"dataset": f"D{d + 1}", "published": METHODS[int(np.argmax([f["published_bar"] for f in grp]))],
+                             "ours": METHODS[int(np.argmax([f["ours"] for f in grp]))]})
+            res[key]["tallest"] = tall
+            res[key]["bars_matching"] = [f["name"] for f in res[key]["run_fields"] if f["published_bar"] is not None and abs(f["published_bar"] - f["ours"]) <= 0.01]
         # renders: published bars removed, the table's values drawn; and our run's values
         x0, x1, _, _ = p["box"]
         region = np.zeros(img.shape[:2], bool)
@@ -151,20 +166,34 @@ def main():
         lx0, lx1, ly0, ly1 = p["legend"]
         legend[ly0:ly1 + 3, lx0 - 2:lx1 + 3] = True
         pub_mask = region & ~legend & (img.min(2) < 200)
+        # the pictures: the published bars are erased right up to the legend's lower edge (the scoring mask stops
+        # 2 px short of it, which left a stub of D11's GeCON bar), and the legend box is put back on top of ours
+        mn = img.min(2)
+        free = [c for c in range(lx0 + 3, lx1 - 3) if mn[ly1 + 2:ly1 + 6, c].min() > 200]  # columns with no bar under the legend
+        edge = max(r for r in range(ly1 - 6, ly1 + 4) if np.median(mn[r, free]) < 140)  # last row of the legend's lower border
+        box = np.zeros_like(region)
+        box[ly0:edge + 1, lx0 - 2:lx1 + 3] = True
+        erase = region & ~box & (img.min(2) < 200)
         arr = np.asarray(ours_img).copy()
-        arr[pub_mask] = 255
+        arr[erase] = 255
         ours_img = Image.fromarray(arr)
         draw_bars(img, p, [float(t2[key][f"D{k // 4 + 1}"][METHODS[k % 4]]) for k in range(52)], top, bottom, a, b, ours_img)
+        arr = np.asarray(ours_img).copy()
+        arr[box] = img[box]
+        ours_img = Image.fromarray(arr.astype(np.uint8))
         tmp = Image.new("L", (img.shape[1], img.shape[0]), 255)
         draw_bars(img, p, [float(t2[key][f"D{k // 4 + 1}"][METHODS[k % 4]]) for k in range(52)], top, bottom, a, b, tmp, colours=False)
         our_mask_all |= (np.asarray(tmp) < 128) & region & ~legend
         pub_mask_all |= pub_mask
         if True:
             arr = np.asarray(run_img).copy()
-            arr[pub_mask] = 255
+            arr[erase] = 255
             run_img = Image.fromarray(arr)
             rv = [run["datasets"][f"D{k // 4 + 1}"][METHODS[k % 4]]["f_max" if key == "f" else key] for k in range(52)]
             draw_bars(img, p, rv, top, bottom, a, b, run_img)
+            arr = np.asarray(run_img).copy()
+            arr[box] = img[box]
+            run_img = Image.fromarray(arr.astype(np.uint8))
             tmp = Image.new("L", (img.shape[1], img.shape[0]), 255)
             draw_bars(img, p, rv, top, bottom, a, b, tmp, colours=False)
             run_mask_all |= (np.asarray(tmp) < 128) & region & ~legend
