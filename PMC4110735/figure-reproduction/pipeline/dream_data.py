@@ -4,6 +4,11 @@ D1-D8 (DREAM3 networks): simulated with gnw_sim.py (the GNW port) from GNW's net
 time-series protocol, 5 series for size 10 and 10 series for size 50, seed = 1000 + dataset number.
 D9-D13 (DREAM4): the challenge's released time series (Bioconductor DREAM4 package, raw files).
 
+Each dataset also gets its steady-state knockouts (D*_ko.tsv, genes x knockouts), a second kind of data
+GNW makes: the DREAM4 release's knockouts.tsv for D9-D13, gnw_sim.simulate_knockouts (seed 2000 + dataset
+number) for D1-D8. The paper does not say which kind it used; Table 2 is run on the time series, and the
+knockouts are a recorded variant (dream_eval.py).
+
 Usage: dream_data.py DOWNLOADS OUTDIR [--only D1,D2] [--from-committed DIR]
 """
 import json, os, shutil, sys
@@ -50,6 +55,12 @@ def dream4(downloads, net):
     return names, X, seg, G
 
 
+def dream4_knockouts(downloads, net):
+    with open(os.path.join(downloads, "dream4_raw", net, "knockouts.tsv")) as f:
+        f.readline()
+        return np.array([[float(v) for v in l.split()] for l in f if l.strip()]).T  # genes x knockouts
+
+
 def main():
     downloads, out = sys.argv[1], sys.argv[2]
     only = None
@@ -65,14 +76,19 @@ def main():
             seed = 1000 + int(ds[1:])
             names, X, seg, G, _ = gnw_sim.simulate_dream4(os.path.join(downloads, "dream3net", net + ".xml"), nser, seed)
             src = f"simulated with gnw_sim.py, {nser} series x 21 points, seed {seed}"
+            _, K, _, _ = gnw_sim.simulate_knockouts(os.path.join(downloads, "dream3net", net + ".xml"), 2000 + int(ds[1:]))
+            ksrc = f"simulated with gnw_sim.py, steady-state knockouts, seed {2000 + int(ds[1:])}"
         else:
             names, X, seg, G = dream4(downloads, net)
             src = "DREAM4 released time series"
+            K, ksrc = dream4_knockouts(downloads, net), "DREAM4 released knockouts"
         write_tsv(os.path.join(out, f"{ds}.tsv"), names, X)
         np.savetxt(os.path.join(out, f"{ds}_gold.tsv"), G, fmt="%d", delimiter="\t")
+        write_tsv(os.path.join(out, f"{ds}_ko.tsv"), names, K)
         meta[ds] = {"network": net, "challenge": kind, "size": size, "genes": len(names), "conditions": int(X.shape[1]),
                     "segments": [int(s) for s in seg], "gold_edges_directed": int(G.sum()),
-                    "gold_pairs_undirected": int(((G + G.T) > 0).sum() // 2), "source": src}
+                    "gold_pairs_undirected": int(((G + G.T) > 0).sum() // 2), "source": src,
+                    "knockouts": {"conditions": int(K.shape[1]), "source": ksrc}}
         print(ds, meta[ds]["genes"], meta[ds]["conditions"], src, flush=True)
     with open(os.path.join(out, "datasets.json"), "w") as f:
         json.dump(meta, f, indent=1)

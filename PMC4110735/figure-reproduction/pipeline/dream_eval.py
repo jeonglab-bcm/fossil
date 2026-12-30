@@ -5,6 +5,11 @@ by gecon.score_network on undirected pairs: AUPR and AUROC of the ranked scores,
 over thresholds. GeCON's ranked score is its total support Pos_support + Neg_support; the F0.5 of its
 thresholded network (theta) is reported too.
 
+Variants of the GeCON run are recorded beside it as hypothesis tests, never as the result: tau 15 and 25,
+Eq. (7) as printed, no series split, log2 inputs, standardised genes (mean 0, sd 1, which removes the
+45/135-degree saturation of Eq. 5), and the steady-state knockouts of the same networks (D*_ko.tsv), on
+which all four methods are run again.
+
 Usage: dream_eval.py DATADIR OUT.json [--rscript Rscript]
 """
 import json, os, subprocess, sys, tempfile
@@ -75,6 +80,24 @@ def main():
             sc = gecon.score_network(G, s.total)
             row["variants"][f"log2 tau={t:g}"] = {k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}
             row["variants"][f"log2 tau={t:g}"]["edges_theta_0.5"] = int(np.triu(gecon.network(s, THETA) != 0, 1).sum())
+        # standardised genes: each profile to mean 0 and sd 1 before Eq. (5), so the angles are no longer near 45/135
+        Zs = (X - X.mean(1, keepdims=True)) / np.where(X.std(1, keepdims=True) == 0, 1, X.std(1, keepdims=True))
+        s = gecon.supports(Zs, tau=TAU, segments=seg)
+        sc = gecon.score_network(G, s.total)
+        row["variants"]["standardised"] = {k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}
+        row["variants"]["standardised"]["edges_theta_0.5"] = int(np.triu(gecon.network(s, THETA) != 0, 1).sum())
+        # steady-state knockouts of the same network: all four methods again
+        kpath = os.path.join(datadir, f"{ds}_ko.tsv")
+        _, _, K = gecon.read_matrix(kpath)
+        ko = {"conditions": int(K.shape[1])}
+        for t in TAUS:
+            Ak, sk = gecon.gecon(K, theta=THETA, tau=t)
+            sc = gecon.score_network(G, sk.total)
+            ko["gecon" if t == TAU else f"gecon tau={t:g}"] = {**{k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}, "edges": int(np.triu(Ak != 0, 1).sum())}
+        for m, Mk in minet_scores(kpath, rscript).items():
+            sc = gecon.score_network(G, Mk)
+            ko[m] = {k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}
+        row["knockouts"] = ko
         # random-score control: expected AUPR is the share of true pairs
         row["random_aupr"] = r(row["n_true"] / row["n_pairs"])
         ms = minet_scores(os.path.join(datadir, f"{ds}.tsv"), rscript)
@@ -91,6 +114,21 @@ def main():
         row["random_aupr_directed"] = r(float((G != 0)[off].mean()))
         res["datasets"][ds] = row
         print(ds, {m: (row[m]["aupr"], row[m]["auroc"], row[m]["f_max"]) for m in ("gecon", "aracne", "clr", "mrnet")}, flush=True)
+    # summaries of the variants over the 13 datasets (means, and on how many datasets GeCON beats all three minet methods)
+    D, names = res["datasets"], list(res["datasets"])
+    best3 = lambda d, k, src: max(src(d)[m][k] for m in ("aracne", "clr", "mrnet"))
+    summ = {"main": {}, "chance_aupr": r(float(np.mean([D[d]["random_aupr"] for d in names])))}
+    for k in ("aupr", "auroc", "f_max"):
+        summ["main"][k] = {"mean": {m: r(float(np.mean([D[d][m][k] for d in names]))) for m in ("gecon", "aracne", "clr", "mrnet")},
+                           "gecon_best_on": int(sum(D[d]["gecon"][k] > best3(d, k, lambda x: D[x]) for d in names))}
+    for v in D[names[0]]["variants"]:
+        summ[v] = {k: {"mean": r(float(np.mean([D[d]["variants"][v][k] for d in names]))),
+                       "gecon_best_on": int(sum(D[d]["variants"][v][k] > best3(d, k, lambda x: D[x]) for d in names))} for k in ("aupr", "auroc", "f_max")}
+    summ["knockouts"] = {k: {"mean": {m: r(float(np.mean([D[d]["knockouts"][m][k] for d in names]))) for m in ("gecon", "gecon tau=15", "gecon tau=25", "aracne", "clr", "mrnet")},
+                             "gecon_best_on": int(sum(D[d]["knockouts"]["gecon"][k] > best3(d, k, lambda x: D[x]["knockouts"]) for d in names)),
+                             "gecon_best_datasets": [d for d in names if D[d]["knockouts"]["gecon"][k] > best3(d, k, lambda x: D[x]["knockouts"])]}
+                         for k in ("aupr", "auroc", "f_max")}
+    res["summary"] = summ
     json.dump(res, open(out, "w"), indent=1)
 
 

@@ -203,6 +203,25 @@ def simulate_dream4(path, n_series, seed, maxt=1000.0, sample_dt=50.0, h=0.1, no
     return names, Xn, [X.shape[1] // n_series] * n_series, gold_standard(genes, names), wt[: model.N] / Xn.max() * 1.0
 
 
+def simulate_knockouts(path, seed):
+    """Steady-state knockouts, as GNW's DREAM4 knockouts.tsv: for each gene in turn its maximum transcription
+    rate is set to zero and the network runs to its steady state (deterministic), then the microarray noise
+    and the division by the largest value, as for the time series. Returns genes x knockouts (column k is
+    the knockout of gene k)."""
+    names, genes = read_sbml(path)
+    rng = np.random.default_rng(seed)
+    cols = []
+    for i in range(len(genes)):
+        model = Model(genes)
+        model.max = model.max.copy()
+        model.max[i] = 0.0
+        cols.append(model.steady_state()[: model.N])
+    X = np.array(cols).T
+    var = 0.001 + (0.69 - 0.001) / (1 + X / 0.01)
+    Xn = np.where(X > 0, X * np.exp(rng.normal(size=X.shape) * np.sqrt(var)), 0.0)
+    return names, Xn / Xn.max(), gold_standard(genes, names), X
+
+
 if __name__ == "__main__":
     path, n_series, seed, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
     names, X, seg, G, wt = simulate_dream4(path, n_series, seed)

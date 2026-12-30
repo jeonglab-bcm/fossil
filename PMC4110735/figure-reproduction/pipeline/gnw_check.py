@@ -31,10 +31,17 @@ def main():
             ours = {tuple(map(int, x)) for x in np.argwhere(G == 1)}
             rows[net] = {"gold_standard_equal": released == ours, "edges": len(released),
                          "wildtype_log_corr": round(float(np.corrcoef(np.log(wt), np.log(rel))[0, 1]), 4)}
+            if size == 10:  # the knockout simulation against the released knockouts (size 10 only: run time)
+                _, _, _, K = gnw_sim.simulate_knockouts(os.path.join(dl, "dream4net", f"{net}.xml"), 0)
+                R = np.loadtxt(os.path.join(d, "knockouts.tsv"), skiprows=1).T
+                ok = (K > 0) & (R > 0)
+                rows[net]["knockouts_log_corr"] = round(float(np.corrcoef(np.log(K[ok]), np.log(R[ok]))[0, 1]), 4)
             print(net, rows[net], flush=True)
     passed = all(r["gold_standard_equal"] and r["wildtype_log_corr"] >= 0.95 for r in rows.values())
     corr = [r["wildtype_log_corr"] for r in rows.values()]
-    json.dump({"passed": passed, "networks": rows, "min_corr": min(corr), "max_corr": max(corr)}, open(out, "w"), indent=1)
+    kc = [r["knockouts_log_corr"] for r in rows.values() if "knockouts_log_corr" in r]
+    json.dump({"passed": passed, "networks": rows, "min_corr": min(corr), "max_corr": max(corr),
+               "knockouts_min_corr": min(kc), "knockouts_max_corr": max(kc)}, open(out, "w"), indent=1)
 
 
 if __name__ == "__main__":
