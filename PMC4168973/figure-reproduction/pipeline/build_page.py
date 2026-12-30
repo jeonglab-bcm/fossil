@@ -4,7 +4,8 @@
 usage: build_page.py RESULTS_JSON OUTPUT_DIR PUBLISHED_DIR OUT_DIR
 
 Every verdict and every number on the page is read from results.json (verdicts computed there by
-check_results.py); prose that is not a number comes from results_notes.json ("page"). Images are
+check_results.py); prose comes from results_notes.json ("page"), with the numbers it quotes filled
+in from the run's outputs (facts.py). Images are
 embedded (scaled to 1400 px wide), so the page works offline; it links ../results.css like the
 site's other results pages.
 """
@@ -19,7 +20,8 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from check_results import field_matches  # noqa: E402
+import facts  # noqa: E402
+from check_results import field_status  # noqa: E402
 
 esc = html.escape
 WIDTH = 1400
@@ -54,9 +56,10 @@ def measure(it):
     if it["method"] == "values":
         ex = {e["field"] for e in it["values"].get("exceptions", [])}
         f = [x for x in it["values"]["fields"] if x["name"] not in ex]
-        hits = sum(field_matches(x, it["values"].get("tolerance")) for x in f)
+        st = [field_status(x, it["values"].get("tolerance"), it["id"], []) for x in f]
         slips = f"; {len(ex)} slips in the paper left out" if ex else ""
-        return f"{hits} of {len(f)} values{slips}"
+        noisy = f", {st.count('noise')} more within the noise of our runs" if st.count("noise") else ""
+        return f"{st.count('printed')} of {len(f)} values as printed{noisy}{slips}"
     if it["method"] == "check":
         return it["check"].get("detail", "")
     if it["method"] == "pixels":
@@ -76,8 +79,8 @@ def values_table(it):
     tol = it["values"].get("tolerance")
     ex = {e["field"] for e in it["values"].get("exceptions", [])}
     for f in it["values"]["fields"]:
-        ok = field_matches(f, tol)
-        word = "yes" if ok else ("paper slip" if f["name"] in ex else "no")
+        st = field_status(f, tol, it["id"], [])
+        word = "paper slip" if f["name"] in ex else {"printed": "yes", "noise": "within noise", "miss": "no"}[st]
         rows.append(f'<tr><td>{esc(f["name"])}</td><td class="num">{esc(fmt(f["expected"]))}</td>'
                     f'<td class="num">{esc(fmt(f["observed"]))}</td><td>{word}</td></tr>')
     return ('<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Value</th>'
@@ -87,7 +90,7 @@ def values_table(it):
 
 def main(results, outdir, pub, out):
     R = json.loads(Path(results).read_text())
-    N = json.loads((HERE.parent / "results_notes.json").read_text())["page"]
+    N = facts.fill_all(json.loads((HERE.parent / "results_notes.json").read_text())["page"], facts.load(outdir))
     items = R["items"]
     by = {i["id"]: i for i in items}
     sm = R["summary"]
@@ -125,11 +128,18 @@ def main(results, outdir, pub, out):
         stations.append(f'<section class="station surface" id="{st["id"]}" aria-labelledby="{st["id"]}-head">{head}{body}'
                         f'<div class="station-foot"><dl class="dose">{stats}</dl>{note}</div></section>')
 
+    word = {"holds": "Holds", "partly": "Holds in part", "fails": "Does not hold"}
+    crows = "".join(f"<tr><td>{esc(c['text'])}<br><small>{esc(c['where'])}</small></td><td>{esc(word[c['result']])}</td><td>{esc(c['test'])}</td></tr>"
+                    for c in R.get("claims", []))
+    claims = (f'<div class="station surface" id="claims"><header class="station-head"><h2 id="claims-head">The paper\'s conclusions on our run</h2>'
+              f'<p class="caption">{esc(N["claims_caption"])}</p></header>'
+              f'<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Conclusion</th><th scope="col">On our run</th>'
+              f'<th scope="col">Test</th></tr></thead><tbody>{crows}</tbody></table></div></div>') if crows else ""
     rows = []
     for i in items:
         cause = (i.get("cause") or {}).get("summary", "")
         rows.append(f"<tr><td>{esc(i['label'])}</td><td>{stamp(i['verdict'])}</td><td>{esc(measure(i))}</td><td>{esc(cause)}</td></tr>")
-    extra = (f'<section class="container after-bench" aria-labelledby="items-head"><div class="station surface" id="items">'
+    extra = (f'<section class="container after-bench" aria-labelledby="items-head">{claims}<div class="station surface" id="items">'
              f'<header class="station-head"><h2 id="items-head">Every result</h2><p class="caption">{esc(N["items_caption"])}</p></header>'
              f'<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Result</th><th scope="col">Verdict</th>'
              f'<th scope="col">Measure</th><th scope="col">Why</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Write the results table (check_results.py --markdown on ../results.json) into the READMEs, and
-the paper's status into the repository README and the front page.
+the paper's verdict into its front-page row (index.json).
 
   update_readmes.py PAPER_DIR
 
 PAPER_DIR/README.md gets the summary line and a short table (item, verdict, measure) between
-<!--RESULTS-SUMMARY--> markers; figure-reproduction/README.md gets the full table (with the causes)
-between <!--RESULTS-TABLE--> markers; the repository README's row gets the summary and
-results_notes.json's "status_note" between <!--PMC…-STATUS--> markers; site/index.html's row gets
-the verdict stamp (agrees when every attempted item is exact or agrees, partly otherwise) between
-<!--PMC…-VERDICT--> markers. Run it after results.json changes; never edit those parts by hand.
+<!--RESULTS-SUMMARY--> markers and results_notes.json's "readme_summary" between <!--RESULTS-PROSE-->
+markers; figure-reproduction/README.md gets the full table (with the causes) between
+<!--RESULTS-TABLE--> markers, "readme_findings" between <!--RESULTS-PROSE--> markers and "readme_limits"
+between <!--RESULTS-LIMITS--> markers;
+PAPER_DIR/index.json's verdict is agrees when every attempted item is exact or agrees and partly
+otherwise, with the notes' "site_note". The numbers the prose quotes are filled in from the
+committed outputs (facts.py). Run it after results.json changes; never edit those parts by hand.
 """
 import json
 import re
@@ -19,6 +21,8 @@ from pathlib import Path
 
 paper = Path(sys.argv[1]).resolve()
 here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here))
+import facts  # noqa: E402
 r = subprocess.run([sys.executable, here / "check_results.py", paper / "results.json", "--markdown", "--root", paper],
                    capture_output=True, text=True, check=True)
 lines = [l for l in r.stdout.splitlines() if l.startswith("|")]
@@ -36,17 +40,16 @@ def put(path, tag, body, sep="\n"):
 
 put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
 put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
-notes = json.load(open(paper / "figure-reproduction" / "results_notes.json"))
+notes = facts.fill_all(json.load(open(paper / "figure-reproduction" / "results_notes.json")),
+                       facts.load(paper / "figure-reproduction" / "output"))
 res = json.load(open(paper / "results.json"))
-sm = res["summary"]
-status = (f"{sm['exact']} exact, {sm['agrees']} agree, {sm['partly']} partly, {sm['inconclusive']} inconclusive, "
-          f"{sm['differs']} differ, {sm['not_attempted']} not attempted (`results.json`): {notes['status_note']}")
-put(paper.parent / "README.md", f"{paper.name}-STATUS", status, sep="")
+put(paper / "README.md", "RESULTS-PROSE", "\n\n".join(notes["page"]["readme_summary"]))
+put(paper / "figure-reproduction" / "README.md", "RESULTS-PROSE", "\n\n".join(notes["page"]["readme_findings"]))
+put(paper / "figure-reproduction" / "README.md", "RESULTS-LIMITS", "\n".join("- " + t for t in notes["page"]["readme_limits"]))
 attempted = [i["verdict"] for i in res["items"] if i["verdict"] != "not_attempted"]
 v = "agrees" if all(x in ("exact", "agrees") for x in attempted) else "partly"
-icon = {"agrees": '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.4l2.7 2.7L14.2 7.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        "partly": '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.4A8.6 8.6 0 0 0 10 18.6Z" fill="currentColor"/></svg>'}[v]
-word = {"agrees": "Agrees", "partly": "Partly agrees"}[v]
-put(paper.parent / "site" / "index.html", f"{paper.name}-VERDICT",
-    f'<span class="verdict" data-v="{v}">{word}{icon}</span><span class="verdict-note">{notes["site_note"]}</span>', sep="")
-print("READMEs and front page updated:", summary)
+ix = paper / "index.json"
+row = json.load(open(ix))
+row["verdict"] = {"v": v, "note": notes["site_note"]}
+ix.write_text(json.dumps(row, indent=2, ensure_ascii=False) + "\n")
+print("READMEs and front-page row updated:", summary)

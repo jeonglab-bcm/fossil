@@ -5,10 +5,15 @@
 
 Reads OUT_DIR/clinical.json, models.json, table3.json and fig/pixel_scores.json and writes
 OUT_DIR/comparison.json: one entry per results.json item with its method and its values, pixels
-or check, and outputs. Labels, sources, assumptions and causes are in results_notes.json.
-Model-dependent p-values (the LASSO models are fitted with random cross-validation folds) are
-compared as -log10(p) within 1 (the same order of magnitude); AUCs within 0.03. Values that
-depend only on the data are compared at printed precision.
+or check, and outputs; the tests of the paper's conclusions ("claims"); and "facts", the numbers
+of this run that the prose of results_notes.json quotes. Labels, sources, assumptions and causes
+are in results_notes.json.
+
+Every value is compared at its printed precision (half a unit in the last printed digit). A value
+of a LASSO model also carries the noise of the cross-validation as far as we could measure it: the
+spread of the value over the penalties that the rule (median of the 250 runs, rounded to an
+integer) gives on 200 bootstrap resamples of the runs (models.json "noise"). Where every resample
+gives the same penalty there is no band and the printed digits decide.
 """
 import json
 import math
@@ -23,24 +28,37 @@ mod = json.load(open(out / "models.json"))
 t3 = json.load(open(out / "table3.json"))
 px = json.load(open(out / "pixel_scores.json"))
 items = {}
-P_TOL = {"abs": 1}
-AUC_TOL = {"abs": 0.03}
-
-
-def mlog(p):
-    # None: no p-value (a model that keeps no feature has one risk group, R writes "NA")
-    return round(-math.log10(float(p)), 4) if p not in (None, 0, "NA") else None
+NOISE = mod.get("noise", {})
+facts = {}
 
 
 def sig(v, n=6):
     return None if v is None else float(f"{v:.{n}g}")
 
 
-def field(name, expected, observed, tol=None):
+def field(name, expected, observed, tol=None, noise=None):
     f = {"name": name, "expected": expected, "observed": observed}
     if tol is not None:
         f["tolerance"] = tol
+    if noise is not None:
+        f["noise"] = noise
     return f
+
+
+def runs(key):
+    """The value over the alternative penalties of its model, when they give more than one value."""
+    raw = NOISE.get(key, [])
+    v = [float(f"{x:.4g}") for x in (raw if isinstance(raw, list) else [raw]) if isinstance(x, (int, float))]
+    return {"runs": v} if len(set(v)) >= 2 else None
+
+
+def pfield(name, printed, ours, key=None):
+    """A p-value against its printed digits ('6.25e-12' allows 0.005e-12)."""
+    return field(name, printed, None if ours in (None, "NA") else sig(float(ours), 3), noise=runs(key) if key else None)
+
+
+def fmt_p(p):
+    return "none" if p in (None, "NA") else f"{float(p):.2g}"
 
 
 def values(fields, tol=None):
@@ -67,11 +85,10 @@ for s, exp in pv["table1"].items():
 items["fig1.A.chisq"] = values([field(k, v, sig(clin["fig1_chisq"][k])) for k, v in pv["fig1_chisq"].items()])
 items["fig3.chisq"] = values([field(k, v, sig(clin["fig1_chisq"][k])) for k, v in pv["fig3_chisq"].items()])
 items["fig1.logrank"] = values([field(k, v, sig(clin["fig1_logrank"][k])) for k, v in pv["fig1_logrank"].items()])
-items["fig1.A.pam50_groups"] = values([field("chi-square p, PAM50 clusters against relapse (-log10)",
-    mlog(pv["fig1_pam50_groups"]), mlog(mod["fig1a"]["chisq_pam50_groups"]), P_TOL)])
+items["fig1.A.pam50_groups"] = values([pfield("chi-square p, PAM50 clusters against relapse",
+    pv["fig1_pam50_groups"], mod["fig1a"]["chisq_pam50_groups"])])
 items["fig3.values"] = values([
-    field("chi-square p, PDS clusters against relapse (-log10)", mlog(pv["fig3"]["chisq_pds_groups"]),
-          mlog(mod["fig3"]["chisq_pds_groups"]), P_TOL),
+    pfield("chi-square p, PDS clusters against relapse", pv["fig3"]["chisq_pds_groups"], mod["fig3"]["chisq_pds_groups"]),
     field("correlation of median PDS with relapse", pv["fig3"]["cor_median_pds"], sig(mod["fig3"]["cor_median_pds"], 4)),
     field("correlation of median PAM50 expression with relapse", pv["fig3"]["cor_median_pam50"], sig(mod["fig3"]["cor_median_pam50"], 4))])
 items["table2.clinical_univariate"] = values([field(k, pv["table2_clinical"][kk][2], sig(clin["table2_clinical_univariate"][k]))
@@ -85,13 +102,13 @@ for pw, (c, hr, p) in pv["table2_genomic"].items():
     fs.append(field(f"{pw} coefficient", c, sig(g["coefficients"].get(pw, 0.0))))
 items["table2.genomic"] = values(fs)
 items["table2.genomic_univariate"] = values([
-    field(f"{pw} univariate p (-log10)", mlog(p), mlog(mod["variant_paper_coefficients"]["univariate_p"].get(pw)), P_TOL)
+    pfield(f"{pw} univariate p", p, mod["variant_paper_coefficients"]["univariate_p"].get(pw))
     for pw, (c, hr, p) in pv["table2_genomic"].items()])
 cm = mod["clinical"]
 fs = []
 for k, (c, hr, p) in pv["table2_clinical"].items():
     fs.append(field(f"{k} selected", "yes", "yes" if k in cm["coefficients"] else "no"))
-    fs.append(field(f"{k} coefficient", c, sig(cm["coefficients"].get(k, 0.0))))
+    fs.append(field(f"{k} coefficient", c, sig(cm["coefficients"].get(k, 0.0), 7), noise=runs(f"clinical.coef.{k}")))
 fs.append(field("other features selected", "none", ", ".join(sorted(set(cm["coefficients"]) - set(pv["table2_clinical"]))) or "none"))
 items["table2.clinical"] = values(fs)
 bm = mod["combined"]
@@ -102,22 +119,24 @@ items["table2.combined"] = values([
     field("grade selected", "no", "yes" if "grade" in bm["coefficients"] else "no"),
     field("p53 selected", "no", "yes" if "p53" in bm["coefficients"] else "no")])
 
-def pa(prefix, ps, aucs, get):
+def pa(ps, aucs, get, key):
     fs = []
     for k, v in ps.items():
-        fs.append(field(f"{k} log-rank p {v} (-log10)", mlog(v), mlog(get(k)["p"]), P_TOL))
+        fs.append(pfield(f"{k} log-rank p", v, get(k)["p"], key(k) + ".p"))
     for k, v in aucs.items():
-        fs.append(field(f"{k} AUC", v, sig(get(k)["auc"], 4), AUC_TOL))
+        fs.append(field(f"{k} AUC", v, sig(get(k)["auc"], 4), noise=runs(key(k) + ".auc")))
     return values(fs)
 
-items["fig4.values"] = pa("fig4", pv["fig4"]["p"], pv["fig4"]["auc"], lambda k: g["sets"][k])
-items["fig5.values"] = pa("fig5", pv["fig5"]["p"], pv["fig5"]["auc"],
-                          lambda k: mod["fig5"][k.split("_")[0]][k.split("_")[1]])
-items["fig6.values"] = pa("fig6", pv["fig6"]["p"], pv["fig6"]["auc"], lambda k: mod["fig6"].get(k, {"p": None, "auc": None}))
+items["fig4.values"] = pa(pv["fig4"]["p"], pv["fig4"]["auc"], lambda k: g["sets"][k], lambda k: f"genomic.{k}")
+items["fig5.values"] = pa(pv["fig5"]["p"], pv["fig5"]["auc"],
+                          lambda k: mod["fig5"][k.split("_")[0]][k.split("_")[1]], lambda k: f"fig5.{k}")
+items["fig6.values"] = pa(pv["fig6"]["p"], pv["fig6"]["auc"], lambda k: mod["fig6"].get(k, {"p": None, "auc": None}),
+                          lambda k: ".".join(k.split("_")))
 
+# NKI70 has no random step: its two numbers are held to the printed digits
 if "nki70" in mod:
-    items["figS3.nki70"] = values([field("NKI70 log-rank p 2.58e-3 (-log10)", mlog(pv["nki70"]["p"]), mlog(mod["nki70"]["p"]), P_TOL),
-                                   field("NKI70 AUC", pv["nki70"]["auc"], sig(mod["nki70"]["auc"], 4), AUC_TOL)])
+    items["figS3.nki70"] = values([pfield("NKI70 log-rank p", pv["nki70"]["p"], mod["nki70"]["p"]),
+                                   field("NKI70 AUC", pv["nki70"]["auc"], sig(mod["nki70"]["auc"], 4))])
 
 # Claims about orderings and LOOCV t-tests
 f5 = mod["fig5"]
@@ -134,23 +153,30 @@ items["figS2.claim"] = {"method": "check", "check": {"passed": len(s2) == 4,
     "detail": f"LOOCV: pathway-based above gene-based with t-test p < 0.001 for both p and AUC in {len(s2)} of 4 sets"}}
 f6 = mod["fig6"]
 order = []
+order_parts = []
 for s in ("miller", "ivshina"):
     if all(f"{m}_{s}" in f6 for m in ("combined", "genomic", "clinical")):
-        ok = (f6[f"combined_{s}"]["auc"] > f6[f"genomic_{s}"]["auc"] > f6[f"clinical_{s}"]["auc"]
-              and f6[f"combined_{s}"]["p"] < f6[f"genomic_{s}"]["p"])
-        order.append(f"{s} {'yes' if ok else 'no'}")
+        by_auc = f6[f"combined_{s}"]["auc"] > f6[f"genomic_{s}"]["auc"] > f6[f"clinical_{s}"]["auc"]
+        by_p = f6[f"combined_{s}"]["p"] < f6[f"genomic_{s}"]["p"] < f6[f"clinical_{s}"]["p"]
+        order_parts.append(f"{s} by AUC {'yes' if by_auc else 'no'}, by p {'yes' if by_p else 'no'}")
+        order.append(f"{s} {'yes' if by_auc and by_p else 'no'}")
 items["text.fig6_claim"] = {"method": "check", "check": {"passed": all(o.endswith("yes") for o in order) and len(order) == 2,
-    "detail": "combined > genomic > clinical by AUC, combined below genomic by p: " + ", ".join(order)}}
+    "detail": "combined, then genomic, then clinical, by AUC and by log-rank p (as the paper's Fig. 6 has it): " + "; ".join(order_parts)}}
 s4 = []
+s4_parts = []
 for s in ("miller", "ivshina"):
     k = f"S4_{s}"
     if k in loo:
         L = loo[k]
-        ok = (L["t_p_combined_vs_pathway_auc"] < 0.001 and L["t_p_pathway_vs_clinic_auc"] < 0.001
-              and L["combined"]["median_auc"] > L["pathway"]["median_auc"] > L["clinic"]["median_auc"])
-        s4.append(f"{s} {'yes' if ok else 'no'}")
+        by_auc = (L["t_p_combined_vs_pathway_auc"] < 0.001 and L["t_p_pathway_vs_clinic_auc"] < 0.001
+                  and L["combined"]["median_auc"] > L["pathway"]["median_auc"] > L["clinic"]["median_auc"])
+        by_p = (L["t_p_combined_vs_pathway_mlog10p"] < 0.001 and L["t_p_pathway_vs_clinic_mlog10p"] < 0.001
+                and L["combined"]["median_mlog10p"] > L["pathway"]["median_mlog10p"] > L["clinic"]["median_mlog10p"])
+        s4_parts.append(f"{s} by AUC {'yes' if by_auc else 'no'}, by p {'yes' if by_p else 'no'}")
+        s4.append(f"{s} {'yes' if by_auc and by_p else 'no'}")
 items["figS4.claim"] = {"method": "check", "check": {"passed": len(s4) == 2 and all(x.endswith("yes") for x in s4),
-    "detail": "LOOCV: combined > pathway > clinical by AUC with t-test p < 0.001: " + (", ".join(s4) or "Ivshina not evaluable")}}
+    "detail": "LOOCV: combined above pathway above clinical, for the AUC and for -log10 p, each with t-test p < 0.001 (the two panels of Fig. S4): "
+              + ("; ".join(s4_parts) or "not evaluable")}}
 s1 = mod["s1"]
 med = s1["median_auc"]
 ordered = med["1/2"] > med["1/4"] > med["1/8"] > med["1/16"]
@@ -161,42 +187,80 @@ items["figS1.claim"] = {"method": "check", "check": {"passed": bool(ordered and 
                "(paper: decreasing, p < 0.05, 0.69 to 0.81)")}}
 
 
-# Claims in the text, recomputed first from the paper's own numbers (an arithmetic check that says
-# nothing about our run), then from our run.
+# Statements of the text against the paper's own tables and figure titles: an arithmetic check that
+# says nothing about our run. expected is what the text says, observed what the paper's own tables
+# and figure titles give; a statement that its own numbers contradict is an exception (paper_error).
 t1 = pv["table1"]
 f4p, f4a, f5p, f5a, f6p, f6a = (pv["fig4"]["p"], pv["fig4"]["auc"], pv["fig5"]["p"], pv["fig5"]["auc"],
                                 pv["fig6"]["p"], pv["fig6"]["auc"])
 F = float
-claims = [
-    ("three test sets hold 606 patients, about 2.5 times the 236 of the training set",
-     int(t1["pawitan"]["patients"]) + int(t1["ivshina"]["patients"]) + int(t1["desmedt"]["patients"]) == 606
-     and round(606 / int(t1["miller"]["patients"]), 1) in (2.5, 2.6)),
-    ("every test set log-rank p < 0.0005 (Fig. 4)", all(F(f4p[k]) < 5e-4 for k in ("pawitan", "ivshina", "desmedt"))),
-    ("average test AUC 0.68 (Fig. 4E)", round(sum(F(f4a[k]) for k in ("pawitan", "ivshina", "desmedt")) / 3, 2) == 0.68),
-    ("pathway-based better than gene-based on all four sets, by p and AUC (Fig. 5)",
-     all(F(f5p[f"{s}_pathway"]) < F(f5p[f"{s}_gene"]) and F(f5a[f"{s}_pathway"]) > F(f5a[f"{s}_gene"])
-         for s in ("miller", "pawitan", "ivshina", "desmedt"))),
-    ("combined p at least 3 orders of magnitude below genomic and clinical, on both sets (Fig. 6)",
-     all(math.log10(F(f6p[f"{m}_{s}"])) - math.log10(F(f6p[f"combined_{s}"])) >= 3
-         for s in ("miller", "ivshina") for m in ("genomic", "clinical"))),
-    ("AUC combined > genomic > clinical on both sets (Fig. 6G)",
-     all(F(f6a[f"combined_{s}"]) > F(f6a[f"genomic_{s}"]) > F(f6a[f"clinical_{s}"]) for s in ("miller", "ivshina"))),
-    ("Table 2 hazard ratio = exp(coefficient), all 19 rows",
-     all(abs(math.exp(F(c)) - F(h)) <= 5e-6 * max(1, F(h)) for c, h, _ in list(pv["table2_genomic"].values()) + list(pv["table2_clinical"].values()))),
-    ("the combined model keeps ten of the fifteen pathways (Table 2 stars)", len(pv["table2_combined_starred"]) == 10),
-    ("about 1/3 of the expressed genes are covered (3200 of 10,000)", round(3200 / 10000, 1) == 0.3),
+yn = lambda ok: "yes" if ok else "no"
+t2c = pv["table2_clinical"]
+n_test = int(t1["pawitan"]["patients"]) + int(t1["ivshina"]["patients"]) + int(t1["desmedt"]["patients"])
+stated = [  # name, what the text says, what its tables and figures give, evidence when they disagree
+    ("test sets hold 'around 600 samples, 2.5 times the size' of the training set (Table 1: 606 and 236)", "2.5",
+     round(n_test / int(t1["miller"]["patients"]), 2),
+     "Table 1 gives 159 + 249 + 198 = 606 test patients and 236 training patients, 2.57 times; 2.5 holds only for the rounded 600"),
+    ("every test set has log-rank p < 0.0005 (Fig. 4 titles)", "yes", yn(all(F(f4p[k]) < 5e-4 for k in ("pawitan", "ivshina", "desmedt"))), ""),
+    ("average test AUC (Fig. 4E: 0.73, 0.67, 0.65)", "0.68", round(sum(F(f4a[k]) for k in ("pawitan", "ivshina", "desmedt")) / 3, 4), ""),
+    ("genomic model's AUC on Ivshina, Discussion and Fig. 6G against Fig. 4E and its text", f6a["genomic_ivshina"], f4a["ivshina"],
+     "the same model on the same data set has AUC 0.67 in Fig. 4E and its text, and 0.68 in Fig. 6G and the Discussion"),
+    ("pathway-based better than gene-based on all four sets, by p and AUC (Fig. 5 titles)", "yes",
+     yn(all(F(f5p[f"{s}_pathway"]) < F(f5p[f"{s}_gene"]) and F(f5a[f"{s}_pathway"]) > F(f5a[f"{s}_gene"])
+            for s in ("miller", "pawitan", "ivshina", "desmedt"))), ""),
+    ("Miller pathway-based model's p in the text on Fig. 5B against the title of Fig. 5B", "6.25e-12", f5p["miller_pathway"],
+     "the text gives 6.25e-12 'for the pathway-based model (Figure 5B)'; the panel's title prints 2.85e-11 (6.25e-12 is Fig. 4A, cut at the 3rd quartile)"),
+    ("combined p at least 3 orders of magnitude below genomic and clinical, on both sets (Fig. 6 titles)", "yes",
+     yn(all(math.log10(F(f6p[f"{m}_{s}"])) - math.log10(F(f6p[f"combined_{s}"])) >= 3
+            for s in ("miller", "ivshina") for m in ("genomic", "clinical"))), ""),
+    ("clinical model 'less significant than the pathway-based genomic features by two orders of magnitude' (Fig. 6E 2.21e-10, Fig. 6A 6.25e-12)", "2",
+     round(math.log10(F(f6p["clinical_miller"])) - math.log10(F(f6p["genomic_miller"])), 2), ""),
+    ("AUC combined > genomic > clinical on both sets (Fig. 6G)", "yes",
+     yn(all(F(f6a[f"combined_{s}"]) > F(f6a[f"genomic_{s}"]) > F(f6a[f"clinical_{s}"]) for s in ("miller", "ivshina"))), ""),
+    ("combined model's AUC on Ivshina, Discussion against Fig. 6G", "0.79", f6a["combined_ivshina"],
+     "the Discussion gives 'AUC = 0.79 and p-value = 1.12e-7 in test data set 2' for the combined model; Fig. 6G and the Results give 0.71"),
+    ("Table 2 hazard ratio = exp(coefficient), all 19 rows", "yes",
+     yn(all(abs(math.exp(F(c)) - F(h)) <= 5e-6 * max(1, F(h)) for c, h, _ in list(pv["table2_genomic"].values()) + list(t2c.values()))), ""),
+    ("the combined model keeps ten of the fifteen pathways (Table 2 stars)", "10", str(len(pv["table2_combined_starred"])), ""),
+    ("clinical model's coefficient of tumour size, text against Table 2", "0.27", F(t2c["size_mm"][0]), ""),
+    ("clinical model's coefficient of lymph node, text against Table 2", "0.36", F(t2c["node"][0]),
+     "the text gives 0.36 for lymph node; Table 2 prints 0.375874, which rounds to 0.38"),
+    ("univariate Cox p of tumour size, text against Table 2", "1.92e-7", t2c["size_mm"][2],
+     "the text's 'p-values (1.92e-7 and 4.93e-8) in the univariate Cox-PH models' are the log-rank p-values of Fig. 1E and 1B; Table 2's univariate Cox p of size is 6.03e-7"),
+    ("univariate Cox p of lymph node, text against Table 2", "4.93e-8", t2c["node"][2],
+     "as for tumour size: 4.93e-8 is the log-rank p of Fig. 1B; Table 2's univariate Cox p of lymph node is 4.46e-7"),
 ]
-back = [c for c, ok in claims if ok]
-items["text.arithmetic"] = {"method": "check", "check": {"passed": len(back) == len(claims),
-    "detail": f"{len(back)} of {len(claims)} claims come back from the paper's own tables and figure titles"
-              + ("" if len(back) == len(claims) else "; not: " + "; ".join(c for c, ok in claims if not ok))}}
+fs = [field(nm, e, o) for nm, e, o, _ in stated]
+arith = values(fs)
+def printed_tol(e):
+    """Half a unit in the last printed digit, as check_results.py counts it."""
+    e = str(e).lower()
+    mant, _, ex = e.partition("e")
+    dec = len(mant.split(".")[1]) if "." in mant else 0
+    return 0.5 * 10 ** ((int(ex) if ex else 0) - dec)
+
+
+def as_printed(e, o):
+    try:
+        return abs(F(e) - F(o)) <= printed_tol(e) + 1e-12
+    except (TypeError, ValueError):
+        return str(e) == str(o)
+
+
+miss = [(nm, ev) for nm, e, o, ev in stated if not as_printed(e, o)]
+arith["values"]["exceptions"] = [{"field": nm, "category": "paper_error", "evidence": ev or "the paper's own tables contradict the statement"}
+                                 for nm, ev in miss]
+items["text.arithmetic"] = arith
+facts["arith_n"] = len(stated)
+facts["arith_miss"] = len(miss)
 
 # The same claims on our run
 g4 = mod["genomic"]["sets"]
 ours_claims = [
     field("every test set log-rank p < 0.0005 (Fig. 4)", "yes",
           "yes" if all(g4[k]["p"] < 5e-4 for k in ("pawitan", "ivshina", "desmedt")) else "no"),
-    field("average test AUC (Fig. 4E)", "0.68", round(sum(g4[k]["auc"] for k in ("pawitan", "ivshina", "desmedt")) / 3, 4), AUC_TOL),
+    field("average test AUC (Fig. 4E)", "0.68", round(sum(g4[k]["auc"] for k in ("pawitan", "ivshina", "desmedt")) / 3, 4),
+          noise=runs("genomic.mean_test_auc")),
     field("combined p at least 3 orders of magnitude below genomic and clinical, both sets (Fig. 6)", "yes",
           "yes" if all(f"{m}_{s}" in f6 and f"combined_{s}" in f6
                        and math.log10(f6[f"{m}_{s}"]["p"]) - math.log10(f6[f"combined_{s}"]["p"]) >= 3
@@ -212,20 +276,115 @@ for gname, (cg, cc, wg, wc) in pv["table3"].items():
     fs.append(field(f"{gname} weighted", wg, round(ours["weighted"], 9), {"abs": 1e-5}))
 items["table3.genomic"] = values(fs)
 
+# Gene coverage (Discussion). The Miller series matrix holds natural logs of MAS5 signals (mean of
+# all values ln 500); the paper's cutoff is in log2, so the counts are taken on values / ln 2.
 cov = t3["coverage"]
-ok = [cov["pathways"] == 403, cov["genes_in_pathways"] > 4500, cov["genes_in_pathways_expressed"] > 3200,
-      cov["genes_on_array"] > 14000, cov["genes_on_array_expressed"] > 10000]
-items["text.coverage"] = {"method": "check", "check": {"passed": all(ok),
-    "detail": (f"403 pathways: {cov['pathways']}; over 4500 genes in them: {cov['genes_in_pathways']}; over 3200 expressed "
-               f"(mean log2 > 7): {cov['genes_in_pathways_expressed']}; U133A over 14,000 genes: {cov['genes_on_array']}; "
-               f"over 10,000 expressed: {cov['genes_on_array_expressed']}")}}
+items["text.coverage"] = values([
+    field("pathways", "403", str(cov["pathways"])),
+    field(f"over 4500 genes in the pathways (ours {cov['genes_in_pathways']})", "yes", yn(cov["genes_in_pathways"] > 4500)),
+    field(f"over 3200 of them expressed, mean log2 > 7 (ours {cov['log2']['genes_in_pathways_expressed']})", "yes",
+          yn(cov["log2"]["genes_in_pathways_expressed"] > 3200)),
+    field(f"over 14,000 genes on the U133A array (ours {cov['genes_on_array']})", "yes", yn(cov["genes_on_array"] > 14000)),
+    field(f"over 10,000 of them expressed (ours {cov['log2']['genes_on_array_expressed']})", "yes",
+          yn(cov["log2"]["genes_on_array_expressed"] > 10000))])
 
-# Pixel-scored panels
+# Pixel-scored panels: our curves are drawn on a copy of the published picture
 for pid, r in px.items():
-    items[pid] = {"method": "pixels", "pixels": r["pixels"],
+    items[pid] = {"method": "pixels", "pixels": r["pixels"], "layout": {"drawn_on_published": True},
                   "outputs": [f"figure-reproduction/output/fig{r['figure']}_ours.png",
                               f"figure-reproduction/output/fig{r['figure']}_overlay.png"]}
 
+# The paper's conclusions, each tested on our run. holds: the test passes everywhere it is made;
+# fails: nowhere; partly: in between. The rule of each test is fixed here, before the numbers.
+def grade(passed, total):
+    return "holds" if passed == total else "fails" if passed == 0 else "partly"
+
+claims = {}
+tests4 = [g4[k]["p"] is not None and g4[k]["p"] < 0.05 for k in ("pawitan", "ivshina", "desmedt")]
+claims["predictive_on_test_sets"] = {
+    "test": "the genomic model trained on Miller separates the risk groups of each of the three test sets (log-rank p < 0.05 at the Miller cutoff)",
+    "result": grade(sum(tests4), 3),
+    "detail": "; ".join(f"{k} p {fmt_p(g4[k]['p'])}, AUC {g4[k]['auc']:.2f}" for k in ("pawitan", "ivshina", "desmedt"))}
+claims["pathway_beats_gene"] = {
+    "test": "on each of the four data sets the pathway-based model has the lower log-rank p and the higher AUC than the gene-based model, and the leave-one-out comparison agrees (t-test p < 0.001)",
+    "result": grade(len(set(better) & set(s2)), 4),
+    "detail": f"lower p and higher AUC on {len(better)} of 4 sets ({', '.join(better) or 'none'}); leave-one-out on {len(s2)} of 4 ({', '.join(s2) or 'none'})"}
+orders = {f"{m}_{s}": math.log10(f6[f"{m}_{s}"]["p"]) - math.log10(f6[f"combined_{s}"]["p"])
+          for s in ("miller", "ivshina") for m in ("genomic", "clinical") if f"{m}_{s}" in f6 and f"combined_{s}" in f6}
+claims["combined_beats_single"] = {
+    "test": "the combined model's log-rank p is at least three orders of magnitude below the genomic model's and the clinical model's, on Miller and on Ivshina (four comparisons)",
+    "result": grade(sum(v >= 3 for v in orders.values()), 4),
+    "detail": "orders of magnitude below: " + ", ".join(f"{k.replace('_', ' on ')} {v:.1f}" for k, v in orders.items())
+              + "; AUC " + ", ".join(f"{k.replace('_', ' ')} {f6[k]['auc']:.2f}" for k in sorted(f6))
+              + "; combined, then genomic, then clinical: " + "; ".join(order_parts)}
+for k, v in orders.items():
+    facts[f"orders_{k}"] = round(v, 2)
+f3 = mod["fig3"]
+f3o = mod["fig3_our_pathways"]
+pam_p = mod["fig1a"]["chisq_pam50_groups"]
+t3a = [f3["chisq_pds_groups"] < pam_p, f3["cor_median_pds"] > f3["cor_median_pam50"]]
+t3b = [f3o["chisq_pds_groups"] < pam_p, f3o["cor_median_pds"] > f3["cor_median_pam50"]]
+claims["pathways_beat_pam50"] = {
+    "test": "the two clusters of the selected pathways' scores are more strongly associated with relapse than the two PAM50 clusters (lower chi-square p), and the median score correlates more with relapse than the median PAM50 expression; on the paper's 15 pathways and on the pathways our model selects",
+    "result": grade(sum(t3a) + sum(t3b), 4),
+    "detail": (f"paper's 15 pathways on our scores: cluster p {fmt_p(f3['chisq_pds_groups'])} against PAM50's {fmt_p(pam_p)}, "
+               f"correlation {f3['cor_median_pds']:.3f} against PAM50's {f3['cor_median_pam50']:.3f}; our model's pathways: "
+               f"cluster p {fmt_p(f3o['chisq_pds_groups'])}, correlation {f3o['cor_median_pds']:.3f}")}
+if "nki70" in mod:
+    nk = mod["nki70"]
+    gmil = g["sets"]["miller"]
+    t5 = [gmil["p"] < nk["p"], gmil["auc"] > nk["auc"]]
+    claims["beats_nki70"] = {
+        "test": "on the training set the pathway-based model has a lower log-rank p and a higher AUC than NKI70 (the pathway model is fitted on these patients, NKI70 is not)",
+        "result": grade(sum(t5), 2),
+        "detail": f"pathway model p {fmt_p(gmil['p'])}, AUC {gmil['auc']:.2f}; NKI70 p {fmt_p(nk['p'])}, AUC {nk['auc']:.2f}"}
+
+# Numbers of this run that the prose of results_notes.json quotes (facts.py)
+up = mod["variant_paper_coefficients"]["univariate_p"]
+t2g = pv["table2_genomic"]
+facts["uni_lt05"] = sum(up[k] < 0.05 for k in t2g if k in up)
+facts["uni_10x_weaker"] = sum(up[k] > 10 * F(t2g[k][2]) for k in t2g if k in up)
+facts["uni_within_10x"] = sum(F(t2g[k][2]) / 10 <= up[k] <= 10 * F(t2g[k][2]) for k in t2g if k in up)
+facts["mean_test_auc"] = round(sum(g4[k]["auc"] for k in ("pawitan", "ivshina", "desmedt")) / 3, 3)
+facts["fig5_better"] = ", ".join(s.capitalize() for s in better) or "none"
+facts["fig5_better_n"] = len(better)
+facts["s2_better"] = ", ".join(s.capitalize() for s in s2) or "none"
+facts["s2_better_n"] = len(s2)
+# Table 1 percentages: how many are the rounded share of the count, how many only within one point
+exact_pct = near_pct = 0
+for s_, it in ((k[7:], v) for k, v in items.items() if k.startswith("table1.")):
+    n_ = int(clin["table1"][s_]["patients"])
+    cnt = {f["name"][:-7]: int(f["observed"]) for f in it["values"]["fields"] if f["name"].endswith(", count") and f["observed"] is not None}
+    for f in it["values"]["fields"]:
+        if f["name"].endswith(", %") and f["observed"] is not None:
+            if round(100 * cnt[f["name"][:-3]] / n_) == int(f["expected"]):
+                exact_pct += 1
+            elif abs(f["observed"] - F(f["expected"])) <= 1:
+                near_pct += 1
+facts["pct_rounded"] = exact_pct
+facts["pct_within_one_point"] = near_pct
+if "nki70" in mod:
+    nv = [v for v in mod["nki70"].get("variants", []) if v["p"] is not None]
+    facts["nki_variants"] = len(mod["nki70"].get("variants", []))
+    facts["nki_variants_p_as_printed"] = sum(as_printed(pv["nki70"]["p"], v["p"]) for v in nv)
+    facts["nki_variants_auc_as_printed"] = sum(as_printed(pv["nki70"]["auc"], v["auc_score"]) or
+                                               (v["auc_binary"] is not None and as_printed(pv["nki70"]["auc"], v["auc_binary"])) for v in nv)
+    facts["nki_variants_both_as_printed"] = sum(
+        as_printed(pv["nki70"]["p"], v["p"]) and (as_printed(pv["nki70"]["auc"], v["auc_score"]) or
+        (v["auc_binary"] is not None and as_printed(pv["nki70"]["auc"], v["auc_binary"]))) for v in nv)
+    pick = lambda c, st, cut: next(v for v in mod["nki70"]["variants"] if v["correlation"] == c and v["genes_standardized"] == st and v["cutoff"] == cut)
+    for name, v in (("spearman_m04", pick("spearman", True, -0.4)), ("pearson_m03", pick("pearson", True, -0.3)),
+                    ("pearson_raw_m03", pick("pearson", False, -0.3)), ("spearman_m02", pick("spearman", True, -0.2))):
+        for k in ("n_poor", "p", "auc_score", "auc_binary"):
+            facts[f"nki_{name}_{k}"] = v[k]
+hi = clin["fig1_variants"]["size_cut_grid"]
+facts["size_grid_pairs"] = hi["pairs_tried"]
+facts["size_grid_hits"] = hi["pairs_giving_printed_p"]
+facts["fig6_order"] = "; ".join(order_parts)
+facts["s4_order"] = "; ".join(s4_parts)
+for cid, c in claims.items():
+    facts[f"claim_{cid}"] = {"holds": "holds", "partly": "holds in part", "fails": "does not hold"}[c["result"]]
+
 item_list = [dict(key=k.replace(".", "_"), **v) for k, v in items.items()]
-(out / "comparison.json").write_text(json.dumps({"items": items, "item_list": item_list}, indent=1) + "\n")
+(out / "comparison.json").write_text(json.dumps({"items": items, "item_list": item_list, "claims": claims, "facts": facts}, indent=1) + "\n")
 print(f"{len(items)} items")

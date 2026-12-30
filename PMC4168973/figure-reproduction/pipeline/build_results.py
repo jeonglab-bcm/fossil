@@ -5,13 +5,23 @@
                    [--env ENV_JSON] [--date YYYY-MM-DD]
 
 Each item takes its label, kind, source, assumptions and cause from the notes, and its method,
-values, pixels, check and outputs from the comparison. The skill and session blocks are copied
-from the notes unchanged. check_results.py --write then computes the verdicts and the summary.
+values, pixels, layout, check and outputs from the comparison. The skill and session blocks are
+copied from the notes unchanged. check_results.py --write then computes the verdicts and the summary.
+
+Prose of the notes names the numbers it quotes ({m:genomic.lambda|f2}, see facts.py); they are
+filled in from the outputs next to COMPARISON. A cause may share its hypotheses and its checklist
+with other items: "hypotheses_ref" lists names of the notes' "shared_hypotheses" (placed before the
+item's own hypotheses) and "checklist_ref" names one of "shared_checklists". The paper's
+conclusions ("claims": id, text, where, items) get their test and result from the comparison.
 """
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facts  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("notes")
@@ -23,8 +33,10 @@ ap.add_argument("--env")
 ap.add_argument("--date")
 a = ap.parse_args()
 
-notes = json.load(open(a.notes))
-comp = json.load(open(a.comparison))["items"]
+src = facts.load(Path(a.comparison).parent)
+notes = facts.fill_all(json.load(open(a.notes)), src)
+whole = json.load(open(a.comparison))
+comp = whole["items"]
 shared = notes.get("shared_assumptions", {})
 items = []
 for n in notes["items"]:
@@ -37,17 +49,26 @@ for n in notes["items"]:
         it["check"] = {"passed": bool(p.get("passed")), "detail": p.get("detail", "package check report missing")}
     it["method"] = method
     if method != "none":
-        for key in ("values", "check", "pixels"):
+        for key in ("values", "check", "pixels", "layout"):
             if key in c:
                 it[key] = c[key]
     if "exceptions" in n and "values" in it:
-        it["values"]["exceptions"] = n["exceptions"]
+        it["values"]["exceptions"] = it["values"].get("exceptions", []) + n["exceptions"]
     assumptions = [shared[r] for r in n.get("assumptions_ref", [])] + n.get("assumptions", [])
     if assumptions:
         it["assumptions"] = assumptions
     for k in ("cause", "note"):
         if k in n:
             it[k] = n[k]
+    if "cause" in it:
+        cause = dict(it["cause"])
+        refs = cause.pop("hypotheses_ref", [])
+        hyps = [h for r in refs for h in notes["shared_hypotheses"][r]] + cause.get("hypotheses", [])
+        if hyps:
+            cause["hypotheses"] = hyps
+        if "checklist_ref" in cause:
+            cause["checklist"] = notes["shared_checklists"][cause.pop("checklist_ref")]
+        it["cause"] = cause
     outs = n.get("outputs") or c.get("outputs")
     if outs:
         it["outputs"] = outs
@@ -72,7 +93,13 @@ if a.inputs and Path(a.inputs).exists():
     run["inputs"] = inputs
 if a.env and Path(a.env).exists():
     run["environment"] = json.load(open(a.env))
+claims = []
+for c in notes.get("claims", []):
+    t = whole.get("claims", {}).get(c["id"])
+    if t is None:
+        raise SystemExit(f"claim {c['id']} has no test in the comparison")
+    claims.append({**c, "test": f"{t['test']}. Our run: {t['detail']}.", "result": t["result"]})
 doc = {"schema": "paper2repro/results/v1", "paper": notes["paper"], "run": run, "session": notes["session"],
-       "skill": notes["skill"], "items": items}
+       "skill": notes["skill"], "claims": claims, "items": items}
 Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 print(f"{len(items)} items")
