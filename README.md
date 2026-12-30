@@ -86,6 +86,16 @@ item by a field), from CSV (`"column"`, `"where"`, `"agg"`), or as a file's SHA-
 maps them to the committed layout where the two differ. A tolerance is `{"abs": …}`, `{"rel": …}` or both. Without one, the value
 must be equal. Timings and other values that depend on the machine are left out.
 
+## The CI image
+
+`ci/Dockerfile` is the environment the reproductions are moving to: Ubuntu 24.04 packages and CRAN as they stood
+on one day, Python 3.12, R 4.3.3 on OpenBLAS, Java 21, Nextflow 26.04.3, uv, LaTeX, poppler, fonts and the
+locale. `.github/workflows/ci-image.yml` builds it, tests it with `ci/test_image.sh` and pushes it to
+`ghcr.io/jeonglab-bcm/fossil-ci`; its job summary gives the digest.
+
+A workflow names the image by digest (`fossil-ci@sha256:…`), never by tag. A paper's own packages stay in its
+`requirements.txt`. A fix to the environment is a pull request on `ci/Dockerfile`, not a setting in one paper.
+
 ## Ready for review
 
 A reproduction pull request (one that adds or changes a `PMC…/results.json`) is opened as a draft and
