@@ -245,7 +245,13 @@ def main(roc_p, t1_p, counts_p, net_p, pub_p, out_p, *variants):
         "c9": "holds" if all(abs(o - p) <= 0.05 for o, p in areas) else "partly" if any(abs(o - p) <= 0.05 for o, p in areas) else "fails",
     }
     out["claims"]["c5"] = "holds" if n_sig == 16 else "partly" if n_sig > 8 else "fails"
-    out["claims_detail"] = {"c9_ssl_areas_ours_and_read": [[round(o, 3), p] for o, p in areas], "c5_cells_below_0.05": n_sig}
+    # c10, c11: what the paper concludes from the densities (Fig. 6, Figs S1-S16) and from the empirical
+    # CDFs (Figs S17-S32). Both sets draw the same 16 distributions pairs (8 characteristics, 2 networks),
+    # so the test is the KS P-value of each on our run: "most" is more than half, "different" is all.
+    out["claims"]["c10"] = "holds" if n_sig > 8 else "partly" if n_sig > 0 else "fails"
+    out["claims"]["c11"] = "holds" if n_sig == 16 else "partly" if n_sig > 8 else "fails"
+    out["claims_detail"] = {"c9_ssl_areas_ours_and_read": [[round(o, 3), p] for o, p in areas], "c5_cells_below_0.05": n_sig,
+                            "c10_c11_distribution_pairs_with_P_below_0.05": n_sig, "c10_c11_distribution_pairs": 16}
     out["repeats"] = {k: {"min": min(v["auc_repeats"]), "max": max(v["auc_repeats"])} for k, v in roc.items() if "auc_repeats" in v}
     json.dump(out, open(out_p, "w"), indent=1)
     for k, v in out.items():

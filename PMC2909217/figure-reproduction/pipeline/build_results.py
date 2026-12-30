@@ -103,9 +103,8 @@ def supplement_items(block, comp, table):
             lab = e.get("labels", {})
             pub_d[e["density"]] = lab
             s = (f"The published drawing prints KSStat = {lab.get('D', '?')} and P-value = {lab.get('P', '?')}; ours are "
-                 f"D = {row['D']:.4f}, P = {row['P']:.3g}. On the published axes (x {e['x_limits'][0]:.3g} to {e['x_limits'][1]:.3g}) "
-                 f"{100 * off['sgi']['share_of_pairs_beyond_x_axis']:.1f}% of our SGI pairs and "
-                 f"{100 * off['nonsgi']['share_of_pairs_beyond_x_axis']:.1f}% of our non-SGI pairs lie beyond the x axis, and "
+                 f"D = {row['D']:.4f}, P = {row['P']:.3g} (the picture of ours carries our two numbers). "
+                 f"On the published axes (x {e['x_limits'][0]:.3g} to {e['x_limits'][1]:.3g}) {beyond_text(off)}, and "
                  f"{off['sgi']['drawn_points_above_y_axis']} and {off['nonsgi']['drawn_points_above_y_axis']} of the 512 drawn points "
                  f"of the two curves are above the y axis (our peak {off['sgi']['peak_ours']:.3g} against an axis ending at {off['sgi']['y_axis_end']:.3g}).")
         else:
@@ -113,11 +112,9 @@ def supplement_items(block, comp, table):
             s = (f"Read from the published CDF, the median is {m['sgi']['published']:.4g} for SGI pairs and "
                  f"{m['nonsgi']['published']:.4g} for non-SGI pairs; ours are {m['sgi']['ours']:.4g} and {m['nonsgi']['ours']:.4g} "
                  f"({m['sgi']['ours'] / m['sgi']['published']:.2f} and {m['nonsgi']['ours'] / m['nonsgi']['published']:.2f} times). "
-                 f"{100 * off['sgi']['share_of_pairs_beyond_x_axis']:.1f}% of our SGI pairs and "
-                 f"{100 * off['nonsgi']['share_of_pairs_beyond_x_axis']:.1f}% of our non-SGI pairs lie beyond the published x axis "
-                 f"({e['x_limits'][0]:.3g} to {e['x_limits'][1]:.3g}).")
+                 f"On the published x axis ({e['x_limits'][0]:.3g} to {e['x_limits'][1]:.3g}) {beyond_text(off)}.")
         cause = part["cause"]
-        cause["summary"] = s + " " + cause["summary"]
+        cause["summary"] = s + " " + controls_text(e) + " " + cause["summary"]
         it["cause"] = cause
         it["assumptions"] = copy.deepcopy(block["assumptions"])
         if e.get("units", 1.0) != 1.0:
@@ -127,6 +124,49 @@ def supplement_items(block, comp, table):
             it["assumptions"].append(a)
         items.append(it)
     return items
+
+
+def beyond_text(off):
+    """Our pairs more than one pixel outside the published x axis, left and right, counted on the pairs."""
+    a, b = off["sgi"], off["nonsgi"]
+    return (f"{100 * a['share_of_pairs_left_of_x_axis']:.1f}% of our SGI pairs lie left of the box and "
+            f"{100 * a['share_of_pairs_right_of_x_axis']:.1f}% right of it, by more than a pixel "
+            f"(non-SGI pairs: {100 * b['share_of_pairs_left_of_x_axis']:.1f}% and {100 * b['share_of_pairs_right_of_x_axis']:.1f}%)")
+
+
+def controls_text(e):
+    """What the pixel score is measured against: the best wrong input and the best near miss of the panel."""
+    s = min(e["published_near_ours"], e["ours_near_published"])
+    wrong = max((c for c in e["controls"] if c["kind"] == "wrong_input"), key=lambda c: c["score"])
+    near = max((c for c in e["controls"] if c["kind"] == "near_miss"), key=lambda c: c["score"], default=None)
+    out = (f"Pixel score {100 * s:.1f}% within 2 px; the best of {sum(c['kind'] == 'wrong_input' for c in e['controls'])} wrong inputs "
+           f"scores {100 * wrong['score']:.1f}% ({wrong['name']})")
+    if near:
+        out += f" and the best near miss {100 * near['score']:.1f}% ({near['name']})"
+    left = e.get("controls_left_out") or []
+    if left:
+        out += "; left out because they cannot tell anything: " + ", ".join(f"{c['name']} ({c['why']})" for c in left)
+    if e.get("ours_draws_px") == 0:
+        out += "; our own curves draw nothing inside the box"
+    return out + "."
+
+
+VARIANT_SUFFIXES = (".genetic_other", ".genetic_other_no_tong_pairs")
+
+
+def is_variant(item_id):
+    """Items computed on a sensitivity variant (a network that is not the paper's), kept apart in every count."""
+    return item_id.endswith(VARIANT_SUFFIXES)
+
+
+def split_summary(items):
+    """Verdict counts of the paper's own results and of the sensitivity-variant items, apart."""
+    out = {}
+    for name, sel in (("paper", [i for i in items if not is_variant(i["id"])]), ("variants", [i for i in items if is_variant(i["id"])])):
+        vs = [i.get("verdict") for i in sel]
+        out[name] = {"items": len(sel), **{v: vs.count(v) for v in ("exact", "agrees", "partly", "inconclusive", "differs", "not_attempted")}}
+        out[name]["attempted"] = len(sel) - out[name]["not_attempted"]
+    return out
 
 
 TABLE1_KEYS = [f"{s}_{p}" for s in ("avg", "diff") for p in ("degree", "closeness", "betweenness", "clustering")]
@@ -140,8 +180,26 @@ def derived(ctx):
     for net, v in t.get("variants", {}).items():
         ks[net] = [v[n][k] for n in ("binary", "weighted") for k in TABLE1_KEYS]
     m = ctx["comparison"]["figS18"]["medians"]["sgi"]
+    comp, curves = ctx["comparison"], ctx["roc"]["curves"]
+    gap = {}  # the published area (read from Figs 2-4) minus ours, per classifier, over the three training sizes
+    for method, colour in (("ssl", "blue"), ("svm", "red")):
+        g = [comp[fig]["published_auc_read"][colour] - curves[f"{size}/{method}/weighted"]["auc_mean"]
+             for fig, size in (("fig2", "unlabelled20"), ("fig3", "unlabelled50"), ("fig4", "unlabelled80"))]
+        gap[method] = {"min": min(g), "max": max(g)}
+    scored = {}  # a pixel item's score against its controls, for the sentences that quote the margin
+    for k, e in comp.items():
+        if isinstance(e, dict) and "controls" in e:
+            s = min(e["published_near_ours"], e["ours_near_published"])
+            best = max(e["controls"], key=lambda c: c["score"])
+            wrong = max((c for c in e["controls"] if c["kind"] == "wrong_input"), key=lambda c: c["score"])
+            scored[k] = {"score": s, "best_control": best["score"], "best_control_name": best["name"],
+                         "best_wrong_input": wrong["score"], "best_wrong_input_name": wrong["name"],
+                         "margin_points": 100 * (s - wrong["score"])}
+    scan = ctx["hypotheses"].get("alpha_scan", {})
+    best_test = max((v["test"] for s in scan.values() if isinstance(s, dict) for k, v in s.items() if k.startswith("ssl_alpha_")), default=None)
     return {"ks": {net: {"max_D": max(v), "median_D": statistics.median(v)} for net, v in ks.items()},
-            "weighted_degree_ratio": m["ours"] / m["published"]}
+            "weighted_degree_ratio": m["ours"] / m["published"], "gap": gap, "scored": scored,
+            "alpha_scan_best_test": best_test}
 
 
 def main(run, notes_path, out):
@@ -197,6 +255,7 @@ def main(run, notes_path, out):
         done = json.loads(Path(out).read_text())
         ctx["verdict"] = {i["id"]: str(i.get("verdict", "")).replace("_", " ") for i in done["items"]}
         ctx["summary"] = done.get("summary", {})
+        ctx["counts_apart"] = split_summary(done["items"])
         results = [c["result"] for c in done.get("claims", [])]
         ctx["claims_count"] = {"total": len(results), **{k: results.count(k) for k in ("holds", "partly", "fails")}}
         (run / "page.json").write_text(json.dumps(fill(notes["page"], ctx), indent=1) + "\n")
