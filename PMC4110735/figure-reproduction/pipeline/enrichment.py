@@ -21,6 +21,9 @@ import numpy as np
 from scipy.stats import hypergeom
 import gecon
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fig1_fig6
+
 TAU, THETA, MIN_MODULE = 20.0, 0.8, 5
 THETAS = [0.7, 0.8, 0.9]  # sensitivity
 NAME_FIXES = {  # the paper's spelling -> the GO term name it means
@@ -156,6 +159,8 @@ def datasets(downloads):
     _, sym, X = gds_matrix(os.path.join(downloads, "GDS958.soft.gz"))
     g, L = top_variable(sym, X, 4000)
     out["GDS958"] = (g, L, "mouse", "GDS958 log2 counts, the 4000 most variable genes, 12 samples")
+    so, S, _ = fig1_fig6.sporulation(os.path.join(downloads, "spospread.txt"))
+    out["Sporulation"] = (so, S, "yeast", f"spospread.txt, log2 red/green of the seven time points, the {len(so)} genes whose root mean square exceeds {fig1_fig6.SPO_RMS}")
     return out
 
 
