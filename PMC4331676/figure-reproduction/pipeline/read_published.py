@@ -9,7 +9,7 @@ around the LG position carry the marker colour (connecting lines are 1 to 2 px t
 Fig. 2A: the grey level of each of the 400 cells (median of the 7 x 7 pixels at its centre), read
 as a linear grey scale from white (0) to black (150, the colour bar's ends); the box spans x 28 to
 273 and y 23 to 275. Fig. 2B: the height of each bar (axis 0 at y 544, 60 at y 380, groups 55 px
-apart, bars 11 px wide).
+apart, bars 11 px wide). Fig. 2C: the residues under the olive part of the bar over the sequence.
 Fig. 3 and Fig. 5: the frame and axis limits (0 to 100 % on both axes), for drawing our curves on
 the published grid.
 """
@@ -81,7 +81,15 @@ def main(pubdir, out):
                 r -= 1
             vals.append(round((544 - (r + 326) + 0.5) / (544 - 380) * 60, 1))
         bars[pair] = vals
-    res["fig2"] = {"a_cells": np.round(V, 1).tolist(),
+    # Fig. 2C: the bar over the sequence track has a grey part and an olive part. The olive run is
+    # read on one pixel row of the bar and mapped to residues through the track (61 letters from
+    # x 324 to x 591), to compare with the residues of 1AKH chain A that touch the DNA.
+    row = rgb2[25, 312:598]
+    olive = np.where((row[:, 1] - row[:, 2] > 30) & (row[:, 1] >= row[:, 0]))[0] + 312
+    pitch = (591 - 324) / 61
+    c_region = {"olive_px": [int(olive.min()), int(olive.max())],
+                "residues": [int(np.floor((olive.min() - 324) / pitch)) + 1, int(np.floor((olive.max() - 324) / pitch)) + 1]}
+    res["fig2"] = {"c_region": c_region, "a_cells": np.round(V, 1).tolist(),
                    "a_top8": ["".join((aa[k // 20], aa[k % 20])) for k in order[:8]],
                    "a_rank": {p: rank(p) for p in ("RR", "RP", "PR", "AR")}, "b_bars": bars}
     for k in (3, 4, 5):

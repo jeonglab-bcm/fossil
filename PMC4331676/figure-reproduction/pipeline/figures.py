@@ -3,7 +3,7 @@
 Usage: figures.py PUBLISHED_DIR RUN_DIR LOU.json PUBLISHED_VALUES.json OUTDIR
 
 RUN_DIR holds benchmark.json, benchmark_decisions.json, pdb186_decisions.json, lg_sweep.json and
-weights.json from experiments.py. Writes OUTDIR/fig*_ours.png, fig*_overlay.png and scores.json.
+weights.json from experiments.py, and akh.json from akh_occurrences.py. Writes OUTDIR/fig*_ours.png, fig*_overlay.png and scores.json.
 
 ROC curves (Figs 3, 4, 5). The axis grid of each figure is fitted to its tick marks (0 to 100 % in
 steps of 5 or 20; see GRID). Each published curve is picked out by its colour (hue, saturation and
@@ -25,7 +25,16 @@ table decide the verdict of a curve whose pixel score does not clear its near mi
 Every picture is drawn on a copy of the published one (same size, same axes); scores.json records
 that as "layout" for results.json. In fig*_ours.png each curve has the published colour and line
 style; in fig*_overlay.png ours are thin solid lines in one contrasting colour per method, named
-in a small key.
+in a small key. A published legend entry with no curve of ours (DNA-Prot in Figs 4 and 5) is greyed
+out in our render and a line above the legend says so.
+
+Fig. 2 is compared as values; its pictures are for the eye and say so on themselves. Our weights
+are in arbitrary units: panel A is scaled so that our largest pair weight is the colour bar's 150
+(F2A vmax), panel B so that our tallest bar is the tallest published bar (F2B_TALLEST, 57.6, read
+off the figure). Both constants are assumptions of fig2.a and fig2.b in results.json and are
+written on the render and the overlay. Panel C is drawn on the published sequence track: our
+occurrences of the four pairs on 1AKH chain A (run/akh.json) as boxes from the first to the second
+residue of each pair, filled when a heavy atom of either residue is within 4.5 A of the DNA.
 """
 from __future__ import annotations
 
@@ -72,6 +81,10 @@ for _spec, _dash, _over in ((NAVY, None, (0, 190, 255)), (DARKRED, (7, 4), (255,
                             (PALEORANGE, (2, 3), (0, 0, 0)), (GREEN, (7, 3, 2, 3), (0, 205, 90)),
                             (MAGENTA, (7, 3, 2, 3, 2, 3), (110, 0, 190)), (ORANGE, None, (130, 70, 0))):
     _spec["dash"], _spec["overlay"] = _dash, _over
+# Order of the entries in the published legends (top to bottom), to grey out an entry we do not draw
+LEGEND_ROWS = {"fig3": ["ACC", "AvePscore-20", "AvePscore-400", "Pscore-100", "PSSM-DT"],
+               "fig4": ["DNA-Prot", "DNAbinder(dimension 400)", "DNAbinder(dimension 21)", "iDNA-Prot", "PSSM-DT"],
+               "fig5": ["DBPPred", "DNA-Prot", "DNABIND", "DNAbinder", "iDNA-Prot", "PSSM-DT"]}
 FPRS = (5, 10, 15, 20, 25, 30, 40, 50, 60)  # where the published and our TPR are compared in data units
 
 
@@ -170,6 +183,26 @@ def key_of_ours(size, fig, names):
     return im
 
 
+def mark_not_drawn(img, fig, names):
+    """Grey out the published legend entries of curves we do not draw and say so above the legend."""
+    if not names:
+        return img
+    out = img.copy()
+    x0, y0, x1, y1 = GRID[fig]["legend"]
+    rows = LEGEND_ROWS[fig]
+    h = (y1 - y0) / len(rows)
+    for n in names:
+        k = rows.index(n)
+        ya, yb = int(round(y0 + k * h)) + 2, int(round(y0 + (k + 1) * h)) - 1
+        out[ya:yb, x0 + 3:x1 - 2] = (0.25 * out[ya:yb, x0 + 3:x1 - 2] + 0.75 * 255).astype(np.uint8)
+    im = Image.fromarray(out)
+    d = ImageDraw.Draw(im)
+    font = ImageFont.load_default(size=10)
+    note = ", ".join(names) + ": not rebuilt, no curve of ours"
+    d.text((x1 - d.textlength(note, font=font) - 2, y0 - 15), note, fill=(110, 0, 0), font=font)
+    return np.array(im)
+
+
 def line_mask(size, xs, ys, fig):
     im = draw_lines(size, [(xs, ys, (0, 0, 0))])
     m = np.array(im)[..., 3] > 0
@@ -239,7 +272,8 @@ def roc_figure(fig, pub_img, curves, controls, outdir):
                   "threshold": round(max(PASS, best + 0.05), 4),
                   "tpr_gap": tpr_gaps(pmasks, fig, name, cur)})
         res[name] = r
-    ours = compose(blank_plot(pub_img, fig), draw_lines((w, h), lines_ours))
+    ours = compose(mark_not_drawn(blank_plot(pub_img, fig), fig, [n for n in CLASSES[fig] if curves.get(n) is None]),
+                   draw_lines((w, h), lines_ours))
     over = compose(pub_img, draw_lines((w, h), lines_over, width=1))
     over = compose(over, key_of_ours((w, h), fig, [n for n in CLASSES[fig] if curves.get(n) is not None]))
     assert ours.shape == pub_img.shape and over.shape == pub_img.shape
@@ -306,6 +340,18 @@ def fig1(pub_img, sweep, pubvals, outdir):
     base[inner & ~keep] = 255
     ours = compose(base, layer((0, 0, 0), (255, 0, 0), 1))
     over = compose(pub_img, layer((0, 160, 255), (0, 200, 0), 1))
+    # a key of ours in the empty band under the curves (0.42 to 0.49 on the y axis)
+    key = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    kd = ImageDraw.Draw(key)
+    font = ImageFont.load_default(size=11)
+    kx, ky = float(px(8.2)), float(py(0.49))
+    kd.rectangle((kx, ky, kx + 150, ky + 34), fill=(255, 255, 255, 235), outline=(120, 120, 120, 255))
+    for k, (name, col, marker) in enumerate((("our run: ACC", (0, 160, 255), "s"), ("our run: MCC", (0, 200, 0), "o"))):
+        y = ky + 9 + 15 * k
+        kd.line((kx + 6, y, kx + 36, y), fill=col + (255,), width=1)
+        (kd.rectangle if marker == "s" else kd.ellipse)((kx + 17, y - 4, kx + 25, y + 4), fill=col + (255,))
+        kd.text((kx + 44, y - 6), name, fill=(0, 0, 0, 255), font=font)
+    over = compose(over, key)
     assert ours.shape == pub_img.shape and over.shape == pub_img.shape
     Image.fromarray(ours).save(Path(outdir) / "fig1_ours.png")
     Image.fromarray(over).save(Path(outdir) / "fig1_overlay.png")
@@ -322,11 +368,44 @@ F2B = {"y0": 544.0, "y60": 380.0, "x_lg": [55.5, 110.5, 165.5, 220.5, 275.5], "b
        "inner": (30, 326, 301, 543), "legend": (55, 328, 126, 396)}
 
 
-# Panels C and D of Fig. 2 are not redrawn (C is checked as values, D is a drawing of a structure)
-F2_NOT_OURS = {"C": (312, 2, 598, 116), "D": (312, 116, 598, 572)}
+F2B_TALLEST = 57.6  # the tallest published bar of panel B, (R,R) at lg 4, read off the figure
+# Fig. 2C: the published sequence track of 1AKH chain A (61 letters from x_first to x_last), the y
+# centre of the row of each pair (read off the row labels), and the area under the track that holds
+# the published boxes
+F2C = {"x_first": 324.0, "x_last": 591.0, "residues": 61, "rows": {"RR": 56, "RP": 72, "PR": 88, "AR": 105},
+       "half_height": 5, "boxes": (324, 46, 598, 115)}
+# Panel D of Fig. 2 is not redrawn (a drawing of a structure)
+F2_NOT_OURS = {"D": (312, 116, 598, 572)}
 
 
-def fig2(pub_img, weights, outdir):
+def panel_c(size, occurrences, overlay):
+    """Our occurrences on the published sequence track of panel C: one box per occurrence, from the
+    first to the second residue of the pair, in the pair's row. Render: filled when either residue
+    has a heavy atom within 4.5 A of the DNA, hollow when not, with the pair written as the
+    published boxes write it (R*R: one residue between). Overlay: green outlines."""
+    lay = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    font = ImageFont.load_default(size=9)
+    pitch = (F2C["x_last"] - F2C["x_first"]) / F2C["residues"]
+    hh = F2C["half_height"]
+    for o in occurrences:
+        i1, i2 = o["positions"]
+        y = F2C["rows"][o["pair"]]
+        box = (F2C["x_first"] + (i1 - 1) * pitch, y - hh, F2C["x_first"] + i2 * pitch, y + hh)
+        name = o["pair"][0] + "*" * (o["lg"] - 1) + o["pair"][1]
+        if overlay:
+            d.rectangle(box, outline=(0, 200, 0, 255), width=2)
+            continue
+        d.rectangle(box, fill=(186, 200, 141, 255) if o["contacts_dna"] else (255, 255, 255, 255), outline=(60, 70, 30, 255))
+        label = f"{name} {i1}-{i2}"
+        tx = box[2] + 3 if box[2] + 3 + d.textlength(label, font=font) < size[0] - 2 else box[0] - 3 - d.textlength(label, font=font)
+        d.text((tx, y - 6), label, fill=(0, 0, 0, 255), font=font)
+    note = "green boxes: ours" if overlay else "ours; hollow: more than 4.5 A from the DNA"
+    d.text((F2C["x_first"] + 60, F2C["rows"]["RP"] - 6), note, fill=(0, 130, 0, 255) if overlay else (90, 0, 0, 255), font=font)
+    return lay
+
+
+def fig2(pub_img, weights, akh, outdir):
     """Returns what the render cannot show: how many of panel B's 20 weights are below the axis."""
     P = np.asarray(weights["pair_weights"])
     scale = F2A["vmax"] / P.max()  # our weights in units of our largest pair weight x 150
@@ -346,7 +425,7 @@ def fig2(pub_img, weights, outdir):
     W = weights["paper_top4_by_lg"]
     cols = {"RR": (0, 0, 0), "RP": (255, 0, 0), "PR": (0, 0, 255), "AR": (255, 0, 255)}
     unit = (F2B["y0"] - F2B["y60"]) / 60.0
-    wscale = 57.6 / max(max(v) for v in W.values())  # tallest of our bars = tallest published bar
+    wscale = F2B_TALLEST / max(max(v) for v in W.values())  # tallest of our bars = tallest published bar
     blay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     bd = ImageDraw.Draw(blay)
     olay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -366,15 +445,30 @@ def fig2(pub_img, weights, outdir):
             bd.rectangle((x0, top, x1, F2B["y0"]), fill=cols[pair] + (255,))
             od.rectangle((x0, top, x1, top + 1), fill=(0, 200, 0, 255))
     font = ImageFont.load_default(size=10)
-    note = f"triangle: weight below 0, off this axis ({below} of 20)"
-    for dd, col in ((bd, (60, 60, 60, 255)), (od, (0, 130, 0, 255))):
-        dd.text((F2B["legend"][2] + 6, F2B["legend"][1] + 2), note, fill=col, font=font)
+    small = ImageFont.load_default(size=9)
+    note = (f"Triangle: a weight of ours below 0, off this axis ({below} of 20). Ours are in arbitrary units: "
+            f"(A) our largest pair weight is drawn as {F2A['vmax']:g}, (B) our tallest bar at {F2B_TALLEST:g}, "
+            "the tallest published bar.")
+    room = F2B["inner"][2] - (F2B["legend"][2] + 6) - 2  # from the legend to the right edge of the axes
+    lines, cur = [], ""
+    for word in note.split():
+        if cur and bd.textlength(cur + " " + word, font=small) > room:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = (cur + " " + word).strip()
+    lines.append(cur)
+    for dd, col in ((bd, (60, 60, 60, 255)), (od, (0, 110, 0, 255))):
+        for k, line in enumerate(lines):
+            dd.text((F2B["legend"][2] + 6, F2B["legend"][1] + 1 + 10 * k), line, fill=col, font=small)
     # ours: panels A and B replaced; C and D are the published ones, greyed out and labelled
     base[int(F2A["y0"]) + 1:int(F2A["y1"]), int(F2A["x0"]) + 1:int(F2A["x1"])] = 255
     x0, y0, x1, y1 = F2B["inner"]
     keep = base[F2B["legend"][1]:F2B["legend"][3], F2B["legend"][0]:F2B["legend"][2]].copy()
     base[y0:y1, x0:x1] = 255
     base[F2B["legend"][1]:F2B["legend"][3], F2B["legend"][0]:F2B["legend"][2]] = keep
+    x0, y0, x1, y1 = F2C["boxes"]
+    base[y0:y1, x0:x1] = 255  # the published boxes of panel C; the track and the row labels stay
     for x0, y0, x1, y1 in F2_NOT_OURS.values():
         base[y0:y1, x0:x1] = (0.25 * base[y0:y1, x0:x1] + 0.75 * 235).astype(np.uint8)
     ours = Image.fromarray(base).convert("RGBA")
@@ -385,6 +479,7 @@ def fig2(pub_img, weights, outdir):
     for name, (x0, y0, x1, y1) in F2_NOT_OURS.items():
         od2.rectangle((x0, y0, x1, y1), outline=(150, 150, 150, 255))
         od2.text((x0 + 6, y1 - 20), f"({name}) published, not redrawn", fill=(90, 0, 0, 255), font=big)
+    ours.alpha_composite(panel_c((w, h), akh["occurrences"], overlay=False))
     ours = ours.convert("RGB")
     assert ours.size == (w, h)
     ours.save(Path(outdir) / "fig2_ours.png")
@@ -402,8 +497,13 @@ def fig2(pub_img, weights, outdir):
     over.alpha_composite(olay)
     od3 = ImageDraw.Draw(over)
     od3.text((F2A["x0"], F2A["y1"] + 22), "cyan: dark only in the paper; red: dark only in ours", fill=(90, 0, 0, 255), font=font)
+    over.alpha_composite(panel_c((w, h), akh["occurrences"], overlay=True))
     over.convert("RGB").save(Path(outdir) / "fig2_overlay.png")
-    return {"panel_b_weights_below_axis": below, "panel_b_weights": 20}
+    return {"panel_b_weights_below_axis": below, "panel_b_weights": 20,
+            "panel_a_scale": {"our_largest_pair_weight": float(P.max()), "drawn_as": F2A["vmax"]},
+            "panel_b_scale": {"our_largest_weight_of_the_four_pairs": float(max(max(v) for v in W.values())),
+                              "drawn_as": F2B_TALLEST},
+            "panel_c_occurrences_drawn": len(akh["occurrences"])}
 
 
 def tpr_gaps(m, fig, name, cur):
@@ -463,7 +563,8 @@ def main(pubdir, run, lou_json, pubvals_json, outdir):
     scores["fig5"] = roc_figure("fig5", pub["fig5"], ours5, c5, out)
 
     fig1(pub["fig1"], json.loads((run / "lg_sweep.json").read_text()), pubvals, out)
-    scores["fig2"] = fig2(pub["fig2"], json.loads((run / "weights.json").read_text()), out)
+    scores["fig2"] = fig2(pub["fig2"], json.loads((run / "weights.json").read_text()),
+                          json.loads((run / "akh.json").read_text()), out)
     # every picture is the published one with our series drawn on it: same size, same axes
     scores["layout"] = {}
     for k in ("fig1", "fig2", "fig3", "fig4", "fig5"):
