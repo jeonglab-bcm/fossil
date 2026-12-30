@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ggm3"
+version = "0.1.0"
+description = "Sparse graphical Gaussian modelling with three-gene subnetworks (Wille et al. 2004), rebuilt from the paper."
+readme = "README.md"
+# Implemented from the paper's text: the repository's licence.
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "fossil contributors" }]
+dependencies = ["numpy>=2.2,<3", "scipy>=1.15,<2"]
+
+[project.optional-dependencies]
+# Compiles the model fits of backward selection; the results are the same without it.
+fast = ["numba>=0.61"]
+
+[project.scripts]
+ggm3 = "ggm3.cli:main"
+
+[project.urls]
+Reproduction = "https://github.com/jeonglab-bcm/fossil/tree/main/PMC545783"
+Tutorial = "https://github.com/jeonglab-bcm/fossil/blob/main/PMC545783/package/tutorial/TUTORIAL.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ggm3"]
