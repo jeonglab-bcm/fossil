@@ -2,15 +2,15 @@
 
 | Measure | Value |
 | --- | --- |
-| Started / ended (UTC) | 2026-12-30T20:11:42+00:00 / 2026-12-30T22:50:18+00:00 |
-| Wall clock | 158.6 min |
+| Started / ended (UTC) | 2026-12-30T20:11:42+00:00 / 2026-12-30T23:13:45+00:00 |
+| Wall clock | 182.1 min |
 | Models | claude-fable-5-2, claude-haiku-5-5 |
 | Human prompts | 1 (0 sent mid-turn) |
 | System notifications (not prompts) | 0 |
-| Assistant responses (API calls) | 255 + 62 in subagents |
-| Tool calls | 278 + 92 in subagents |
-| Tokens: input / cache write / cache read / output | 636 / 1,296,461 / 56,769,798 / 426,579 |
-| Tokens: total (incl. subagents) | 58,493,474 |
+| Assistant responses (API calls) | 274 + 62 in subagents |
+| Tool calls | 297 + 92 in subagents |
+| Tokens: input / cache write / cache read / output | 674 / 1,317,931 / 62,395,961 / 436,059 |
+| Tokens: total (incl. subagents) | 64,150,625 |
 
 ## Conversation
 
@@ -780,3 +780,65 @@ The clean-checkout pipeline run passed (7 minutes). An independent check of the 
 - `Bash` Find the exact sentence to remove
 
 - `Bash` Apply the corrections and rebuild the generated files
+
+- `Bash` Write and check the redacted session ledger
+
+- `Bash` Generate the PR body, commit, and run the repository checks
+
+- `Bash` Push the branch and open the draft pull request
+
+### Claude · 2026-12-30 22:50:37
+
+Draft PR #156 is open; watching CI on x86-64 now.
+
+- `Bash` List the pull request's checks
+
+- `Bash` Wait for the reproduce workflow to finish
+
+### Claude · 2026-12-30 22:51:43
+
+CI is running on the draft PR; drafting the self-review comment while it runs.
+
+- `Bash` Draft the self-review comment
+
+- `Bash` Post the self-review comment on the pull request
+
+- `Bash` Poll the reproduce workflow until it completes
+
+### Claude · 2026-12-30 23:00:19
+
+CI's reproduce job failed on x86-64 (as anticipated for a first cross-platform run); downloading its output to see what differs from the arm run.
+
+- `Bash` Download the CI artifact and read the failing log
+
+- `Bash` Locate the platform-dependent fact
+
+- `Bash` Make the rank correlation tie-safe and rebuild
+
+- `Bash` Record the platform comparison, commit and push
+
+- `Bash` Wait for the second CI run
+
+### Claude · 2026-12-30 23:11:01
+
+Waiting for the second CI run on the fixed commit.
+
+- `Bash` Check the CI run status
+
+- `Bash` Poll CI to completion and inspect the ready gate
+
+### Claude · 2026-12-30 23:12:12
+
+The reproduce job is green on x86-64; checking what the still-pending "ready gate" waits for, then pushing the final ledger.
+
+- `Bash` Read the ready gate workflow
+
+- `Bash` Read why the ready gate failed
+
+### Claude · 2026-12-30 23:13:22
+
+The only failing gate is "branch is 5 commits behind main"; merging main in, then refreshing the ledger and PR body.
+
+- `Bash` Merge the current main into the branch
+
+- `Bash` Write the final ledger, push, update the PR body and close the open check
