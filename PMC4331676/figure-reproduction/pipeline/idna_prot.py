@@ -23,7 +23,9 @@ benchmark, with the number of PDB186 chains whose sequence is also in the benchm
 idna_prot_decisions.json (the scores behind the ROC curves of Figs 4 and 5). Two more tests of
 the gap to the paper's row: our specificity at the vote threshold that gives the paper's
 sensitivity (83.81), and the out-of-bag accuracy of the forest for seeds 0 to 4 (how much the
-forest's own randomness moves the accuracy). The sequences come
+forest's own randomness moves the accuracy). A third: the AUC of our jackknife when the score
+takes few values, the hard call alone (two values) or the vote share rounded to tenths, because the
+paper's AUC (76.10) is close to what the single point of its SN and SP gives (74.27). The sequences come
 from the PSSM archive, which carries them; no PSSM is used.
 """
 from __future__ import annotations
@@ -102,6 +104,10 @@ def main():
            "trees": TREES, "features_per_split": MTRY, "seed": SEED, "dimension": int(X.shape[1]),
            "jackknife": rounded(pssmdt.metrics(y, score, threshold=0.5)),
            "jackknife_at_paper_SN": {"vote_threshold": round(float(cut), 6), **rounded(at_sn)},
+           "jackknife_AUC_with_few_score_values": {
+               "hard_call": round(pssmdt.metrics(y, (score > 0.5).astype(float), threshold=0.5)["AUC"], 4),
+               "vote_share_rounded_to_tenths": round(pssmdt.metrics(y, np.round(score, 1), threshold=0.5)["AUC"], 4),
+               "single_point_of_the_paper": round((83.81 + 64.73) / 2, 2)},
            "out_of_bag_ACC_seeds_0_to_4": oob,
            "pdb186": {"training": len(keep), **rounded(pssmdt.metrics(yte, s186, threshold=0.5))},
            "pdb186_no_filter": {"training": len(y), **rounded(pssmdt.metrics(yte, leak, threshold=0.5)),

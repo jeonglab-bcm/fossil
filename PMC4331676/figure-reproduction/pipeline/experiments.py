@@ -25,6 +25,7 @@ from pssmdt.svm import LOG2C, LOG2G, TOL, cv_decision, rbf, sq_dists
 ENCODINGS = ["PSSM-DT", "PSSM-SDT", "PSSM-DDT", "AvePscore-20", "AvePscore-400", "Pscore-100", "ACC"]
 LG = 5
 SEED = 0
+SERVER_EXAMPLE = "1IGNB"  # the query the paper's web-server section uses
 
 
 def load(npz):
@@ -138,6 +139,14 @@ def cmd_independent(a):
     clf_all = pssmdt.PSSMDTClassifier(2.0 ** bench["log2C"], 2.0 ** bench["log2gamma"]).fit(
         features(D, tr_all, "PSSM-DT"), D["label"][tr_all])
     res["pdb186_unfiltered_training"] = rounded(pssmdt.metrics(yte, clf_all.decision_function(Xte)))
+    # The web-server example of the paper: "use the protein 1IGN chain B as a query sequence ... the
+    # predictive result is DNA-binding protein". 1IGN chain B is a benchmark chain, so a model
+    # trained on the whole benchmark has seen it; its jackknife value is in benchmark_decisions.json.
+    ex = [i for i in tr_all if str(D["id"][i]) == SERVER_EXAMPLE]
+    dec_ex = float(clf_all.decision_function(features(D, ex, "PSSM-DT"))[0])
+    res["server_example"] = {"id": SERVER_EXAMPLE, "in_benchmark": True, "label": int(D["label"][ex[0]]),
+                             "decision_of_the_model_trained_on_the_whole_benchmark": round(dec_ex, 6),
+                             "call": "DNA-binding protein" if dec_ex > 0 else "not a DNA-binding protein"}
     (out / "independent.json").write_text(json.dumps(res, indent=1) + "\n")
     (out / "pdb186_decisions.json").write_text(json.dumps(
         {"id": [str(D["id"][i]) for i in te], "label": yte.tolist(),
