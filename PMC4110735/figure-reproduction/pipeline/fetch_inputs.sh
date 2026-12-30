@@ -30,6 +30,8 @@ FILES=(
 "normcho_237_4class.txt e543549032acd08203b56037d5b870ee6cf5f3ffc2e4789375cacddb9b641501 http://faculty.washington.edu/kayee/cluster/normcho_237_4class.txt"
 "raw_cellcycle_384_17.txt 25832b7ba17b7e0d45fe2bbb712d5d1bf6d01f3c8896fae4d187f7c3d4d0e340 http://faculty.washington.edu/kayee/cluster/raw_cellcycle_384_17.txt"
 "log_cellcycle_384_17.txt da0776b93460c1dedd8956bc3fd95cc258327ed5478422ef59a37e13aa4d7de7 http://faculty.washington.edu/kayee/cluster/log_cellcycle_384_17.txt"
+"spospread.txt c239cc6cbcd7844696c8ae49f85d47386d2627a091dc963bfd70c3582503e4f9 https://cmgm.stanford.edu/pbrown/sporulation/additional/spospread.txt http://cmgm.stanford.edu/pbrown/sporulation/additional/spospread.txt"
+"ClusterData.txt 938cd0712a892758e1516b125399862958201eb23a8ff3a51faeb0f5fc35de2f https://homes.esat.kuleuven.be/~sistawww/bioi/thijs/Work/ClusterData.txt"
 )
 if [ $GO = 1 ]; then
 FILES+=(
