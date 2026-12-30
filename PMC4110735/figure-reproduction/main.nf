@@ -6,8 +6,9 @@
 //   nextflow run PMC4110735/figure-reproduction/main.nf --outdir results [--timing] [--sources DIR]
 //
 // Default: download and check the inputs, simulate D1-D8 with the GNW port (one task per network),
-// score GeCON and minet's ARACNE, CLR and MRNET on all 13 datasets (Table 2), read Fig. 4's bars,
-// redraw and score Figs 1, 2, 3, 6 (profile panels) and 7, build the real-data modules and their GO enrichment (Tables 3-5),
+// score GeCON and minet's ARACNE, CLR and MRNET on all 13 datasets (Table 2: on the time series, and as
+// recorded variants on standardised and log inputs and on steady-state knockouts), draw our scores on
+// Fig. 4's panels and read its bars, redraw and score Figs 1, 2, 3, 6 (the five profile panels) and 7, build the real-data modules and their GO enrichment (Tables 3-5),
 // check the GNW port against the DREAM4 release, check the package, recompute the text's claims,
 // and compare the run with the committed outputs. Fig. 5 uses the committed run times.
 // --timing: measure the Fig. 5 run times again (about 10 minutes; they depend on the machine and are
@@ -218,6 +219,7 @@ process RESULTS {
     output:
     path 'results.json', emit: results
     path 'report.md', emit: report
+    path 'page.json', emit: page
     path 'site', emit: site
     script:
     """
@@ -232,6 +234,7 @@ process RESULTS {
     PYTHONPATH=${params.pkgsrc}:${params.pipe} ${params.python} ${params.pipe}/build_results.py run ${projectDir}/results_notes.json ${projectDir}/paper_values.json results.json --inputs ${projectDir}/inputs.json
     ${params.python} ${params.pipe}/check_results.py results.json --write --skip-files > /dev/null || true
     cp results.json run/results.json
+    cp run/page.json page.json
     ${params.python} ${params.pipe}/check_reproduction.py results.json run ${params.committed} report.md ${params.timing ? '--timing' : ''}
     PYTHONPATH=${params.pkgsrc}:${params.pipe} ${params.python} ${params.pipe}/build_page.py results.json run ${projectDir}/published site/index.html
     """

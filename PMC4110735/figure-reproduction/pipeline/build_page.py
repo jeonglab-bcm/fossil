@@ -3,7 +3,9 @@
 usage: build_page.py RESULTS_JSON RUN_DIR PUBLISHED_DIR OUT_HTML  (renders in RUN_DIR/figures)
 
 Every verdict on the page is read from results.json (computed there by check_results.py); prose
-that is not a number comes from results_notes.json ("page"). Images are embedded, so the page
+that is not a number comes from results_notes.json ("page"), with its numbers filled in from the run by
+build_results.py (RUN_DIR/page.json). The headline counts every verdict of the summary, the open causes
+and the verdicts a reviewer set. Images are embedded, so the page
 works offline; it links ../results.css like the site's other results pages.
 """
 import base64
@@ -22,7 +24,7 @@ STAMP = {"exact": ("agrees", "Exact"), "agrees": ("agrees", "Agrees"), "partly":
 FIGS = {"1": "fig1.", "2": "fig2.", "3": "fig3.", "4": "fig4.", "5": "fig5.", "6": "fig6.", "7": "fig7."}
 CAPTIONS = {
     "1": "Fig. 1. Shifting and scaling patterns: three example genes in each panel.",
-    "6": "Fig. 6. Network, profile plot and heat map of one module from each real dataset. We redraw the profile plots of (a) to (c).",
+    "6": "Fig. 6. Network, profile plot and heat map of one module from each real dataset. We redraw the five profile plots, each from the module our rule picks; the networks are compared by their gene labels, the heat maps are not attempted.",
     "2": "Fig. 2. Expression of the rat genes Mrps26 and Pfn2 over the 12 samples of GDS3702: inverted profiles.",
     "3": "Fig. 3. Yeast genes YBL002W, YBL003C and YBL006W over 17 conditions: mixed regulation.",
     "4": "Fig. 4. AUPR, AUROC and F0.5 of GeCON, ARACNE, CLR and MRNET on the 13 in silico datasets of Table 1.",
@@ -75,12 +77,12 @@ def fmt(v):
 def main(results, figs, pub, out):
     sys.path.insert(0, str(HERE))
     R = json.loads(Path(results).read_text())
-    N = json.loads((HERE.parent / "results_notes.json").read_text())["page"]
+    N = json.loads((Path(figs) / "page.json").read_text())
     items = R["items"]
     by = {i["id"]: i for i in items}
     sm = R["summary"]
 
-    lede = N["lede"].format(**sm, attempted=sm["items"] - sm["not_attempted"])
+    lede = N["lede"].format(**{"reviewed": 0, **sm}, attempted=sm["items"] - sm["not_attempted"])
     def lab(ids):
         v = worst([by[i]["verdict"] for i in ids])
         cls, word = STAMP.get(v, ("running", "Not attempted"))
