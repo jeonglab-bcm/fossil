@@ -363,7 +363,12 @@ for h in pub["fig6"]:
     mine_top = C.T[::-1]                                                 # rows top to bottom, columns left to right
     facts[f"fig6_{key}_cells_published"] = int((dark_pub > 0).sum()); facts[f"fig6_{key}_cells_ours"] = int((C > 0).sum())
     a_, b_ = dark_pub.ravel(), np.log1p(mine_top).ravel()
-    ra, rb = np.argsort(np.argsort(a_)), np.argsort(np.argsort(b_))
+    def avg_rank(v):
+        """Ranks with ties at their mean rank; argsort alone orders ties differently on different machines."""
+        u, inv, cnt = np.unique(np.asarray(v, float), return_inverse=True, return_counts=True)
+        return (np.cumsum(cnt) - (cnt - 1) / 2.0)[inv]
+
+    ra, rb = avg_rank(a_), avg_rank(b_)
     facts[f"fig6_{key}_rank_correlation"] = float(np.corrcoef(ra, rb)[0, 1])
     x0, y0, x1, y1 = h["box_pt"]; w, hh = (x1 - x0) / 50, (y1 - y0) / 50
     d_ours.rectangle(ours_fr.box_px([x0, y0, x1, y1]), fill=WHITE)
