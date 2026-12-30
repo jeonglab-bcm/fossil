@@ -6,7 +6,7 @@ over thresholds. GeCON's ranked score is its total support Pos_support + Neg_sup
 thresholded network (theta) is reported too.
 
 Variants of the GeCON run are recorded beside it as hypothesis tests, never as the result: tau 15 and 25,
-Eq. (7) as printed, no series split, log2 inputs, standardised genes (mean 0, sd 1, which removes the
+Eq. (7) as printed, no series split, pairs ranked by the larger of the two supports (Eq. 10 read alone), log2 inputs, standardised genes (mean 0, sd 1, which removes the
 45/135-degree saturation of Eq. 5), and the steady-state knockouts of the same networks (D*_ko.tsv), on
 which all four methods are run again.
 
@@ -73,6 +73,13 @@ def main():
         s = gecon.supports(X, tau=TAU)
         sc = gecon.score_network(G, s.total)
         row["variants"]["no_segments"] = {k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}
+        # Eq. (10) read alone: a pair is connected by one support, not by the sum of Definition 3. The gene lists the
+        # paper prints for GDS3702 and the labels of Fig. 6a fit that reading (enrichment.py: paper_rule), so it is
+        # scored here too: pairs ranked by the larger support, with the angle test and without it (tau above 180).
+        for name, t in (("larger_support", TAU), ("larger_support_no_angle_test", 181.0)):
+            s = gecon.supports(X, tau=t, segments=seg)
+            sc = gecon.score_network(G, np.maximum(s.pos, s.neg))
+            row["variants"][name] = {k: r(sc[k]) for k in ("aupr", "auroc", "f_max")}
         # log2 inputs ("the logarithm of the relative abundance", Terminologies used), at smaller tau too
         L = np.log2(np.maximum(X, 1e-6))
         for t in (5.0, 10.0, 20.0):

@@ -2,7 +2,7 @@
 # Download every input of the PMC4110735 reproduction into DIR, check SHA-256, unpack.
 # Usage: fetch_inputs.sh DIR [--sources LOCALDIR] [--go]
 #   --sources: copy files from LOCALDIR (same file names) instead of downloading, when present there.
-#   --go: also fetch the Gene Ontology and the annotation files used for Tables 4 and 5 (about 50 MB).
+#   --go: also fetch the Gene Ontology and the annotation files used for Tables 4 and 5 (about 120 MB).
 set -euo pipefail
 DIR=${1:?usage: fetch_inputs.sh DIR [--sources LOCALDIR] [--go]}
 shift
@@ -39,6 +39,8 @@ FILES+=(
 "YEAST-mod.gaf.gz bea6d4453bb47db293d9103b73866801fe8e341975e5f8b5f3ca42053098d089 $GOR/annotations/gaf/YEAST-mod.gaf.gz"
 "RAT-mod.gaf.gz c34076e471912d3e00b2fc6ae4959d51d23d2d31de7dab35fcaa38955c8fa612 $GOR/annotations/gaf/RAT-mod.gaf.gz"
 "MOUSE-mod.gaf.gz 6cbefce3a2efd9862f102a2732e923fde525c8fa59a3e5ce22e8178c3ebb0093 $GOR/annotations/gaf/MOUSE-mod.gaf.gz"
+"HUMAN-uniprot.gaf.gz a0afba19dfb1f8fa996bc1bdcd61fd0c9bd4cf0d2bf2509d09ac86993c0e70a2 $GOR/annotations/gaf/HUMAN-uniprot.gaf.gz"
+"ARATH-mod.gaf.gz c98b5aef97ee2d5bb05d37729ea6f782e8d80c59fbee8c6045d5087d87ffd0e7 $GOR/annotations/gaf/ARATH-mod.gaf.gz"
 )
 fi
 for entry in "${FILES[@]}"; do
