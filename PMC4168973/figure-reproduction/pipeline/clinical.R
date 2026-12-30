@@ -51,7 +51,27 @@ t1_variants <- list(
   miller_mean_rfs_known_times_only = fmt3(mean(sets$miller$time, na.rm = TRUE)),
   miller_mean_rfs_truncated = sprintf("%.3f", floor(mean(ifelse(is.na(sets$miller$time), 0, sets$miller$time)) * 1000) / 1000),
   miller_size_50_in_20_50 = pct(sum(sets$miller$size_mm >= 20 & sets$miller$size_mm <= 50), nrow(sets$miller)),
-  miller_p53_na = sum(is.na(sets$miller$p53)))
+  miller_p53_na = sum(is.na(sets$miller$p53)),
+  # unrounded means (the printed ones have 3 and 2 decimals)
+  mean_rfs_unrounded = lapply(sets, function(c) mean(ifelse(is.na(c$time), 0, c$time))),
+  # Size classes under every reading of the class boundaries (hypothesis tests for table1.*): the
+  # counts of <10, 10-20, 20-50 and >50 mm with a tumour of exactly 10, 20 or 50 mm in the lower
+  # class, the upper class, or (50 only) in neither
+  size_boundaries = lapply(sets[c("miller", "ivshina", "desmedt")], function(c) {
+    s <- c$size_mm; r <- list()
+    for (b10 in c("upper", "lower")) for (b20 in c("upper", "lower")) for (b50 in c("upper", "lower", "neither")) {
+      c1 <- if (b10 == "upper") s < 10 else s <= 10
+      c2 <- !c1 & (if (b20 == "upper") s < 20 else s <= 20)
+      c4 <- if (b50 == "upper") s >= 50 else s > 50
+      c3 <- !c1 & !c2 & !c4 & (if (b50 == "neither") s != 50 else TRUE)
+      r[[sprintf("10 in %s, 20 in %s, 50 in %s", b10, b20, b50)]] <-
+        paste(sum(c1, na.rm = TRUE), sum(c2, na.rm = TRUE), sum(c3, na.rm = TRUE), sum(c4, na.rm = TRUE))
+    }
+    r }),
+  size_values_at_boundaries = lapply(sets[c("miller", "ivshina", "desmedt")], function(c)
+    as.list(table(factor(c$size_mm[c$size_mm %in% c(10, 20, 50)], levels = c(10, 20, 50))))),
+  ivshina_sizes_below_10 = sort(sets$ivshina$size_mm[sets$ivshina$size_mm < 10]),
+  ivshina_tumours_not_in_miller_below_10 = sum(sets$ivshina$size_mm < 10 & !(sets$ivshina$tumour %in% sets$miller$tumour)))
 
 # Fig. 1, Miller. Missing times are 0, missing p53 is wild type (both found by matching the paper).
 m <- sets$miller
@@ -64,7 +84,20 @@ fig1_chisq <- list(ER = chi(m$er), PG = chi(m$pgr), p53 = chi(m$p53w), grade = c
 lr <- function(g, time = m$t0, rho = 0) logrank_p(time, m$event, g, rho = rho)
 fig1_logrank <- list(p53 = lr(m$p53w), grade = lr(m$grade), size = lr(m$size3), LN = lr(m$node),
                      ER = lr(m$er), PG = lr(m$pgr))
+# The size cuts of Fig. 1E were found by search: the legend prints 21 and 42 mm, which give another
+# p-value. Every pair of cuts with the lower at 15 to 26 mm and the upper up to 60 mm:
+size_grid <- do.call(rbind, lapply(15:26, function(lo) do.call(rbind, lapply((lo + 1):60, function(hi) {
+  g <- cut(m$size_mm, c(-Inf, lo, hi, Inf), right = FALSE)
+  if (min(table(g)) == 0) return(NULL)
+  data.frame(lower = lo, upper = hi, p = lr(g), n_small = sum(g == levels(g)[1]), n_middle = sum(g == levels(g)[2]),
+             n_large = sum(g == levels(g)[3]))
+}))))
+as_printed <- abs(size_grid$p - 1.92e-7) < 0.005e-7
 fig1_variants <- list(
+  size_cut_grid = list(pairs_tried = nrow(size_grid), pairs_giving_printed_p = sum(as_printed),
+                       which = lapply(which(as_printed), function(i) as.list(size_grid[i, ])),
+                       lower_21_by_upper = setNames(as.list(size_grid$p[size_grid$lower == 21]),
+                                                    size_grid$upper[size_grid$lower == 21])),
   size_legend_cuts_21_42 = lr(m$size3_legend),
   missing_times_dropped = lapply(list(p53 = m$p53w, grade = m$grade, size = m$size3, LN = m$node, ER = m$er, PG = m$pgr),
                                  function(g) logrank_p(m$time, m$event, g)),
