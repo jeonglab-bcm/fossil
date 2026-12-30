@@ -120,5 +120,5 @@ their SHA-256.
 ## Session
 
 `session/ledger.json` and `session/conversation.md` record the Claude Code session that made this
-reproduction. It ran without a person: one kickoff prompt, then only automated notifications of
-background runs and of the pull request's CI, which the ledger also counts as prompts.
+reproduction. It ran without a person: one kickoff prompt and no other message. The user's name,
+email address and GitHub handle are masked in both files.
