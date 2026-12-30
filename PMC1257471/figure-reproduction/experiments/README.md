@@ -11,7 +11,7 @@ does not rerun them. Each was run once on 2026-12-30 in the CI image (aarch64 bu
 | `golub_null_variants.R`, `.txt` | The same for the two tables of Additional data file 3. | `Rscript golub_null_variants.R golub.rds` |
 | `golub_onoff.R`, `.txt` | Additional data file 3, on/off pairs: floor values ranked apart, and genes with floor values left out. | `Rscript golub_onoff.R golub.rds` |
 | `golub_onoff_correlation.R`, `.txt` | Additional data file 3, on/off pairs: Spearman, Pearson and Kendall correlations. | `Rscript golub_onoff_correlation.R golub.rds` |
-| `glm_link.R`, `.txt` | Fig. 6, BRCA1: the largest predictive scores and the fits that do not converge. | `Rscript glm_link.R brca1.rds` |
+| `glm_link.R`, `.txt` | Fig. 6, BRCA1: the largest predictive scores and the fits that do not converge. Run with the link cut at 30 (the variant, not the main run: on/off 0.2837 with 645 such fits; the main run has 0.2865 with 633). The largest gap/substitution score and its four fits are the same under both links. | `Rscript glm_link.R brca1.rds` |
 | `filter_search.py`, `filter_search_mll.txt`, `filter_search_lung.txt` | Additional data files 1 and 2: which threshold and filter gives 6,177 and 3,171 genes? None of those tried. | `python3 -I filter_search.py FILE.dbc CLASS1,CLASS2` |
 
 The data for `filter_search.py` are the Elvira DBC copies of the Armstrong leukemia data (72 samples,
