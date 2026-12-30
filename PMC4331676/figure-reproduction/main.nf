@@ -238,9 +238,11 @@ process RESULTS {
     path 'results.json'
     path 'report.md'
     path 'site'
+    path 'pr_body.md'
     script:
     """
     ${params.python} ${PIPE}/build_results.py run ${figures} ${sensitivity} ${removed} ${package_json} ${projectDir}/results_notes.json results.json
+    ${params.python} ${PIPE}/pr_body.py results.json ${projectDir}/results_notes.json pr_body.md
     ${params.python} ${PIPE}/check_reproduction.py results.json run ${figures} ${sensitivity} ${removed} ${OUT} report.md
     ${params.python} ${PIPE}/build_page.py results.json run ${figures} ${published} site/index.html
     """
