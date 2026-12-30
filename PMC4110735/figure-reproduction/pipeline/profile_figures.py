@@ -124,6 +124,24 @@ def draw(shape, mp, spec, values_list):
     return masks
 
 
+def stroke_width(img, px, py):
+    """Width of the published line on each segment between the points (px, py): across the middle 60% of the
+    segment, the full width at half depth of the grey profile at right angles to it (median of 60 cuts)."""
+    g = img.mean(2)
+    out = []
+    for k in range(len(px) - 1):
+        xa, ya, xb, yb = px[k], py[k], px[k + 1], py[k + 1]
+        L = float(np.hypot(xb - xa, yb - ya))
+        ux, uy = (xb - xa) / L, (yb - ya) / L
+        w = []
+        for t in np.linspace(0.2, 0.8, 60):
+            cx, cy = xa + ux * L * t, ya + uy * L * t
+            prof = np.array([g[int(round(cy + ux * d)), int(round(cx - uy * d))] for d in np.arange(-8, 8.01, 0.25)])
+            w.append(float((prof < (255 + prof.min()) / 2).sum()) * 0.25)
+        out.append(round(float(np.median(w)), 2))
+    return out
+
+
 def run(fig, downloads, pubdir, outdir, gds, ygenes, Y):
     spec = SPECS[fig]
     img = fs.load_rgb(os.path.join(pubdir, spec["file"]))
@@ -156,6 +174,9 @@ def run(fig, downloads, pubdir, outdir, gds, ygenes, Y):
     ctrl("shifted +1% of the y range", "near_miss", [v + 0.01 * yr for v in vals])
     ctrl("shifted -1% of the y range", "near_miss", [v - 0.01 * yr for v in vals])
     res["controls"] = controls
+    if fig == "fig7":  # the width we draw with (3 px) against the published stroke, measured
+        res["published_stroke_px"] = stroke_width(img, *mp(np.arange(1, 4), vals[0]))
+        res["drawn_stroke_px"] = spec["series"][0]["width"]
     os.makedirs(os.path.join(outdir, "figures"), exist_ok=True)
     fs.save_ours(img, pub_all, [(o, s["colour"]) for o, s in zip(ours, spec["series"])], os.path.join(outdir, "figures", f"{fig}_ours.png"))
     fs.save_overlay(img, pub_all, our_all, os.path.join(outdir, "figures", f"{fig}_overlay.png"))
