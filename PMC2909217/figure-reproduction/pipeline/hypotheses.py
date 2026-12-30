@@ -39,6 +39,14 @@ scored by the pooled area under the ROC curve and the TPR at FPR 0.09:
   binary_medians     the SGI pairs' median of each binary-network property (as normalized centralities)
                      on the Methods network, on every physical interaction plus complexes, and with
                      genetic interactions: Figs S17-S32 give the published medians
+  alpha_scan         alpha, which the paper leaves open, at 9 values from 0.1 to 0.99 (sigma chosen on
+                     the training labels each time), at 20, 50 and 80% unlabelled and over every fold:
+                     the area on the test pairs; over all 3,000 sampled pairs in each round; and over
+                     all pairs with each pair's soft label averaged over the rounds of the
+                     cross-validation (every pair is labelled in some rounds and unlabelled in the
+                     others), with the TPR at five FPRs. The same for the SVM's decision values, and
+                     for SSL on the binary network at 50%. Also the best (alpha, sigma) chosen on the
+                     test labels at 50% (63 combinations), which bounds what these two settings can give
 """
 
 from __future__ import annotations
@@ -109,6 +117,74 @@ def evaluate_sizes(F, lab, seed, scale=True, alphas=(ssl.ALPHA_DEFAULT,), svm=Tr
                 res.setdefault("svm_test", []).append(K.auc(*K.roc_curve(st, lab[test])))
                 res.setdefault("svm_all_pairs", []).append(K.auc(*K.roc_curve(sa, lab)))
         out[setting] = {m: round(float(np.mean(v)), 4) for m, v in res.items()}
+    return out
+
+
+ALPHAS = (0.1, 0.5, 0.8, 0.85, 0.9, 0.93, 0.95, 0.97, 0.99)
+FPRS = (0.02, 0.05, 0.09, 0.2, 0.5)
+
+
+def alpha_scan(Fw, Fb, lab, seed):
+    """See the module docstring (alpha_scan)."""
+    from sklearn.svm import SVC
+    n = len(lab) // 2
+
+    def area(sc, l):
+        return K.auc(*K.roc_curve(sc, l))
+
+    def tprs(sc):
+        fa, ta = K.roc_curve(sc, lab)
+        return {f"{x:g}": round(float(np.interp(x, fa, ta)), 4) for x in FPRS}
+
+    def rounds(parts, k, mode):
+        for f in range(k):
+            test = parts[f] if mode == "train_rest" else np.concatenate([parts[g] for g in range(k) if g != f])
+            yield test, np.setdiff1d(np.arange(len(lab)), test)
+
+    def summary(per_round, tests):
+        avg = np.mean(per_round, axis=0)
+        return {"test": round(float(np.mean([area(s[t], lab[t]) for s, t in zip(per_round, tests)])), 4),
+                "all_pairs_each_round": round(float(np.mean([area(s, lab) for s in per_round])), 4),
+                "all_pairs_averaged_over_rounds": round(area(avg, lab), 4),
+                "all_pairs_averaged_over_rounds_tpr": tprs(avg)}
+
+    out = {"alphas": list(ALPHAS)}
+    Xw = K.scale_features(Fw)
+    feats = {"ssl": Xw, "ssl_binary": K.scale_features(Fb)}
+    rng = np.random.default_rng(seed + 2000)
+    for setting, (k, mode) in SIZES.items():
+        parts = [np.r_[a, b] for a, b in zip(np.array_split(rng.permutation(n), k), np.array_split(rng.permutation(n) + n, k))]
+        res = {}
+        for net in ("ssl", "ssl_binary"):
+            if net == "ssl_binary" and setting != "unlabelled50":
+                continue
+            for alpha in ALPHAS:
+                per, tests = [], []
+                for test, _ in rounds(parts, k, mode):
+                    yy = lab.copy()
+                    yy[test] = -1
+                    X = feats[net]
+                    per.append(ssl.label_spreading(X, yy, sigma=ssl.select_sigma(X, yy, seed=seed, alpha=alpha), alpha=alpha))
+                    tests.append(test)
+                res[f"{net}_alpha_{alpha:g}"] = summary(per, tests)
+        per, tests = [], []
+        for test, train in rounds(parts, k, mode):
+            _, C, g = K.svm_scores(Xw[train], lab[train], Xw[test], seed=seed)
+            per.append(SVC(kernel="rbf", C=C, gamma=g).fit(Xw[train], lab[train]).decision_function(Xw))
+            tests.append(test)
+        res["svm"] = summary(per, tests)
+        out[setting] = res
+    # the best alpha and sigma on the test labels, on the split of the other 50% tests
+    parts = split50(lab, seed)
+    base = ssl.median_sigma(Xw)
+    best = []
+    for f in range(2):
+        yy = lab.copy()
+        yy[parts[f]] = -1
+        best.append(max((area(ssl.label_spreading(Xw, yy, sigma=base * fac, alpha=a)[parts[f]], lab[parts[f]]), a, fac)
+                        for a in ALPHAS for fac in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0)))
+    out["oracle_alpha_sigma_unlabelled50"] = {"auc": round(float(np.mean([b[0] for b in best])), 4),
+                                              "alpha_per_fold": [b[1] for b in best], "sigma_factor_per_fold": [b[2] for b in best]}
     return out
 
 
@@ -266,6 +342,8 @@ def variant(args):
         return name, evaluate_sizes(G, lab, 0, scale=False)
     if name == "all_pairs_scored":
         return name, evaluate_sizes(d["X_weighted"][idx], lab, 0, alphas=(ssl.ALPHA_DEFAULT, 0.5))
+    if name == "alpha_scan":
+        return name, alpha_scan(d["X_weighted"][idx], d["X_binary"][idx], lab, 0)
     if name == "binary_medians":
         import genetic
         import igraph as ig
@@ -335,7 +413,7 @@ def variant(args):
 VARIANTS = ("baseline", "random_negatives", "ppi_all", "inverse_weights", "no_log", "median_sigma",
             "alpha_0.5", "gene_identity", "genetic_other", "genetic_other_no_tong_pairs", "genetic_all", "genetic_other_settings",
             "weight_scale", "four_features_methods", "svm_grid_libsvm_guide", "oracle_settings", "convergence",
-            "expression_sets", "gene_identity_sizes", "all_pairs_scored", "binary_medians")
+            "expression_sets", "gene_identity_sizes", "all_pairs_scored", "binary_medians", "alpha_scan")
 NEW = VARIANTS[VARIANTS.index("weight_scale"):]
 
 
