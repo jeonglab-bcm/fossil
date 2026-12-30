@@ -45,8 +45,10 @@ x = pssmdt.pssm_dt(scores, lg_max=5)              # 2,000 numbers
 names = pssmdt.feature_names(5)                   # "A-R_lg1" is DT(A, R, 1)
 ```
 
-Training and testing as in the paper: scale every feature to [-1, 1] on the training set, choose
-C and gamma by 5-fold cross validation over LIBSVM's grid, then run the jackknife.
+Training and testing as in our reproduction: scale every feature to [-1, 1] on the training set,
+choose C and gamma by 5-fold cross validation over LIBSVM's default grid, then run the jackknife.
+The paper gives the 5-fold grid search and the jackknife; the scaling and the grid's range are our
+choices (without scaling the jackknife accuracy moves by about half a point).
 
 ```python
 X = pssmdt.scale(features)                        # features: n x 2000, labels y in {0, 1}
