@@ -136,7 +136,7 @@ nextflow run PMC507881/figure-reproduction/main.nf --outdir results
 CI runs this in the image `ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb`
 (Python 3.12, Java, Nextflow, uv), on x86-64. The committed outputs were made on aarch64 in a build of the same
 image; CI's check of a fresh x86-64 run against them is the check that the two give the same numbers.
-<!--RUNTIME--><!--/RUNTIME-->
+The whole pipeline, downloads included, took 35 seconds on 4 cores of that machine.
 
 ## Pipeline steps
 
