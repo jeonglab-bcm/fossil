@@ -11,8 +11,8 @@
 // Fig. 4's panels and read its bars, redraw and score Figs 1, 2, 3, 6 (the five profile panels) and 7, build the real-data modules and their GO enrichment (Tables 3-5),
 // check the GNW port against the DREAM4 release, check the package, recompute the text's claims,
 // and compare the run with the committed outputs. Fig. 5 uses the committed run times.
-// --timing: measure the Fig. 5 run times again (about 10 minutes; they depend on the machine and are
-//   reported, not compared).
+// --timing: measure the Fig. 5 run times again, on random matrices and on GNW-port simulations of the same
+//   sizes (about 30 minutes; CPU seconds of one thread, which depend on the machine and are reported, not compared).
 
 params.pipe = "${projectDir}/pipeline"
 params.committed = "${projectDir}/output"
@@ -134,12 +134,14 @@ process FIG4 {
 
 process TIMING {
     publishDir "${params.outdir}", mode: 'copy'
+    input:
+    path downloads
     output:
     path 'timing.json'
     script:
     if (params.timing)
         """
-        PYTHONPATH=${params.pkgsrc}:${params.pipe} ${params.python} ${params.pipe}/timing.py timing.json --reps 3 --rscript ${params.rscript}
+        PYTHONPATH=${params.pkgsrc}:${params.pipe} ${params.python} ${params.pipe}/timing.py timing.json --reps 3 --rscript ${params.rscript} --structured ${downloads}
         """
     else
         """
@@ -249,7 +251,7 @@ workflow {
     pr = PROFILES(dl)
     f16 = FIG1_FIG6(dl)
     f4 = FIG4(ev)
-    tm = TIMING()
+    tm = TIMING(dl)
     f5 = FIG5(tm)
     rd = REAL_DATA(dl)
     pc = PORT_CHECK(dl)
