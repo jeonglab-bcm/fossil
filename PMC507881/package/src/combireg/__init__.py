@@ -33,11 +33,17 @@ from .core import (
     word_test,
     yates_chi2,
 )
-from .io import read_fasta, read_gene_list, read_table, write_table
+from .api import constant_genes, find_regulation
+from .io import read_chip, read_expression, read_fasta, read_gene_list, read_gene_sets, read_table, write_table
 
 __version__ = "0.1.0"
 
 __all__ = [
+    "constant_genes",
+    "find_regulation",
+    "read_chip",
+    "read_expression",
+    "read_gene_sets",
     "LENGTHS", "Promoters", "asd_score", "canonical", "chi2_log10p", "chi2_pvalue", "combination_test",
     "combinations", "example_path", "genes_with", "hypergeom_upper", "is_simple_repeat", "merge_combinations",
     "merge_motifs", "normalize_profiles", "overrepresented_tfs", "presence_matrix", "read_fasta",

@@ -1,6 +1,7 @@
 """Read the published values from the article text and the archived supplementary website.
 
 Usage: extract_published.py PAPER_TXT WAYBACK_DIR OUT_DIR [--check COMMITTED_DIR]
+       extract_published.py PAPER_TXT - OUT_DIR [--check COMMITTED_DIR]     the article alone
 
 PAPER_TXT is PMC's text copy of the article (PMC507881.1.txt). WAYBACK_DIR holds the Wayback Machine's 2004-2005
 captures of http://rulai.cshl.org/kato/S00/ (fetch_inputs.sh --wayback), with the site's own folder layout.
@@ -29,9 +30,9 @@ PHASES = {"All", "G1", "S", "SG2", "G2M", "MG1"}
 MOTIF = re.compile(r"([ACGT]+) \((-\d+)\)\*?")
 TARGET_PAGES = {
     "g1_acgcgt": ("G1", ["ACGCGT"]), "g1_aaacgcg": ("G1", ["AAACGCG"]), "g1_acgcga_cgcgaa": ("G1", ["ACGCGA", "CGCGAA"]),
-    "g1_cgcgtc_tgaaac": ("G1", ["CGCGTC", "TGAAAC"]), "s_cgcgaaAa_taaacaa": ("S", ["CGCGAA", "TAAACAA"]),
+    "g1_cgcgtc_tgaaac": ("G1", ["CGCGTC", "TGAAAC"]), "s_cgcgaaAa_taaacaa": ("S", ["CGCGAAA", "TAAACAA"]),
     "sg2_ataaacaa": ("SG2", ["ATAAACAA"]), "g2m_gtaaaca_ttaggaa": ("G2M", ["GTAAACA", "TTAGGAA"]),
-    "mg1_ttaggaaa": ("MG1", ["TTAGGAAA"]), "mg1_tgaaacaAa_ccagca": ("MG1", ["TGAAACA", "CCAGCA"]),
+    "mg1_ttaggaaa": ("MG1", ["TTAGGAAA"]), "mg1_tgaaacaAa_ccagca": ("MG1", ["TGAAACAA", "CCAGCA"]),
     "mg1_aaacgc_ataatta": ("MG1", ["AAACGC", "ATAATTA"]),
 }
 
@@ -124,10 +125,22 @@ def text_numbers(txt):
 
 
 def main():
-    paper, wb, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    paper, out = Path(sys.argv[1]), Path(sys.argv[3])
     txt = paper.read_text(encoding="utf-8")
     lines = txt.splitlines()
     here = Path(__file__).resolve().parent
+    if sys.argv[2] == "-":  # the article alone: Table 1, Table 2 and the numbers of the text
+        doc = {"table1": table1(lines), "table2": table2(lines, here / "published_table2.json"), "text": text_numbers(txt)}
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "article_values.json").write_text(json.dumps(doc, indent=1) + "\n")
+        print(f"article: Table 1 {len(doc['table1'])} rows, Table 2 {len(doc['table2'])} rows, {len(doc['text'])} numbers of the text", file=sys.stderr)
+        if "--check" in sys.argv:
+            committed = json.load(open(Path(sys.argv[sys.argv.index("--check") + 1]) / "published_values.json"))
+            bad = [k for k in doc if committed[k] != doc[k]]
+            if bad:
+                sys.exit("differs from the committed published_values.json: " + ", ".join(bad))
+        return
+    wb = Path(sys.argv[2])
     gene_sets = {k: [g.upper() for g in ORF_RE.findall(html_text(wb / "Methods" / "Genes" / f"{f}.htm"))] for k, f in PHASE_FILE.items()}
     mth1 = html_text(wb / "Results" / "manual.htm")
     values = {

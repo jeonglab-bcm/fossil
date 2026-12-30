@@ -62,3 +62,30 @@ def write_table(rows: list[dict], fh, columns=None) -> None:
     for r in rows:
         w.writerow(["+".join(map(str, r[c])) if isinstance(r.get(c), (list, tuple)) else
                     (repr(r[c]) if isinstance(r.get(c), float) else r.get(c, "")) for c in columns])
+
+
+def _matrix(path) -> tuple[list[str], dict[str, list[float]]]:
+    with open(path, newline="", encoding="utf-8") as fh:
+        rows = list(csv.reader(fh))
+    if not rows or len(rows[0]) < 2:
+        raise ValueError(f"{path}: need a header row and at least two columns")
+    return rows[0][1:], {r[0]: [float(x) for x in r[1:]] for r in rows[1:] if r}
+
+
+def read_chip(path) -> dict[str, dict[str, float]]:
+    """CSV with a column of genes and one column of binding p-values per factor -> {factor: {gene: p}}."""
+    tfs, rows = _matrix(path)
+    return {tf: {g: v[j] for g, v in rows.items()} for j, tf in enumerate(tfs)}
+
+
+def read_expression(path) -> dict[str, list[float]]:
+    """CSV with a column of genes and one column per time point -> {gene: profile}."""
+    return _matrix(path)[1]
+
+
+def read_gene_sets(path) -> dict[str, list[str]]:
+    """CSV with the columns gene and set -> {set: genes}."""
+    out: dict[str, list[str]] = {}
+    for r in read_table(path):
+        out.setdefault(str(r["set"]), []).append(str(r["gene"]))
+    return out

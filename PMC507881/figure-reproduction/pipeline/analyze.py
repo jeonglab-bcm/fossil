@@ -206,7 +206,10 @@ def main():
             out["targets"].append({"page": t["page"], "phase": t["phase"], "motifs": t["motifs"],
                                    "published_in_phase_set": len(theirs), "published_outside_phase_set": len(set(t["genes"]) - theirs),
                                    "ours": len(ours), "both": len(ours & theirs),
-                                   "published_only": sorted(theirs - ours), "ours_only": sorted(ours - theirs)})
+                                   "published_only": sorted(theirs - ours), "ours_only": sorted(ours - theirs),
+                                   # step 4 of our code on the archived list itself
+                                   "tfs_from_published_list": [{"tf": x["tf"], "t": x["t"], "T": x["T"], "p": x["p"]} for x in
+                                                               C.overrepresented_tfs(bound, universe, sorted(theirs), 1e-2)]})
 
         # ---- statements of the text
         text = {}
@@ -224,6 +227,9 @@ def main():
                     "tfs": {t["tf"]: t["p"] for t in tf if t["p"] < 1e-2}}
         text["s_phase"] = {"all": {"genes": s["genes"], "asd": s["asd"]}, "histone": sub(hist), "other": sub(other)}
         hp = [g for g in universe if g in HISTONES]
+        s_pub = sorted(set(next(t for t in pub["targets"] if t["phase"] == "S")["genes"]) & set(gs["S"]))
+        text["s_phase_published_list"] = {"histone": sub([g for g in s_pub if g in HISTONES]),
+                                          "other": sub([g for g in s_pub if g not in HISTONES])}
         text["histone_promoters"] = {"genes": hp, "tfs": {t["tf"]: t["p"] for t in C.overrepresented_tfs(bound, universe, hp, 1e-2)}}
         text["cgcgtc_tfs"] = sorted({tf for tf, _ in pool.get("CGCGTC", [])})
         # Mth1 (website): CAGCAG; CGCGTC with a lower demand on foreground occurrences; both in G1

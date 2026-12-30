@@ -415,9 +415,10 @@ def genes_with(promoters: Promoters, motifs, within=None) -> list[str]:
 
 # ------------------------------------------------------------------------------------------ expression
 
-def normalize_profiles(x, ddof: int = 1) -> np.ndarray:
+def normalize_profiles(x, ddof: int = 0) -> np.ndarray:
     """Each gene's profile over time brought to mean 0 and variance 1, as in Tavazoie et al. 1999.
-    Rows are genes, columns time points."""
+    Rows are genes, columns time points. `ddof` 0 divides by n: with it the scores equal those of the
+    paper's website to 12 decimals."""
     x = np.asarray(x, dtype=np.float64)
     if x.ndim != 2 or x.shape[1] < 2:
         raise ValueError("need a genes x time matrix with at least two time points")
@@ -427,7 +428,7 @@ def normalize_profiles(x, ddof: int = 1) -> np.ndarray:
     return (x - x.mean(axis=1, keepdims=True)) / sd
 
 
-def asd_score(x, ddof: int = 1) -> float:
+def asd_score(x, ddof: int = 0) -> float:
     """Average standard deviation score, Score = E_i(sigma_g(X_ig)): the standard deviation over genes at each
     time point, averaged over time. Lower is more coherent. Rows are genes, columns time points."""
     x = np.asarray(x, dtype=np.float64)

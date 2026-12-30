@@ -1,50 +1,75 @@
-# example-method
+# combireg
 
-Doubling time of each well from OD600 growth curves. This is the Paper2Repro package template: replace the method, the data, the tests and the tutorial, and keep the structure.
+Over-represented motifs in a transcription factor's ChIP targets, combinations of those motifs in a gene set, the
+coherence of the genes that carry a combination, and the factors bound to them: the method of
 
-The method comes from:
+> Kato M, Hata N, Banerjee N, Futcher B, Zhang MQ. Identifying combinatorial regulation of transcription factors
+> and binding motifs. *Genome Biology* 5:R56 (2004). [doi:10.1186/gb-2004-5-8-r56](https://doi.org/10.1186/gb-2004-5-8-r56)
 
-> <Authors>. <Title>. *<Journal>* <volume>:<pages> (<year>). doi:<doi>
-
-Its reproduction (pipeline, results and comparison with the published figures) is at `<link to the paper folder>`.
+The authors' program was never released. This package is written from the paper and from the methods pages of its
+supplementary website as the Wayback Machine holds them (it is not a port), and checked against the paper's
+printed results: <!--CHECKS--><!--/CHECKS-->
 
 ## Install
 
 ```bash
-pip install "git+https://github.com/<owner>/<repo>#subdirectory=<paper-id>/package"
+pip install "git+https://github.com/jeonglab-bcm/fossil#subdirectory=PMC507881/package"
 ```
 
-Or with uv:
+Python 3.10 or later; the only dependency is NumPy. Language: Python, by the default rule (no code of the authors
+exists to follow, and the method needs no R or Bioconductor package).
 
-```bash
-uv pip install "git+https://github.com/<owner>/<repo>#subdirectory=<paper-id>/package"
-```
-
-Python 3.10 or later. No other dependencies.
-
-## Use
+## Quick start
 
 ```python
-import example_method as em
+import combireg as cr
 
-curves = em.read_curves(em.example_path("growth_curves.csv"))  # the bundled example input
-for row in em.doubling_times(curves, window=(0.05, 0.5)):
-    print(row["well"], row["doubling_time_h"])
+sequences = cr.read_fasta(cr.example_path("promoters.fasta"))
+result = cr.find_regulation(
+    sequences,
+    cr.read_chip(cr.example_path("chip.csv")),            # binding p-values per factor
+    cr.read_gene_sets(cr.example_path("gene_sets.csv")),  # the gene sets to explain
+    cr.read_gene_list(cr.example_path("background.txt")),
+    cr.read_expression(cr.example_path("expression.csv")),
+)
+for c in result["combinations"][:3]:
+    print(c["set"], c["motifs"], c["p"], [t["tf"] for t in c["tfs"]])
 ```
-
-From the command line:
 
 ```bash
-example-method "$(example-method --example-path)" -o doubling_times.csv
+data="$(combireg --example-path)"
+combireg run "$data/promoters.fasta" --chip "$data/chip.csv" --gene-sets "$data/gene_sets.csv" \
+    --background "$data/background.txt" --expression "$data/expression.csv" -o out
 ```
 
-The [tutorial](tutorial/TUTORIAL.md) installs the package, runs it on the bundled example input, compares the result with the expected output, and explains the input and output formats.
+## What it does
 
-## Input and output
+- `single_motifs(promoters, foreground, background, ...)`: step 1. Every 6- to 9-letter word is counted on both
+  strands (a palindrome once) and tested with Yates' chi-square. Kept: p < 10^-8, over-represented, at least 10
+  occurrences, not a simple repeat, present in more than 25 promoters of the gene sets; the ten best, merged.
+- `combinations(promoters, motifs, foreground, background, ...)`: step 2. Promoters holding one, two or three
+  motifs together, tested the same way on promoter counts; redundant combinations merged.
+- `asd_score(normalize_profiles(x))`: step 3, the average standard deviation score of a group of expression
+  profiles. Lower is more coherent.
+- `overrepresented_tfs(bound, all_promoters, promoters_with_combination)`: step 4, the hypergeometric tail.
+- `find_regulation(...)`: the four steps in one call. `word_test` and `combination_test` test one word or one
+  2 x 2 table; `Promoters` indexes the sequences.
 
-- Input: CSV with columns `well`, `time_h` and `od600`, one row per reading.
-- Output: CSV with columns `well`, `n_points` (readings inside the window), `growth_rate_per_h`, `doubling_time_h` and `r_squared`. Empty cells mean no estimate: fewer than three readings in the window, or no growth.
+The paper leaves some settings open. The defaults here are the readings that came closest to its website's tables
+(see the reproduction's README): the order of the filters of step 1, what counts as a simple repeat, and standard
+deviations with divisor n in the ASD score, which gives the website's scores to 12 decimals.
+
+## Tutorial
+
+[tutorial/TUTORIAL.md](tutorial/TUTORIAL.md): install, the example data, step 1 for one factor, all four steps
+through the API and the command line, and the comparison with the expected output.
+
+## Reproduction
+
+[PMC507881](https://github.com/jeonglab-bcm/fossil/tree/main/PMC507881) runs this package on the paper's data
+(Lee et al. 2002 ChIP p-values, SGD upstream sequences, Cho et al. 1998 expression) and compares every printed
+value. The package is tested there in a fresh environment on every change.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The example data are described in [data/README.md](src/example_method/data/README.md).
+MIT. The example data are synthetic.
