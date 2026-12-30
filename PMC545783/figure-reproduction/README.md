@@ -112,7 +112,9 @@ figure-reproduction/
 
 ## Run
 
-From the repository root, with Python 3.12 and `requirements.txt`, Java 21 and Nextflow 26.04.3:
+From the repository root, in the repository's CI image
+(`ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb`,
+`ci/Dockerfile`), or with Python 3.12, uv, Java 21 and Nextflow 26.04.3:
 
 ```bash
 pip install -r PMC545783/figure-reproduction/requirements.txt
@@ -123,7 +125,7 @@ This downloads the inputs, reads the published figures, runs every analysis of t
 galactose data again, draws and scores the 15 panels, builds `results.json` and the page, checks
 the package and compares everything with `output/`. The two long computations are rerun in part and
 compared with the committed full runs: the first 3 of the 100 bootstrap models, and the first 2 of
-the 100 simulated graphs of each γ (both seeds). About 5 minutes on 4 cores, downloads included. CI runs
+the 100 simulated graphs of each γ (both seeds). About 5 minutes on 4 cores, downloads included, and 11 minutes on the CI runner. CI runs
 the same command (`.github/workflows/reproduce-pmc545783.yml`) on every change to the paper's
 folder. To recompute all 100 bootstrap models and all 600 simulated graphs (about 2.5 hours on 4 cores; the
 workflow's `full` input):
