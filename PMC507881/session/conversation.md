@@ -2,15 +2,15 @@
 
 | Measure | Value |
 | --- | --- |
-| Started / ended (UTC) | 2026-12-30T20:11:43+00:00 / 2026-12-30T21:20:53+00:00 |
-| Wall clock | 69.2 min |
+| Started / ended (UTC) | 2026-12-30T20:11:43+00:00 / 2026-12-30T21:23:36+00:00 |
+| Wall clock | 71.9 min |
 | Models | claude-fable-5-2 |
 | Human prompts | 1 (0 sent mid-turn) |
 | System notifications (not prompts) | 0 |
-| Assistant responses (API calls) | 185 + 40 in subagents |
-| Tool calls | 194 + 55 in subagents |
-| Tokens: input / cache write / cache read / output | 450 / 1,054,038 / 41,087,413 / 317,769 |
-| Tokens: total (incl. subagents) | 42,459,670 |
+| Assistant responses (API calls) | 195 + 40 in subagents |
+| Tool calls | 204 + 55 in subagents |
+| Tokens: input / cache write / cache read / output | 470 / 1,064,798 / 42,139,593 / 324,813 |
+| Tokens: total (incl. subagents) | 43,529,674 |
 
 ## Conversation
 
@@ -532,3 +532,31 @@ Rebuild done: all 9 claims now hold. Running the repo checks, then committing an
 - `Bash` Read the ledger tool's usage
 
 - `Bash` Rewrite the masked session ledger and its page
+
+### Claude · 2026-12-30 21:20:55
+
+Ledger rewritten and clean. Committing, pushing and opening the draft PR next.
+
+- `Bash` Commit, push the branch and prepare the results table
+
+- `Bash` Find the skill's pull request template
+
+- `Bash` Write the pull request body
+
+- `Bash` Open the draft pull request
+
+- `Bash` Post the self-review on the PR and look at CI
+
+### Claude · 2026-12-30 21:22:36
+
+Draft PR #154 is open with the self-review posted; waiting for CI to finish.
+
+- `Bash` Wait for the PR's CI checks
+
+- `Bash` Read the CI log for the cross-architecture comparison
+
+- `Bash` Download the CI report and read its comparison section
+
+- `Bash` Find what the READMEs say about the two architectures
+
+- `Bash` Record the x86-64 result, write the final ledger and session page
