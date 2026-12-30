@@ -29,34 +29,25 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   reproduce:
     runs-on: ubuntu-24.04
+    container:  # ci/Dockerfile: Python, Java, Nextflow, uv and poppler (README.md, "The CI image")
+      image: ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install poppler-utils (pdftotext, pdfimages)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Install Python packages and the package robustrr
         run: pip install -r PMC4079617/figure-reproduction/requirements.txt ./PMC4079617/package
-
-      - uses: astral-sh/setup-uv@v6  # check_package.py builds and installs the package with uv
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - uses: nf-core/setup-nextflow@v2
-        with:
-          version: "26.04.3"
 
       - name: Run the Nextflow pipeline
         run: nextflow run PMC4079617/figure-reproduction/main.nf --outdir results -ansi-log false
