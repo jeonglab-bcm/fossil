@@ -2,15 +2,15 @@
 
 | Measure | Value |
 | --- | --- |
-| Started / ended (UTC) | 2026-12-30T20:11:43+00:00 / 2026-12-30T21:10:59+00:00 |
-| Wall clock | 59.3 min |
+| Started / ended (UTC) | 2026-12-30T20:11:43+00:00 / 2026-12-30T21:20:53+00:00 |
+| Wall clock | 69.2 min |
 | Models | claude-fable-5-2 |
 | Human prompts | 1 (0 sent mid-turn) |
 | System notifications (not prompts) | 0 |
-| Assistant responses (API calls) | 168 + 30 in subagents |
-| Tool calls | 176 + 43 in subagents |
-| Tokens: input / cache write / cache read / output | 396 / 849,367 / 37,461,272 / 281,432 |
-| Tokens: total (incl. subagents) | 38,592,467 |
+| Assistant responses (API calls) | 185 + 40 in subagents |
+| Tool calls | 194 + 55 in subagents |
+| Tokens: input / cache write / cache read / output | 450 / 1,054,038 / 41,087,413 / 317,769 |
+| Tokens: total (incl. subagents) | 42,459,670 |
 
 ## Conversation
 
@@ -484,3 +484,51 @@ Launching an independent check of the write-up against the numbers, and writing 
 - `Agent` Blind check prose vs numbers
 
 - `Bash` Write and check the redacted session ledger
+
+- `Bash` Add the session block to the page and verify the builder agrees
+
+- `Bash` Check page well-formedness and dash usage
+
+- `Bash` List non-exact items with cause status for the PR body
+
+- `Bash` Wait for the independent reviewer
+
+### Claude · 2026-12-30 21:14:00
+
+Waiting on the independent reviewer's report before pushing; using the time to commit the session ledger locally.
+
+- `Bash` Commit the ledger and wait for the reviewer
+
+- `Bash` Fix the S-phase variant and add facts the prose needs
+
+### Claude · 2026-12-30 21:18:22
+
+Applying the reviewer's fixes to the notes and READMEs, then rebuilding and opening the PR.
+
+- `Bash` Show the notes generator
+
+- `Read` /home/[name]/wss/fossil-worktrees/pmc507881-tf-motif-combinations/PMC507881/work/make_notes.py
+
+- `Bash` Show the README updater and prose spots the review named
+
+- `Bash` Print the fields behind the summaries to be rewritten
+
+- `Bash` Apply the review fixes to notes, READMEs and updater
+
+- `Bash` Regenerate notes and rebuild all outputs
+
+### Claude · 2026-12-30 21:19:42
+
+Rebuild done: all 9 claims now hold. Running the repo checks, then committing and repeating the clean-checkout run in Docker.
+
+- `Bash` Run repo-level checks and look for stray dashes or unfilled placeholders
+
+- `Bash` Commit the fixes and unpack a clean checkout
+
+- `Bash` Run the CI command on the clean checkout in Docker
+
+- `Bash` Fix one sentence, rebuild, and find the earlier ledger command
+
+- `Bash` Read the ledger tool's usage
+
+- `Bash` Rewrite the masked session ledger and its page
