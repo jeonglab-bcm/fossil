@@ -25,6 +25,7 @@ def run(name, status="completed", conclusion="success", run_id=None):
 # CI: green only when every other check finished well; the gate's own check is not waited for.
 expect("all green", g.ci_state([run("reproduce"), run("check", conclusion="skipped")], []), (True, [], []))
 expect("own check ignored", g.ci_state([run("ready gate", status="in_progress")], []), (True, [], []))
+expect("rerun job ignored", g.ci_state([run("rerun ready gate", status="in_progress")], []), (True, [], []))
 expect("pending", g.ci_state([run("reproduce", status="queued")], [])[1], ["reproduce"])
 expect("failed", g.ci_state([run("reproduce", conclusion="failure")], [])[2], ["reproduce (failure)"])
 expect("status failed", g.ci_state([], [{"context": "lint", "state": "error"}])[2], ["lint (error)"])
@@ -33,7 +34,7 @@ expect("workflow names", g.ci_state([run("reproduce", conclusion="failure", run_
 
 # A workflow run that has no check run yet still counts as pending; the gate's own workflow does not.
 wf = [{"id": 1, "name": "Ready gate", "status": "in_progress"}, {"id": 2, "name": "Reproduce PMC1", "status": "queued"},
-      {"id": 3, "name": "Results check", "status": "completed"}]
+      {"id": 3, "name": "Results check", "status": "completed"}, {"id": 4, "name": "Ready gate on review", "status": "in_progress"}]
 expect("queued workflows", g.workflows_pending(wf), ["Reproduce PMC1"])
 expect("no workflow left", g.workflows_pending(wf[:1] + wf[2:]), [])
 

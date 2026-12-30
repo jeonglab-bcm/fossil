@@ -47,8 +47,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 MARKER = "<!-- fossil-ready-gate -->"
-GATE_CHECK = "ready gate"  # this workflow's job name; its own check run is not waited for
-GATE_WORKFLOW = "Ready gate"
+# The gate's own job, and the job that reruns it after a review: neither is waited for.
+GATE_CHECKS = {"ready gate", "rerun ready gate"}
+GATE_WORKFLOWS = {"Ready gate", "Ready gate on review"}
 SHARED = re.compile(r"^(tools/|\.github/workflows/(?!reproduce))")
 OK_CONCLUSIONS = {"success", "neutral", "skipped"}
 PAPER = re.compile(r"^(PMC\d+)/")
@@ -112,7 +113,7 @@ def ci_state(runs, statuses, workflows=None):
     are told apart ("Reproduce PMC2430201: reproduce")."""
     pending, failed = [], []
     for r in runs:
-        if r["name"].lower() == GATE_CHECK:
+        if r["name"].lower() in GATE_CHECKS:
             continue
         m = re.search(r"/actions/runs/(\d+)/", r.get("details_url") or "")
         name = f"{(workflows or {})[m.group(1)]}: {r['name']}" if m and m.group(1) in (workflows or {}) else r["name"]
@@ -130,7 +131,7 @@ def ci_state(runs, statuses, workflows=None):
 
 def workflows_pending(workflow_runs):
     """Names of the unfinished workflow runs on the commit: one just queued may have no check run yet."""
-    return sorted({w["name"] for w in workflow_runs if w["status"] != "completed" and w["name"] != GATE_WORKFLOW})
+    return sorted({w["name"] for w in workflow_runs if w["status"] != "completed" and w["name"] not in GATE_WORKFLOWS})
 
 
 def changes_requested(reviews):

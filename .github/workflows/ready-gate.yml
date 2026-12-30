@@ -4,7 +4,8 @@ name: Ready gate
 # no conflicts, the Install block, results.json found, the PR body
 # regenerated from results.json, and a reason on every review block. tools/ready_gate.py checks them,
 # keeps one comment on the PR saying what is missing, and moves a PR that is not ready back to a draft.
-# It runs on every push, on every review and when the PR is marked ready, after the other checks finish.
+# It runs on every push and when the PR is marked ready, after the other checks finish. A review reruns it
+# (ready-gate-review.yml).
 # Branch protection on main requires this check (#134), so a PR merges only when it passes.
 #
 # Run workflow (workflow_dispatch) reruns the gate on one PR, or, with "move open PRs to draft", moves
@@ -12,10 +13,6 @@ name: Ready gate
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, edited]
-  # A review can ask for changes or withdraw that. Every kind of review runs the gate: a skipped run would
-  # count as a passed required check.
-  pull_request_review:
-    types: [submitted, dismissed]
   workflow_dispatch:
     inputs:
       pr:
@@ -49,7 +46,7 @@ jobs:
     # A PR from a fork gets a read-only token and cannot be moved to a draft.
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.pr != '' && !inputs.move_open_to_draft
-      || github.event_name != 'workflow_dispatch' && github.event.pull_request.head.repo.full_name == github.repository
+      || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
