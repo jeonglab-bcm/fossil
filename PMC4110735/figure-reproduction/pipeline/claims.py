@@ -3,6 +3,8 @@
 Usage: claims.py PAPER_VALUES.json DREAM.json PROFILES.json ENRICH.json TIMING.json OUT.json
 """
 import json, sys
+from decimal import Decimal, ROUND_DOWN
+from fractions import Fraction
 import numpy as np
 
 M = ["gecon", "aracne", "clr", "mrnet"]
@@ -15,17 +17,28 @@ def fmt(x, ref):
     return f"{x:.{dec}f}"
 
 
+def trunc(x, ref):
+    """x (a Fraction) cut, not rounded, to the printed precision of the string ref."""
+    dec = len(ref.split(".")[1]) if "." in ref else 0
+    return str((Decimal(x.numerator) / Decimal(x.denominator)).quantize(Decimal(1).scaleb(-dec), rounding=ROUND_DOWN))
+
+
 def main():
     pv, dream, prof, enr, tim = [json.load(open(p)) for p in sys.argv[1:6]]
     out = sys.argv[6]
     t2 = pv["table2"]
     ds = [f"D{i}" for i in range(1, 14)]
-    arith = {"average": [], "improvement_from_printed_averages": [], "improvement_from_rows": [], "gecon_best": {}, "aupr_times": None}
+    # "observed" rounds to the nearest printed digit; the *_truncated lists cut the digits off instead, from
+    # exact fractions of the printed rows (the paper's Average row and improvements are truncated)
+    arith = {"average": [], "improvement_from_printed_averages": [], "improvement_from_rows": [], "average_truncated": [],
+             "improvement_from_rows_truncated": [], "gecon_best": {}, "aupr_times": None}
     for key in ("aupr", "auroc", "f"):
         means = {m: float(np.mean([float(t2[key][d][m]) for d in ds])) for m in M}
+        exact = {m: sum(Fraction(t2[key][d][m]) for d in ds) / len(ds) for m in M}
         for m in M:
             exp = t2["average"][key][m]
             arith["average"].append({"name": f"{key} {m}", "expected": exp, "observed": fmt(means[m], exp)})
+            arith["average_truncated"].append({"name": f"{key} {m}", "expected": exp, "observed": trunc(exact[m], exp)})
         for m in M[1:]:
             exp = t2["improvement_percent"][key][m]
             pa = {mm: float(t2["average"][key][mm]) for mm in M}
@@ -33,6 +46,8 @@ def main():
                 {"name": f"{key} over {m}", "expected": exp, "observed": fmt(100 * (pa["gecon"] - pa[m]) / pa[m], exp)})
             arith["improvement_from_rows"].append(
                 {"name": f"{key} over {m}", "expected": exp, "observed": fmt(100 * (means["gecon"] - means[m]) / means[m], exp)})
+            arith["improvement_from_rows_truncated"].append(
+                {"name": f"{key} over {m}", "expected": exp, "observed": trunc(100 * (exact["gecon"] - exact[m]) / exact[m], exp)})
         arith["gecon_best"][key] = [d for d in ds if float(t2[key][d]["gecon"]) <= max(float(t2[key][d][m]) for m in M[1:])]
     arith["aupr_times"] = {m: round(float(t2["average"]["aupr"]["gecon"]) / float(t2["average"]["aupr"][m]), 2) for m in M[1:]}
 
