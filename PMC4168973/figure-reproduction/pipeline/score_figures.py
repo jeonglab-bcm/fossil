@@ -12,12 +12,21 @@ connected pieces of ink, "linetypes"); our curves are drawn on the same grid at 
 line width; both are scored two ways (share of published curve pixels within TOL px of ours, and
 of ours within TOL px of the published), per colour and line type, so a curve only matches its
 own published curve. The same is done for each negative control; a control whose curves are
-pixel for pixel ours is left out and named in "skipped_controls". Writes
+pixel for pixel ours is left out and named in "skipped_controls". The near-miss controls are
+two-sided: survival (or the true positive rate) times 0.95 and times 1.05, and a shift of 1% of
+the x axis to the right and to the left. Writes
 OUT_DIR/pixel_scores.json, and per figure fig<N>_ours.png (the published figure with every
-published curve erased and ours drawn in the published colours and line types, and the bars of
-an AUC inset redrawn at our AUCs) and fig<N>_overlay.png (cyan: only in the paper; red: only
-ours; black: both; dashed and dotted published curves are shown with their gaps closed, as they
-are scored).
+published curve erased and ours drawn in the published colours and line types, the bars of
+an AUC inset redrawn at our AUCs, and the p-value line of a panel's title replaced by the
+log-rank p of our curves, read from CURVES_DIR/../models.json) and fig<N>_overlay.png (cyan:
+only in the paper; red: only ours; black: both; dashed and dotted published curves are shown
+with their gaps closed, as they are scored; the outline of each of our inset bars in red over
+the published bar).
+
+The censor marks of a Kaplan-Meier panel are scored with their curve: the published crosses
+are drawn in the curve's colour and touch it, so they are part of the published ink of that
+colour. "without_censor_marks" in pixel_scores.json gives the score when ours is drawn without
+its marks, which shows how much of the score the marks carry.
 """
 import csv
 import json
@@ -25,7 +34,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 TOL = 2          # px at 600 dpi (the repository's tolerance)
@@ -232,8 +241,66 @@ def redraw_inset(canvas, grey, inset, curves):
         o["our_auc"] = round(roc_auc(read_curves(curves / bar["file"])), 4)
         yt = int(round(a * o["our_auc"] + b))
         canvas[yt:base + 2, x0 - 2:x1 + 3] = 0
+        o["_rect"] = (x0 - 2, x1 + 2, yt, base + 1)
         canvas[yt + 3:base - 1, x0 + 1:x1] = bar["colour"]
     return out
+
+
+def model_value(models, path):
+    node = models
+    for part in path.split("."):
+        node = node[part]
+    return None if node in (None, "NA") else float(node)
+
+
+def p_text(p):
+    """The log-rank p of our curves as a title line: three significant digits, as the paper prints."""
+    if p is None:
+        return "no p: one group"
+    if p >= 1e-3:
+        return f"p={p:.3g}"
+    mant, exp = f"{p:.2e}".split("e")
+    return f"p={mant}e{int(exp)}"
+
+
+def retitle(canvas, grey, box, p):
+    """Replace the p-value line of a panel's title (the last line of text above the axes box) by
+    the p of our curves, at the published place and height. The glyphs are Pillow's built-in font,
+    thresholded to black and white so that no anti-aliasing depends on the platform."""
+    x0, x1, y0, _ = box
+    top = max(0, y0 - 170)
+    frame = y0 - 8 + int(np.argmax((grey[y0 - 8:y0 + 5, x0 + 50:x1 - 50] < DARK).mean(1) > 0.9))   # top row of the frame
+    dark = grey[top:frame - 1, x0:x1] < DARK
+    rows = np.where(dark.sum(1) > 0)[0]
+    lines = [[rows[0], rows[0]]]
+    for r in rows[1:]:
+        if r - lines[-1][1] <= 3:
+            lines[-1][1] = r
+        else:
+            lines.append([r, r])
+    if len(lines) != 2:
+        raise SystemExit(f"title above the box at {box}: {len(lines)} lines of text found, expected 2")
+    r0, r1 = top + lines[-1][0], top + lines[-1][1]
+    cols = np.where(dark[r0 - top:r1 - top + 1].sum(0) > 0)[0] + x0
+    published = (int(cols[0]), int(cols[-1]), int(r0), int(r1))
+    canvas[r0 - 4:min(r1 + 5, frame - 1), cols[0] - 6:cols[-1] + 7] = 255
+    text = p_text(p)
+    height = r1 - r0 + 1
+    for size in range(120, 10, -1):   # the largest font whose ink is no taller than the published line
+        font = ImageFont.load_default(size=size)
+        l, t, r, b = font.getbbox(text, stroke_width=1)
+        if b - t <= height:
+            break
+    im = Image.new("L", (r - l + 8, b - t + 8), 255)
+    ImageDraw.Draw(im).text((4 - l, 4 - t), text, fill=0, font=font, stroke_width=1, stroke_fill=0)
+    ink = np.asarray(im) < 128
+    ys, xs = np.where(ink)
+    ink = ink[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = ink.shape
+    cx = (cols[0] + cols[-1]) // 2
+    ox, oy = max(0, cx - w // 2), r1 + 1 - h
+    canvas[oy:oy + h, ox:ox + w][ink] = 0
+    return {"text": text, "published_line_box": published, "font_px": size}
 
 
 def close_gaps(m, r):
@@ -272,12 +339,14 @@ def transform(rows, kind, how, p_scale=1.0):
             elif how == "x1.05":
                 r["surv"] = min(1.0, float(r["surv"]) * 1.05)
             elif how.startswith("shift"):
-                r["time"] = float(r["time"]) + float(how[5:]) / p_scale
+                r["time"] = max(0.0, float(r["time"]) + float(how[5:]) / p_scale)
         else:
             if how == "x0.95":
                 r["tpr"] = float(r["tpr"]) * 0.95
+            elif how == "x1.05":
+                r["tpr"] = min(1.0, float(r["tpr"]) * 1.05)
             elif how.startswith("shift"):
-                r["fpr"] = min(1.0, float(r["fpr"]) + float(how[5:]))
+                r["fpr"] = max(0.0, min(1.0, float(r["fpr"]) + float(how[5:])))
         out.append(r)
     return out
 
@@ -288,12 +357,18 @@ def main():
     cfg = json.load(open(cfg_path))
     results = {}
     canvases = {}
+    cache = {}
+
+    def models():
+        if "m" not in cache:
+            cache["m"] = json.load(open(curves.parent / "models.json"))
+        return cache["m"]
     for pid, p in cfg["panels"].items():
         fig = p["figure"]
         if fig not in canvases:
             rgb = np.asarray(Image.open(pubdir / f"figure-{fig}.png").convert("RGB"))
             canvases[fig] = {"rgb": rgb, "ours": rgb.copy(), "pub_ink": np.zeros(rgb.shape[:2], bool),
-                             "our_ink": np.zeros(rgb.shape[:2], bool), "insets": []}
+                             "our_ink": np.zeros(rgb.shape[:2], bool), "insets": [], "titles": []}
         cv = canvases[fig]
         full = cv["rgb"]
         fgrey = np.asarray(Image.fromarray(full).convert("L")).astype(int)
@@ -348,12 +423,15 @@ def main():
             return (km_paths(rows, ax, ay, p.get("time_scale", 1)) if p["kind"] == "km"
                     else roc_paths(rows, ax, ay))
 
-        def render(series_files, how=None):
+        def render(series_files, how=None, marks=True):
             """Our curves as solid lines, one mask per published curve (the masks that are scored)."""
             out = {k: np.zeros(rgb.shape[:2], bool) for k in pub}
             for s_ in series_files:
                 out.setdefault(key(s_), np.zeros(rgb.shape[:2], bool))
-                out[key(s_)] |= draw(rgb.shape, paths_of(s_, how).values(), width, mark)
+                paths = paths_of(s_, how).values()
+                if not marks:
+                    paths = [(pts, []) for pts, _ in paths]
+                out[key(s_)] |= draw(rgb.shape, paths, width, mark)
             return {k: v & region for k, v in out.items()}
 
         ours = render(p["series"])
@@ -370,11 +448,10 @@ def main():
         for c in p.get("wrong_input", []):
             control(c["name"], "wrong_input", render(c["series"]))
         xr = (p["xticks"][-1] - p["xticks"][0])
-        for how in ["x0.95", "x1.05", f"shift{0.01 * xr * 1.08}"]:
-            if p["kind"] == "roc" and how == "x1.05":
-                continue
-            name = {"x0.95": "survival x0.95" if p["kind"] == "km" else "TPR x0.95",
-                    "x1.05": "survival x1.05"}.get(how, "shift 1% of the x axis")
+        what = "survival" if p["kind"] == "km" else "TPR"
+        for how, name in (("x0.95", f"{what} x0.95"), ("x1.05", f"{what} x1.05"),
+                          (f"shift{0.01 * xr * 1.08}", "shift 1% of the x axis"),
+                          (f"shift{-0.01 * xr * 1.08}", "shift -1% of the x axis")):
             control(name, "near_miss", render(p["series"], how))
         for c in p.get("near_miss", []):
             control(c["name"], "near_miss", render(c["series"]))
@@ -387,6 +464,8 @@ def main():
             "masked_boxes": [list(map(int, m)) for m in p.get("mask", [])],
             "published_pixels": {k: int(v.sum()) for k, v in pub.items()},
             "our_pixels": {k: int(v.sum()) for k, v in ours.items()}}
+        if p["kind"] == "km":
+            results[pid]["without_censor_marks"] = round(min(score((pub, pub_closed), render(p["series"], marks=False), region)), 4)
         if skipped_ticks:
             results[pid]["calibration"]["x_ticks_left_out"] = skipped_ticks
         if skipped:
@@ -435,10 +514,14 @@ def main():
             cv["pub_ink"][win] |= v if types else pub[k]
         if "inset" in p:
             cv["insets"].append((pid, p["inset"]))
+        if "title_p" in p:
+            cv["titles"].append((pid, p["box"], p["title_p"]))
     for fig, cv in canvases.items():
         grey = np.asarray(Image.fromarray(cv["rgb"]).convert("L")).astype(int)
         for pid, inset in cv["insets"]:
             results[pid]["inset_bars"] = redraw_inset(cv["ours"], grey, inset, curves)
+        for pid, box, path in cv["titles"]:
+            results[pid]["title_p"] = retitle(cv["ours"], grey, box, model_value(models(), path))
         Image.fromarray(cv["ours"]).save(outdir / f"fig{fig}_ours.png", optimize=True)
         base = np.where(grey < 200, 200, 255).astype(np.uint8)
         ov = np.stack([base, base, base], -1)
@@ -446,6 +529,12 @@ def main():
         ov[P & ~O] = (0, 190, 210)
         ov[O & ~P] = (220, 30, 30)
         ov[P & O] = (0, 0, 0)
+        for pid, inset in cv["insets"]:   # our bars: their outline over the published bars
+            for bar, o in zip(inset["bars"], results[pid]["inset_bars"]):
+                x0, x1, yt, base = o.pop("_rect")
+                for t in range(4):
+                    ov[yt + t, x0:x1 + 1] = ov[base - t, x0:x1 + 1] = (220, 30, 30)
+                    ov[yt:base + 1, x0 + t] = ov[yt:base + 1, x1 - t] = (220, 30, 30)
         Image.fromarray(ov).save(outdir / f"fig{fig}_overlay.png", optimize=True)
     (outdir / "pixel_scores.json").write_text(json.dumps(results, indent=1) + "\n")
     for k, v in results.items():
