@@ -1,11 +1,17 @@
 """Claims of the text recomputed from the paper's own tables (no run of ours is involved).
 
-Usage: paper_arithmetic.py LOU.json OUT.json
+Usage: paper_arithmetic.py LOU.json OUT.json [PUBLISHED_VALUES.json]
 
 Each claim is recomputed with the same formulas the pipeline uses (Eqs. 8 to 11) from the values
 the paper prints. A claim "comes back" when the recomputed value equals the printed one at the
 printed precision. The ones that do not are listed with the reason; they are slips of the paper,
 not of our code, because the same code reproduces the claims that do come back.
+
+With PUBLISHED_VALUES.json (the ACC and MCC read off Fig. 1) the output also gets "fig1_mcc": for
+each LG, the MCC that the figure's ACC implies when SN and SP differ as in Table 1 (81.91 against
+78.00), next to the MCC the figure shows, and how far apart SN and SP would have to be for the
+figure's MCC to follow from its ACC. It is not counted among the claims: the figure prints no SN
+or SP, so this is a consistency check of the paper's MCC against its own ACC, as for Table 1.
 """
 import json
 import math
@@ -21,6 +27,34 @@ def implied(sn, sp, npos=NPOS, nneg=NNEG):
     acc = 100 * (tp + tn) / (npos + nneg)
     mcc = (tp * tn - fp * fn) / math.sqrt((tp + fn) * (tp + fp) * (tn + fp) * (tn + fn))
     return tp, tn, acc, mcc
+
+
+def mcc_from(acc, d, npos=NPOS, nneg=NNEG):
+    """MCC for accuracy acc (a fraction) when SN - SP = d (a fraction)."""
+    n = npos + nneg
+    sp = (n * acc - npos * d) / n
+    sn = sp + d
+    if not (0 <= sp <= 1 and 0 <= sn <= 1):
+        return None
+    tp, tn = sn * npos, sp * nneg
+    fn, fp = npos - tp, nneg - tn
+    return (tp * tn - fp * fn) / math.sqrt((tp + fn) * (tp + fp) * (tn + fp) * (tn + fn))
+
+
+def fig1_mcc(pub):
+    """The paper's Fig. 1 MCC against the MCC its own ACC implies."""
+    d1 = (81.91 - 78.00) / 100
+    rows = []
+    for lg, acc, mcc in zip(pub["LG"], pub["ACC"], pub["MCC"]):
+        implied_mcc = mcc_from(acc, d1)
+        need = next((d / 1000 for d in range(0, 1000) if (mcc_from(acc, d / 1000) or 0) >= mcc - 0.0005), None)
+        rows.append({"LG": lg, "ACC": acc, "MCC": mcc, "MCC_implied_by_ACC": round(implied_mcc, 4),
+                     "excess": round(mcc - implied_mcc, 4),
+                     "SN_minus_SP_needed_points": None if need is None else round(100 * need, 1)})
+    ex = [r["excess"] for r in rows]
+    return {"assumed_SN_minus_SP_points": round(100 * d1, 2), "rows": rows,
+            "mean_excess": round(sum(ex) / len(ex), 4), "min_excess": min(ex), "max_excess": max(ex),
+            "table1_excess_PSSM-DT": round(0.622 - implied(81.91, 78.00)[3], 4)}
 
 
 def printed_eq(printed, value):
@@ -42,7 +76,7 @@ TABLES = {  # row: (ACC, MCC, SN, SP)
 }
 
 
-def main(lou_json, out):
+def main(lou_json, out, pubvals_json=None):
     lou = json.loads(Path(lou_json).read_text())["rows"]
     claims = []
 
@@ -94,6 +128,8 @@ def main(lou_json, out):
     back = sum(c["comes_back"] for c in claims)
     res = {"claims": claims, "came_back": back, "total": len(claims),
            "passed": all(c["comes_back"] or c.get("why_not") for c in claims)}
+    if pubvals_json:
+        res["fig1_mcc"] = fig1_mcc(json.loads(Path(pubvals_json).read_text())["fig1"])
     Path(out).write_text(json.dumps(res, indent=1) + "\n")
     for c in claims:
         print("ok " if c["comes_back"] else "-- ", c["claim"], c["printed"], c["recomputed"])
@@ -101,4 +137,4 @@ def main(lou_json, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

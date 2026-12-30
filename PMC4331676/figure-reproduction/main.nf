@@ -8,8 +8,9 @@
 // The PSSMs come from PSI-BLAST against UniRef100 release 2014_01 (22 GB of downloads, about
 // 200 CPU hours); they are committed packed in output/pssm/. Without --blastdb the pipeline starts
 // from them. On a cluster, --blastdb DB --blast BIN_DIR reruns PSI-BLAST and blastp first
-// (-profile skyriver; see README.md). Everything after the PSSMs (about 15 CPU minutes) is rerun
-// every time, the sensitivity variants included.
+// (-profile skyriver; see README.md). Everything after the PSSMs (about an hour of CPU, most of it
+// the jackknife of the rebuilt iDNA-Prot's random forest) is rerun every time, the sensitivity
+// variants included.
 
 params.outdir = 'results'
 params.python = 'python3'
@@ -54,7 +55,7 @@ process PREPARE {
     ${params.python} ${PIPE}/read_published.py published published_values.json
     ${params.python} ${PIPE}/lou_comparators.py ${downloads}/pone.0086703.s003.txt lou.json
     ${params.python} ${PIPE}/akh_occurrences.py ${downloads}/1AKH.cif akh.json
-    ${params.python} ${PIPE}/paper_arithmetic.py lou.json arithmetic.json
+    ${params.python} ${PIPE}/paper_arithmetic.py lou.json arithmetic.json published_values.json
     """
 }
 
@@ -143,6 +144,21 @@ process INDEPENDENT {
     script:
     """
     ${params.python} ${PIPE}/experiments.py independent ${pssms} ${removed} ${bench} .
+    """
+}
+
+process IDNA_PROT {
+    cpus params.cpus
+    publishDir "${params.outdir}/run", mode: 'copy'
+    input:
+    path pssms
+    path removed
+    output:
+    path 'idna_prot.json'
+    path 'idna_prot_decisions.json'
+    script:
+    """
+    ${params.python} ${PIPE}/idna_prot.py ${pssms} ${removed} . --jobs ${task.cpus}
     """
 }
 
@@ -243,10 +259,11 @@ workflow {
     b = BENCHMARK(pssm)
     lg = LG_SWEEP(pssm)
     ind = INDEPENDENT(pssm, removed, b.bench)
+    idna = IDNA_PROT(pssm, removed)
     w = WEIGHTS(pssm, b.bench)
     defn = DEFINITION(pssm)
     sens = SENSITIVITY(pssm, hom.blastp)
-    run = b.bench.mix(b.dec, lg, ind[0], ind[1], w, defn, prep.lou, prep.pubvals, prep.akh, prep.arith, prep[2]).collect()
+    run = b.bench.mix(b.dec, lg, ind[0], ind[1], idna[0], idna[1], w, defn, prep.lou, prep.pubvals, prep.akh, prep.arith, prep[2]).collect()
     figs = FIGURES(prep.published, run)
     pkg = PACKAGE()
     RESULTS(run, figs, sens, removed, pkg, prep.published)
