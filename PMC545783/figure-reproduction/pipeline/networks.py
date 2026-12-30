@@ -67,7 +67,12 @@ def _rounded_boxes(drawings, clip):
         k = 0
         while k + 8 <= len(its):
             kinds = "".join(i[0] for i in its[k:k + 8])
-            if kinds in ("clclclcl", "lclclclc"):
+            ends = [(i[1], i[-1]) for i in its[k:k + 8]]
+            closed = all(abs(ends[n][1].x - ends[(n + 1) % 8][0].x) < 0.01 and abs(ends[n][1].y - ends[(n + 1) % 8][0].y) < 0.01
+                         for n in range(8))
+            # the eight items must join into one closed outline: a line drawn just before a box in
+            # the same path is an edge of the network, not a side of the box
+            if kinds in ("clclclcl", "lclclclc") and closed:
                 pts = [p for i in its[k:k + 8] for p in i[1:] if hasattr(p, "x")]
                 xs, ys = [p.x for p in pts], [p.y for p in pts]
                 box = (min(xs), min(ys), max(xs), max(ys))
@@ -134,7 +139,7 @@ def read_network(page, name):
         adj.setdefault(b, set()).add(a)
     def box_at(pt):
         dist, k = min((abs(_dist_to_box(pt, b)), k) for k, b in enumerate(boxes))
-        return k if dist < 0.8 else None
+        return k if dist < 1.2 else None  # one edge of Fig. 3a stops 1.04 pt short of its box
 
     # a polyline runs from one box to another; a point on a box border always ends it, so two
     # edges that leave a box at the same point stay two edges

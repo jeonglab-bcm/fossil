@@ -11,10 +11,10 @@ them the list of genes that explain the correlation (rho_ij|k = 0 accepted at 0.
 Two things the paper does not give were chosen among the readings tried here, and every reading
 is in the output:
 
-* The reference of the ratios. In the file, the ten experiments without galactose that delete a
+* The reference of the ratios. In the file, the nine experiments without galactose that delete a
   gene (columns *R.sam2) are ratios against the wild type without galactose: GAL1 is +0.31 in
   gal1R and -2.87 in wtR. Ideker et al. describe every experiment against the wild type with
-  galactose. `common_reference` adds the wtR column to those ten; `as_distributed` does not.
+  galactose. `common_reference` adds the wtR ratios to those nine; `as_distributed` does not.
 * The rule for "significantly frequently". `fdr`: the exact probability that a gene is in at
   least as many random lists of the same sizes, adjusted over all genes by the false discovery
   rate, below 0.05. `maximum`: in more lists than the most frequent gene in 95% of the random

@@ -12,7 +12,7 @@ import ggm3
 import numpy as np
 import pytest
 
-EXPECTED_SHARED = 39  # of the 40 edges of the paper's Figure 3; see data/README.md
+EXPECTED_SHARED = 43  # of the 44 edges of the paper's Figure 3; see data/README.md
 
 
 def box_edges(rows):
@@ -35,7 +35,7 @@ def test_example_input_gives_the_published_edges():
     rows = example_rows()
     assert len(rows) == 39 * 38 // 2
     published = published_edges()
-    assert len(published) == 40
+    assert len(published) == 44
     assert len(published & box_edges(rows)) >= EXPECTED_SHARED
 
 

@@ -5,7 +5,7 @@
 // Run from the repository root:
 //   nextflow run PMC545783/figure-reproduction/main.nf --outdir results [--full] [--sources DIR]
 //
-// Default (CI, about 10 minutes): download the paper's PDF, its two expression files and the yeast
+// Default (CI, about 5 minutes on 4 cores, 11 on the runner): download the paper's PDF, its two expression files and the yeast
 // galactose data, read the published points, curves and edges from the PDF's vector figures, run
 // the three models on the isoprenoid data and the galactose application, draw every panel on the
 // published one and score it, build results.json, check the package, and compare the run with the
@@ -13,7 +13,7 @@
 // full runs: the first 3 of the 100 bootstrap replicates of the conventional model, and the first
 // 2 of the 100 simulated graphs of each gamma.
 // --full: recompute all 100 bootstrap replicates and all 600 simulated graphs (about 2.5 hours on
-//   3 cores).
+//   4 cores).
 // --sources DIR: reuse a local copy of the downloads instead of fetching them.
 
 params.outdir = 'results'

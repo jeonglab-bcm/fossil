@@ -108,7 +108,7 @@ theta converged after 17 iterations
 
 ## 4. Compare with the expected output
 
-The expected output ships with the package: the 40 edges drawn in Figure 3 of the paper, read from the paper's PDF. It does not come from this package, so a match is a real check. Figure 3 puts some genes into one box, so each gene is replaced by its box first.
+The expected output ships with the package: the 44 edges drawn in Figure 3 of the paper, read from the paper's PDF. It does not come from this package, so a match is a real check. Figure 3 puts some genes into one box, so each gene is replaced by its box first.
 
 ```python
 box = {r["gene"]: r["box"] for r in ggm3.read_edges(ggm3.example_path("figure3_boxes.csv"))}
@@ -119,16 +119,16 @@ shared = published & ours
 print(f"{len(shared)} of {len(published)} edges of Figure 3 are found")
 print("not found:", ", ".join(" - ".join(e) for e in sorted(published - ours)))
 print("ours, not in Figure 3:", len(ours - published))
-assert len(shared) >= 39
+assert len(shared) >= 43
 ```
 
 ```text
-39 of 40 edges of Figure 3 are found
+43 of 44 edges of Figure 3 are found
 not found: HMGR2 - PPDS2
-ours, not in Figure 3: 8
+ours, not in Figure 3: 4
 ```
 
-One published edge does not come back, and the method draws 8 box pairs that Figure 3 does not show. The reproduction looks at both.
+One published edge does not come back, and the method draws 4 box pairs that Figure 3 does not show. The reproduction looks at both.
 
 ## 5. From the command line
 

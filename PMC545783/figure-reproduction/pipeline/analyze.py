@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import rankdata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ggm3  # noqa: E402
@@ -318,7 +319,6 @@ def main(argv=None):
         label = np.asarray(label, bool)
         if label.all() or not label.any():
             return None
-        from scipy.stats import rankdata
         rk = rankdata(score)
         return round(float((rk[label].sum() - label.sum() * (label.sum() + 1) / 2) / (label.sum() * (~label).sum())), 4)
 
@@ -326,8 +326,10 @@ def main(argv=None):
     out["agreement"] = {
         "auc_frequentist": auc(ar, fa[iu]), "auc_standard": auc(ar, sa[iu]),
         "auc_bootstrap_0.8": auc(ar, prob >= 0.8),
-        "spearman_theta": round(float(np.corrcoef(np.argsort(np.argsort(ar)), np.argsort(np.argsort(tb)))[0, 1]), 4),
-        "spearman_bootstrap": round(float(np.corrcoef(np.argsort(np.argsort(ar)), np.argsort(np.argsort(prob)))[0, 1]), 4),
+        # rank correlations with average ranks for ties; theta is rounded to 6 decimals first, so that
+        # values that differ only in the rounding of the iteration count as tied on every processor
+        "spearman_theta": round(float(np.corrcoef(rankdata(ar), rankdata(np.round(tb, 6)))[0, 1]), 4),
+        "spearman_bootstrap": round(float(np.corrcoef(rankdata(ar), rankdata(prob))[0, 1]), 4),
         "low_corr_high_bootstrap": int(((ar < 0.2) & (prob >= 0.5)).sum()),
         "low_corr_high_theta": int(((ar < 0.2) & (tb >= 0.5)).sum()),
         "min_corr_frequentist_edge": round(float(ar[fa[iu]].min()), 4),
