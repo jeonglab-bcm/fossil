@@ -1,13 +1,16 @@
-"""Fig. 4: does the published bar chart draw Table 2? Bar heights read off the published panels.
+"""Fig. 4: our run's scores as bars on the published panels, and the published bars against Table 2.
 
 Each panel's axes come from its frame and the zero line; the y scale from the frame (0 to the top tick) and
 the tick marks. Each bar is a non-white run of columns just above the zero line; its height is the topmost
 non-white pixel of its centre column. 13 groups of 4 bars (GeCON, ARACNE, CLR, MRNET). The legend hides
 the top of D11's GeCON bar in each panel; that bar is left out.
 
-Also draws our run's values (dream.json) and the paper's on the published grid: fig4_ours.png (the paper's
-Table 2 values drawn as bars at the published positions, published bars removed), fig4_overlay.png, and
-fig4_run.png (our run's values in the same layout).
+Two comparisons, kept apart:
+- our run (dream.json) against the figure: each bar of ours against the height read off the published bar
+  (run_fields); fig4_ours.png draws our run's bars at the published positions with the published bars
+  removed, fig4_overlay.png lays them over the published ones. This is the reproduction of Fig. 4.
+- the paper against itself: the published bar heights against the paper's Table 2 (fields), and
+  fig4_table.png, Table 2 drawn as bars. It says nothing about our run.
 
 Usage: fig4_bars.py PUBLISHED_DIR TABLE2.json DREAM.json OUTDIR
 """
@@ -111,13 +114,14 @@ def main():
     pubdir, table2, dream, outdir = sys.argv[1:5]
     img = fs.load_rgb(os.path.join(pubdir, "fig4.jpg"))
     t2 = json.load(open(table2))["table2"]
-    run = json.load(open(dream)) if os.path.exists(dream) else None
+    run = json.load(open(dream))
     res = {}
     canvas = img.copy()
     ours_img = Image.fromarray(img.astype(np.uint8))
     run_img = Image.fromarray(img.astype(np.uint8))
     pub_mask_all = np.zeros(img.shape[:2], bool)
     our_mask_all = np.zeros(img.shape[:2], bool)
+    run_mask_all = np.zeros(img.shape[:2], bool)
     for key in PANELS:
         p = read_panel(img, key)
         top, bottom = PANELS[key]["rows"]
@@ -133,6 +137,12 @@ def main():
             fields.append({"name": f"{ds} {m}", "expected": expected,
                            "observed": None if hidden else round(bar["value"], 3), "hidden_by_legend": bool(hidden)})
         res[key] = {"panel": {k: (list(map(int, v)) if k == "legend" else v) for k, v in p.items() if k != "bars"}, "fields": fields}
+        if run:
+            rk = "f_max" if key == "f" else key
+            res[key]["run_fields"] = [{"name": f["name"], "published_bar": f["observed"], "table2": f["expected"],
+                                       "ours": round(run["datasets"][f["name"].split()[0]][f["name"].split()[1]][rk], 4)} for f in fields]
+            res[key]["y_limits"] = [0, PANELS[key]["ymax"]]
+            res[key]["ours_outside_published_limits"] = int(sum(not 0 <= f["ours"] <= PANELS[key]["ymax"] for f in res[key]["run_fields"]))
         # renders: published bars removed, the table's values drawn; and our run's values
         x0, x1, _, _ = p["box"]
         region = np.zeros(img.shape[:2], bool)
@@ -149,18 +159,21 @@ def main():
         draw_bars(img, p, [float(t2[key][f"D{k // 4 + 1}"][METHODS[k % 4]]) for k in range(52)], top, bottom, a, b, tmp, colours=False)
         our_mask_all |= (np.asarray(tmp) < 128) & region & ~legend
         pub_mask_all |= pub_mask
-        if run:
+        if True:
             arr = np.asarray(run_img).copy()
             arr[pub_mask] = 255
             run_img = Image.fromarray(arr)
-            draw_bars(img, p, [run["datasets"][f"D{k // 4 + 1}"][METHODS[k % 4]]["f_max" if key == "f" else key] for k in range(52)],
-                      top, bottom, a, b, run_img)
+            rv = [run["datasets"][f"D{k // 4 + 1}"][METHODS[k % 4]]["f_max" if key == "f" else key] for k in range(52)]
+            draw_bars(img, p, rv, top, bottom, a, b, run_img)
+            tmp = Image.new("L", (img.shape[1], img.shape[0]), 255)
+            draw_bars(img, p, rv, top, bottom, a, b, tmp, colours=False)
+            run_mask_all |= (np.asarray(tmp) < 128) & region & ~legend
     os.makedirs(os.path.join(outdir, "figures"), exist_ok=True)
-    ours_img.save(os.path.join(outdir, "figures", "fig4_ours.png"))
-    fs.save_overlay(img, pub_mask_all, our_mask_all, os.path.join(outdir, "figures", "fig4_overlay.png"))
-    if run:
-        run_img.save(os.path.join(outdir, "figures", "fig4_run.png"))
+    ours_img.save(os.path.join(outdir, "figures", "fig4_table.png"))  # the paper's Table 2 as bars: the paper against itself
+    run_img.save(os.path.join(outdir, "figures", "fig4_ours.png"))  # our run on the published frame
+    fs.save_overlay(img, pub_mask_all, run_mask_all, os.path.join(outdir, "figures", "fig4_overlay.png"))
     res["pixels_table_drawn"] = fs.score(pub_mask_all, our_mask_all)
+    res["pixels_run_drawn"] = fs.score(pub_mask_all, run_mask_all)
     json.dump(res, open(os.path.join(outdir, "fig4.json"), "w"), indent=1)
     for key in PANELS:
         f = [x for x in res[key]["fields"] if x["observed"] is not None]
