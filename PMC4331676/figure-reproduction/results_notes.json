@@ -453,7 +453,7 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "PSSM-DT comes back within about 2 points: ACC 78.88 against 79.96, SN 82.10 against 81.91 (one chain more), SP 75.82 against 78.00 (12 chains fewer), AUC 86.34 against 86.50. No value matches at the printed precision. Five printed ACC and MCC values do not follow from the printed SN and SP and are left out of the count. The PSSMs of the 2014 nr cannot be rebuilt. Across our variants ACC runs from 78.14 to 80.19, SN from 79.81 to 82.10, SP from 75.27 to 79.82 and AUC from 85.99 to 86.56, so each printed value lies inside the range, but no one variant gives all four. The logistic PSSM comes closest in ACC (80.19, 0.23 points off) and AUC (86.56) and misses SN by 1.34 points.",
+        "summary": "PSSM-DT comes back within about 2 points: ACC 78.88 against 79.96, SN 82.10 against 81.91 (one chain more), SP 75.82 against 78.00 (12 chains fewer), AUC 86.34 against 86.50. No value matches at the printed precision. Five printed ACC and MCC values do not follow from the printed SN and SP and are left out of the count. The PSSMs of the 2014 nr cannot be rebuilt. Across our variants ACC runs from 78.14 to 80.19, SN from 79.81 to 82.10, SP from 75.27 to 79.82 and AUC from 85.99 to 86.56, so each printed value lies inside the range, but no one variant gives all four. The logistic PSSM comes closest in ACC (80.19, 0.23 points off) and AUC (86.56) and misses SN by 1.34 points. The order of Table 1 rests on a small lead: PSSM-DT is ahead of its closer half, PSSM-DDT, by 0.37 ACC points (4 of 1,075 chains), 0.0075 MCC and 0.13 AUC points in the main run (78.88, 0.580, 86.34 against 78.51, 0.572, 86.20) and by 0.37, 0.0069 and 0.07 with UniRef90 profiles (78.42, 0.569, 86.45 against 78.05, 0.562, 86.38). It is ahead of both halves in ACC, MCC and AUC in each of the five variants computed on scores (by 0.28 to 1.13 ACC points; sensitivity.json, table1_halves), and behind PSSM-DDT when the PSSM is read as occurrence probabilities (79.44 against 79.72).",
         "evidence": [
           "figure-reproduction/output/sensitivity.json",
           "figure-reproduction/output/run/benchmark.json"
@@ -483,11 +483,21 @@
             "hypothesis": "The cross-validation split behind C and gamma",
             "test": "Choose C and gamma on another split (seed 1): the same pair (log2 C 3, log2 gamma -9), so the same jackknife: ACC 78.88, MCC 0.580, SN 82.10, SP 75.82, AUC 86.34.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The PSSM entries are occurrence probabilities, as Eq. 2 words them, not log-odds scores",
+            "test": "PSSM-DT on exp(0.3176 x score), PSI-BLAST's probability of each amino acid at each position up to a constant per amino acid (sensitivity.json, occurrence_probabilities): ACC 79.44, MCC 0.590, SN 82.10, SP 76.91, AUC 87.36. ACC comes within 0.52 points and SP within 1.09, but AUC is 0.86 above the paper's. The halves then give PSSM-DDT 79.72, 0.596, 87.39 and PSSM-SDT 78.70, 0.578, 86.02 (ACC, MCC, AUC): PSSM-DDT is above PSSM-DT, against the paper's order.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The order of PSSM-DT and its two halves does not depend on the setting",
+            "test": "PSSM-DDT and PSSM-SDT rerun with their own grid search under each variant of PSSM-DT (sensitivity.json, table1_halves), ACC of PSSM-DT, PSSM-DDT, PSSM-SDT: UniRef90 78.42, 78.05, 77.21; logistic PSSM 80.19, 79.91, 78.70; without the 12 defective chains 79.02, 77.89, 77.23; another split 78.88, 78.51, 77.12; unscaled 79.35, 78.79, 77.77. PSSM-DT is first in ACC, MCC and AUC in all five, by 0.28 to 1.13 ACC points; read as occurrence probabilities it is second (79.44 against 79.72).",
+            "result": "inconclusive"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "BioSeq-Analysis2.0, the senior author's later toolkit, computes PSSM-DT on the raw integer scores as we do (item code.definition). Lou et al. 2014 (ref. 75) give the grid of their own SVM, C and gamma in 2^-3 to 2^3: with it PSSM-DT gets jackknife ACC 64.74, far below (output/one_off_checks.json). The paper gives no grid of its own.",
+          "references": "BioSeq-Analysis2.0, the senior author's later toolkit, computes PSSM-DT on the raw integer scores as we do (item code.definition). Lou et al. 2014 (ref. 75) give the grid of their own SVM, C and gamma in 2^-3 to 2^3: with it PSSM-DT gets jackknife ACC 64.74, far below (output/one_off_checks.json). The paper gives no grid of its own. Eq. 2 of the paper calls the PSSM entries occurrence probabilities; that reading was run as the sixth hypothesis.",
           "leakage": "C and gamma are chosen by 5-fold cross validation on all 1,075 chains and then used in the jackknife on the same chains, as the paper describes; a second split picks the same pair. Not separated further.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. The two variants whose search ended on the grid's edge were rerun on a grid widened to log2 C 21 and log2 gamma -25: the logistic variant keeps its pair, the unscaled one moves to log2 gamma -19 and ACC 78.14."
         }
@@ -664,9 +674,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open.",
+        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -695,11 +705,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -800,9 +820,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open.",
+        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -831,11 +851,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -918,7 +948,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "Rebuilt from Lin et al. 2011, iDNA-Prot gets jackknife ACC 75.44 against the paper's 75.40, with another balance: SN 78.48 and SP 72.55 against 83.81 and 64.73, and AUC 81.97 against 76.10. The printed ACC and MCC do not follow from the printed SN and SP (those give 74.05 and 0.493) and are not counted. At the vote threshold that gives the paper's SN our SP is 66.36 against 64.73, so most of the gap in SN and SP is where the threshold sits. The gap in AUC is not: the paper's 76.10 is barely above the 74.3 that the single point of its SN and SP gives, as if its scores took few values. The paper's in-house version is not described.",
+        "summary": "Rebuilt from Lin et al. 2011, iDNA-Prot gets jackknife ACC 75.44 against the paper's 75.40, with another balance: SN 78.48 and SP 72.55 against 83.81 and 64.73, and AUC 81.97 against 76.10. The printed ACC and MCC do not follow from the printed SN and SP (those give 74.05 and 0.493) and are not counted. At the vote threshold that gives the paper's SN our SP is 66.36 against 64.73, so most of the gap in SN and SP is where the threshold sits. The gap in AUC is not: the paper's 76.10 is barely above the 74.3 that the single point of its SN and SP gives, as if its scores took few values: our own AUC is 75.51 from the hard call alone and 81.97 from the vote shares. The paper's in-house version is not described.",
         "evidence": [
           "figure-reproduction/output/run/idna_prot.json",
           "figure-reproduction/pipeline/idna_prot.py"
@@ -933,12 +963,17 @@
             "hypothesis": "The random forest's own randomness",
             "test": "Out-of-bag accuracy of the forest for seeds 0 to 4: 74.05 to 74.79, a spread of 0.74 points, against gaps of 5.3 points in SN, 7.8 in SP and 5.9 in AUC.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's AUC of iDNA-Prot was computed from scores with few values (the hard call, or coarse vote levels)",
+            "test": "AUC of our own jackknife when the score is the hard call alone: 75.51, the single point of our SN and SP; from vote shares rounded to tenths 81.43; from the vote shares 81.97 (run/idna_prot.json, jackknife_AUC_with_few_score_values). The paper prints 76.10 where the single point of its own SN and SP gives 74.27. A two-valued score brings our AUC to within 0.6 of the paper's; nothing in the paper says how its AUC was computed.",
+            "result": "inconclusive"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json). The iDNA-Prot server (icpr.jci.edu.cn/bioinfo/iDNA-Prot) has no capture.",
           "references": "Lin et al. 2011 (ref. 16), PLoS One 6:e24756, read in full: the coding of Table 1, Eqs. 2 to 11 and the forest's 560 trees and 5 features are theirs and are what pipeline/idna_prot.py does.",
-          "leakage": "The jackknife refits the forest without the tested chain; nothing is tuned. On PDB186 the forest is trained on the filtered benchmark; without the filter its AUC goes from 71.96 to 94.88 (run/idna_prot.json).",
+          "leakage": "The jackknife refits the forest without the tested chain; nothing is tuned. On PDB186 the forest is trained on the filtered benchmark; without the filter its AUC goes from 71.94 to 94.88 (run/idna_prot.json).",
           "convergence": "560 trees as in Lin et al.; the out-of-bag accuracy for seeds 0 to 4 is in run/idna_prot.json."
         }
       }
@@ -1143,29 +1178,17 @@
               "abs": 0.05
             }
           }
-        ],
-        "exceptions": [
-          {
-            "field": "DBPPred AUC",
-            "category": "paper_error",
-            "evidence": "figure-reproduction/output/run/arithmetic.json: Lou et al.'s outputs give 79.29; 79.1 comes back only with ties counted as misordered and the value truncated"
-          },
-          {
-            "field": "DNABIND AUC",
-            "category": "paper_error",
-            "evidence": "figure-reproduction/output/run/arithmetic.json: Lou et al.'s outputs give 69.48; 69.4 is the value truncated, not rounded"
-          }
         ]
       },
       "assumptions": [
         {
-          "what": "Table 4 copies Lou et al.'s three-decimal fractions (0.677 printed as 67.70), so percentages are compared to 0.05 points and MCC to the printed digit",
+          "what": "Table 4 copies Lou et al.'s three-decimal fractions (0.677 printed as 67.70), so the percentages (ACC, SN, SP, AUC) are compared to 0.05 points, not to the printed second decimal, and MCC to the printed digit",
           "source": "paper"
         },
         {
-          "what": "Lou et al.'s printed AUC of DBPPred (79.10) and DNABIND (69.40) come back from their posted outputs only if tied scores are counted as misordered and the value is cut, not rounded, to three decimals (0.791, 0.694); the plain AUC of the same outputs is 79.29 and 69.48. The two fields are kept as exceptions on that reading.",
+          "what": "The AUC of DBPPred, DNABIND and DNAbinder is computed from Lou et al.'s posted outputs with tied scores counted as misordered and the value cut, not rounded, to three decimals of the fraction (0.791, 0.694, 0.607). Percentages (ACC, SN, SP, AUC) are compared to 0.05 points, not to the printed second decimal, because Table 4 copies three-decimal fractions",
           "source": "found_by_search",
-          "sensitivity": "The rule has two parts and was found by trying ways to get three printed values (it also fits DNAbinder's 60.70). Counting the two fields against the plain AUC instead gives 25 of 27 fields."
+          "sensitivity": "The rule has two parts and was found by trying ways to get Lou et al.'s three printed values; it is the only one tried that gives all three. With the plain AUC, rounded, the outputs give 79.29, 69.48 and 60.72: DBPPred (79.10) and DNABIND (69.40) then miss and the item has 25 of 27 fields. The difference is in how Lou et al. computed their AUC, not a slip of this paper, which copies their numbers."
         }
       ]
     },
@@ -1234,7 +1257,7 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Only training on the unfiltered benchmark reaches the paper's level: AUC 81.49 with UniRef100 and 87.46 with UniRef90 profiles. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: our SN and SP without the filter are 94.62 and 58.06 against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
+        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Training on the unfiltered benchmark raises the AUC to 81.49 with UniRef100 profiles, still 5.9 points short, and to 87.46 with UniRef90 profiles, the only run of ours that reaches the paper's 87.40. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: without the filter our SN and SP are 86.02 and 54.84 with UniRef100 profiles and 94.62 and 58.06 with UniRef90 profiles, against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
         "evidence": [
           "figure-reproduction/output/sensitivity.json (pdb186_filters, pdb186_uniref90, pdb186_parameters)",
           "figure-reproduction/output/run/independent.json",
@@ -1264,7 +1287,7 @@
           },
           {
             "hypothesis": "No effective homology filter: the paper's model saw PDB186 chains, or close homologues, in training",
-            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.96 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
+            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.94 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
             "result": "inconclusive"
           },
           {
@@ -1407,17 +1430,28 @@
         {
           "what": "A pair's weight is the root of the sum of squares of its positive descriptor weights over lg (the paper's 'quadratic sum'); W uses the scaled features",
           "source": "our_choice",
-          "sensitivity": "Plain sums, unscaled features and the other sign were tried; no variant puts the four pairs on top (output/sensitivity.json)."
+          "sensitivity": "Plain sums, unscaled features, the other sign and the readings of the cited papers were tried; no variant puts the four pairs on top (output/sensitivity.json, fig2_weights and fig2_references)."
+        },
+        {
+          "what": "The pictures show our weights in arbitrary units. Panel A is scaled so that our largest pair weight (71.13, the pair (G,G)) is drawn as 150, the top of the published colour bar",
+          "source": "read_from_figure",
+          "sensitivity": "Only the pictures depend on it: the fields compare ranks and the lg of the largest weight, which no scaling changes. Eq. 12 fixes no unit (W grows with C and with the scale of the features), so the published 150 and ours cannot be compared as numbers. Drawn without rescaling, our darkest cell would be mid-grey (71 of 150)."
+        },
+        {
+          "what": "Panel B is scaled so that our tallest bar (17.47, (P,R) at lg 5) is drawn at 57.6, the height of the tallest published bar ((R,R) at lg 4), read off the figure (published_values.json, fig2.b_bars)",
+          "source": "read_from_figure",
+          "sensitivity": "Only the pictures depend on it. Drawn without rescaling, our three positive weights would be bars of 3.1, 14.4 and 17.5 on the published axis of 0 to 80; the 17 negative ones are off the axis either way. A misreading of the 57.6 by 1 px moves every bar of ours by 0.4 in proportion."
         }
       ],
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our largest pair weights are (G,G), (G,D), (G,P) and (N,P). (R,R) and (R,P) have no positive descriptor weight at all (pair weight 0, tied last), and (P,R) and (A,R) rank 133 and 176 of 400. Products of raw log-odds scores do not grow with arginine content (two negative R scores multiply to a large positive), and no variant of Eq. 12 we tried brings the four pairs to the top. Read as a linear grey scale, the published Fig. 2A itself puts (R,R), (P,R) and (R,P) on top and (A,R) eighth (published_values.json, fig2).",
+        "summary": "Our largest pair weights are (G,G), (G,D), (G,P) and (N,P). (R,R) and (R,P) have no positive descriptor weight at all (pair weight 0, tied last), and (P,R) and (A,R) rank 133 and 176 of 400. Products of raw log-odds scores do not grow with arginine content (two negative R scores multiply to a large positive), and no variant of Eq. 12 we tried brings the four pairs to the top. Read as a linear grey scale, the published Fig. 2A itself puts (R,R), (P,R) and (R,P) on top and (A,R) eighth (published_values.json, fig2). Of the readings that the papers cited for Eq. 12 allow, one moves towards the paper: with PSSM-DT computed on occurrence probabilities instead of scores, (R,R) and (A,R) rank 6 and 9 and 18 of panel B's 20 weights are positive, but (R,P) and (P,R) rank 148 and 36, so the cause stays open.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (fig2_weights)",
+          "figure-reproduction/output/sensitivity.json (fig2_weights, fig2_references, occurrence_probabilities)",
           "figure-reproduction/output/run/weights.json",
-          "figure-reproduction/output/run/published_values.json (fig2)"
+          "figure-reproduction/output/run/published_values.json (fig2)",
+          "figure-reproduction/output/figures/scores.json (fig2: panel_a_scale, panel_b_scale)"
         ],
         "hypotheses": [
           {
@@ -1439,11 +1473,36 @@
             "hypothesis": "The model, not the features",
             "test": "Plain difference of class means of the raw features: ranks 43, 56, 288, 27",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 used the Gist SVM package at its defaults, which divides the kernel K(x,y) by the root of K(x,x)K(y,y); for Eq. 12 that is each row of M at unit length",
+            "test": "Ranks of (R,R), (R,P), (P,R), (A,R) with every row of M scaled to unit length: 357, 340, 84, 244; 8 of the 20 weights of panel B positive (sensitivity.json, fig2_references)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 ranks features by the absolute weight ('the magnitude of the element in w'), not only by the positive ones",
+            "test": "Pair weight as the root of the sum of squares of all its descriptor weights, whatever their sign: ranks 273, 14, 119, 360",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 scales no feature: the SVM itself trained on the unscaled PSSM-DT",
+            "test": "SVM trained on the unscaled features at the C and gamma their own grid search picks (log2 C 3, log2 gamma -15), W from the unscaled M: ranks 337, 345, 120, 144; 4 of 20 positive",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "W = A M is the discriminant itself only for a kernel that is linear in the features, as in Lingner and Meinicke 2008, from whom ref. 50 takes the equation",
+            "test": "Linear SVM on the scaled features, C by 5-fold cross validation (log2 C -5, accuracy 77.30%): ranks 361, 326, 134, 157; 9 of 20 positive",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The PSSM entries are occurrence probabilities, as Eq. 2 words them, not log-odds scores; the features of refs 70 and 71 are compositions of amino-acid pairs, which are probabilities too",
+            "test": "PSSM-DT computed on exp(0.3176 x score), which is PSI-BLAST's probability of each amino acid at each position up to a constant per amino acid, then grid search, jackknife and Eq. 12 as in the main run (sensitivity.json, occurrence_probabilities): ranks (R,R) 6, (R,P) 148, (P,R) 36, (A,R) 9 of 400; the four on top are (R,L), (T,R), (R,T) and (H,L); 18 of the 20 weights of panel B are positive (main run 3, published 20). Jackknife ACC 79.44, SN 82.10, SP 76.91, AUC 87.36. (R,R) and (A,R) come into the first ten and the signs of panel B come back; (R,P) and (P,R) do not come near the top. The probabilities PSI-BLAST itself printed are not in our archive of the profiles (scores only), so this is a reading rebuilt from the scores.",
+            "result": "inconclusive"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "The paper says Eq. 12 follows refs 50, 70 and 71 (Liu et al. 2012; Park and Kanehisa 2003; Yu et al. 2006). They were not reread in this round; the four variants tried come from the paper's own wording.",
+          "references": "Read for this round. Ref. 50 (Liu et al. 2012, PLoS One 7:e46633, full text) gives the same equation, w = alpha M with M 'the matrix of sequence representatives', takes it from Lingner and Meinicke 2008 (BMC Bioinformatics 9:259, full text: w = M alpha for a kernel that is linear in the feature space), ranks features by the absolute weight, scales no feature and uses the Gist SVM package at its defaults. Refs 70 and 71 (Park and Kanehisa 2003; Yu et al. 2006) could be read only as abstracts: the publishers' pages answer a scripted request with a bot challenge or are closed, and fetching archived copies was refused by this session's permission rules. By their abstracts they are SVM predictors of subcellular location from compositions of amino acids and amino-acid pairs and define no discriminant weight. Each reading these papers give was run as a hypothesis (the fifth to the ninth): unit-length rows, absolute weights, unscaled features and a linear kernel are rejected; features built on occurrence probabilities bring (R,R) and (A,R) into the first ten and make 18 of panel B's 20 weights positive, but leave (R,P) at rank 148. A person with access can check refs 70 and 71 in full.",
           "leakage": "n/a: the weights are read from one model trained on the whole benchmark; nothing is tested on held-out data",
           "convergence": "Solver tolerance 1e-6; the weights agree between x86-64 and aarch64 runs except in late digits, far below the gaps between pairs."
         }
@@ -1488,18 +1547,29 @@
         {
           "what": "A pair's weight is the root of the sum of squares of its positive descriptor weights over lg (the paper's 'quadratic sum'); W uses the scaled features",
           "source": "our_choice",
-          "sensitivity": "Plain sums, unscaled features and the other sign were tried; no variant puts the four pairs on top (output/sensitivity.json)."
+          "sensitivity": "Plain sums, unscaled features, the other sign and the readings of the cited papers were tried; no variant puts the four pairs on top (output/sensitivity.json, fig2_weights and fig2_references)."
+        },
+        {
+          "what": "The pictures show our weights in arbitrary units. Panel A is scaled so that our largest pair weight (71.13, the pair (G,G)) is drawn as 150, the top of the published colour bar",
+          "source": "read_from_figure",
+          "sensitivity": "Only the pictures depend on it: the fields compare ranks and the lg of the largest weight, which no scaling changes. Eq. 12 fixes no unit (W grows with C and with the scale of the features), so the published 150 and ours cannot be compared as numbers. Drawn without rescaling, our darkest cell would be mid-grey (71 of 150)."
+        },
+        {
+          "what": "Panel B is scaled so that our tallest bar (17.47, (P,R) at lg 5) is drawn at 57.6, the height of the tallest published bar ((R,R) at lg 4), read off the figure (published_values.json, fig2.b_bars)",
+          "source": "read_from_figure",
+          "sensitivity": "Only the pictures depend on it. Drawn without rescaling, our three positive weights would be bars of 3.1, 14.4 and 17.5 on the published axis of 0 to 80; the 17 negative ones are off the axis either way. A misreading of the 57.6 by 1 px moves every bar of ours by 0.4 in proportion."
         }
       ],
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "17 of the 20 weights of the paper's four pairs (5 lags each) are negative in our model: all five of (R,R) and of (R,P), three of (P,R) and four of (A,R). The published axis runs from 0 to 80 and cannot show them, so the render marks each with a hollow triangle on the baseline and draws the three positive ones as bars ((P,R) lg 1 and 5, (A,R) lg 4). Our (R,R) descriptor weights are negative at every lg, so (R,R) has no positive weight to peak; (A,R) peaks at lg 4, not 5. (R,R) and (R,P) have no positive descriptor weight at all (pair weight 0, tied last), and (P,R) and (A,R) rank 133 and 176 of 400. Products of raw log-odds scores do not grow with arginine content (two negative R scores multiply to a large positive), and no variant of Eq. 12 we tried brings the four pairs to the top. Read as a linear grey scale, the published Fig. 2A itself puts (R,R), (P,R) and (R,P) on top and (A,R) eighth (published_values.json, fig2).",
+        "summary": "17 of the 20 weights of the paper's four pairs (5 lags each) are negative in our model: all five of (R,R) and of (R,P), three of (P,R) and four of (A,R). The published axis runs from 0 to 80 and cannot show them, so the render marks each with a hollow triangle on the baseline and draws the three positive ones as bars ((P,R) lg 1 and 5, (A,R) lg 4). Our (R,R) descriptor weights are negative at every lg, so (R,R) has no positive weight to peak; (A,R) peaks at lg 4, not 5. (R,R) and (R,P) have no positive descriptor weight at all (pair weight 0, tied last), and (P,R) and (A,R) rank 133 and 176 of 400. Products of raw log-odds scores do not grow with arginine content (two negative R scores multiply to a large positive), and no variant of Eq. 12 we tried brings the four pairs to the top. Read as a linear grey scale, the published Fig. 2A itself puts (R,R), (P,R) and (R,P) on top and (A,R) eighth (published_values.json, fig2). Of the readings that the papers cited for Eq. 12 allow, one moves towards the paper: with PSSM-DT computed on occurrence probabilities instead of scores, (R,R) and (A,R) rank 6 and 9 and 18 of panel B's 20 weights are positive, but (R,P) and (P,R) rank 148 and 36, so the cause stays open.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (fig2_weights)",
+          "figure-reproduction/output/sensitivity.json (fig2_weights, fig2_references, occurrence_probabilities)",
           "figure-reproduction/output/run/weights.json",
           "figure-reproduction/output/run/published_values.json (fig2)",
-          "figure-reproduction/output/figures/scores.json (fig2: panel_b_weights_below_axis)"
+          "figure-reproduction/output/figures/scores.json (fig2: panel_b_weights_below_axis)",
+          "figure-reproduction/output/figures/scores.json (fig2: panel_a_scale, panel_b_scale)"
         ],
         "hypotheses": [
           {
@@ -1521,11 +1591,36 @@
             "hypothesis": "The model, not the features",
             "test": "Plain difference of class means of the raw features: ranks 43, 56, 288, 27",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 used the Gist SVM package at its defaults, which divides the kernel K(x,y) by the root of K(x,x)K(y,y); for Eq. 12 that is each row of M at unit length",
+            "test": "Ranks of (R,R), (R,P), (P,R), (A,R) with every row of M scaled to unit length: 357, 340, 84, 244; 8 of the 20 weights of panel B positive (sensitivity.json, fig2_references)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 ranks features by the absolute weight ('the magnitude of the element in w'), not only by the positive ones",
+            "test": "Pair weight as the root of the sum of squares of all its descriptor weights, whatever their sign: ranks 273, 14, 119, 360",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Ref. 50 scales no feature: the SVM itself trained on the unscaled PSSM-DT",
+            "test": "SVM trained on the unscaled features at the C and gamma their own grid search picks (log2 C 3, log2 gamma -15), W from the unscaled M: ranks 337, 345, 120, 144; 4 of 20 positive",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "W = A M is the discriminant itself only for a kernel that is linear in the features, as in Lingner and Meinicke 2008, from whom ref. 50 takes the equation",
+            "test": "Linear SVM on the scaled features, C by 5-fold cross validation (log2 C -5, accuracy 77.30%): ranks 361, 326, 134, 157; 9 of 20 positive",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The PSSM entries are occurrence probabilities, as Eq. 2 words them, not log-odds scores; the features of refs 70 and 71 are compositions of amino-acid pairs, which are probabilities too",
+            "test": "PSSM-DT computed on exp(0.3176 x score), which is PSI-BLAST's probability of each amino acid at each position up to a constant per amino acid, then grid search, jackknife and Eq. 12 as in the main run (sensitivity.json, occurrence_probabilities): ranks (R,R) 6, (R,P) 148, (P,R) 36, (A,R) 9 of 400; the four on top are (R,L), (T,R), (R,T) and (H,L); 18 of the 20 weights of panel B are positive (main run 3, published 20). Jackknife ACC 79.44, SN 82.10, SP 76.91, AUC 87.36. (R,R) and (A,R) come into the first ten and the signs of panel B come back; (R,P) and (P,R) do not come near the top. The probabilities PSI-BLAST itself printed are not in our archive of the profiles (scores only), so this is a reading rebuilt from the scores.",
+            "result": "inconclusive"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "The paper says Eq. 12 follows refs 50, 70 and 71 (Liu et al. 2012; Park and Kanehisa 2003; Yu et al. 2006). They were not reread in this round; the four variants tried come from the paper's own wording.",
+          "references": "Read for this round. Ref. 50 (Liu et al. 2012, PLoS One 7:e46633, full text) gives the same equation, w = alpha M with M 'the matrix of sequence representatives', takes it from Lingner and Meinicke 2008 (BMC Bioinformatics 9:259, full text: w = M alpha for a kernel that is linear in the feature space), ranks features by the absolute weight, scales no feature and uses the Gist SVM package at its defaults. Refs 70 and 71 (Park and Kanehisa 2003; Yu et al. 2006) could be read only as abstracts: the publishers' pages answer a scripted request with a bot challenge or are closed, and fetching archived copies was refused by this session's permission rules. By their abstracts they are SVM predictors of subcellular location from compositions of amino acids and amino-acid pairs and define no discriminant weight. Each reading these papers give was run as a hypothesis (the fifth to the ninth): unit-length rows, absolute weights, unscaled features and a linear kernel are rejected; features built on occurrence probabilities bring (R,R) and (A,R) into the first ten and make 18 of panel B's 20 weights positive, but leave (R,P) at rank 148. A person with access can check refs 70 and 71 in full.",
           "leakage": "n/a: the weights are read from one model trained on the whole benchmark; nothing is tested on held-out data",
           "convergence": "Solver tolerance 1e-6; the weights agree between x86-64 and aarch64 runs except in late digits, far below the gaps between pairs."
         }
@@ -1557,6 +1652,18 @@
           {
             "name": "occurrences outside it",
             "expected": "0"
+          },
+          {
+            "name": "occurrences under the olive part of the published bar of Fig. 2C (residues read off the figure)",
+            "expected": "5"
+          },
+          {
+            "name": "(R,R) with lg 1 is very close to the DNA (a heavy atom within 4.5 A)",
+            "expected": "yes"
+          },
+          {
+            "name": "(P,R) with lg 3 is very close to the DNA (a heavy atom within 4.5 A; lg 3 or 4, the text's lags being one short)",
+            "expected": "yes"
           }
         ],
         "exceptions": [
@@ -1572,6 +1679,21 @@
           "what": "The DNA-binding region is the set of residues of 1AKH chain A with a heavy atom within 4.5 A of a DNA heavy atom",
           "source": "our_choice",
           "sensitivity": "R25 and R26, the (R,R) lg 1 occurrence, are 13.2 A from the DNA, so any cutoff below 13 A gives the same split; if the region is the span from the first to the last contact (residues 12 to 59), all five occurrences fall inside it."
+        },
+        {
+          "what": "The bar over the sequence in Fig. 2C has a grey and an olive part; the olive part, read off one pixel row and mapped through the sequence track (61 letters from x 324 to x 591), covers residues 13 to 59 (published_values.json, fig2.c_region). It is taken as the region the paper means, since all five published boxes lie under it; the caption's colours (green for non-binding, grey for binding) say the opposite",
+          "source": "read_from_figure",
+          "sensitivity": "One letter of the track is 4.4 px. The occurrences span residues 14 to 59, so the count of 5 stands unless the right edge is misread by more than one pixel; our own contact span is residues 12 to 59."
+        },
+        {
+          "what": "In the pictures our occurrences are boxes on the published sequence track, from the first to the second residue of each pair, in the row the published panel gives the pair; the track geometry (x 324 to 591, row centres at y 56, 72, 88 and 105) is read off the figure",
+          "source": "read_from_figure",
+          "sensitivity": "Only the pictures depend on it; a 1 px error moves a box by a quarter of a letter."
+        },
+        {
+          "what": "'Very close to the three dimensional structure of DNA' is scored as a heavy atom of either residue within 4.5 A of a DNA heavy atom in 1AKH",
+          "source": "our_choice",
+          "sensitivity": "(R,R) at lg 1 (R25, R26) is 13.2 A from the DNA and (P,R) at lg 3 (P14, R17) 2.84 A (lg 4: 3.15 A), so every cutoff from 3.2 to 13 A gives the same two answers."
         }
       ],
       "review": {
@@ -1588,11 +1710,16 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "The five occurrences come back; the text gives three of their lags off by one ((R,R) lg 3 for lg 2, (P,R) lg 2 and 3 for lg 3 and 4). Whether all five lie in the DNA-binding region depends on how the region is drawn, which the paper does not say: by contact with the DNA in the crystal structure, (R,R) lg 1 (R25, R26), which the text calls very close to the DNA, is 13.2 A away, so four are in and one is out; by the span of contacts, all five are in.",
+        "summary": "The five occurrences come back and are drawn on the published track; the text gives three of their lags off by one ((R,R) lg 3 for lg 2, (P,R) lg 2 and 3 for lg 3 and 4). Whether all five lie in the DNA-binding region depends on how the region is drawn, which the paper does not say. Under the olive part of the published bar (residues 13 to 59, read off the figure) all five do, as they do inside our span from the first to the last residue touching the DNA (12 to 59). By contact with the DNA in the crystal structure four do: (R,R) lg 1 (R25, R26), which the text calls very close to the DNA, is 13.2 A away, while (P,R) lg 3 is 2.84 A away.",
         "evidence": [
-          "figure-reproduction/output/run/akh.json"
+          "figure-reproduction/output/run/akh.json",
+          "figure-reproduction/output/run/published_values.json (fig2.c_region)"
         ]
-      }
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig2_ours.png",
+        "figure-reproduction/output/figures/fig2_overlay.png"
+      ]
     },
     {
       "id": "fig2.d",
@@ -1683,9 +1810,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our ACC curve runs near the published one (AUC 81.02 against 81.90, ACC 73.49 against 73.77), but a copy of it moved by 1 point scores higher at 2 px than the curve itself, so pixels cannot place it. Read off the figure at set false positive rates, ours is within 1 point of the published true positive rate at 2 of 7 rates and up to 2.7 points off at the others (scores.json, tpr_gap). The other comparators differ more. Same open cause as Table 2.",
+        "summary": "Our ACC curve runs near the published one (AUC 81.02 against 81.90, ACC 73.49 against 73.77), but a copy of it moved by 1 point scores higher at 2 px than the curve itself, so pixels cannot place it. Read off the figure at set false positive rates, ours is within 1 point of the published true positive rate at 2 of 7 rates and up to 2.7 points off at the others (scores.json, tpr_gap). The other comparators differ more. Same open cause as Table 2. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -1714,11 +1841,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -1759,9 +1896,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned.",
+        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -1790,11 +1927,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -1824,9 +1971,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned.",
+        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -1855,11 +2002,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -1889,9 +2046,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned.",
+        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -1920,11 +2077,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -2022,9 +2189,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned.",
+        "summary": "The DNAbinder(dimension 21) and DNAbinder(dimension 400) curves of Fig. 4 are, in the paper's tables as in our run, the AvePscore-20 and AvePscore-400 curves of Fig. 3; this item is the AvePscore-20 one. Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -2053,16 +2220,30 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
       },
       "assumptions": [
+        {
+          "what": "Our DNAbinder(dimension 21) curve of Fig. 4 is our AvePscore-20 curve of Fig. 3: the paper's Table 3 row for DNAbinder(dimension 21) (73.95, 0.480, 68.57, 79.09, 81.40) is its Table 2 row for AvePscore-20, and both cite ref. 21",
+          "source": "paper"
+        },
         {
           "what": "AvePscore-20, AvePscore-400 and Pscore-100 as Lou et al. 2014 define them, on the logistic PSSM (percentiles 0, 25, 50, 75, 100); ACC as the auto-cross covariance of the logistic PSSM with LG = 5 (Dong et al. 2009); each tuned by its own grid search. The paper calls its versions in-house implementations and gives no setting.",
           "source": "our_choice",
@@ -2087,9 +2268,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned.",
+        "summary": "The DNAbinder(dimension 21) and DNAbinder(dimension 400) curves of Fig. 4 are, in the paper's tables as in our run, the AvePscore-20 and AvePscore-400 curves of Fig. 3; this item is the AvePscore-400 one. Our AvePscore and Pscore curves do not follow the published ones. Read off the figure at set false positive rates (scores.json, tpr_gap), our Pscore-100 curve lies 6 to 10 points of true positive rate above the published one up to 30% false positives, our AvePscore-20 curve 2 to 12 points above, and our AvePscore-400 curve 8 to 9 points below up to 15% false positives and 2 to 4 above after. Their AUCs in Table 2 differ the same way (AvePscore-20 85.68 against 81.40, AvePscore-400 82.09 against 81.50, Pscore-100 84.53 against 80.50). Same open cause as Table 2: the paper does not say how its in-house comparators were built or tuned. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -2118,16 +2299,30 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
       },
       "assumptions": [
+        {
+          "what": "Our DNAbinder(dimension 400) curve of Fig. 4 is our AvePscore-400 curve of Fig. 3: the paper's Table 3 row for DNAbinder(dimension 400) (73.58, 0.470, 66.47, 80.36, 81.50) is its Table 2 row for AvePscore-400, and both cite ref. 21",
+          "source": "paper"
+        },
         {
           "what": "AvePscore-20, AvePscore-400 and Pscore-100 as Lou et al. 2014 define them, on the logistic PSSM (percentiles 0, 25, 50, 75, 100); ACC as the auto-cross covariance of the logistic PSSM with LG = 5 (Dong et al. 2009); each tuned by its own grid search. The paper calls its versions in-house implementations and gives no setting.",
           "source": "our_choice",
@@ -2152,7 +2347,7 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Only training on the unfiltered benchmark reaches the paper's level: AUC 81.49 with UniRef100 and 87.46 with UniRef90 profiles. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: our SN and SP without the filter are 94.62 and 58.06 against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
+        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Training on the unfiltered benchmark raises the AUC to 81.49 with UniRef100 profiles, still 5.9 points short, and to 87.46 with UniRef90 profiles, the only run of ours that reaches the paper's 87.40. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: without the filter our SN and SP are 86.02 and 54.84 with UniRef100 profiles and 94.62 and 58.06 with UniRef90 profiles, against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
         "evidence": [
           "figure-reproduction/output/sensitivity.json (pdb186_filters, pdb186_uniref90, pdb186_parameters)",
           "figure-reproduction/output/run/independent.json",
@@ -2182,7 +2377,7 @@
           },
           {
             "hypothesis": "No effective homology filter: the paper's model saw PDB186 chains, or close homologues, in training",
-            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.96 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
+            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.94 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
             "result": "inconclusive"
           },
           {
@@ -2308,7 +2503,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "Our rebuilt iDNA-Prot curve lies 3 to 13 points of true positive rate above the published one (scores.json, tpr_gap), as its AUC says. Rebuilt from Lin et al. 2011, iDNA-Prot gets jackknife ACC 75.44 against the paper's 75.40, with another balance: SN 78.48 and SP 72.55 against 83.81 and 64.73, and AUC 81.97 against 76.10. The printed ACC and MCC do not follow from the printed SN and SP (those give 74.05 and 0.493) and are not counted. At the vote threshold that gives the paper's SN our SP is 66.36 against 64.73, so most of the gap in SN and SP is where the threshold sits. The gap in AUC is not: the paper's 76.10 is barely above the 74.3 that the single point of its SN and SP gives, as if its scores took few values. The paper's in-house version is not described.",
+        "summary": "Our rebuilt iDNA-Prot curve lies 3 to 13 points of true positive rate above the published one (scores.json, tpr_gap), as its AUC says. Rebuilt from Lin et al. 2011, iDNA-Prot gets jackknife ACC 75.44 against the paper's 75.40, with another balance: SN 78.48 and SP 72.55 against 83.81 and 64.73, and AUC 81.97 against 76.10. The printed ACC and MCC do not follow from the printed SN and SP (those give 74.05 and 0.493) and are not counted. At the vote threshold that gives the paper's SN our SP is 66.36 against 64.73, so most of the gap in SN and SP is where the threshold sits. The gap in AUC is not: the paper's 76.10 is barely above the 74.3 that the single point of its SN and SP gives, as if its scores took few values: our own AUC is 75.51 from the hard call alone and 81.97 from the vote shares. The paper's in-house version is not described.",
         "evidence": [
           "figure-reproduction/output/run/idna_prot.json",
           "figure-reproduction/pipeline/idna_prot.py",
@@ -2324,12 +2519,17 @@
             "hypothesis": "The random forest's own randomness",
             "test": "Out-of-bag accuracy of the forest for seeds 0 to 4: 74.05 to 74.79, a spread of 0.74 points, against gaps of 5.3 points in SN, 7.8 in SP and 5.9 in AUC.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's AUC of iDNA-Prot was computed from scores with few values (the hard call, or coarse vote levels)",
+            "test": "AUC of our own jackknife when the score is the hard call alone: 75.51, the single point of our SN and SP; from vote shares rounded to tenths 81.43; from the vote shares 81.97 (run/idna_prot.json, jackknife_AUC_with_few_score_values). The paper prints 76.10 where the single point of its own SN and SP gives 74.27. A two-valued score brings our AUC to within 0.6 of the paper's; nothing in the paper says how its AUC was computed.",
+            "result": "inconclusive"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json). The iDNA-Prot server (icpr.jci.edu.cn/bioinfo/iDNA-Prot) has no capture.",
           "references": "Lin et al. 2011 (ref. 16), PLoS One 6:e24756, read in full: the coding of Table 1, Eqs. 2 to 11 and the forest's 560 trees and 5 features are theirs and are what pipeline/idna_prot.py does.",
-          "leakage": "The jackknife refits the forest without the tested chain; nothing is tuned. On PDB186 the forest is trained on the filtered benchmark; without the filter its AUC goes from 71.96 to 94.88 (run/idna_prot.json).",
+          "leakage": "The jackknife refits the forest without the tested chain; nothing is tuned. On PDB186 the forest is trained on the filtered benchmark; without the filter its AUC goes from 71.94 to 94.88 (run/idna_prot.json).",
           "convergence": "560 trees as in Lin et al.; the out-of-bag accuracy for seeds 0 to 4 is in run/idna_prot.json."
         }
       }
@@ -2488,9 +2688,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open.",
+        "summary": "Tuned each by its own grid search, our comparator encodings score above the paper's: AvePscore-20 78.33 ACC and 85.68 AUC against 73.95 and 81.40, Pscore-100 77.40 and 84.53 against 73.12 and 80.50, AvePscore-400 74.88 and 82.09 against 73.58 and 81.50. ACC comes close (73.49 and 81.02 against 73.77 and 81.90). The paper's lead of 6.01 ACC points over the best of them is 0.56 points in our run, 6 chains of 1,075, and it does not hold under our own variants: with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC (0.584 against 0.569), and PSSM-DT only in AUC (86.45 against 85.85). Run without their own tuning, the comparators land near the paper's rows: at the C and gamma of PSSM-DT all four are within 1.9 ACC points, and the lead is then 4.00 points. The paper does not say how its in-house comparators were tuned, and no single setting of ours gives all four rows, so the cause is open. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/one_off_checks.json"
         ],
@@ -2524,11 +2724,21 @@
             "hypothesis": "The order of the encodings does not depend on the stand-in database",
             "test": "Rank the five encodings on UniRef90 2014_01 profiles (sensitivity.json): PSSM-DT ACC 78.42, MCC 0.569, AUC 86.45; AvePscore-20 79.07, 0.584, 85.85. AvePscore-20 is first in ACC and MCC, PSSM-DT only in AUC. On raw scores AvePscore-20 gets 79.16 ACC, above the main run's PSSM-DT (78.88).",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -2599,9 +2809,9 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "Against the three predictors of Table 3 that are rebuilt, PSSM-DT is ahead in the main run, by less than the paper says: 3.44 ACC points over iDNA-Prot (paper 4.56), 0.07 MCC (0.12), 4.4 AUC points over iDNA-Prot (10.4) and 4.2 over DNAbinder(dimension 400) (5). Over DNAbinder(dimension 21), which is AvePscore-20, the lead is 0.56 ACC points, and with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC. The largest printed ACC and MCC margins (7.41 and 0.18) are over DNA-Prot, which is not rebuilt. The paper's margins rest on its in-house versions of the four predictors, which it does not describe; ours, tuned or built from their own papers, score higher than its rows.",
+        "summary": "Against the three predictors of Table 3 that are rebuilt, PSSM-DT is ahead in the main run, by less than the paper says: 3.44 ACC points over iDNA-Prot (paper 4.56), 0.07 MCC (0.12), 4.4 AUC points over iDNA-Prot (10.4) and 4.2 over DNAbinder(dimension 400) (5). Over DNAbinder(dimension 21), which is AvePscore-20, the lead is 0.56 ACC points, and with UniRef90 profiles AvePscore-20 is ahead of PSSM-DT in ACC (79.07 against 78.42) and MCC. The largest printed ACC and MCC margins (7.41 and 0.18) are over DNA-Prot, which is not rebuilt. The paper's margins rest on its in-house versions of the four predictors, which it does not describe; ours, tuned or built from their own papers, score higher than its rows. Built as Kumar et al. 2007 define them (ref. 21, sums over the sequence instead of means), the dimension-21 encoding gets ACC 74.14 to 77.40 against the paper's 73.95, and PSSM-DT's lead over it is 1.49 to 4.74 points instead of 0.56; the dimension-400 one stays about 2 points above the paper's. So part of the paper's lead is in how the comparators are defined, and still no setting gives its rows.",
         "evidence": [
-          "figure-reproduction/output/sensitivity.json (encodings)",
+          "figure-reproduction/output/sensitivity.json (encodings, comparators_as_cited)",
           "figure-reproduction/output/run/benchmark.json",
           "figure-reproduction/output/run/idna_prot.json"
         ],
@@ -2630,11 +2840,21 @@
             "hypothesis": "The grid Lou et al. 2014 give for their own SVM (C and gamma in 2^-3 to 2^3)",
             "test": "Each comparator tuned over that grid (output/one_off_checks.json): AvePscore-20 79.35 ACC, 85.82 AUC scaled and 78.98, 85.50 unscaled, still 5 points above the paper and above our PSSM-DT's 78.88 in ACC; unscaled AvePscore-400 75.16, 81.80 and ACC 73.40, 81.13 land near the paper's.",
             "result": "rejected"
+          },
+          {
+            "hypothesis": "The two DNAbinder encodings as Kumar et al. 2007 (ref. 21, which the paper cites for both) define them, not as Lou et al. 2014 do: sums over the sequence instead of means, and the PSSM scaled to 0..1 by its own minimum and maximum instead of the logistic function",
+            "test": "Each with its own grid search and jackknife (sensitivity.json, comparators_as_cited). PSSM-21, the sum of each column of the raw scores: ACC 77.40, SN 83.43, SP 71.64, AUC 84.29 on features scaled to [-1, 1] and ACC 74.14, SN 64.95, SP 82.91, AUC 79.16 unscaled; on the min-max PSSM: ACC 74.60, SN 82.29, SP 67.27, AUC 81.92 scaled and ACC 75.07, SN 81.52, SP 68.91, AUC 80.82 unscaled (paper, DNAbinder(dimension 21): ACC 73.95, SN 68.57, SP 79.09, AUC 81.40; ours as Lou et al.: 78.33, 80.00, 76.73, 85.68). PSSM-400, the sums by residue type of the min-max PSSM: ACC 75.44, SN 80.76, SP 70.36, AUC 82.64 scaled and ACC 76.19, SN 81.33, SP 71.27, AUC 83.96 unscaled (paper: 73.58, 66.47, 80.36, 81.50; ours as Lou et al.: 74.88, 77.14, 72.73, 82.09). With Kumar's sums the dimension-21 encoding falls from 78.33 to 74.14 to 77.40 ACC, three of the four runs within 1.2 points of the paper's 73.95, and PSSM-DT's lead over it grows from 0.56 to 1.49 to 4.74 points; the dimension-400 encoding stays 1.86 to 2.61 points above the paper's. No run gives a row at the printed precision, and only the unscaled raw sums have the paper's balance of SN below SP.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Another LG for the ACC encoding (Dong et al. 2009, ref. 76); the paper gives no LG for it and ours uses 5",
+            "test": "ACC with LG 2 and LG 10, on the logistic and on the raw scores, each with its own grid search (sensitivity.json, comparators_as_cited, acc_other_lg), jackknife ACC and AUC: LG 2, logistic scores: 70.51, 77.56; LG 2, raw scores: 72.00, 78.53; LG 10, logistic scores: 72.19, 79.85; LG 10, raw scores: 71.81, 79.34. All four are below the main run's 73.49 and 81.02 and the paper's 73.77 and 81.90.",
+            "result": "rejected"
           }
         ],
         "checklist": {
           "wayback": "web.archive.org has one capture of the paper's server (bioinformatics.hitsz.edu.cn/PSSM-DT, 2015-06-29, the home page only); its readme, data and citation pages were never captured and the live server does not answer, so it gave no code, parameter or data (output/one_off_checks.json)",
-          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as the last hypothesis. The SVM settings of Kumar et al. 2007 (ref. 21) and Dong et al. 2009 (ref. 76) were not tried.",
+          "references": "Lou et al. 2014 (ref. 75), which defines AvePscore and Pscore: logistic PSSM, percentiles 0 to 100, and for its own SVM a grid of C and gamma in 2^-3 to 2^3, tried as a hypothesis. Kumar et al. 2007 (ref. 21, BMC Bioinformatics 8:463, read in full) define PSSM-21 as the sum of each column of the PSSM and PSSM-400 as the sums by residue type of the PSSM scaled to 0..1 by (value - minimum) / (maximum - minimum); they train SVM_light with 'optimized' kernel parameters and a tuned decision threshold in five-fold cross validation and print neither the kernel nor a value. Their definitions were run as a hypothesis (comparators_as_cited); their SVM settings cannot be, because none is given. Dong et al. 2009 (ref. 76) could be read only as its abstract: the publisher's page answers a scripted request with a bot challenge, and fetching an archived copy was refused by this session's permission rules. By the abstract ACC is the auto-cross covariance of the PSSM fed to an SVM; its LG and its PSSM normalisation were not read, so LG 2 and 10 on logistic and raw scores were run instead. A person with access can check ref. 76's LG.",
           "leakage": "For PSSM-DT and the comparators alike, C and gamma are chosen by 5-fold cross validation on all 1,075 chains and reused in the jackknife. Taking the tuning away from the comparators alone lowers them by 2.0 to 5.4 ACC points (third hypothesis), which is the size of the gap.",
           "convergence": "Solver tolerance 1e-6 against LIBSVM's 1e-3: no printed value changed. No comparator's grid search ends on the edge of the grid (run/benchmark.json)."
         }
@@ -2692,7 +2912,7 @@
       "cause": {
         "category": "unknown",
         "status": "open",
-        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Only training on the unfiltered benchmark reaches the paper's level: AUC 81.49 with UniRef100 and 87.46 with UniRef90 profiles. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: our SN and SP without the filter are 94.62 and 58.06 against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
+        "summary": "On PDB186 our model gets ACC 66.13 and AUC 74.44 against the paper's 80.00 and 87.40, below DBPPred (76.88, 79.29). With a homology filter in place nothing brings it back: blastp filters at 25 to 99% identity give AUC 74.44 to 75.99, the real cd-hit at its lowest threshold (40%) 75.84, UniRef90 profiles 74.23, and C and gamma tuned on PDB186 itself at most 76.22. Training on the unfiltered benchmark raises the AUC to 81.49 with UniRef100 profiles, still 5.9 points short, and to 87.46 with UniRef90 profiles, the only run of ours that reaches the paper's 87.40. 75 of the 186 PDB186 chains have the very sequence of a benchmark chain. That fits a filter that took no effect in the paper, but it is not shown: without the filter our SN and SP are 86.02 and 54.84 with UniRef100 profiles and 94.62 and 58.06 with UniRef90 profiles, against 87.09 and 72.83, and the curve does not match. The filter as described cannot run (cd-hit refuses 25%), and the paper does not say how many chains it removed.",
         "evidence": [
           "figure-reproduction/output/sensitivity.json (pdb186_filters, pdb186_uniref90, pdb186_parameters)",
           "figure-reproduction/output/run/independent.json",
@@ -2722,7 +2942,7 @@
           },
           {
             "hypothesis": "No effective homology filter: the paper's model saw PDB186 chains, or close homologues, in training",
-            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.96 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
+            "test": "75 of the 186 PDB186 chains have the very sequence of a benchmark chain (run/idna_prot.json) and 88 of its 93 binders have a benchmark binder above 40% identity (cd-hit-2d, one_off_checks.json). Trained on the whole benchmark at the cross-validated C and gamma: UniRef100 ACC 70.43, SN 86.02, SP 54.84, AUC 81.49; UniRef90 ACC 76.34, SN 94.62, SP 58.06, AUC 87.46, with 86.02% true positives at the paper's false positive rate (paper: ACC 80.00, SN 87.09, SP 72.83, AUC 87.40). Over the grid the unfiltered AUC runs from 62 to 97. The rebuilt iDNA-Prot moves the same way, from AUC 71.94 with the filter to 94.88 without (the paper's in-house iDNA-Prot: 83.30). The AUC comes back, the SN and SP at the default threshold do not, and the unfiltered curve covers 36% of the published one at 2 px (pass 75%).",
             "result": "inconclusive"
           },
           {
@@ -2740,8 +2960,33 @@
       }
     },
     {
+      "id": "text.server_example",
+      "label": "Web-server example: 1IGN chain B is called a DNA-binding protein (text)",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "tolerance": {
+          "printed": true
+        },
+        "fields": [
+          {
+            "name": "prediction for 1IGN chain B",
+            "expected": "DNA-binding protein"
+          }
+        ]
+      },
+      "assumptions": [
+        {
+          "what": "The server is gone; its model is taken to be SVM-PSSM-DT trained on the whole benchmark at the main run's C and gamma. 1IGN chain B is itself one of the 525 DNA-binding chains of the benchmark (1IGNB), so this is a call on a chain the model was trained on, not a test of the method",
+          "source": "our_choice",
+          "sensitivity": "Left out of the training set, in the jackknife of Table 1, the chain gets a decision value of 0.98 and is called DNA-binding as well (run/benchmark_decisions.json)."
+        }
+      ]
+    },
+    {
       "id": "text.arithmetic",
-      "label": "Claims recomputed from the paper's own tables",
+      "label": "The paper's own arithmetic: every statement that does not follow from its tables is recorded on its item (a check of our record, not agreement with the paper)",
       "kind": "code_check",
       "source": "papers_data",
       "method": "check"
@@ -2775,7 +3020,7 @@
     "label_rows": [
       [
         "fig-1",
-        "Fig. 1, LG",
+        "Fig. 1, level",
         [
           "fig1"
         ]
@@ -2835,7 +3080,7 @@
       ]
     ],
     "items_caption": "Every figure, table and claim of the paper, with the paper's numbers next to ours. Numbers that the paper's own tables contradict are kept and marked, and the counts leave them out. Where a reviewer set the verdict, the measure says what the numbers alone gave.",
-    "claims_line": "The causes are open. In the main run PSSM-DT is ahead of the four other encodings by 0.56 ACC points, not 6.01, and that lead is inside the spread of our own variants: with UniRef90 profiles AvePscore-20 is ahead in ACC (79.07 against 78.42) and MCC, PSSM-DT only in AUC. Our comparators score 1 to 4 ACC points above the paper's when tuned and land within 2 points of them at PSSM-DT's C and gamma; the paper does not say how its own were tuned. On PDB186 no homology filter brings the result back (AUC 74.4 to 76.0); training with no filter gives AUC 81.49, and 87.46 with UniRef90 profiles, against the paper's 87.40, but not the paper's SN and SP.",
+    "claims_line": "The causes are open. In the main run PSSM-DT is ahead of the four other encodings by 0.56 ACC points, not 6.01, and that lead is inside the spread of our own variants: with UniRef90 profiles AvePscore-20 is ahead in ACC (79.07 against 78.42) and MCC, PSSM-DT only in AUC. Tuned, three of our four comparators score 1.3 to 4.4 ACC points above the paper's and ACC 0.3 below; all four land within 2 points of the paper's at PSSM-DT's C and gamma, and the paper does not say how its own were tuned. Defined as Kumar et al. 2007 do, with sums instead of means, the dimension-21 encoding scores 74.14 to 77.40 and PSSM-DT's lead over it is 1.49 to 4.74 points. PSSM-DT's lead over its own half, PSSM-DDT, is 0.37 ACC points, 4 chains of 1,075. On PDB186 no homology filter brings the result back (AUC 74.4 to 76.0); training with no filter gives AUC 81.49 with UniRef100 profiles and 87.46 with UniRef90 profiles, against the paper's 87.40, and neither run gives the paper's SN and SP. For Fig. 2, reading the PSSM as occurrence probabilities brings (R,R) and (A,R) into the first ten pairs, not (R,P) or (P,R).",
     "came_back": [
       [
         "The benchmark",
@@ -2843,7 +3088,7 @@
       ],
       [
         "Table 4, earlier predictors",
-        "Every row recomputed from the outputs Lou and colleagues posted. Two AUC values come back only if ties count as misordered and the value is cut, not rounded."
+        "Every row recomputed from the outputs Lou and colleagues posted. Their three AUC values come back with ties counted as misordered and the value cut, not rounded; that rule was found by search."
       ],
       [
         "Fig. 5, three curves",
@@ -2859,7 +3104,7 @@
       "DNA-Prot as the authors rebuilt it. iDNA-Prot is rebuilt here from its own paper and does not give the paper's row.",
       "The size of the paper's six point lead over the other encodings.",
       "The PDB186 result: our model scores below the earlier predictors there.",
-      "The four amino-acid pairs of Fig. 2; our model weighs others."
+      "The four amino-acid pairs of Fig. 2; our model weighs others. Read as probabilities, the profiles bring two of the four back."
     ],
     "matched_intro": "Some numbers in the paper do not follow from its own tables. We list them so nobody chases them.",
     "matched": [
@@ -2890,7 +3135,8 @@
         "Fig. 1",
         "The published level and flatness. Five MCC values of the paper lie above every split of ours, and our peak is at LG 7, not 5."
       ]
-    ]
+    ],
+    "matched_head": "Numbers the paper's own tables contradict"
   },
   "claims": [
     {
@@ -2910,7 +3156,7 @@
       "items": [
         "table1"
       ],
-      "test": "In our jackknife PSSM-DT is above both PSSM-DDT and PSSM-SDT in ACC, MCC and AUC (holds), else fails."
+      "test": "PSSM-DT is above both PSSM-DDT and PSSM-SDT in jackknife ACC, MCC and AUC, both in the main run (UniRef100 profiles) and with UniRef90 profiles (holds); in one of the two only (partly); in neither (fails)."
     },
     {
       "id": "c3",
@@ -2949,9 +3195,11 @@
       "items": [
         "table4.pssm-dt",
         "fig5.pssm-dt",
-        "text.pdb186_best"
+        "text.pdb186_best",
+        "table4.idna-prot-auc",
+        "fig5.idna-prot"
       ],
-      "test": "On PDB186 our PSSM-DT is above each of the six other predictors in every one of ACC, MCC and AUC that the predictor's row has (holds), else fails."
+      "test": "On PDB186 our PSSM-DT is above each of the six other predictors in every one of ACC, MCC and AUC that the predictor's row has (holds), else fails. The rows are recomputed from Lou et al.'s outputs; the AUC of iDNA-Prot, which Lou et al. do not give, is that of our rebuilt iDNA-Prot. DNA-Prot has no AUC in the test."
     },
     {
       "id": "c6",
@@ -2979,5 +3227,13 @@
     "tag": "paper2repro-v0.9.1",
     "commit": "ee8602e410ec4c8b43ca8b8d611331b23fd2d0b9",
     "modified": false
+  },
+  "pr": {
+    "title": "Identifying DNA-binding proteins by SVM and PSSM distance transformation",
+    "citation": "Xu R, Zhou J, Wang H, He Y, Wang X, Liu B. Identifying DNA-binding proteins by combining support vector machine and PSSM distance transformation. *BMC Systems Biology* 9(Suppl 1):S10 (2015). [doi:10.1186/1752-0509-9-S1-S10](https://doi.org/10.1186/1752-0509-9-S1-S10)",
+    "opening": "Closes #22. No code was released and the web server is gone; the method is rebuilt from the paper. PSI-BLAST profiles of all 1,261 chains were remade against UniRef100 release 2014_01 (and UniRef90 2014_01 as a variant), since the 2014 nr is not archived.",
+    "package": "Python, because the method needs no R or Bioconductor package (LIBSVM is wrapped by scikit-learn). `pip install \"git+https://github.com/jeonglab-bcm/fossil#subdirectory=PMC4331676/package\"`; tutorial: `PMC4331676/package/tutorial/TUTORIAL.md`. Its PSSM-DT equals our transliteration of the PSSM-DT loops of BioSeq-Analysis2.0 (the authors' lab's later toolkit), read from its compiled code and not run; the bundled expected output comes from that transliteration, not from the package.",
+    "run": "`nextflow run PMC4331676/figure-reproduction/main.nf --outdir results` (about 90 minutes of CPU from the committed PSSMs: 16 min on 20 cores of an aarch64 machine, where everything but late digits of run/weights.json equals the committed outputs). PSI-BLAST itself (about 200 CPU hours) runs only on a cluster with `--blastdb`. CI: Reproduce PMC4331676 on ubuntu-24.04, 4 cores; its time with the hypothesis tests added in the December revision is to be read off the first run. LIBSVM's solver runs at tolerance 1e-6 (not its default 1e-3) so that decision values agree across CPUs; no printed value or verdict depends on it.",
+    "session": "The revisions of December 2026 were made by Paper2Revise rounds and are not in that ledger."
   }
 }
