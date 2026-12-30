@@ -15,12 +15,22 @@ Computed here, not typed:
   comes from data units: the published true positive rate read off the figure against ours at set
   false positive rates (scores.json, tpr_gap), a field matching within 1 point, the size of the
   near miss. The pixel scores and controls stay in the item.
-* The result of each claim (holds, partly or fails) from the test coded in CLAIM_TESTS.
+* The result of each claim (holds, partly or fails) from the test coded in CLAIM_TESTS, and for the
+  claims that rest on an order (c2, c3, c4) the margins behind it, as the claim's "detail".
+* text.arithmetic: run/arithmetic.json lists the statements of the paper that do not follow from its
+  own tables and where each has to be recorded here. The check passes only when every one of them
+  is recorded as it says (a paper_error exception of the named field; a found_by_search assumption
+  under which the field matches; or a cause that cites arithmetic.json, for an item without
+  fields), and when no paper_error exception cites arithmetic.json without a slip listed there.
+* Table 4's three AUC values of earlier predictors are scored with the rule found by search
+  (paper_arithmetic.found_rule_auc), not with the plain AUC.
 """
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+from paper_arithmetic import found_rule_auc
 
 HERE = Path(__file__).resolve().parent
 
@@ -60,6 +70,45 @@ def pixel_reading(s):
 
 def first(metric, ours, others):
     return all(ours[metric] > o[metric] for o in others)
+
+
+def arithmetic_record(ar, items):
+    """Is every statement of the paper that does not follow from its own tables recorded in
+    results.json where run/arithmetic.json says, and nothing else called a paper error on its
+    evidence? Returns (passed, the problems found, how many records were checked)."""
+    by = {i["id"]: i for i in items}
+    problems, pointed, checked = [], set(), 0
+    for c in ar["claims"]:
+        if c["comes_back"]:
+            continue
+        if not c.get("recorded"):
+            problems.append(f"'{c['claim']}' does not come back and names no item")
+        for r in c.get("recorded", []):
+            checked += 1
+            it = by.get(r["item"])
+            if it is None:
+                problems.append(f"'{c['claim']}': no item {r['item']}")
+                continue
+            vals = it.get("values") or {}
+            if r["as"] == "paper_error":
+                pointed.add((r["item"], r["field"]))
+                if not any(e.get("field") == r["field"] and e.get("category") == "paper_error" for e in vals.get("exceptions", [])):
+                    problems.append(f"'{c['claim']}': {r['item']} has no paper_error exception for {r['field']}")
+            elif r["as"] == "found_rule":
+                f = next((f for f in vals.get("fields", []) if f["name"] == r["field"]), None)
+                searched = any(a.get("source") == "found_by_search" for a in it.get("assumptions", []))
+                tol = ((f or {}).get("tolerance") or {}).get("abs", 0.0)
+                if f is None or not searched or abs(float(f["expected"]) - float(f["observed"])) > tol + 1e-9:
+                    problems.append(f"'{c['claim']}': {r['item']} does not score {r['field']} under a rule found by search")
+            elif r["as"] == "cause":
+                if not any("arithmetic.json" in e for e in (it.get("cause") or {}).get("evidence", [])):
+                    problems.append(f"'{c['claim']}': the cause of {r['item']} does not cite arithmetic.json")
+    for it in items:
+        for e in (it.get("values") or {}).get("exceptions", []):
+            if e.get("category") == "paper_error" and "arithmetic.json" in e.get("evidence", "") \
+                    and (it["id"], e["field"]) not in pointed:
+                problems.append(f"{it['id']}: {e['field']} is called a paper error on arithmetic.json, which lists no such slip")
+    return not problems, problems, checked
 
 
 def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
@@ -132,8 +181,10 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     for name, lab in (("iDNA-Prot", "iDNA-Prot"), ("DNA-Prot", "DNA-Prot"), ("DNAbinder", "DNAbinder"),
                       ("DNABIND", "DNABIND"), ("DBD-Threader", "DNA-Threader"), ("DBPPred", "DBPPred")):
         for k in ("ACC", "MCC", "SN", "SP", "AUC"):
-            if k in lou[name]:
-                t4.append({"name": f"{lab} {k}", "observed": round(lou[name][k], 4) if k == "MCC" else round(lou[name][k], 4)})
+            if k == "AUC" and k in lou[name]:  # as Lou et al. must have computed it (found by search)
+                t4.append({"name": f"{lab} {k}", "observed": found_rule_auc(lou[name])})
+            elif k in lou[name]:
+                t4.append({"name": f"{lab} {k}", "observed": round(lou[name][k], 4)})
     obs["table4.comparators"] = t4
     p186 = ind["pdb186"]
     obs["table4.pssm-dt"] = [{"name": f"PSSM-DT {k}", "observed": (round(p186[k], 3) if k == "MCC" else pct(p186[k]))}
@@ -149,7 +200,9 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
          "observed": pct(jk["PSSM-DT"]["AUC"] - max(jk[e]["AUC"] for e in four))},
         {"name": "PSSM-DT ACC above PSSM-DDT and PSSM-SDT", "observed": yes(jk["PSSM-DT"]["ACC"] > max(jk["PSSM-DDT"]["ACC"], jk["PSSM-SDT"]["ACC"]))},
     ]
-    others = {n: lou[n] for n in ("iDNA-Prot", "DNA-Prot", "DNAbinder", "DNABIND", "DBD-Threader", "DBPPred")}
+    others = {n: dict(lou[n]) for n in ("iDNA-Prot", "DNA-Prot", "DNAbinder", "DNABIND", "DBD-Threader", "DBPPred")}
+    # Lou et al. give no AUC for iDNA-Prot; ours is rebuilt (table4.idna-prot-auc) and joins the test of c5
+    others_c5 = dict(others, **{"iDNA-Prot": dict(others["iDNA-Prot"], AUC=idna["pdb186"]["AUC"])})
     obs["text.pdb186_best"] = [
         {"name": "PSSM-DT ACC above the six other predictors", "observed": yes(all(p186["ACC"] > r["ACC"] for r in others.values()))},
         {"name": "PSSM-DT MCC above the six other predictors", "observed": yes(all(p186["MCC"] > r["MCC"] for r in others.values()))},
@@ -170,12 +223,24 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     obs["fig2.b"] = [{"name": "lg with the largest (R,R) weight", "observed": peak("RR")},
                      {"name": "lg with the largest (A,R) weight", "observed": peak("AR")}]
     occ = akh["occurrences"]
+    def occurrence(pair, lgs):  # the text's lags are one short in places, so a pair is looked up at either
+        return [o for o in occ if o["pair"] == pair and o["lg"] in lgs]
+    bar = j(run / "published_values.json")["fig2"]["c_region"]["residues"]
     obs["fig2.c"] = [
         {"name": "occurrences of the four pairs (lg 1 to 5) on 1AKH chain A", "observed": str(len(occ))},
         {"name": "occurrences listed (pair and lg)", "observed": ", ".join(sorted(akh["descriptors"]))},
         {"name": "occurrences in the DNA-binding region (residues within 4.5 A of DNA, our definition)", "observed": str(akh["in_binding_region"])},
         {"name": "occurrences outside it", "observed": str(akh["outside_binding_region"])},
+        {"name": "occurrences under the olive part of the published bar of Fig. 2C (residues read off the figure)",
+         "observed": str(sum(bar[0] <= o["positions"][0] and o["positions"][1] <= bar[1] for o in occ))},
+        {"name": "(R,R) with lg 1 is very close to the DNA (a heavy atom within 4.5 A)",
+         "observed": yes(all(o["contacts_dna"] for o in occurrence("RR", (1,))))},
+        {"name": "(P,R) with lg 3 is very close to the DNA (a heavy atom within 4.5 A; lg 3 or 4, the text's lags being one short)",
+         "observed": yes(all(o["contacts_dna"] for o in occurrence("PR", (3, 4))))},
     ]
+    # ---- the web-server example
+    ex = ind["server_example"]
+    obs["text.server_example"] = [{"name": "prediction for 1IGN chain B", "observed": ex["call"]}]
 
     # ---- the paper's conclusions: each test is computed here, on our run
     u90 = sens["uniref90"]["jackknife"]
@@ -186,14 +251,33 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
         return "holds" if main_ok and u90_ok else "partly" if main_ok or u90_ok else "fails"
 
     in_top4 = sum(p in top4 for p in ("RR", "RP", "PR", "AR"))
+    h90 = {e: sens["table1_halves"]["uniref90"][e]["jackknife"] for e in ("PSSM-DDT", "PSSM-SDT")}
+
+    def closest(ours, rows):  # PSSM-DT minus the other row with the highest ACC; negative: PSSM-DT is behind
+        name = max(rows, key=lambda n: rows[n]["ACC"])
+        o = rows[name]
+        return (f"PSSM-DT minus {name}: {ours['ACC'] - o['ACC']:+.2f} ACC points ({ours['TP'] + ours['TN'] - o['TP'] - o['TN']:+d} "
+                f"of {ours['TP'] + ours['TN'] + ours['FP'] + ours['FN']:,} chains), {ours['MCC'] - o['MCC']:+.4f} MCC, "
+                f"{ours['AUC'] - o['AUC']:+.2f} AUC points")
+
+    def margins(main_rows, u90_rows):
+        return f"Margin over the best other row by ACC. Main run: {closest(jk['PSSM-DT'], main_rows)}. UniRef90 profiles: {closest(u90, u90_rows)}"
+
+    CLAIM_DETAIL = {
+        "c2": margins({e: jk[e] for e in ("PSSM-DDT", "PSSM-SDT")}, h90),
+        "c3": margins({e: jk[e] for e in four}, e90),
+        "c4": margins({"DNAbinder(dimension 21)": jk["AvePscore-20"], "DNAbinder(dimension 400)": jk["AvePscore-400"], "iDNA-Prot": ij},
+                      {"DNAbinder(dimension 21)": e90["AvePscore-20"], "DNAbinder(dimension 400)": e90["AvePscore-400"], "iDNA-Prot": ij}),
+    }
     CLAIM_TESTS = {
         "c1": "holds" if (best_acc, best_mcc) == (5, 5) else "partly" if 5 in (best_acc, best_mcc) else "fails",
-        "c2": "holds" if all(first(k, jk["PSSM-DT"], [jk["PSSM-DDT"], jk["PSSM-SDT"]]) for k in M3) else "fails",
+        "c2": both(all(first(k, jk["PSSM-DT"], [jk["PSSM-DDT"], jk["PSSM-SDT"]]) for k in M3),
+                   all(first(k, u90, list(h90.values())) for k in M3)),
         "c3": both(all(first(k, jk["PSSM-DT"], [jk[e] for e in four]) for k in M3),
                    all(first(k, u90, list(e90.values())) for k in M3)),
         "c4": both(all(first(k, jk["PSSM-DT"], rebuilt) for k in M3),
                    all(first(k, u90, [e90["AvePscore-20"], e90["AvePscore-400"], ij]) for k in M3)),
-        "c5": "holds" if all(p186[k] > r[k] for r in others.values() for k in M3 if r.get(k) is not None) else "fails",
+        "c5": "holds" if all(p186[k] > r[k] for r in others_c5.values() for k in M3 if r.get(k) is not None) else "fails",
         "c6": "holds" if in_top4 == 4 else "partly" if in_top4 else "fails",
         "c7": "holds" if akh["outside_binding_region"] == 0 and akh["in_binding_region"] == len(occ) else
               "partly" if all(o["inside_contact_span"] for o in occ) else "fails",
@@ -230,13 +314,7 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
         if it.get("kind") == "figure" and it.get("method") != "none" and it.get("outputs"):
             fig = Path(it["outputs"][0]).name.split("_")[0]
             it["layout"] = {"drawn_on_published": bool(scores["layout"][fig]["drawn_on_published"])}
-        if iid == "text.arithmetic":
-            ar = j(run / "arithmetic.json")
-            slips = [c["claim"] for c in ar["claims"] if not c["comes_back"]]
-            it["check"] = {"passed": bool(ar["passed"]),
-                           "detail": f"{ar['came_back']} of {ar['total']} claims recomputed from the paper's own tables come back; "
-                                     f"the other {len(slips)} do not follow from the printed numbers (run/arithmetic.json)"}
-        elif iid == "code.definition":
+        if iid == "code.definition":
             it["check"] = {"passed": bool(defn["passed"]),
                            "detail": f"pssmdt.pssm_dt equals the transliterated BioSeq-Analysis2.0 loops on {defn['pssms']} PSSMs "
                                      f"(largest relative difference {defn['max_relative_difference']:.1e})"}
@@ -244,9 +322,22 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
             it["check"] = {"passed": bool(pkg.get("passed")), "detail": pkg.get("detail", "")}
         items.append(it)
 
+    # text.arithmetic is checked against the finished items, so it comes last
+    ar = j(run / "arithmetic.json")
+    ok, problems, checked = arithmetic_record(ar, items)
+    slips = sum(not c["comes_back"] for c in ar["claims"])
+    for it in items:
+        if it["id"] == "text.arithmetic":
+            it["check"] = {"passed": ok,
+                           "detail": f"{ar['came_back']} of {ar['total']} statements recomputed from the paper's own tables come back "
+                                     f"(run/arithmetic.json). The check is on our record, not on the paper: each of the other {slips} "
+                                     f"must be recorded on the item it belongs to ({checked} records), "
+                                     + ("and is" if ok else "and these are not: " + "; ".join(problems))}
     claims = json.loads(json.dumps(notes.get("claims", [])))
     for c in claims:
         c["result"] = CLAIM_TESTS[c["id"]]
+        if c["id"] in CLAIM_DETAIL:
+            c["detail"] = CLAIM_DETAIL[c["id"]]
     res = {"schema": "paper2repro/results/v1", "paper": notes["paper"], "run": notes["run"],
            "skill": notes["skill"], "session": {"ledger": "session/ledger.json"}, "items": items,
            "claims": claims}

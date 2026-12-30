@@ -33,11 +33,12 @@ def main(results, readme, notes):
                 note = " (paper error: does not follow from its own Table 4)" if f["name"] in exc else ""
                 claims.append(f"| {f['name']} | {fmt(f['expected'])}{note} | {fmt(f['observed'])} | ours |")
         if it["id"] == "text.arithmetic":
-            claims.append(f"| Claims recomputed from the paper's own tables | | {it['check']['detail']} | arithmetic check |")
+            claims.append(f"| Statements recomputed from the paper's own tables | | {it['check']['detail']} | a check of our record |")
     text = Path(readme).read_text()
     text = re.sub(r"<!-- RESULTS TABLE -->\n(?:.*\n)*?(?=\n## )", "<!-- RESULTS TABLE -->\n" + table + "\n", text)
     text = re.sub(r"<!-- CLAIMS TABLE -->\n(?:\|.*\n)*", "<!-- CLAIMS TABLE -->\n" + "\n".join(claims) + "\n", text)
-    concl = [f"| {c['text']} | {c['where']} | {c['test']} | {c['result']} |" for c in R.get("claims", [])]
+    concl = [f"| {c['text']} | {c['where']} | {c['test']} | {c['result']}{'. ' + c['detail'] if c.get('detail') else ''} |"
+             for c in R.get("claims", [])]
     text = re.sub(r"<!-- CONCLUSIONS TABLE -->\n(?:\|.*\n)*", "<!-- CONCLUSIONS TABLE -->\n" + "\n".join(concl) + "\n", text)
     text = re.sub(r"<!-- CLAIMS LINE -->\n(?:.+\n)*", "<!-- CLAIMS LINE -->\n" + N["claims_line"] + "\n", text)
     Path(readme).write_text(text)

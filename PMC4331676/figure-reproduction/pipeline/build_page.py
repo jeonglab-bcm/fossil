@@ -22,7 +22,7 @@ STAMP = {"exact": ("agrees", "Exact"), "agrees": ("agrees", "Agrees"), "partly":
 FIGS = {"1": "fig1", "2": "fig2.", "3": "fig3.", "4": "fig4.", "5": "fig5."}
 CAPTIONS = {
     "1": "Fig. 1. ACC (black) and MCC (red) of SVM-PSSM-DT against the largest lag LG, 5-fold cross validation on the benchmark.",
-    "2": "Fig. 2. (A) Discriminant weight of the 400 amino-acid pairs; (B) weight of the top four pairs at each lag; a hollow triangle marks a weight of ours below zero, which the published axis cannot show. Panels C and D are the published ones, greyed out and not redrawn; C's occurrences are checked as values below.",
+    "2": "Fig. 2. (A) Discriminant weight of the 400 amino-acid pairs; (B) weight of the top four pairs at each lag; a hollow triangle marks a weight of ours below zero, which the published axis cannot show. Our weights are in arbitrary units: the largest pair weight is drawn as the colour bar's 150 and the tallest bar at the tallest published bar. (C) Our occurrences of the four pairs on the published sequence track of 1AKH chain A; a hollow box is more than 4.5 Å from the DNA. Panel D is the published one, greyed out and not redrawn.",
     "3": "Fig. 3. ROC curves of five PSSM encodings, jackknife on the benchmark.",
     "4": "Fig. 4. ROC curves of the predictors, jackknife on the benchmark. Our DNAbinder curves are the AvePscore curves of Fig. 3; iDNA-Prot is rebuilt from Lin et al. 2011; DNA-Prot was not rebuilt.",
     "5": "Fig. 5. ROC curves on PDB186. DBPPred, DNABIND and DNAbinder from the outputs Lou et al. published; PSSM-DT from our model; iDNA-Prot rebuilt from Lin et al. 2011; DNA-Prot was not rebuilt.",
@@ -137,7 +137,7 @@ def main(results, run, figs, pub, out):
              f'<p class="note">{esc(N["claims_line"])}</p>'
              + (f'<h3>The paper\'s conclusions</h3><div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Conclusion</th>'
                 f'<th scope="col">Where</th><th scope="col">Test on our run</th><th scope="col">Result</th></tr></thead><tbody>'
-                + "".join(f"<tr><td>{esc(c['text'])}</td><td>{esc(c['where'])}</td><td>{esc(c['test'])}</td><td>{esc(c['result'])}</td></tr>"
+                + "".join(f"<tr><td>{esc(c['text'])}</td><td>{esc(c['where'])}</td><td>{esc(c['test'])}</td><td>{esc(c['result'] + ('. ' + c['detail'] if c.get('detail') else ''))}</td></tr>"
                           for c in R.get("claims", []))
                 + '</tbody></table></div>' if R.get("claims") else "")
              + '</div></section>')
@@ -155,7 +155,8 @@ def main(results, run, figs, pub, out):
 
     page = (HERE / "page_template.html").read_text()
     for k, v in {"LEDE": esc(lede), "LABEL": label, "STATIONS": "".join(stations), "EXTRA": extra,
-                 "RECOVERED": recovered, "MATCHED_INTRO": esc(N["matched_intro"]), "MATCHED": matched,
+                 "RECOVERED": recovered, "MATCHED_HEAD": esc(N["matched_head"]), "MATCHED_INTRO": esc(N["matched_intro"]),
+                 "MATCHED": matched,
                  "CLOSING": esc(N["closing"])}.items():
         page = page.replace(f"<!--__{k}__-->", v)
     page = page.replace("/*__FIGS__*/[]", json.dumps(figjs))
