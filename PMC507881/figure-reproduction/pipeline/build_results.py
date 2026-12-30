@@ -4,7 +4,7 @@ results.json, then let check_results.py compute every verdict and the summary.
 Usage: build_results.py RUN_DIR OUT.json [--environment ENV.json]
 
 Notes items take their numbers from the run folder:
-  "fields_from": "comparison.json:items/table1.motifs"   values.fields from that file and key path
+  "fields_from": "comparison.json:items/table1_motifs"   values.fields from that file and key path
   "check_from": "package.json" | "comparison.json:arithmetic"
   "assumptions_from": [...]    shared assumption sets of the notes
   "cause_from": "<name>"       a shared cause of the notes; the item's own "cause_summary" replaces its summary
@@ -51,7 +51,7 @@ def facts_of(run):
             elif not isinstance(v, list):
                 f[f"h_{name}_{k}".replace("-", "_")] = v
     for k, v in cmp_["items"].items():
-        key = k.replace(".", "_")
+        key = k
         f[f"n_{key}"] = v["summary"]["fields"]
         f[f"hit_{key}"] = v["summary"]["as_printed"]
         f[f"miss_{key}"] = v["summary"]["fields"] - v["summary"]["as_printed"]

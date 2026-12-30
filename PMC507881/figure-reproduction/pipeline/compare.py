@@ -374,6 +374,8 @@ def main():
     })
     for k, v in items.items():
         v.setdefault("summary", summary(v["fields"]))
+    # keys without dots: tools/check_results.py addresses a value by a dotted path
+    items = {k.replace(".", "_"): v for k, v in items.items()}
     out = {"items": items, "hypotheses": hyp, "facts": facts, "arithmetic": arithmetic,
            "table2": [{"row": r["label"], "phase": r["phase"], "compared_motifs": r["chosen"]["motifs"], "how_chosen": r["how"],
                        "spreadsheet_two_sided_p": r["site_p_of_chosen"]} for r in rows2]}

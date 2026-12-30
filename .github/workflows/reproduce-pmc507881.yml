@@ -1,0 +1,69 @@
+name: Reproduce PMC507881
+
+# Reruns the whole PMC507881 pipeline (Kato, Hata, Banerjee, Futcher and Zhang 2004, combinations of transcription
+# factors and binding motifs in the yeast cell cycle) and checks it: the article, Lee 2002's ChIP p-values, two SGD
+# genome releases and Cho 1998's expression data are downloaded and their SHA-256 checked; Tables 1 and 2 and the
+# numbers of the text are read again from the article and checked against the committed copy; the four steps of the
+# method run again on the paper's data with the package combireg, and again with one unstated setting changed at a
+# time; every printed motif, exponent, combination, score and statement is compared and the claims tested;
+# check_results.py runs on the fresh results.json; the package combireg is built and tested in a fresh environment
+# and its tutorial rerun; and the fresh run is compared with the committed outputs, results.json,
+# figure-reproduction/results.json and the page. About 3 minutes on a standard runner.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "PMC507881/figure-reproduction/**"
+      - "PMC507881/package/**"
+      - "PMC507881/results.json"
+      - "site/PMC507881/**"
+      - ".github/workflows/reproduce-pmc507881.yml"
+  push:
+    branches: [main]
+    paths:
+      - "PMC507881/figure-reproduction/**"
+      - "PMC507881/package/**"
+      - "PMC507881/results.json"
+      - "site/PMC507881/**"
+      - ".github/workflows/reproduce-pmc507881.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    container:  # ci/Dockerfile: Python, Java, Nextflow, uv and poppler (README.md, "The CI image")
+      image: ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner CPU
+        run: grep -m1 "model name" /proc/cpuinfo
+
+      - name: Install Python packages and the package combireg
+        run: pip install -r PMC507881/figure-reproduction/requirements.txt ./PMC507881/package
+
+      - name: Run the Nextflow pipeline
+        run: nextflow run PMC507881/figure-reproduction/main.nf --outdir results -ansi-log false
+
+      - name: Report
+        if: always()
+        run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmc507881-reproduction
+          path: |
+            results
+            .nextflow.log
+          include-hidden-files: true
