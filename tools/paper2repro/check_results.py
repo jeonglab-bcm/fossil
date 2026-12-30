@@ -24,6 +24,7 @@ import argparse
 import json
 import math
 import os
+import subprocess
 import sys
 
 SCHEMA = "paper2repro/results/v1"
@@ -231,6 +232,10 @@ def main():
 
     with open(args.results, encoding="utf-8") as f:
         data = json.load(f)
+    if data.get("claims"):
+        # Written by the skill's checker 0.9.1 (it carries the paper's claims): that checker decides, unchanged.
+        newer = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_results_v091.py")
+        sys.exit(subprocess.run([sys.executable, newer] + sys.argv[1:]).returncode)
     root = None if args.skip_files else args.root or os.path.dirname(os.path.abspath(args.results))
     errors, stale, rows = [], [], []
 
@@ -277,11 +282,6 @@ def main():
     summary = {"items": len(items), **counts, "open_causes": open_causes}
     if reviewed:
         summary["reviewed"] = reviewed
-    # A results.json with the paper's claims (top-level "claims") is written by the skill's newer checker,
-    # whose summary also counts the claims and the items left for a person. This copy does not compute
-    # those two; it keeps them as they are and checks the rest.
-    kept = {k: v for k, v in (data.get("summary") or {}).items() if k in ("for_review", "claims")} if data.get("claims") else {}
-    summary.update(kept)
     if data.get("summary") != summary:
         stale.append("summary is out of date")
         data["summary"] = summary
