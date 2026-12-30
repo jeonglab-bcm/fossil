@@ -46,5 +46,22 @@ for row in "${inputs[@]}"; do
   if [ $ok -ne 1 ]; then echo "FAILED   $name (download or SHA-256)" >&2; exit 1; fi
 done
 
+# Additional file 1 (Figs S1-S32 as vector drawings), from PMC's open-access bucket on AWS S3 (CC BY 2.0).
+# It is read by the pipeline and not kept in the repository.
+supp_name=1471-2105-11-343-S1.DOC
+supp_sha=205bd9bbaff5dc8922991dfbdc8b1efb0eccd509b47853160e7d1cd8cbcf6d11
+dest="$out/$supp_name"
+ok=0
+if [ -n "$src" ]; then
+  hit=$(find "$src" -name "$supp_name" -type f 2>/dev/null | head -1 || true)
+  if [ -n "$hit" ] && check "$hit" "$supp_sha"; then cp "$hit" "$dest"; echo "local    $supp_name"; ok=1; fi
+fi
+if [ $ok -ne 1 ]; then
+  for base in https://pmc-oa-opendata.s3.amazonaws.com https://s3.us-east-1.amazonaws.com/pmc-oa-opendata; do
+    if curl -fsSL --retry 3 --retry-delay 5 -o "$dest" "$base/PMC2909217.1/$supp_name" && check "$dest" "$supp_sha"; then ok=1; echo "fetched  $supp_name"; break; fi
+  done
+fi
+if [ $ok -ne 1 ]; then echo "FAILED   $supp_name (download or SHA-256)" >&2; exit 1; fi
+
 for z in "$out"/*.zip; do unzip -oq -d "$out" "$z"; done
 echo "inputs in $out"
