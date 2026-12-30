@@ -22,8 +22,18 @@ average instead of the difference) and near misses (TPR shifted by 0.03, density
 x shifted by 1% of the axis, classes swapped). The pass mark is 0.90, or just above the best control
 when a control reaches it.
 
+Fig. 6 and Figs S1-S32 also get, as wrong inputs, a curve that holds no data (no density, a uniform
+density across the axis; for a CDF, the uniform CDF across the axis) and, in Figs S1-S32, our series of
+each of the 15 other combinations of network, statistic and property, stretched onto the panel's x axis
+(the range from its smallest SGI value to the 99th percentile of its SGI pairs mapped onto the axis).
+A control that draws nothing inside the box, or draws exactly what ours draws (a swap or a scaling of
+a curve that lies on the baseline), cannot tell anything and is listed apart ("controls_left_out").
+
 Every picture of ours is our series on the published picture ("layout": drawn_on_published). Our
-values that fall outside a published axis are counted ("off_axis"), not moved.
+values that fall outside a published axis are counted ("off_axis"), not moved: the share of our pairs
+more than one pixel left or right of the box comes from ks_tests.py, counted on the pairs. The KSStat
+and P-value printed inside a published density panel are the paper's; on the picture of ours they are
+replaced by our own (the overlay keeps the paper's in its published layer).
 
 Writes OUT_DIR/figures/*.png and OUT_DIR/comparison.json.
 """
@@ -31,6 +41,7 @@ Writes OUT_DIR/figures/*.png and OUT_DIR/comparison.json.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -178,10 +189,10 @@ def trace_layer(size, pts, colour, style, width, marker=None, marker_pts=None, l
     return layer
 
 
-def score(pub: dict, ours: dict, region: np.ndarray):
-    """Both-way shares within TOL px over the colours present."""
+def score(pub: dict, ours: dict, region: np.ndarray, colours=("blue", "red")):
+    """Both-way shares within TOL px over the colours present (or over the colours named)."""
     hit_p = tot_p = hit_o = tot_o = 0
-    for c in ("blue", "red"):
+    for c in colours:
         p = pub[c] & region
         o = ours[c] & region
         if not p.any() or not o.any():
@@ -221,6 +232,22 @@ def overlay(pub: np.ndarray, ours: np.ndarray) -> np.ndarray:
 def mark(controls):
     best = max([c["score"] for c in controls], default=0.0)
     return round(max(BASE_MARK, best + 0.01), 4)
+
+
+def usable(m: dict, ours: dict, kind: str):
+    """Why a control cannot be used, or None: it draws nothing inside the scored region, or (a near
+    miss) it draws exactly the pixels ours draws."""
+    if not any(v.any() for v in m.values()):
+        return "draws nothing inside the box"
+    if kind == "near_miss" and all(np.array_equal(m[c], ours[c]) for c in ours):
+        return "draws exactly what ours draws"
+    return None
+
+
+def kde(sample, bw, grid):
+    """Gaussian kernel density of a sample on a grid."""
+    z = (np.asarray(grid)[:, None] - np.asarray(sample)[None, :]) / bw
+    return np.exp(-0.5 * z * z).sum(axis=1) / (len(sample) * bw * np.sqrt(2 * np.pi))
 
 
 # ---------------------------------------------------------------- ROC figures (Figs 2-5)
@@ -278,6 +305,7 @@ def roc_figure(pub_dir, cal, rocs, net, out_dir, fig_id, suffix=""):
     red_pts = roc["curves"][red_key]["points"]
     img, om = render(blue_pts, red_pts)
     s_pub, s_ours = score(pmask, om, region)
+    per_curve = {c: min(score(pmask, om, region, (c,))) for c in ("blue", "red")}
 
     def shifted(pts, dy):
         return [[x, float(np.clip(y + dy, 0, 1))] if 0 < i < len(pts) - 1 else [x, y] for i, (x, y) in enumerate(pts)]
@@ -336,22 +364,29 @@ def roc_figure(pub_dir, cal, rocs, net, out_dir, fig_id, suffix=""):
                                  "red": roc["curves"][red_key]["tpr_at_fpr_mean"][9]},
             "curves": {"blue": blue_key, "red": red_key}, "size": [pub.shape[1], pub.shape[0]],
             "published_marker_zone_px": int(zones.sum()), "scored": "lines only; markers masked",
+            "per_curve": per_curve,
             "layout": {"drawn_on_published": True}}
 
 
 # ---------------------------------------------------------------- densities: what falls outside an axis
 
-def off_axis(e, xlim, ylim, on, units=1.0):
+def beyond(e, panel, c):
+    """The share of our pairs of class c more than one pixel left and right of the panel's box (ks_tests.py)."""
+    b = e["beyond_axis"][panel][c]
+    return {"share_of_pairs_left_of_x_axis": round(b["left"], 4), "share_of_pairs_right_of_x_axis": round(b["right"], 4),
+            "share_of_pairs_beyond_x_axis": round(b["left"] + b["right"], 4), "pairs": b["pairs"]}
+
+
+def off_axis(e, xlim, ylim, on, units=1.0, panel=None):
     """Per class: how much of ours lies outside the published axes. xlim, ylim in published units."""
     out = {}
     for c in ("sgi", "nonsgi"):
         gx = np.array(e[c]["x"]) * units
         gy = np.array(e[c]["y"]) / units
-        q = np.array(e[f"ecdf_{c}"]) * units
         out[c] = {
             "default_grid_points_outside": int(((gx < xlim[0]) | (gx > xlim[1]) | (gy > ylim[1])).sum()),
             "default_grid_points": int(len(gx)),
-            "share_of_pairs_beyond_x_axis": round(float(np.mean((q < xlim[0]) | (q > xlim[1]))), 4),
+            **beyond(e, panel, c),
             "drawn_points_above_y_axis": int((np.array(on[c]) > ylim[1]).sum()),
             "drawn_points": int(len(on[c])),
             "peak_ours": float(f"{max(float(np.max(on[c])), float(gy.max())):.4g}"), "y_axis_end": float(f"{ylim[1]:.4g}"),
@@ -413,8 +448,12 @@ def fig6(pub_dir, cal, dens, out_dir):
         img = Image.fromarray(panel_img).convert("RGBA")
         s_pub, s_ours = score(pmask, om, regions[k])
         span = p["x"][1][0] - p["x"][0][0]
-        controls = []
+        controls, left_out = [], []
+        gx = np.linspace(limits[k][0][0], limits[k][0][1], 512)
+        flat = lambda v: ((gx, np.full(512, v)), (gx, np.full(512, v)))
         for name, kind, (cs, cn) in (
+            ("no density (a flat line at zero)", "wrong_input", flat(0.0)),
+            ("a uniform density across the axis", "wrong_input", flat(1.0 / (gx[-1] - gx[0]))),
             ("binary network, same property", "wrong_input", curves(f"binary/diff_{p['property']}")),
             ("average instead of absolute difference, weighted network", "wrong_input", curves(f"weighted/avg_{p['property']}")),
             ("average instead of absolute difference, binary network", "wrong_input", curves(f"binary/avg_{p['property']}")),
@@ -424,17 +463,33 @@ def fig6(pub_dir, cal, dens, out_dir):
             ("x shifted by 1% of the axis", "near_miss", on_axis(key, k, dx=0.01 * span)),
         ):
             _, m = compose(base, layers_for(k, cs, cn), regions[k])
+            why = usable(m, om, kind)
+            if why:
+                left_out.append({"name": name, "kind": kind, "why": why})
+                continue
             controls.append({"name": name, "kind": kind, "score": min(score(pmask, m, regions[k]))})
         e = dens[key]
         o = dens[key]["on_axis"][f"fig6.{k}"]
         result[f"fig6.{k}"] = {"tolerance_px": TOL, "published_near_ours": s_pub, "ours_near_published": s_ours,
-                               "threshold": mark(controls), "controls": controls, "density": key,
+                               "threshold": mark(controls), "controls": controls, "controls_left_out": left_out, "density": key,
+                               "labels_ours": {"D": f"{e['D']:.4f}", "P": f"{e['P']:.4e}"},
                                "axis_max_published": p["x"][1][0] if k != "a" else 460,
                                "sgi_99th_percentile_ours": float(np.percentile(np.array(e["ecdf_sgi"]), 99)),
                                "sgi_median_ours": float(np.median(np.array(e["ecdf_sgi"]))),
-                               "off_axis": off_axis(e, limits[k][0], limits[k][1], o),
+                               "off_axis": off_axis(e, limits[k][0], limits[k][1], o, panel=f"fig6.{k}"),
                                "layout": {"drawn_on_published": True}}
     out = np.asarray(img.convert("RGB"))
+    # the picture of ours carries our KS statistic and P-value in place of the paper's label
+    canvas = Image.fromarray(out)
+    dr = ImageDraw.Draw(canvas)
+    for k, p in c6["panels"].items():
+        l, t, r, b = p["box"]
+        x0, y0, y1 = l + tx0 * (r - l), t + ty0 * (b - t), t + ty1 * (b - t)
+        dr.rectangle([x0, y0 + 2, r - 2, y1], fill=(255, 255, 255))
+        lab = result[f"fig6.{k}"]["labels_ours"]
+        dr.text((x0 + 4, y0 + 5), f"KSStat={lab['D']}", fill=(0, 0, 0), font=_font(9))
+        dr.text((x0 + 4, y0 + 16), f"P-value={lab['P']}", fill=(0, 0, 0), font=_font(9))
+    out = np.asarray(canvas)
     Image.fromarray(out).save(out_dir / "fig6_ours.png")
     Image.fromarray(overlay(pub, out)).save(out_dir / "fig6_overlay.png")
     return result
@@ -446,21 +501,30 @@ def _font(height):
     return ImageFont.load_default(size=max(int(round(height)), 8))
 
 
-def render_drawing(f, curves=True):
-    """The published drawing at its own pixel size, from its vector records; without the two curves
-    when curves is False (the frame ours is drawn on)."""
+def render_drawing(f, curves=True, labels=None):
+    """The published drawing at its own pixel size, from its vector records, in their order (the
+    filled polygons are the white backgrounds of the axes and of the legend, so the legend covers what
+    lies under it); without the two curves when curves is False (the frame ours is drawn on). labels
+    {"D", "P"} replaces the KSStat and P-value printed in a density panel."""
     W, H = f["size"]
     img = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(img)
     skip = {id(seg) for c in f["curves"].values() for seg in c["segments"]}
-    for ln in f["lines"]:
-        if not curves and id(ln["pts"]) in skip:
+    for rec in sorted(f["lines"] + f.get("polygons", []), key=lambda q: q["order"]):
+        if "colour" not in rec:
+            d.polygon([(float(x), float(y)) for x, y in rec["pts"]], fill=(255, 255, 255))
             continue
-        d.line([(float(x), float(y)) for x, y in ln["pts"]], fill=tuple(ln["colour"]), width=int(ln["width"]))
+        if not curves and id(rec["pts"]) in skip:
+            continue
+        d.line([(float(x), float(y)) for x, y in rec["pts"]], fill=tuple(rec["colour"]), width=int(rec["width"]))
     l, t, r, b = f["box"]
     for tx in f["texts"]:
         if not tx["text"].strip():
             continue
+        if labels:
+            m = re.match(r"\s*(KSStat|P-value)\s*=", tx["text"])
+            if m:
+                tx = {**tx, "text": f"{m.group(1)}={labels['D' if m.group(1) == 'KSStat' else 'P']}"}
         font = _font(tx["height"])
         if tx["x"] < l - 25 and len(tx["text"]) > 6:  # the y-axis title, written upwards
             x0, y0, x1, y1 = font.getbbox(tx["text"])
@@ -490,10 +554,15 @@ def supplement(doc_path, dens, table, out_dir):
         W, H = f["size"]
         l, t, r, b = f["box"]
         (ax, bx), (ay, by) = f["x"], f["y"]
+        row = next(q for q in table["rows"] if q["id"] == f"{f['stat']}_{f['property']}")[f["network"]]
+        ours_labels = {"D": f"{row['D']:.4f}", "P": f"{row['P']:.4e}"}
         pub = render_drawing(f)
-        base = render_drawing(f, curves=False)
+        base = render_drawing(f, curves=False, labels=ours_labels if f["kind"] == "density" else None)
         # text and legend inside the box are masked
         masks_px = []
+        for pg in f.get("polygons", [])[1:]:  # the legend's white box (the first polygon is the axes background)
+            xs, ys = [q[0] for q in pg["pts"]], [q[1] for q in pg["pts"]]
+            masks_px.append((min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2))
         for tx in f["texts"]:
             if tx["text"].strip() and l < tx["x"] < r and t < tx["y"] < b:
                 w = _font(tx["height"]).getbbox(tx["text"])[2]
@@ -534,29 +603,63 @@ def supplement(doc_path, dens, table, out_dir):
             return ((np.array(e2["sgi"]["x"]) * c + dx, np.array(e2["sgi"]["y"]) / c * amp),
                     (np.array(e2["nonsgi"]["x"]) * c + dx, np.array(e2["nonsgi"]["y"]) / c * amp))
 
+        def stretched(key2):
+            """Our two curves of another network, statistic or property on this panel's x axis: the range
+            from its smallest SGI value to the 99th percentile of its SGI pairs is mapped onto the axis
+            (both classes with the same map), so a wrong input lies inside the box whatever its units."""
+            e2 = dens[key2]
+            a, bq = np.array(e2["ecdf_sgi"]), np.array(e2["ecdf_nonsgi"])
+            lo, hi = float(a[0]), float(np.percentile(a, 99))
+            k2 = span / (hi - lo) if hi > lo else 1.0
+            mp = lambda v: f["x_limits"][0] + (v - lo) * k2
+            if f["kind"] == "ecdf":
+                return (mp(a), qs), (mp(bq), qs)
+            grid = np.linspace(f["x_limits"][0], f["x_limits"][1], 512)
+            # the density of the mapped values, from the 512 quantiles and the bandwidth of the full sample
+            return ((grid, kde(mp(a), e2["sgi"]["bw"] * k2, grid)), (grid, kde(mp(bq), e2["nonsgi"]["bw"] * k2, grid)))
+
         sgi, non = series(key, fid)
         img, om = compose(base, layers(sgi, non), region)
         s_pub, s_ours = score(pmask, om, region)
         span = f["x_limits"][1] - f["x_limits"][0]
         other_net = "weighted" if f["network"] == "binary" else "binary"
         other_stat = "diff" if f["stat"] == "avg" else "avg"
-        variants = [(f"{other_net} network, same property", "wrong_input", series(f"{other_net}/{f['stat']}_{f['property']}")),
-                    (("average" if other_stat == "avg" else "absolute difference") + " instead, same network and property", "wrong_input",
-                     series(f"{f['network']}/{other_stat}_{f['property']}")),
-                    ("classes swapped", "near_miss", (non, sgi)),
-                    ("x shifted by 1% of the axis", "near_miss", series(key, fid, dx=0.01 * span))]
+        gx = np.linspace(f["x_limits"][0], f["x_limits"][1], 512)
+        flat = lambda v: ((gx, np.full(512, v)), (gx, np.full(512, v)))
+        if f["kind"] == "density":
+            variants = [("no density (a flat line at zero)", "wrong_input", flat(0.0)),
+                        ("a uniform density across the axis", "wrong_input", flat(1.0 / span))]
+        else:
+            variants = [("the uniform CDF across the axis", "wrong_input", ((gx, qs), (gx, qs)))]
+        variants += [(f"{other_net} network, same property, in its own units", "wrong_input", series(f"{other_net}/{f['stat']}_{f['property']}")),
+                     (("average" if other_stat == "avg" else "absolute difference") + " instead, same network and property, in its own units",
+                      "wrong_input", series(f"{f['network']}/{other_stat}_{f['property']}"))]
+        for key2 in dens:
+            if key2 != key:
+                n2, r2 = key2.split("/")
+                s2, p2 = r2.split("_")
+                variants.append((f"our {n2} network, {'average' if s2 == 'avg' else 'absolute difference'} of {p2}, stretched onto this axis",
+                                 "wrong_input", stretched(key2)))
+        variants += [("classes swapped", "near_miss", (non, sgi)),
+                     ("x shifted by 1% of the axis", "near_miss", series(key, fid, dx=0.01 * span))]
         if f["kind"] == "density":
             variants += [("density x 1.05", "near_miss", series(key, fid, amp=1.05)),
                          ("density x 0.95", "near_miss", series(key, fid, amp=0.95))]
         else:
             variants += [("x scaled by 1.05", "near_miss", series(key, xscale=1.05)),
                          ("x scaled by 0.95", "near_miss", series(key, xscale=0.95))]
-        controls = []
+        controls, left_out = [], []
         for name, kind, (cs, cn) in variants:
             _, m = compose(base, layers(cs, cn), region)
+            why = usable(m, om, kind)
+            if why:
+                left_out.append({"name": name, "kind": kind, "why": why})
+                continue
             controls.append({"name": name, "kind": kind, "score": min(score(pmask, m, region))})
         entry = {"tolerance_px": TOL, "published_near_ours": s_pub, "ours_near_published": s_ours,
-                 "threshold": mark(controls), "controls": controls, "density": key, "kind": f["kind"],
+                 "threshold": mark(controls), "controls": controls, "controls_left_out": left_out,
+                 "ours_draws_px": int(sum(int(v.sum()) for v in om.values())),
+                 "labels_ours": ours_labels, "density": key, "kind": f["kind"],
                  "size": [W, H], "x_limits": [float(f"{v:.6g}") for v in f["x_limits"]],
                  "y_limits": [float(f"{v:.6g}") for v in f["y_limits"]],
                  "tick_fit_residual": {"x": float(f"{f['fit']['x_residual']:.3g}"), "y": float(f"{f['fit']['y_residual']:.3g}"),
@@ -567,18 +670,17 @@ def supplement(doc_path, dens, table, out_dir):
             entry["score_without_unit_conversion"] = min(score(pmask, m, region))
         c = e.get("units", 1.0)
         if f["kind"] == "density":
-            entry["off_axis"] = off_axis(e, f["x_limits"], f["y_limits"], e["on_axis"][fid], c)
+            entry["off_axis"] = off_axis(e, f["x_limits"], f["y_limits"], e["on_axis"][fid], c, panel=fid)
             entry["labels"] = f["labels"]
         else:
-            entry["off_axis"] = {cl: {"share_of_pairs_beyond_x_axis": round(float(np.mean(
-                (np.array(e[f"ecdf_{cl}"]) * c < f["x_limits"][0]) | (np.array(e[f"ecdf_{cl}"]) * c > f["x_limits"][1]))), 4)}
-                for cl in ("sgi", "nonsgi")}
+            entry["off_axis"] = {cl: beyond(e, fid, cl) for cl in ("sgi", "nonsgi")}
             med = {}
             for cl in ("sgi", "nonsgi"):  # the published median: where the drawn CDF crosses 0.5
                 d = np.array(f["curves"][cl]["data"])
                 o = np.argsort(d[:, 1], kind="mergesort")
+                # ours: the median of the pairs themselves (table1.json), the number the text claims use
                 med[cl] = {"published": float(f"{np.interp(0.5, d[o, 1], d[o, 0]):.4g}"),
-                           "ours": float(f"{np.median(np.array(e[f'ecdf_{cl}'])) * c:.4g}"),
+                           "ours": float(f"{row[f'{cl}_median'] * c:.4g}"),
                            "one_pixel": float(f"{abs(bx):.3g}")}
             entry["medians"] = med
         result[fid] = entry

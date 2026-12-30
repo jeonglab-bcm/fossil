@@ -9,7 +9,7 @@ curves and the KSStat / P-value labels can be read exactly; nothing is traced fr
       marks and their labels), fit residuals, curves {"sgi": ..., "nonsgi": ...} with "colour", the points in
       pixels and in data units (densities: SGI blue, non-SGI red dashed, as the captions say; CDFs: SGI red,
       non-SGI blue, as their legends show),
-      labels {"D": str, "P": str} (S1-S16), drawing (lines and texts shifted to the drawing's origin)
+      labels {"D": str, "P": str} (S1-S16), drawing (lines, filled polygons and texts shifted to the drawing's origin)
 """
 from __future__ import annotations
 
@@ -55,8 +55,10 @@ def read(e, number):
     p = emf.parse(e)
     l0, t0 = p["bounds"][0], p["bounds"][1]
     W, H = p["bounds"][2] - l0 + 1, p["bounds"][3] - t0 + 1
-    # filled polygons are the white backgrounds of the axes and the legend: not drawn, not curves
-    lines = [{**ln, "pts": [(x - l0, y - t0) for x, y in ln["pts"]]} for ln in p["lines"] if not ln["polygon"]]
+    # filled polygons are the white backgrounds of the axes and the legend: not curves; kept apart, with
+    # their place in the drawing order, so that the legend's white box can be drawn over what lies under it
+    lines = [{**ln, "order": i, "pts": [(x - l0, y - t0) for x, y in ln["pts"]]} for i, ln in enumerate(p["lines"]) if not ln["polygon"]]
+    polygons = [{"order": i, "pts": [(x - l0, y - t0) for x, y in ln["pts"]]} for i, ln in enumerate(p["lines"]) if ln["polygon"]]
     texts = [{**t, "x": t["x"] - l0, "y": t["y"] - t0} for t in p["texts"]]
     segs = []  # black segments
     for ln in lines:
@@ -101,7 +103,7 @@ def read(e, number):
     return {"number": number, "kind": kind, "stat": stat, "property": prop, "network": net, "size": (W, H), "box": box,
             "x": (ax, bx), "y": (ay, by), "fit": {"x_residual": rx, "x_labels": nx, "y_residual": ry, "y_labels": ny},
             "x_limits": (ax + bx * l, ax + bx * r), "y_limits": (ay + by * b, ay + by * t),
-            "curves": curves, "labels": labels, "lines": lines, "texts": texts,
+            "curves": curves, "labels": labels, "lines": lines, "texts": texts, "polygons": polygons,
             "title": next((tx["text"] for tx in texts if "Network" in tx["text"]), "")}
 
 

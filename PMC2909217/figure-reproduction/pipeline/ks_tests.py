@@ -16,6 +16,8 @@ Additional file 1), in the published units, so that the drawn curve is not a coa
 values run far past the axis ("on_axis"). The paper's binary degree and betweenness are normalized
 centralities (Figs S1, S5: axes to 0.08 and 0.008); ours are converted for the drawing with
 degree / (n - 1) and betweenness / ((n - 1)(n - 2) / 2), n the genes of the network ("units").
+For every published panel (densities and CDFs) the share of our pairs that lie more than one pixel
+left or right of its axes box is counted on the pairs themselves ("beyond_axis").
 
 With --network, the KS statistic of all 18 features on other networks (genetic.py) goes into
 table1.json ("variants"), next to the Methods network's ("all_features"): a hypothesis test against
@@ -93,17 +95,21 @@ def main(features: str, out: str, calibration: str | None = None, supplement: st
     y = d["y"]
     units = unit_factors(d)
     axes = {}  # density key -> {panel name: (x0, x1) in published units}
+    boxes = {}  # key -> {panel name: (x0, x1, the width of one pixel)}, every published panel that shows the key
     if calibration:
         for k, p in json.loads(Path(calibration).read_text())["fig6"]["panels"].items():
             (v0, p0), (v1, p1) = p["x"]
             l, _, r, _ = p["box"]
             to_v = lambda px: v0 + (px - p0) * (v1 - v0) / (p1 - p0)
             axes.setdefault(f"weighted/diff_{p['property']}", {})[f"fig6.{k}"] = (to_v(l), to_v(r))
+            boxes.setdefault(f"weighted/diff_{p['property']}", {})[f"fig6.{k}"] = (to_v(l), to_v(r), abs((v1 - v0) / (p1 - p0)))
     if supplement:
         import supp
         for f in supp.figures(Path(supplement).read_bytes()):
+            key = f"{f['network']}/{f['stat']}_{f['property']}"
+            boxes.setdefault(key, {})[f"figS{f['number']}"] = (*f["x_limits"], abs(f["x"][1]))
             if f["kind"] == "density":
-                axes.setdefault(f"{f['network']}/{f['stat']}_{f['property']}", {})[f"figS{f['number']}"] = tuple(f["x_limits"])
+                axes.setdefault(key, {})[f"figS{f['number']}"] = tuple(f["x_limits"])
     od = Path(out)
     od.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)  # the first repeat's sample, as experiments.py draws it
@@ -133,12 +139,18 @@ def main(features: str, out: str, calibration: str | None = None, supplement: st
                     grid = np.linspace(x0, x1, 512)  # published units; ours = published / c
                     on_axis[panel] = {"x": [float(x0), float(x1)], "sgi": (kde_on(a, bwa, grid / c) / c).tolist(),
                                       "nonsgi": (kde_on(b, bwb, grid / c) / c).tolist()}
+                # the share of our pairs (every pair, not the 512 quantiles) more than one pixel outside the
+                # published axes box, to the left and to the right, in each published panel that shows this key
+                beyond = {}
+                for panel, (x0, x1, px) in boxes.get(key, {}).items():
+                    beyond[panel] = {cl: {"left": float(np.mean(v * c < x0 - px)), "right": float(np.mean(v * c > x1 + px)),
+                                          "pairs": int(len(v))} for cl, v in (("sgi", a), ("nonsgi", b))}
                 dens[key] = {
                     "sgi": {"x": ga.tolist(), "y": da.tolist(), "bw": bwa},
                     "nonsgi": {"x": gb.tolist(), "y": db.tolist(), "bw": bwb},
                     "ecdf_sgi": np.quantile(a, qs).tolist(), "ecdf_nonsgi": np.quantile(b, qs).tolist(),
                     "D": float(r.statistic), "P": float(r.pvalue),
-                    "units": c, "on_axis": on_axis,
+                    "units": c, "on_axis": on_axis, "beyond_axis": beyond,
                 }
             table["rows"].append(row)
     table["units"] = units
