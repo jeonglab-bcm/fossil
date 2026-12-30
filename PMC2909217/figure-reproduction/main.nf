@@ -12,8 +12,9 @@
 // FETCH downloads the inputs from SGD's archive on AWS S3 and checks their SHA-256; PREPARE builds
 // the gold standard, the networks' edges and the expression matrix; FEATURES builds the weighted FGN
 // and the binary network and the 18 features of every pair; EXPERIMENTS reruns the cross-validation
-// behind Figs 2-5; KS recomputes Table 1 and the densities of Fig. 6; HYPOTHESES tests one change at
-// a time; FIGURES draws and scores Figs 2-6 on the published pixel grids; CLAIMS computes the claims
+// behind Figs 2-5; KS recomputes Table 1 and the densities of Fig. 6 and Figs S1-S32; HYPOTHESES tests one
+// change at a time; FIGURES draws and scores Figs 2-6 on the published pixel grids and Figs S1-S32 on the
+// drawings of Additional file 1; CLAIMS computes the claims
 // in the text; PACKAGE checks the package from a fresh install; RESULTS writes results.json, checks
 // the run against the committed outputs (report.md) and builds the results page.
 
@@ -113,12 +114,16 @@ process KS {
     publishDir "${params.outdir}", mode: 'copy'
     input:
     path features
+    path downloads
+    path net_features
     output:
     path 'table1.json', emit: table
     path 'densities.json', emit: densities
     script:
     """
-    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/ks_tests.py ${features}/features.npz .
+    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/ks_tests.py ${features}/features.npz . \\
+        --calibration ${params.pipe}/calibration.json --supplement ${downloads}/1471-2105-11-343-S1.DOC \\
+        \$(for d in features_*; do echo --network \${d#features_}=\$d/features.npz; done)
     """
 }
 
@@ -141,13 +146,15 @@ process FIGURES {
     input:
     path roc
     path densities
+    path table
+    path downloads
     path net_rocs
     output:
     path 'comparison.json', emit: comparison
     path 'figures', emit: figures
     script:
     """
-    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/figures.py ${projectDir}/published ${params.pipe}/calibration.json ${roc} ${densities} . roc_*.json
+    PYTHONPATH=${params.pkgsrc} ${params.python} ${params.pipe}/figures.py ${projectDir}/published ${params.pipe}/calibration.json ${roc} ${densities} . --supplement ${downloads}/1471-2105-11-343-S1.DOC --table1 ${table} roc_*.json
     """
 }
 
@@ -203,6 +210,8 @@ process RESULTS {
     cp ${inputs}/counts.json ${features}/network.json ${roc} ${table} ${densities} ${hypotheses} ${comparison} ${claims} ${package_json} run/
     cp ${net_rocs} ${net_networks} run/
     cp -r ${figures} run/figures
+    # the record of the one-off searches (one_off/, not rerun here) is quoted by results_notes.json
+    cp ${params.committed}/searches.json run/
     ${params.python} ${params.pipe}/build_results.py run ${projectDir}/results_notes.json results.json
     cp run/page.json page.json
     ${params.python} ${params.pipe}/check_reproduction.py results.json run ${params.committed} ${params.paper}/results.json report.md ${params.update ? '|| true' : ''}
@@ -216,12 +225,12 @@ workflow {
     inp = pr.inputs
     ft = FEATURES(inp).features
     roc = EXPERIMENTS(ft)
-    ks = KS(ft)
     hy = HYPOTHESES(inp, ft)
     nets = channel.fromList(params.networks.tokenize(','))
     fn = FEATURES_NET(inp, nets)
+    ks = KS(ft, dl, fn.features.map { it[1] }.collect())
     nroc = EXPERIMENTS_NET(fn.features).collect()
-    fg = FIGURES(roc, ks.densities, nroc)
+    fg = FIGURES(roc, ks.densities, ks.table, dl, nroc)
     cl = CLAIMS(roc, ks.table, inp, ft, nroc)
     pk = PACKAGE()
     RESULTS(inp, ft, roc, ks.table, ks.densities, hy, fg.comparison, fg.figures, cl, pk, nroc, fn.network.collect())
