@@ -31,8 +31,11 @@ packageVersion("pdscox")
 
 Two examples ship with the package. The first is the paper’s training
 set: the clinical table of the 236 Uppsala tumours with a relapse
-status. The paper counts the two patients without a relapse time as time
-0 and the tumours without p53 status as wild type; so do we.
+status. Two of the patients have no relapse time and some tumours no p53
+status, and the paper does not say what it did with them. We count the
+missing times as 0 and a missing p53 status as wild type. That is our
+inference, found by search in the reproduction: with these two rules the
+paper’s p-values of the comparison below come back.
 
 ``` r
 clin <- read.csv(example_path("miller_clinical.csv"))
@@ -99,12 +102,33 @@ legend("bottomleft", c("Lower risk", "Higher risk"), col = c("#5fbf3f", "#3a54a5
 
 ![](TUTORIAL_files/figure-gfm/km-1.png)<!-- -->
 
-The clinical model of the paper on its training set:
+The clinical model of the paper’s Table 2, on its training set. The
+paper does not say which patients entered it or how the 250 penalties
+were combined. Two settings found by search in the reproduction give its
+coefficients: the patients without a missing clinical value, and the
+median penalty rounded to an integer (`digits = 0`).
 
 ``` r
-x <- clinical_matrix(clin, c("er", "pgr", "p53", "grade", "node", "size_mm", "age"))
-cm <- cox_lasso(x, clin$time, clin$event, runs = 20)
-round(cm$coefficients, 3)
+features <- c("er", "pgr", "p53", "grade", "node", "size_mm", "age")
+complete <- clin[complete.cases(clin[, features]), ]
+nrow(complete)
+#> [1] 222
+cm <- cox_lasso(clinical_matrix(complete, features), complete$time, complete$event, runs = 20, digits = 0)
+c(median_of_the_runs = round(median(cm$lambdas), 2), penalty_used = cm$lambda)
+#> median_of_the_runs       penalty_used 
+#>               7.54               8.00
+round(cm$coefficients, 6)
+#>     node  size_mm    grade      p53 
+#> 0.375874 0.270893 0.126814 0.043517
+```
+
+A quick fit that skips both settings (all 236 patients with missing
+values filled by the median, the penalty not rounded) selects the same
+four features with other coefficients. It is not the model of Table 2:
+
+``` r
+quick <- cox_lasso(clinical_matrix(clin, features), clin$time, clin$event, runs = 20)
+round(quick$coefficients, 3)
 #>    node size_mm   grade     p53 
 #>   0.430   0.273   0.124   0.059
 ```
@@ -144,6 +168,21 @@ cat(sum(paper$match), "of", nrow(paper), "p-values match the paper as printed\n"
 stopifnot(all(paper$match))
 ```
 
+The coefficients of the clinical model, against Table 2 of the paper
+(typed from the paper):
+
+``` r
+table2 <- c(node = 0.375874, size_mm = 0.270893, grade = 0.126814, p53 = 0.043517)
+data.frame(feature = names(table2), paper = unname(table2), ours = round(unname(cm$coefficients[names(table2)]), 6))
+#>   feature    paper     ours
+#> 1    node 0.375874 0.375874
+#> 2 size_mm 0.270893 0.270893
+#> 3   grade 0.126814 0.126814
+#> 4     p53 0.043517 0.043517
+stopifnot(identical(sort(names(cm$coefficients)), sort(names(table2))),
+          all(abs(cm$coefficients[names(table2)] - table2) < 5e-7))
+```
+
 For the synthetic data the expected output is the formula the data were
 drawn from: each score should follow its set’s activity, and the model
 should rank the sets as their true effects do.
@@ -178,11 +217,13 @@ stopifnot(all(r >= 0.9), identical(order(-b), order(-effects$log_hazard_ratio)))
 - **Survival**: time and event (1 = relapse) per sample, in the column
   order of the matrix.
 - **Options that matter**: `pathway_scores(attempts =)` (pathifier’s
-  subsamplings; 100 by default), `cox_lasso(runs =, fold =)`
+  subsamplings; 100 by default), `cox_lasso(runs =, fold =, digits =)`
   (cross-validation runs and folds; the median of the runs’ optimal
-  penalties is used), and `share_cutoff(pi, share)` (the share of
-  tumours called higher risk: 0.25 in the paper, or a data set’s relapse
-  share).
+  penalties is used, as it is by default or rounded to `digits`
+  decimals: the reproduction pipeline rounds it to an integer,
+  `digits = 0`, for every model), and `share_cutoff(pi, share)` (the
+  share of tumours called higher risk: 0.25 in the paper, or a data
+  set’s relapse share).
 - **Outputs**: `model$coefficients` are the selected features and their
   log hazard ratios; `evaluate_model()` returns the log-rank p-value,
   the AUC of the index against relapse, the risk groups and the ROC

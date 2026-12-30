@@ -8,7 +8,10 @@ transcriptomic information for the prognosis prediction of breast cancer. *PLoS 
 
 The authors' code is lost. This package was rebuilt from the paper's text: pathway deregulation
 scores from pathifier, a Cox model with an L1 penalty from penalized (the penalty chosen as the
-median of repeated 10-fold likelihood cross-validations), the prognostic index and its
+median of repeated 10-fold likelihood cross-validations; `cox_lasso(digits = 0)` rounds that
+median to an integer, which the reproduction pipeline does for every model because Table 2's
+clinical coefficients come back only at a penalty of exactly 8, a setting found by search and not
+stated in the paper), the prognostic index and its
 risk groups, the log-rank test and the ROC AUC, the clinical and combined models, the
 leave-one-out evaluation and the NKI70 comparison. The fossil reproduction runs every figure and
 table of the paper through it.
@@ -43,7 +46,8 @@ evaluate_model(pi, surv$time, surv$event, share_cutoff(pi, 0.25))[c("p", "auc")]
 
 The tutorial, `tutorial/TUTORIAL.md` (rendered from `vignettes/tutorial.Rmd`), runs both examples
 and compares them with the expected output: 9 of 9 p-values of the paper's training set as
-printed, and the synthetic truth.
+printed, the four coefficients of Table 2's clinical model (on the complete cases, penalty rounded
+to an integer), and the synthetic truth.
 
 ## Functions
 
