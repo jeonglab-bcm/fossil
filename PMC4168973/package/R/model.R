@@ -39,14 +39,19 @@ cv_lambdas <- function(x, time, event, runs = 250, fold = 10, seed = 1, which = 
 #' @inheritParams cv_lambdas
 #' @param summary how the runs' penalties are combined: \code{"median"} or \code{"mean"}.
 #' @param lambdas the runs' penalties, when already computed.
+#' @param digits round the combined penalty to this many decimals (\code{NULL}: not rounded).
+#'   The clinical model of the paper's Table 2 has a penalty of 8.00: its four coefficients
+#'   come back to all six printed decimals at exactly 8 on the 222 complete cases, so the
+#'   reproduction pipeline uses \code{digits = 0}.
 #' @return A list with \code{coefficients} (named, nonzero only, largest first),
 #'   \code{lambda}, \code{lambdas} and \code{features}.
 #' @export
 cox_lasso <- function(x, time, event, runs = 250, fold = 10, seed = 1, cores = 1,
-                      summary = c("median", "mean"), lambdas = NULL) {
+                      summary = c("median", "mean"), lambdas = NULL, digits = NULL) {
   summary <- match.arg(summary)
   if (is.null(lambdas)) lambdas <- cv_lambdas(x, time, event, runs, fold, seed, cores = cores)
   lambda <- if (summary == "median") stats::median(lambdas) else mean(lambdas)
+  if (!is.null(digits)) lambda <- round(lambda, digits)
   y <- survival::Surv(time, event)
   fit <- suppressWarnings(penalized::penalized(y, penalized = x, lambda1 = lambda, trace = FALSE))
   b <- penalized::coefficients(fit, "penalized")
@@ -191,13 +196,18 @@ loo_evaluate <- function(pi, time, event) {
 #' @param expr genes x samples log2 expression with gene symbols as row names.
 #' @param signature data frame with \code{symbol} and \code{good_profile}.
 #' @param cutoff risk cutoff on the score.
+#' @param method correlation: \code{"spearman"} (genefu) or \code{"pearson"} (van 't Veer et al.).
+#' @param standardize standardize each gene across the samples first.
 #' @return A list with \code{score}, \code{poor} (logical) and \code{genes} (the symbols used).
 #' @export
-nki70_score <- function(expr, signature, cutoff = -0.3) {
+nki70_score <- function(expr, signature, cutoff = -0.3, method = c("spearman", "pearson"),
+                        standardize = TRUE) {
+  method <- match.arg(method)
   sig <- signature[!is.na(signature$symbol) & signature$symbol %in% rownames(expr), ]
   sig <- sig[!duplicated(sig$symbol), ]
-  z <- t(scale(t(expr[sig$symbol, , drop = FALSE])))
-  score <- -apply(z, 2, function(v) stats::cor(v, sig$good_profile, method = "spearman"))
+  z <- expr[sig$symbol, , drop = FALSE]
+  if (standardize) z <- t(scale(t(z)))
+  score <- -apply(z, 2, function(v) stats::cor(v, sig$good_profile, method = method))
   list(score = score, poor = score >= cutoff, genes = sig$symbol)
 }
 

@@ -20,9 +20,10 @@ and NCBI GEO places no restrictions on its data.
 
 The expected output of the clinical example comes from the paper, not from this package. It is
 reproduced exactly when the two patients without a time are given time 0 and the patients
-without p53 status count as wild type, the two settings that also give the paper's Table 1
-(mean RFS 8.167 years; p53 55 mutated, 181 wild type, 0 unknown). Compare at the printed
-precision (half a unit in the last printed digit).
+without p53 status count as wild type. The second setting is Table 1's (p53 55 mutated, 181
+wild type, 0 unknown); the first gives a mean RFS of 8.168 years against the printed 8.167
+(8.16754; dropping the two patients gives 8.237). Compare at the printed precision (half a unit
+in the last printed digit).
 
 The synthetic data are written by `scripts/make_example_data.R` (seed 20140929) from this formula:
 gene g of set k is `8 + 0.9 * activity_k + N(0, 0.5)`, background genes are `8 + N(0, 0.7)`, and the

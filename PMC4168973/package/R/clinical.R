@@ -2,9 +2,13 @@
 #'
 #' Codes grade (1 to 3), tumour size (mm), p53 (1 = mutant), lymph node
 #' status (1 = positive), ER and PgR status (1 = positive) and age as numbers,
-#' fills missing values with the column median (the paper does not say how
-#' it handled them), and standardizes each column to mean 0 and standard
+#' fills missing values with the column median, and standardizes each column to mean 0 and standard
 #' deviation 1, as the paper does before the combined model.
+#'
+#' The paper does not say how it handled missing values. Its clinical model
+#' (Table 2) comes back on the patients without a missing value, so the
+#' reproduction pipeline drops the others before it calls this function, and
+#' nothing is filled there.
 #'
 #' @param clin data frame with any of the columns \code{grade}, \code{size_mm},
 #'   \code{p53}, \code{node}, \code{er}, \code{pgr}, \code{age}.

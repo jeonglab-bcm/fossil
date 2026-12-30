@@ -13,7 +13,8 @@ cox_lasso(
   seed = 1,
   cores = 1,
   summary = c("median", "mean"),
-  lambdas = NULL
+  lambdas = NULL,
+  digits = NULL
 )
 }
 \arguments{
@@ -32,6 +33,11 @@ cox_lasso(
 \item{summary}{how the runs' penalties are combined: \code{"median"} or \code{"mean"}.}
 
 \item{lambdas}{the runs' penalties, when already computed.}
+
+\item{digits}{round the combined penalty to this many decimals (\code{NULL}: not rounded).
+The clinical model of the paper's Table 2 has a penalty of 8.00: its four coefficients
+come back to all six printed decimals at exactly 8 on the 222 complete cases, so the
+reproduction pipeline uses \code{digits = 0}.}
 }
 \value{
 A list with \code{coefficients} (named, nonzero only, largest first),

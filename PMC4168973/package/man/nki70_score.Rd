@@ -4,7 +4,13 @@
 \alias{nki70_score}
 \title{NKI 70-gene signature score}
 \usage{
-nki70_score(expr, signature, cutoff = -0.3)
+nki70_score(
+  expr,
+  signature,
+  cutoff = -0.3,
+  method = c("spearman", "pearson"),
+  standardize = TRUE
+)
 }
 \arguments{
 \item{expr}{genes x samples log2 expression with gene symbols as row names.}
@@ -12,6 +18,10 @@ nki70_score(expr, signature, cutoff = -0.3)
 \item{signature}{data frame with \code{symbol} and \code{good_profile}.}
 
 \item{cutoff}{risk cutoff on the score.}
+
+\item{method}{correlation: \code{"spearman"} (genefu) or \code{"pearson"} (van 't Veer et al.).}
+
+\item{standardize}{standardize each gene across the samples first.}
 }
 \value{
 A list with \code{score}, \code{poor} (logical) and \code{genes} (the symbols used).

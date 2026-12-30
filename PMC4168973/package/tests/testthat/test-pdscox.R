@@ -39,6 +39,21 @@ test_that("deregulation scores follow the synthetic activities and the model ran
   m <- cox_lasso(t(s), sv$time, sv$event, runs = 10)
   b <- m$coefficients[eff$set]; b[is.na(b)] <- 0
   expect_identical(order(-b), order(-eff$log_hazard_ratio))
+  r <- cox_lasso(t(s), sv$time, sv$event, lambdas = m$lambdas, digits = 0)
+  expect_identical(r$lambda, round(m$lambda))
+  expect_identical(cox_lasso(t(s), sv$time, sv$event, lambdas = m$lambdas)$lambda, m$lambda)
+})
+
+test_that("the NKI70 score takes either correlation and the cutoff decides the call", {
+  set.seed(3)
+  x <- matrix(rnorm(40 * 12), 40, dimnames = list(paste0("G", 1:40), paste0("s", 1:12)))
+  sig <- data.frame(symbol = c(paste0("G", 1:30), "absent", NA), good_profile = rnorm(32))
+  a <- nki70_score(x, sig); b <- nki70_score(x, sig, method = "pearson", standardize = FALSE)
+  expect_length(a$genes, 30)
+  z <- t(scale(t(x[1:30, ])))
+  expect_equal(unname(a$score[1]), -cor(z[, 1], sig$good_profile[1:30], method = "spearman"))
+  expect_equal(unname(b$score[1]), -cor(x[1:30, 1], sig$good_profile[1:30]))
+  expect_identical(a$poor, a$score >= -0.3)
 })
 
 test_that("cross-validation runs can be recomputed one at a time", {
