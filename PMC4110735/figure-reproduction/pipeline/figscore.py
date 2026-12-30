@@ -111,13 +111,34 @@ class Mapping:
                 "y_fit_residual_px": round(self.ry, 6), "ticks": self.tick_check}
 
 
-def draw_series(shape, pts, width=3, marker=None, msize=10, mwidth=2, canvas=None, colour=0):
-    """Draw a polyline (and markers) into a greyscale canvas; returns the canvas (0 = ink)."""
+def dashes(xy, on, off):
+    """The polyline xy cut into dashes of `on` px with gaps of `off` px, the pattern running on along the line."""
+    out, pos = [], 0.0
+    for (xa, ya), (xb, yb) in zip(xy[:-1], xy[1:]):
+        length = float(np.hypot(xb - xa, yb - ya))
+        t = 0.0
+        while t < length:
+            phase = pos % (on + off)
+            step = min((on - phase) if phase < on else (on + off - phase), length - t)
+            if phase < on:
+                out.append(((xa + (xb - xa) * t / length, ya + (yb - ya) * t / length),
+                            (xa + (xb - xa) * (t + step) / length, ya + (yb - ya) * (t + step) / length)))
+            t += step
+            pos += step
+    return out
+
+
+def draw_series(shape, pts, width=3, marker=None, msize=10, mwidth=2, canvas=None, colour=0, dash=None):
+    """Draw a polyline (and markers) into a greyscale canvas; returns the canvas (0 = ink). dash: (on, off) px.
+    Markers: o circle, * asterisk, s square, d diamond, p open five-pointed star."""
     if canvas is None:
         canvas = Image.new("L", (shape[1], shape[0]), 255)
     d = ImageDraw.Draw(canvas)
     xy = [tuple(p) for p in pts]
-    if width:
+    if width and dash:
+        for a, b in dashes(xy, *dash):
+            d.line([a, b], fill=colour, width=width)
+    elif width:
         d.line(xy, fill=colour, width=width, joint="curve")
     for x, y in xy:
         r = msize / 2
@@ -129,6 +150,9 @@ def draw_series(shape, pts, width=3, marker=None, msize=10, mwidth=2, canvas=Non
                 d.line([(x - dx, y - dy), (x + dx, y + dy)], fill=colour, width=mwidth)
         elif marker == "s":
             d.rectangle([x - r, y - r, x + r, y + r], outline=colour, width=mwidth)
+        elif marker == "p":
+            star = [(x + (r if k % 2 == 0 else 0.4 * r) * np.sin(np.radians(36 * k)), y - (r if k % 2 == 0 else 0.4 * r) * np.cos(np.radians(36 * k))) for k in range(10)]
+            d.line(star + star[:1], fill=colour, width=mwidth)
         elif marker == "d":
             d.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], outline=colour, width=mwidth)
     return canvas
