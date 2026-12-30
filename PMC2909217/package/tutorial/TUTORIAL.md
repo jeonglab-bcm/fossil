@@ -133,4 +133,4 @@ gene_a,gene_b,avg_degree,avg_clustering,avg_betweenness,avg_closeness,avg_eigenv
 
 ## 7. The reproduction
 
-The paper's full data (Tong et al. 2004 screen, BioGRID interactions, Gavin and Ho complexes, four expression time courses) are run through this package by the Nextflow pipeline in [`PMC2909217/figure-reproduction`](https://github.com/jeonglab-bcm/fossil/tree/main/PMC2909217/figure-reproduction). The results page compares each figure with the published one: <https://jeonglab-bcm.github.io/fossil/PMC2909217/>.
+The closest public versions of the paper's data (Tong et al. 2004 screen, BioGRID interactions, Gavin and Ho complexes; 54 of 64 expression conditions; no heat-shock series) are run through this package by the Nextflow pipeline in [`PMC2909217/figure-reproduction`](https://github.com/jeonglab-bcm/fossil/tree/main/PMC2909217/figure-reproduction). The results page compares each figure with the published one: <https://jeonglab-bcm.github.io/fossil/PMC2909217/>.
