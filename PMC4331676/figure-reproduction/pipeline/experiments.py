@@ -48,10 +48,10 @@ def _cv_acc(D2, y, c, g, seed):
     return c, g, dec
 
 
-def grid(X, y, jobs, seed=SEED):
+def grid(X, y, jobs, seed=SEED, log2c=LOG2C, log2g=LOG2G):
     """Grid search in parallel; same result as pssmdt.grid_search (ties to the first in grid order)."""
     D2 = sq_dists(X)
-    res = Parallel(n_jobs=jobs)(delayed(_cv_acc)(D2, y, c, g, seed) for c in LOG2C for g in LOG2G)
+    res = Parallel(n_jobs=jobs)(delayed(_cv_acc)(D2, y, c, g, seed) for c in log2c for g in log2g)
     table = []
     best = None
     for c, g, dec in res:

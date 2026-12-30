@@ -10,12 +10,21 @@ the grid search and the jackknife:
 * logistic: the PSSM passed through 1 / (1 + exp(-x)) before the transformation;
 * no_defects: without the 7 DNA strands and the 5 X-containing chains of the supplement;
 * split_seed_1: C and gamma chosen on another 5-fold split;
-* unscaled: the transformation fed to the SVM without scaling.
+* unscaled: the transformation fed to the SVM without scaling;
+* logistic_wide_grid, unscaled_wide_grid: the same two with the grid extended to log2 C = -5..21
+  and log2 gamma = 3..-25, because on LIBSVM's default grid both end at its smallest gamma.
 
 For Table 4 the PSSM-DT model is trained, with the main run's C and gamma, on the benchmark after
 removing chains whose identity to a same-class PDB186 chain (cd-hit-2d's definition, from the
 blastp alignments) exceeds 25 (the main run), 30, 40 (cd-hit's lowest threshold), 50, 60, 70, 80,
 90 or 99 %, or nothing at all.
+
+pdb186_parameters asks what C and gamma could do for Table 4: for the UniRef100 and the UniRef90
+PSSMs, with the 25 % filter and with no filter, the model is trained at every point of LIBSVM's
+default grid and scored on PDB186 itself. The best accuracy and AUC found that way are tuned on
+the test set, so they are an upper bound, not a result; each entry also gives the range over the
+grid and the true positive rate of our curve at the paper's false positive rate (27.17 %, where
+the paper has 87.09 %).
 
 For Fig. 2, the rank among the 400 pairs of (R,R), (R,P), (P,R) and (A,R) is computed from the
 discriminant weights of the full-benchmark model with scaled or unscaled features in Eq. 12, with
@@ -26,7 +35,9 @@ For Fig. 1 the LG sweep (5-fold cross validation, split seed 0, a grid search pe
 with the UniRef90 PSSMs.
 
 For Table 2 the four comparator encodings are rerun (grid search and jackknife) on the UniRef90
-PSSMs, and on the raw scores instead of the logistic ones. For Table 4 the PDB186 test is also
+PSSMs, and on the raw scores instead of the logistic ones. They are also run without a grid search:
+with LIBSVM's default parameters (C = 1, gamma = 1 / dimension) on the scaled and on the unscaled
+features, and with the C and gamma that the grid search chose for PSSM-DT. For Table 4 the PDB186 test is also
 repeated with the UniRef90 PSSMs, with and without the 25 % filter.
 
 These are hypothesis tests for the causes in results.json; none of them is the reproduction.
@@ -38,17 +49,70 @@ from pathlib import Path
 import numpy as np
 import pssmdt
 
+from joblib import Parallel, delayed
+
 from experiments import features, grid, jackknife, load, rounded, subset
+from pssmdt.svm import LOG2C, LOG2G
+
+WIDE_C = tuple(range(-5, 22, 2))
+WIDE_G = tuple(range(3, -26, -2))
+PAPER_FPR_186 = 100 - 72.83  # Table 4: SP 72.83, SN 87.09
 
 DEFECTS = {"1AOII", "3THWD", "4FCYC", "4GNXL", "4GNXK", "4JJNJ", "4JJNI",
            "1XMZA", "2C15A", "2V5IA", "2QM0A", "2Y0GA"}
 
 
-def run(X, y, jobs, seed=0, scale=True):
+def run(X, y, jobs, seed=0, scale=True, wide=False):
     Xs = pssmdt.scale(X) if scale else X
-    g, _ = grid(Xs, y, jobs, seed)
+    g, _ = grid(Xs, y, jobs, seed, *((WIDE_C, WIDE_G) if wide else ()))
     dec = jackknife(Xs, y, 2.0 ** g["log2C"], 2.0 ** g["log2gamma"], jobs)
-    return {"log2C": g["log2C"], "log2gamma": g["log2gamma"], "jackknife": rounded(pssmdt.metrics(y, dec))}
+    res = {"log2C": g["log2C"], "log2gamma": g["log2gamma"], "jackknife": rounded(pssmdt.metrics(y, dec))}
+    if wide:
+        res["grid"] = {"log2C": [WIDE_C[0], WIDE_C[-1]], "log2gamma": [WIDE_G[0], WIDE_G[-1]],
+                       "cv_accuracy": round(g["cv_accuracy"], 6)}
+    return res
+
+
+def fixed(X, y, jobs, log2c, gamma):
+    """Jackknife at given parameters, no grid search."""
+    return rounded(pssmdt.metrics(y, jackknife(X, y, 2.0 ** log2c, gamma, jobs)))
+
+
+def _test_point(X, y, Xte, yte, c, g):
+    dec = pssmdt.PSSMDTClassifier(2.0 ** c, 2.0 ** g).fit(X, y).decision_function(Xte)
+    m = pssmdt.metrics(yte, dec)
+    f, t = pssmdt.roc_curve_points(yte, dec)
+    return c, g, m, float(np.interp(PAPER_FPR_186, f, t))
+
+
+def pdb186_parameters(D, X, y, idx, blastp, chosen, jobs):
+    """PDB186 metrics at every C and gamma of the default grid, with and without the 25 % filter."""
+    label = {str(D["id"][i]): int(D["label"][i]) for i in range(len(D["id"])) if D["set"][i] == "benchmark"}
+    plabel = {str(D["id"][i]): int(D["label"][i]) for i in range(len(D["id"])) if D["set"][i] == "pdb186"}
+    best = {}
+    for line in Path(blastp).read_text().splitlines():
+        q, s_, nident, length, qlen, slen, ev = line.split("\t")
+        q, s_ = q.split("|")[0], s_.split("|")[0]
+        if label[q] == plabel[s_]:
+            best[q] = max(best.get(q, 0.0), int(nident) / min(int(qlen), int(slen)))
+    te = subset(D, "pdb186")
+    Xte, yte = features(D, te, "PSSM-DT"), D["label"][te]
+    ids = [str(D["id"][i]) for i in idx]
+    out = {}
+    for name, keep in (("filter_25", [k for k, pid in enumerate(ids) if best.get(pid, 0.0) <= 0.25]),
+                       ("no_filter", list(range(len(ids))))):
+        pts = Parallel(n_jobs=jobs)(delayed(_test_point)(X[keep], y[keep], Xte, yte, c, g) for c in LOG2C for g in LOG2G)
+        entry = lambda p: {"log2C": p[0], "log2gamma": p[1], **rounded(p[2]), "TPR_at_paper_FPR": round(p[3], 2)}
+        at = [p for p in pts if (p[0], p[1]) == (chosen["log2C"], chosen["log2gamma"])][0]
+        out[name] = {"training": len(keep),
+                     "at_cross_validated_parameters": entry(at),
+                     "best_ACC_tuned_on_test": entry(max(pts, key=lambda p: p[2]["ACC"])),
+                     "best_AUC_tuned_on_test": entry(max(pts, key=lambda p: p[2]["AUC"])),
+                     "closest_AUC_to_paper_87.40": entry(min(pts, key=lambda p: abs(p[2]["AUC"] - 87.40))),
+                     "ACC_range": [round(min(p[2]["ACC"] for p in pts), 2), round(max(p[2]["ACC"] for p in pts), 2)],
+                     "AUC_range": [round(min(p[2]["AUC"] for p in pts), 2), round(max(p[2]["AUC"] for p in pts), 2)]}
+        print("pdb186_parameters", name, out[name], flush=True)
+    return out
 
 
 def filters(D, X, y, idx, blastp, main_run):
@@ -138,6 +202,10 @@ def main():
     print("split_seed_1", res["split_seed_1"], flush=True)
     res["unscaled"] = run(X, y, a.jobs, scale=False)
     print("unscaled", res["unscaled"], flush=True)
+    res["logistic_wide_grid"] = run(Xl, y, a.jobs, wide=True)
+    print("logistic_wide_grid", res["logistic_wide_grid"], flush=True)
+    res["unscaled_wide_grid"] = run(X, y, a.jobs, scale=False, wide=True)
+    print("unscaled_wide_grid", res["unscaled_wide_grid"], flush=True)
     res["fig2_weights"] = {"raw_pssm": weight_variants(X, y, res["main"]),
                            "logistic_pssm": weight_variants(Xl, y, res["logistic"])}
     print("fig2", res["fig2_weights"], flush=True)
@@ -145,11 +213,19 @@ def main():
     res["pdb186_uniref90"] = filters(D90, features(D90, i90, "PSSM-DT"), D90["label"][i90], i90, a.blastp,
                                      res["uniref90"])
     res["pdb186_uniref90"] = [f for f in res["pdb186_uniref90"] if f["max_identity"] in (0.25, None)]
+    res["pdb186_parameters"] = {
+        "uniref100": pdb186_parameters(D, X, y, idx, a.blastp, res["main"], a.jobs),
+        "uniref90": pdb186_parameters(D90, features(D90, i90, "PSSM-DT"), D90["label"][i90], i90, a.blastp,
+                                      res["uniref90"], a.jobs)}
     enc = {}
     for e in ("AvePscore-20", "AvePscore-400", "Pscore-100", "ACC"):
         enc[e] = {"uniref90": run(features(D90, i90, e), D90["label"][i90], a.jobs)["jackknife"]}
         raw = np.array([raw_encoding(D["pssm"][i], str(D["sequence"][i]), e) for i in idx])
         enc[e]["raw_scores"] = run(raw, y, a.jobs)["jackknife"]
+        Xe = features(D, idx, e)
+        enc[e]["libsvm_defaults"] = fixed(pssmdt.scale(Xe), y, a.jobs, 0, 1.0 / Xe.shape[1])
+        enc[e]["libsvm_defaults_unscaled"] = fixed(Xe, y, a.jobs, 0, 1.0 / Xe.shape[1])
+        enc[e]["pssmdt_parameters"] = fixed(pssmdt.scale(Xe), y, a.jobs, res["main"]["log2C"], 2.0 ** res["main"]["log2gamma"])
         print(e, enc[e], flush=True)
     res["encodings"] = enc
     lg90 = []
