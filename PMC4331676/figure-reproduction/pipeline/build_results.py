@@ -3,8 +3,19 @@
 Usage: build_results.py RUN_DIR FIGURES_DIR SENSITIVITY.json REMOVED.tsv PACKAGE.json NOTES.json OUT.json
 
 NOTES.json holds what a person writes: the paper block, the inputs, and per item its label, kind,
-source, the paper's printed values (expected), assumptions and cause. Everything observed is read
-here from the run's outputs; check_results.py --write then sets every verdict and the summary.
+source, the paper's printed values (expected), assumptions and cause, and the paper's conclusions
+("claims") with the test of each. Everything observed is read here from the run's outputs;
+check_results.py --write then sets every verdict and the summary.
+
+Computed here, not typed:
+* Fig. 1's fields carry the values of our five 5-fold splits as their noise band.
+* Every figure item with a picture of ours gets its layout from figures/scores.json.
+* A ROC curve whose pixel score beats its wrong-input control but not its near misses cannot be
+  placed by pixels (a near miss moved towards the published curve scores higher). Its verdict then
+  comes from data units: the published true positive rate read off the figure against ours at set
+  false positive rates (scores.json, tpr_gap), a field matching within 1 point, the size of the
+  near miss. The pixel scores and controls stay in the item.
+* The result of each claim (holds, partly or fails) from the test coded in CLAIM_TESTS.
 """
 import json
 import subprocess
@@ -26,6 +37,31 @@ def pct(v):
     return round(float(v), 2)
 
 
+TPR_TOLERANCE = 1.0  # points of true positive rate: the near-miss controls move a curve by this much
+READING = {"what": "Published true positive rate read off the figure at set false positive rates: the median "
+                   "of the curve's pixels in a column 1.2 points wide (figures.py, tpr_gaps)",
+           "source": "read_from_figure",
+           "sensitivity": "The PSSM-DT curve is drawn in both Fig. 3 and Fig. 4; the two readings differ by at "
+                          "most 0.9 points. On the staircase curves of Fig. 5, where ours are the paper's own "
+                          "data, the reading is off by up to 3.0 points, so it is not used there."}
+
+
+def pixel_reading(s):
+    """What the pixel score alone says (the rule of check_results.py): differs, inconclusive, or scored."""
+    score = min(s["published_near_ours"], s["ours_near_published"])
+    wrong = [c["score"] for c in s["controls"] if c["kind"] == "wrong_input"]
+    near = [c["score"] for c in s["controls"] if c["kind"] == "near_miss"]
+    if wrong and score <= max(wrong):
+        return "differs"
+    if near and score <= max(near):
+        return "inconclusive"
+    return "scored"
+
+
+def first(metric, ours, others):
+    return all(ours[metric] > o[metric] for o in others)
+
+
 def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     run, figs = Path(run), Path(figs)
     notes = j(notes_path)
@@ -39,6 +75,8 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     defn = j(run / "definition_check.json")
     scores = j(figs / "scores.json")
     pkg = j(pkg_path)
+    sens = j(sens_path)
+    idna = j(run / "idna_prot.json")
     jk = {e: bench[e]["jackknife"] for e in bench}
     obs = {}
 
@@ -51,9 +89,9 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     ]
     # ---- Fig. 1
     f1 = []
-    for r in lg:
-        f1.append({"name": f"ACC at LG {r['LG']}", "observed": r["ACC"]})
-        f1.append({"name": f"MCC at LG {r['LG']}", "observed": r["MCC"]})
+    for r in lg:  # the five 5-fold splits of each LG are the noise band of its two values
+        f1.append({"name": f"ACC at LG {r['LG']}", "observed": r["ACC"], "noise": {"runs": r["ACC_seeds"]}})
+        f1.append({"name": f"MCC at LG {r['LG']}", "observed": r["MCC"], "noise": {"runs": r["MCC_seeds"]}})
     obs["fig1"] = f1
     best_acc = max(lg, key=lambda r: r["ACC"])["LG"]
     best_mcc = max(lg, key=lambda r: r["MCC"])["LG"]
@@ -68,6 +106,27 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
                                for lab, r in (("DNAbinder(dimension 21)", "AvePscore-20"),
                                               ("DNAbinder(dimension 400)", "AvePscore-400"))
                                for k in ("ACC", "MCC", "SN", "SP", "AUC")]
+    ij = idna["jackknife"]
+    obs["table3.idna-prot"] = [{"name": f"iDNA-Prot {k}", "observed": (round(ij[k], 3) if k == "MCC" else pct(ij[k]))}
+                               for k in ("ACC", "MCC", "SN", "SP", "AUC")]
+    # The margins the text prints for Table 3, each against the predictor it is taken over in the
+    # paper's table. The largest ACC and MCC margins (7.41, 0.18) are over DNA-Prot, not rebuilt.
+    rebuilt = [jk["AvePscore-20"], jk["AvePscore-400"], ij]
+    dt = jk["PSSM-DT"]
+    obs["text.table3_margins"] = [
+        {"name": "ACC gain over iDNA-Prot, the smallest of the four (points)", "observed": pct(dt["ACC"] - ij["ACC"])},
+        {"name": "MCC gain over iDNA-Prot, the smallest of the four", "observed": round(dt["MCC"] - ij["MCC"], 2)},
+        {"name": "AUC gain over DNAbinder(dimension 400), the smallest of the four (points)",
+         "observed": round(dt["AUC"] - jk["AvePscore-400"]["AUC"], 1)},
+        {"name": "AUC gain over iDNA-Prot, the largest of the four (points)", "observed": round(dt["AUC"] - ij["AUC"], 1)},
+        {"name": "PSSM-DT ACC above DNAbinder(dimension 21), DNAbinder(dimension 400) and iDNA-Prot",
+         "observed": "yes" if first("ACC", dt, rebuilt) else "no"},
+        {"name": "PSSM-DT MCC above DNAbinder(dimension 21), DNAbinder(dimension 400) and iDNA-Prot",
+         "observed": "yes" if first("MCC", dt, rebuilt) else "no"},
+        {"name": "PSSM-DT AUC above DNAbinder(dimension 21), DNAbinder(dimension 400) and iDNA-Prot",
+         "observed": "yes" if first("AUC", dt, rebuilt) else "no"},
+    ]
+    obs["table4.idna-prot-auc"] = [{"name": "iDNA-Prot AUC on PDB186", "observed": pct(idna["pdb186"]["AUC"])}]
     # ---- Table 4
     t4 = []
     for name, lab in (("iDNA-Prot", "iDNA-Prot"), ("DNA-Prot", "DNA-Prot"), ("DNAbinder", "DNAbinder"),
@@ -84,8 +143,10 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
     obs["text.encodings_beaten"] = [
         {"name": f"PSSM-DT {k} above all four other encodings", "observed": yes(all(jk["PSSM-DT"][k] > jk[e][k] for e in four))}
         for k in ("ACC", "MCC", "AUC")] + [
-        {"name": "ACC gain over the best other encoding (points)", "observed": pct(jk["PSSM-DT"]["ACC"] - max(jk[e]["ACC"] for e in four))},
-        {"name": "AUC gain over the best other encoding (points)", "observed": pct(jk["PSSM-DT"]["AUC"] - max(jk[e]["AUC"] for e in four))},
+        {"name": "ACC gain over the best other encoding (points; from Table 2, 79.96 - 73.95, not printed in the text)",
+         "observed": pct(jk["PSSM-DT"]["ACC"] - max(jk[e]["ACC"] for e in four))},
+        {"name": "AUC gain over the best other encoding (points; from Table 2, 86.50 - 81.90, not printed in the text)",
+         "observed": pct(jk["PSSM-DT"]["AUC"] - max(jk[e]["AUC"] for e in four))},
         {"name": "PSSM-DT ACC above PSSM-DDT and PSSM-SDT", "observed": yes(jk["PSSM-DT"]["ACC"] > max(jk["PSSM-DDT"]["ACC"], jk["PSSM-SDT"]["ACC"]))},
     ]
     others = {n: lou[n] for n in ("iDNA-Prot", "DNA-Prot", "DNAbinder", "DNABIND", "DBD-Threader", "DBPPred")}
@@ -116,17 +177,41 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
         {"name": "occurrences outside it", "observed": str(akh["outside_binding_region"])},
     ]
 
+    # ---- the paper's conclusions: each test is computed here, on our run
+    u90 = sens["uniref90"]["jackknife"]
+    e90 = {e: sens["encodings"][e]["uniref90"] for e in four}
+    M3 = ("ACC", "MCC", "AUC")
+
+    def both(main_ok, u90_ok):  # first in the main run and with the other stand-in database
+        return "holds" if main_ok and u90_ok else "partly" if main_ok or u90_ok else "fails"
+
+    in_top4 = sum(p in top4 for p in ("RR", "RP", "PR", "AR"))
+    CLAIM_TESTS = {
+        "c1": "holds" if (best_acc, best_mcc) == (5, 5) else "partly" if 5 in (best_acc, best_mcc) else "fails",
+        "c2": "holds" if all(first(k, jk["PSSM-DT"], [jk["PSSM-DDT"], jk["PSSM-SDT"]]) for k in M3) else "fails",
+        "c3": both(all(first(k, jk["PSSM-DT"], [jk[e] for e in four]) for k in M3),
+                   all(first(k, u90, list(e90.values())) for k in M3)),
+        "c4": both(all(first(k, jk["PSSM-DT"], rebuilt) for k in M3),
+                   all(first(k, u90, [e90["AvePscore-20"], e90["AvePscore-400"], ij]) for k in M3)),
+        "c5": "holds" if all(p186[k] > r[k] for r in others.values() for k in M3 if r.get(k) is not None) else "fails",
+        "c6": "holds" if in_top4 == 4 else "partly" if in_top4 else "fails",
+        "c7": "holds" if akh["outside_binding_region"] == 0 and akh["in_binding_region"] == len(occ) else
+              "partly" if all(o["inside_contact_span"] for o in occ) else "fails",
+    }
+
     items = []
     for it in notes["items"]:
         it = json.loads(json.dumps(it))
         iid = it["id"]
         if it.get("method") == "values":
             exp = {f["name"]: f for f in it["values"]["fields"]}
-            got = {f["name"]: f["observed"] for f in obs[iid]}
+            got = {f["name"]: f for f in obs[iid]}
             missing = set(exp) - set(got)
             assert not missing, (iid, missing)
             for f in it["values"]["fields"]:
-                f["observed"] = got[f["name"]]
+                f["observed"] = got[f["name"]]["observed"]
+                if "noise" in got[f["name"]]:
+                    f["noise"] = got[f["name"]]["noise"]
         elif it.get("method") == "pixels":
             fig, curve = it["pixels_from"]
             s = scores[fig][curve]
@@ -135,7 +220,17 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
                             "ours_near_published": s["ours_near_published"],
                             "threshold": s["threshold"], "controls": s["controls"]}
             del it["pixels_from"]
-        elif iid == "text.arithmetic":
+            if pixel_reading(s) == "inconclusive":  # a near miss scores higher: compare in data units
+                it["method"] = "values"
+                it["values"] = {"tolerance": {"abs": TPR_TOLERANCE},
+                                "fields": [{"name": f"TPR (%) at {g['fpr']}% false positives",
+                                            "expected": g["published_tpr"], "observed": g["our_tpr"]}
+                                           for g in s["tpr_gap"]]}
+                it.setdefault("assumptions", []).append(READING)
+        if it.get("kind") == "figure" and it.get("method") != "none" and it.get("outputs"):
+            fig = Path(it["outputs"][0]).name.split("_")[0]
+            it["layout"] = {"drawn_on_published": bool(scores["layout"][fig]["drawn_on_published"])}
+        if iid == "text.arithmetic":
             ar = j(run / "arithmetic.json")
             slips = [c["claim"] for c in ar["claims"] if not c["comes_back"]]
             it["check"] = {"passed": bool(ar["passed"]),
@@ -149,8 +244,12 @@ def main(run, figs, sens_path, removed_path, pkg_path, notes_path, out):
             it["check"] = {"passed": bool(pkg.get("passed")), "detail": pkg.get("detail", "")}
         items.append(it)
 
+    claims = json.loads(json.dumps(notes.get("claims", [])))
+    for c in claims:
+        c["result"] = CLAIM_TESTS[c["id"]]
     res = {"schema": "paper2repro/results/v1", "paper": notes["paper"], "run": notes["run"],
-           "skill": notes["skill"], "session": {"ledger": "session/ledger.json"}, "items": items}
+           "skill": notes["skill"], "session": {"ledger": "session/ledger.json"}, "items": items,
+           "claims": claims}
     Path(out).write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
     r = subprocess.run([sys.executable, str(HERE / "check_results.py"), out, "--write", "--skip-files"],
                        capture_output=True, text=True)
