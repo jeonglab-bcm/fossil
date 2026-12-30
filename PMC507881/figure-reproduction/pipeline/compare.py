@@ -264,7 +264,7 @@ def main():
     items["web.targets.s_phase"] = {"fields": s_fields(spp, None, "The website's list")}
     facts.update({"s_genes": len(sp["all"]["genes"]), "s_hist": len(sp["histone"]["genes"]), "s_other": len(sp["other"]["genes"]),
                   "s_asd_all": f"{sp['all']['asd']:.3f}", "s_asd_hist": f"{sp['histone']['asd']:.3f}", "s_asd_other": f"{sp['other']['asd']:.3f}",
-                  "s_other_tfs": ", ".join(f"{k.capitalize()} {v:.4f}" for k, v in sp["other"]["tfs"].items()),
+                  "s_other_tfs": ", ".join(f"{k.capitalize()} {v:.5f}" for k, v in sp["other"]["tfs"].items() if k in ("SWI4", "MBP1", "FKH2")),
                   "s_pub_hist": len(spp["histone"]["genes"]), "s_pub_other": len(spp["other"]["genes"]),
                   "s_pub_other_tfs": ", ".join(f"{k.capitalize()} {v:.5f}" for k, v in spp["other"]["tfs"].items() if v < 1e-3)})
 
@@ -348,6 +348,45 @@ def main():
          f"{implied:,.0f} genes in all, about the size of the yeast genome", 5500 < implied < 6600)]
     arithmetic = {"passed": all(ok for _, ok in checks), "detail": "; ".join(t for t, _ in checks) + ".",
                   "checks": [{"statement": t, "holds": bool(ok)} for t, ok in checks]}
+
+    # ---- more facts: the regulators that differ per component motif, the extras, the genes that differ
+    ours_p = {(r["tf"], r["phase"], C.canonical(m["motif"])): m["log10p"] for r in S["pairs"] for m in r["motifs"]}
+    diffs = []
+    for r in rows2:
+        for motif, tfs in r["published"]["components"].items():
+            mine = set()
+            for x in r["variants"]:
+                mine |= set(x["chip_tfs"].get(C.canonical(motif), []))
+            for tf in sorted(mine - set(tfs)):
+                best = min((v, ph) for (t, ph, m), v in ours_p.items() if t == tf and m == C.canonical(motif))
+                diffs.append(f"{tf.capitalize()} for {motif} ({PHASE_LABEL[r['phase']]} row; ours 10^{best[0]:.1f} in {PHASE_LABEL[best[1]]})")
+            for tf in sorted(set(tfs) - mine):
+                diffs.append(f"no {tf.capitalize()} for {motif} ({PHASE_LABEL[r['phase']]} row)")
+    facts["chip_diffs"] = "; ".join(dict.fromkeys(diffs))
+    facts["wa_extra_p"] = "; ".join(f"{c['tf'].capitalize()} {PHASE_LABEL[c['phase']]} {c['motif']} (10^{c['log10p']:.1f})" for c in S["not_published"])
+    facts["wa_extra_near"] = sum(c["log10p"] > -9 for c in S["not_published"])
+    facts["wa_extra_far"] = sum(c["log10p"] <= -9 for c in S["not_published"])
+    facts["targets_same_lists"] = sum(not t["published_only"] and not t["ours_only"] for t in an["targets"])
+    facts["targets_lists"] = len(an["targets"])
+    facts["targets_missing"] = ", ".join(sorted({g for t in an["targets"] for g in t["published_only"]}))
+    facts["targets_missing_n"] = facts["targets_published"] - facts["targets_both"]
+    facts["targets_extra_n"] = facts["targets_ours"] - facts["targets_both"]
+    facts["fkh_missing"] = ", ".join(g2m["published_only"]) or "none"
+    same = [t for t in an["targets"] if not t["published_only"] and not t["ours_only"]]
+    sheet = {(s_["phase"], tuple(sorted(C.canonical(m) for m in s_["motifs"]))): (s_, o) for s_, o in zip(pub["spreadsheet"], an["spreadsheet"])}
+    with_list = [(t, sheet[(t["phase"], tuple(sorted(C.canonical(m) for m in t["motifs"])))]) for t in an["targets"]
+                 if (t["phase"], tuple(sorted(C.canonical(m) for m in t["motifs"]))) in sheet]
+    facts["asd_lists"] = len(with_list)
+    facts["asd_lists_same"] = sum(not t["published_only"] and not t["ours_only"] for t, _ in with_list)
+    facts["asd_lists_same_match"] = sum(not t["published_only"] and not t["ours_only"] and abs(so[0]["asd"] - so[1]["asd"]) < 1e-12 for t, so in with_list)
+    facts["asd_lists_diff_match"] = sum(bool(t["published_only"] or t["ours_only"]) and abs(so[0]["asd"] - so[1]["asd"]) < 1e-12 for t, so in with_list)
+    sc = T["s_phase_cgcgaa"]
+    facts.update({"s12_genes": len(sc["all"]["genes"]), "s12_other": len(sc["other"]["genes"]),
+                  "s12_other_tfs": ", ".join(f"{k.capitalize()} {v:.4f}" for k, v in sc["other"]["tfs"].items())})
+    wd = [abs(exponent(c["log10p"]) - int(c["published_exponent"])) for c in cells]
+    facts.update({"wa_within_two": sum(x <= 2 for x in wd), "wa_off_three": sum(x >= 3 for x in wd), "wa_max_gap": max(wd)})
+    t2d = [abs(f["observed"] - int(f["expected"])) for f in f_exp]
+    facts.update({"t2_within_one": sum(x <= 1 for x in t2d), "t2_max_gap": max(t2d)})
 
     # ---- facts for the notes
     facts.update({

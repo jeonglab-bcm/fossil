@@ -1,7 +1,7 @@
 # PMC507881: Combinations of transcription factors and binding motifs in the yeast cell cycle (Kato et al. 2004)
 
 Kato M, Hata N, Banerjee N, Futcher B, Zhang MQ. Identifying combinatorial regulation of transcription factors and
-binding motifs. *Genome Biology* 5:R56 (2004). [doi:10.1186/gb-2004-5-8-r56](https://doi.org/10.1186/gb-2004-5-8-r56) ·
+binding motifs. *Genome Biology* 5:R56 (2004). [doi:10.1186/gb-2004-5-8-r56](https://doi.org/10.1186/gb-2004-5-8-r56),
 [PMC507881](https://pmc.ncbi.nlm.nih.gov/articles/PMC507881/)
 
 The paper is © 2004 Kato et al., licensee BioMed Central: an Open Access article whose verbatim copying and
@@ -47,7 +47,7 @@ Checked on 2026-12-30, before any reproduction work.
 <!-- summary from results.json (check_results.py); the full table, with the causes: figure-reproduction/README.md -->
 
 <!--RESULTS-SUMMARY-->
-2 exact, 8 agrees, 10 partly, 1 differs, 5 not attempted; 10 open causes. 10 results whose claims hold while the cause of their gap is open are left for a person to decide.
+2 exact, 9 agrees, 9 partly, 1 differs, 5 not attempted; 10 open causes. 10 results whose claims hold while the cause of their gap is open are left for a person to decide.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Checked on 2026-12-30, before any reproduction work.
 | Text: 113 regulators and 4,339 promoters | exact | 2 of 2 fields as printed |
 | Text: 21 of the 113 regulators have over-represented motifs | agrees | 1 of 1 fields as printed |
 | Text: Fkh2 (5 x 10^-7) is far more significant than Fkh1 (4 x 10^-3) in G2/M | agrees | 1 of 3 fields as printed; claims hold: c6 |
-| Text: in S, the non-histone genes of the SBF and Fkh2 combination have Swi4, Mbp1 and Fkh2 over-represented, not Hir1 | partly | 3 of 6 fields as printed |
+| Text: in S, the non-histone genes of the SBF and Fkh2 combination have Swi4, Mbp1 and Fkh2 over-represented, not Hir1 | agrees | 6 of 6 fields as printed |
 | Text: Met4, Swi4, Hir1 and Hir2 are over-represented for the histone promoters | exact | 4 of 4 fields as printed |
 | Text: CGCGTC is associated with as many as nine TFs, including SBF and MBF | agrees | 1 of 2 fields as printed; claims hold: c9 |
 | Website: Mth1 with CAGCAG and CGCGTC, and the TFs of the G1 promoters with CGCGTC | partly | 2 of 5 fields as printed |
@@ -80,7 +80,7 @@ Checked on 2026-12-30, before any reproduction work.
 <!--/RESULTS-SUMMARY-->
 
 <!--CLAIMS-LINE-->
-8 of the paper's 9 claims hold on our run: c4 holds in part. 8 of the 9 combinations of Table 2 come out of our own search and 128 of the 133 motifs of the website's table are in our lists; 21 of those p-values and 2 of Table 2's have the printed exponent, because the upstream sequences and the background genes are not exactly the authors'.
+9 of the paper's 9 claims hold on our run. 8 of the 9 combinations of Table 2 come out of our own search and 128 of the 133 motifs of the website's table are in our lists; 21 of those p-values and 2 of Table 2's have the printed exponent. The likely cause, not proven, is that the upstream sequences and the background genes are not exactly the authors'.
 <!--/CLAIMS-LINE-->
 
 ## What is kept local

@@ -8,7 +8,7 @@ coherence of the genes that carry a combination, and the factors bound to them: 
 
 The authors' program was never released. This package is written from the paper and from the methods pages of its
 supplementary website as the Wayback Machine holds them (it is not a port), and checked against the paper's
-printed results: <!--CHECKS-->8 of the 9 combinations of Table 2 come out of its search on the paper's data, with every TF the paper prints; 128 of the 133 motifs of the website's table are in its lists; its ASD score equals the website's to 12 decimals in 39 of 70 rows. The p-values of the tables are close and mostly not the printed ones (21 of 133 exponents), because the authors' sequences are lost.<!--/CHECKS-->
+printed results: <!--CHECKS-->8 of the 9 combinations of Table 2 come out of its search on the paper's data, with every TF the paper prints; 128 of the 133 motifs of the website's table are in its lists; its ASD score equals the website's to 12 decimals in 39 of 70 rows. Most p-values of the tables are not the printed ones: 21 of 133 exponents of the website's table are equal and 71 are within one. The likely cause, not proven, is that the authors' sequences are lost.<!--/CHECKS-->
 
 ## Install
 

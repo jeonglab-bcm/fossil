@@ -49,8 +49,8 @@ claim_line = (f"{F['claims_hold']} of the paper's {F['claims_n']} claims hold on
               + (": " + "; ".join(f"{c['id']} {WORD[c['result']]}" for c in part) if part else "")
               + f". {F['t2_found']} of the 9 combinations of Table 2 come out of our own search and {F['wa_listed']} of the "
                 f"{F['wa_cells']} motifs of the website's table are in our lists; {F['wa_exact']} of those p-values and "
-                f"{F['t2_exact']} of Table 2's have the printed exponent, because the upstream sequences and the background "
-                f"genes are not exactly the authors'.")
+                f"{F['t2_exact']} of Table 2's have the printed exponent. The likely cause, not proven, is that the upstream "
+                f"sequences and the background genes are not exactly the authors'.")
 put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
 put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
 put(paper / "figure-reproduction" / "README.md", "CLAIMS-LINE", claim_line)
@@ -76,8 +76,9 @@ put(paper / "figure-reproduction" / "README.md", "HYPOTHESES", "\n".join(hy))
 put(paper / "package" / "README.md", "CHECKS",
     f"{F['t2_found']} of the 9 combinations of Table 2 come out of its search on the paper's data, with every TF the paper "
     f"prints; {F['wa_listed']} of the {F['wa_cells']} motifs of the website's table are in its lists; its ASD score equals the "
-    f"website's to 12 decimals in {F['asd_hit']} of {F['asd_n']} rows. The p-values of the tables are close and mostly not the printed ones "
-    f"({F['wa_exact']} of {F['wa_cells']} exponents), because the authors' sequences are lost.", inline=True)
+    f"website's to 12 decimals in {F['asd_hit']} of {F['asd_n']} rows. Most p-values of the tables are not the printed ones: {F['wa_exact']} of {F['wa_cells']} "
+    f"exponents of the website's table are equal and {F['wa_within_one']} are within one. The likely cause, not proven, is that the "
+    f"authors' sequences are lost.", inline=True)
 
 # The front page's verdict (PMC…/index.json): agrees when every attempted item is exact or agrees, partly otherwise.
 att = [i["verdict"] for i in R["items"] if i["verdict"] != "not_attempted"]

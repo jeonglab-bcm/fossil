@@ -216,7 +216,9 @@ def main():
         g2m = describe("G2M", ["GTAAACA", "TTCCTAA"], 1e-2)
         ptf = {t["tf"]: t["p"] for t in g2m["tfs"]}
         text["fkh"] = {"promoters": g2m["a"], "FKH2": ptf.get("FKH2"), "FKH1": ptf.get("FKH1")}
-        s = describe("S", ["CGCGAA", "TAAACAA"], 1e-2)
+        # the row "CGCGAA[A] and TAAACAA" of Table 2: the website's gene list for it has the longer word
+        s = describe("S", ["CGCGAAA", "TAAACAA"], 1e-2)
+        s_short = describe("S", ["CGCGAA", "TAAACAA"], 1e-2)
         hist = [g for g in s["genes"] if g in HISTONES]
         other = [g for g in s["genes"] if g not in HISTONES]
 
@@ -226,6 +228,9 @@ def main():
             return {"genes": genes, "asd": C.asd_score(z, ddof=0) if z is not None else None,
                     "tfs": {t["tf"]: t["p"] for t in tf if t["p"] < 1e-2}}
         text["s_phase"] = {"all": {"genes": s["genes"], "asd": s["asd"]}, "histone": sub(hist), "other": sub(other)}
+        text["s_phase_cgcgaa"] = {"all": {"genes": s_short["genes"], "asd": s_short["asd"]},
+                                  "histone": sub([g for g in s_short["genes"] if g in HISTONES]),
+                                  "other": sub([g for g in s_short["genes"] if g not in HISTONES])}
         hp = [g for g in universe if g in HISTONES]
         s_pub = sorted(set(next(t for t in pub["targets"] if t["phase"] == "S")["genes"]) & set(gs["S"]))
         text["s_phase_published_list"] = {"histone": sub([g for g in s_pub if g in HISTONES]),
