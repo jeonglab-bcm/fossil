@@ -325,7 +325,7 @@
         "hypotheses": [
           {
             "hypothesis": "Our promoter sets cause the extra TFs",
-            "test": "Step 4 on the website's own target lists (item web.targets.tfs): the same three rows keep an extra TF",
+            "test": "Sensitivity run: our step 4 on the website's own target lists (comparison.json, sensitivity) keeps an extra TF in the same three rows",
             "result": "rejected"
           },
           {
@@ -460,68 +460,6 @@
       "cause_summary": "Ours has {targets_both} of the {targets_published} published genes and {targets_ours} genes in all; four of the ten lists are the same gene for gene. A gene differs when the motif lies in a stretch of upstream sequence that one of the two rules for neighbouring ORFs cuts off. The website's lists also hold {targets_outside} genes outside the phase sets it prints, which are left out here."
     },
     {
-      "id": "web.targets.tfs",
-      "label": "Our step 4 on the website's own target lists: the over-represented TFs of Table 2 (9 rows)",
-      "kind": "table",
-      "source": "papers_data",
-      "method": "values",
-      "fields_from": "comparison.json:items/web_targets_tfs",
-      "assumptions_from": [
-        "combinations"
-      ],
-      "expect_misses": 3,
-      "cause": {
-        "category": "undocumented_setting",
-        "status": "explained",
-        "summary": "Step 4 run on the authors' own gene lists gives the printed TF set in {hit_web_targets_tfs} of 9 rows and one TF more in three: Swi6 in the third G1 row, Mbp1 in the S row, Ste12 in S/G2. The authors' spreadsheet lists Mbp1 and Ste12 for those rows, so Table 2 prints fewer TFs than their analysis found; Swi6 has p = 1.5 x 10^-8, which a G1 threshold of 10^-8 leaves out.",
-        "evidence": [
-          "figure-reproduction/output/comparison.json",
-          "figure-reproduction/output/analysis.json"
-        ],
-        "hypotheses": [
-          {
-            "hypothesis": "Table 2 prints a selection of the TFs the authors found",
-            "test": "The website's spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row (published_values.json, spreadsheet)",
-            "result": "supported"
-          },
-          {
-            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} at 10^-8, {h_g1_tf_threshold_same_set_at_1e_7} at 10^-7",
-            "result": "supported"
-          }
-        ]
-      }
-    },
-    {
-      "id": "web.targets.fkh",
-      "label": "Our step 4 on the website's G2/M list: the p-values of Fkh2 and Fkh1 printed in the text",
-      "kind": "value",
-      "source": "papers_data",
-      "method": "values",
-      "fields_from": "comparison.json:items/web_targets_fkh",
-      "assumptions_from": [
-        "combinations"
-      ]
-    },
-    {
-      "id": "web.targets.s_phase",
-      "label": "Our step 4 on the website's S list: the TFs of the non-histone genes",
-      "kind": "value",
-      "source": "papers_data",
-      "method": "values",
-      "fields_from": "comparison.json:items/web_targets_s_phase",
-      "assumptions_from": [
-        "combinations"
-      ],
-      "assumptions": [
-        {
-          "what": "The histone genes are the nine genes of the five histone transcription units (HTA1, HTB1, HTA2, HTB2, HHT1, HHF1, HHT2, HHF2, HHO1)",
-          "source": "our_choice",
-          "sensitivity": "The website's S list holds {s_pub_hist} of them and {s_pub_other} other genes."
-        }
-      ]
-    },
-    {
       "id": "text.inputs",
       "label": "Text: 113 regulators and 4,339 promoters",
       "kind": "value",
@@ -557,7 +495,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Ours gives {fkh2_ours} for Fkh2 and {fkh1_ours} for Fkh1 on {fkh_promoters} promoters; the website lists {fkh_promoters_published}. On the website's list our code gives {fkh2_list} and {fkh1_list}, the printed 5 x 10^-7 and 4 x 10^-3 (item web.targets.fkh). So the gap is one promoter of the set, which comes from the upstream sequences; the test itself is the authors'.",
+        "summary": "Ours gives {fkh2_ours} for Fkh2 and {fkh1_ours} for Fkh1 on {fkh_promoters} promoters; the website lists {fkh_promoters_published}. As a sensitivity run, our code on the website's list gives {fkh2_list} and {fkh1_list}, which round to the printed 5 x 10^-7 and 4 x 10^-3 (comparison.json, sensitivity). So the gap is one promoter of the set, which comes from the upstream sequences, and not the test.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -565,12 +503,12 @@
         "hypotheses": [
           {
             "hypothesis": "Our hypergeometric test or our sets of bound promoters differ from the authors'",
-            "test": "Run step 4 on the website's list of {fkh_promoters_published} promoters: {fkh2_list} and {fkh1_list}",
+            "test": "Sensitivity run: step 4 on the website's list of {fkh_promoters_published} promoters gives {fkh2_list} and {fkh1_list}",
             "result": "rejected"
           },
           {
             "hypothesis": "The gap comes from the promoter set",
-            "test": "The same run: the printed digits come back",
+            "test": "The same sensitivity run: the printed digits come back once the promoter set is the website's",
             "result": "supported"
           }
         ]
@@ -599,7 +537,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Both halves score lower than the whole, as the paper says, and Hir1 is not over-represented among the non-histone genes. But the three TFs are at {s_other_tfs}, above 10^-3. On the website's own list of {s_pub_other} non-histone genes our code gives {s_pub_other_tfs}, all below 10^-3 as printed (item web.targets.s_phase). Ours has three more non-histone genes, which dilute the three TFs.",
+        "summary": "Both halves score lower than the whole, as the paper says, and Hir1 is not over-represented among the non-histone genes. But the three TFs are at {s_other_tfs}, above 10^-3. As a sensitivity run, our code on the website's own list of {s_pub_other} non-histone genes gives {s_pub_other_tfs}, all below 10^-3 (comparison.json, sensitivity). Ours has three more non-histone genes, which dilute the three TFs.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -607,12 +545,12 @@
         "hypotheses": [
           {
             "hypothesis": "Our test or our sets of bound promoters differ from the authors'",
-            "test": "Run step 4 on the non-histone genes of the website's S list: {s_pub_other_tfs}",
+            "test": "Sensitivity run: step 4 on the non-histone genes of the website's S list gives {s_pub_other_tfs}",
             "result": "rejected"
           },
           {
             "hypothesis": "The gap comes from the gene set",
-            "test": "The same run gives the printed statement",
+            "test": "The same sensitivity run gives the printed statement once the gene set is the website's",
             "result": "supported"
           }
         ]
@@ -786,8 +724,7 @@
         "web.spreadsheet.tfs",
         "web.spreadsheet.asd",
         "web.spreadsheet.p",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether our search keeps ACGCGT and ACGCGA with CGCGAA in G1 with those TFs over-represented."
     },
@@ -808,8 +745,7 @@
         "table2.found",
         "table2.exponents",
         "table2.tfs",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether a Fkh motif is kept in S/G2 with Fkh2, and GTAAACA with TTAGGAA in G2/M with the four TFs."
     },
@@ -830,8 +766,7 @@
         "table2.found",
         "table2.exponents",
         "table2.tfs",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether our search keeps the three M/G1 rows of Table 2 with those TFs over-represented."
     },
@@ -925,8 +860,8 @@
         "The ASD score to 12 decimals in {asd_hit} of {asd_n} rows of the authors' spreadsheet, wherever the genes are the same."
       ],
       [
-        "The TF test",
-        "On the authors' own gene list our code gives {fkh2_list} for Fkh2 and {fkh1_list} for Fkh1, the printed 5 x 10^-7 and 4 x 10^-3."
+        "The TFs",
+        "Every TF the paper prints for a row of Table 2 is over-represented in ours. {hit_web_spreadsheet_tfs} of {n_web_spreadsheet_tfs} TF sets of the authors' spreadsheet are the same as ours."
       ]
     ],
     "buried": [

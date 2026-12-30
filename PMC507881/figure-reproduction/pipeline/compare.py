@@ -8,6 +8,7 @@ run of analyze.py; VARIANTS_DIR holds analysis_<variant>.json, the same analysis
 Writes comparison.json:
   items       one block of fields ({name, expected, observed[, tolerance]}) for each item of results.json
   hypotheses  what each tested reading of an unstated setting does to the comparison
+  sensitivity our step 4 fed the website's own gene lists: a test of a cause, never a result
   facts       the numbers the notes cite
 
 A p-value is compared the way it is printed. Table 1, Web Table A and Table 2 print only the exponent
@@ -374,9 +375,18 @@ def main():
     })
     for k, v in items.items():
         v.setdefault("summary", summary(v["fields"]))
+    # Sensitivity runs, not results: our step 4 fed the website's own gene lists. They move toward the paper by
+    # construction, so they set no verdict; the causes cite them as hypothesis tests.
+    sensitivity = {"what": "Our step 4 (the hypergeometric test with our sets of bound promoters) on the gene lists the "
+                           "website prints for the rows of Table 2, in place of our own genes with each combination.",
+                   "table2_tfs": items.pop("web.targets.tfs"), "fkh": items.pop("web.targets.fkh"),
+                   "s_phase": items.pop("web.targets.s_phase")}
+    facts["sens_tfs_hit"] = sensitivity["table2_tfs"]["summary"]["as_printed"]
+    facts["sens_fkh_hit"] = sensitivity["fkh"]["summary"]["as_printed"]
+    facts["sens_s_hit"] = sensitivity["s_phase"]["summary"]["as_printed"]
     # keys without dots: tools/check_results.py addresses a value by a dotted path
     items = {k.replace(".", "_"): v for k, v in items.items()}
-    out = {"items": items, "hypotheses": hyp, "facts": facts, "arithmetic": arithmetic,
+    out = {"items": items, "hypotheses": hyp, "sensitivity": sensitivity, "facts": facts, "arithmetic": arithmetic,
            "table2": [{"row": r["label"], "phase": r["phase"], "compared_motifs": r["chosen"]["motifs"], "how_chosen": r["how"],
                        "spreadsheet_two_sided_p": r["site_p_of_chosen"]} for r in rows2]}
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")

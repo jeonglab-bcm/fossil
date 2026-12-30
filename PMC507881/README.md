@@ -47,7 +47,7 @@ Checked on 2026-12-30, before any reproduction work.
 <!-- summary from results.json (check_results.py); the full table, with the causes: figure-reproduction/README.md -->
 
 <!--RESULTS-SUMMARY-->
-2 exact, 11 agrees, 10 partly, 1 differs, 5 not attempted; 10 open causes. 10 results whose claims hold while the cause of their gap is open are left for a person to decide.
+2 exact, 8 agrees, 10 partly, 1 differs, 5 not attempted; 10 open causes. 10 results whose claims hold while the cause of their gap is open are left for a person to decide.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
@@ -66,9 +66,6 @@ Checked on 2026-12-30, before any reproduction work.
 | Website, spreadsheet of combinations: the p-value to four digits (57 rows above zero) | differs | 0 of 57 fields as printed |
 | Website, spreadsheet of combinations: the over-represented TFs (70 rows) | agrees | 66 of 70 fields as printed; claims hold: c3 |
 | Website, the genes with each combination of Table 2 (10 lists) | partly | 11 of 20 fields as printed |
-| Our step 4 on the website's own target lists: the over-represented TFs of Table 2 (9 rows) | agrees | 6 of 9 fields as printed; claims hold: c3, c5, c7 |
-| Our step 4 on the website's G2/M list: the p-values of Fkh2 and Fkh1 printed in the text | agrees | 2 of 2 fields as printed |
-| Our step 4 on the website's S list: the TFs of the non-histone genes | agrees | 4 of 4 fields as printed |
 | Text: 113 regulators and 4,339 promoters | exact | 2 of 2 fields as printed |
 | Text: 21 of the 113 regulators have over-represented motifs | agrees | 1 of 1 fields as printed |
 | Text: Fkh2 (5 x 10^-7) is far more significant than Fkh1 (4 x 10^-3) in G2/M | agrees | 1 of 3 fields as printed; claims hold: c6 |

@@ -1415,7 +1415,7 @@
         "hypotheses": [
           {
             "hypothesis": "Our promoter sets cause the extra TFs",
-            "test": "Step 4 on the website's own target lists (item web.targets.tfs): the same three rows keep an extra TF",
+            "test": "Sensitivity run: our step 4 on the website's own target lists (comparison.json, sensitivity) keeps an extra TF in the same three rows",
             "result": "rejected"
           },
           {
@@ -4936,204 +4936,6 @@
       "verdict": "partly"
     },
     {
-      "id": "web.targets.tfs",
-      "label": "Our step 4 on the website's own target lists: the over-represented TFs of Table 2 (9 rows)",
-      "kind": "table",
-      "source": "papers_data",
-      "method": "values",
-      "cause": {
-        "category": "undocumented_setting",
-        "status": "explained",
-        "summary": "Step 4 run on the authors' own gene lists gives the printed TF set in 6 of 9 rows and one TF more in three: Swi6 in the third G1 row, Mbp1 in the S row, Ste12 in S/G2. The authors' spreadsheet lists Mbp1 and Ste12 for those rows, so Table 2 prints fewer TFs than their analysis found; Swi6 has p = 1.5 x 10^-8, which a G1 threshold of 10^-8 leaves out.",
-        "evidence": [
-          "figure-reproduction/output/comparison.json",
-          "figure-reproduction/output/analysis.json"
-        ],
-        "hypotheses": [
-          {
-            "hypothesis": "Table 2 prints a selection of the TFs the authors found",
-            "test": "The website's spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row (published_values.json, spreadsheet)",
-            "result": "supported"
-          },
-          {
-            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: 12 of 13 at 10^-8, 10 at 10^-7",
-            "result": "supported"
-          }
-        ]
-      },
-      "assumptions": [
-        {
-          "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
-          "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
-        },
-        {
-          "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
-          "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
-        },
-        {
-          "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
-          "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; with n - 1, logs or 15 time points it does in at most 4."
-        }
-      ],
-      "values": {
-        "fields": [
-          {
-            "name": "G1: ACGCGT",
-            "expected": "Mbp1, Swi6",
-            "observed": "Mbp1, Swi6"
-          },
-          {
-            "name": "G1: AAACGCG",
-            "expected": "Mbp1, Swi4, Swi6",
-            "observed": "Mbp1, Swi4, Swi6"
-          },
-          {
-            "name": "G1: ACGCGA and CGCGAA",
-            "expected": "Mbp1, Stb1, Swi4",
-            "observed": "Mbp1, Stb1, Swi4, Swi6"
-          },
-          {
-            "name": "S: CGCGAA[A] and TAAACAA",
-            "expected": "Fkh2, Hir1, Swi4, Swi6",
-            "observed": "Fkh2, Hir1, Mbp1, Swi4, Swi6"
-          },
-          {
-            "name": "S/G2: ATAAACAA",
-            "expected": "Fkh2",
-            "observed": "Fkh2, Ste12"
-          },
-          {
-            "name": "G2/M: GTAAACA and TTAGGAA",
-            "expected": "Fkh1, Fkh2, Mcm1, Ndd1",
-            "observed": "Fkh1, Fkh2, Mcm1, Ndd1"
-          },
-          {
-            "name": "M/G1: TTAGGAAA",
-            "expected": "Mcm1",
-            "observed": "Mcm1"
-          },
-          {
-            "name": "M/G1: TGAAACA[A] and CCAGCA",
-            "expected": "Dig1, Ste12, Swi5",
-            "observed": "Dig1, Ste12, Swi5"
-          },
-          {
-            "name": "M/G1: AAACGC and ATAATTA",
-            "expected": "Mcm1, Swi4",
-            "observed": "Mcm1, Swi4"
-          }
-        ],
-        "tolerance": {
-          "printed": true
-        }
-      },
-      "verdict": "agrees",
-      "basis": "claim holds (c3, c5, c7); the numbers alone give partly"
-    },
-    {
-      "id": "web.targets.fkh",
-      "label": "Our step 4 on the website's G2/M list: the p-values of Fkh2 and Fkh1 printed in the text",
-      "kind": "value",
-      "source": "papers_data",
-      "method": "values",
-      "assumptions": [
-        {
-          "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
-          "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
-        },
-        {
-          "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
-          "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
-        },
-        {
-          "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
-          "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; with n - 1, logs or 15 time points it does in at most 4."
-        }
-      ],
-      "values": {
-        "fields": [
-          {
-            "name": "Fkh2, p-value over the website's list of G2/M promoters with GTAAACA and TTAGGAA, in units of 10^-7",
-            "expected": "5",
-            "observed": 4.854
-          },
-          {
-            "name": "Fkh1, the same, in units of 10^-3",
-            "expected": "4",
-            "observed": 3.796
-          }
-        ],
-        "tolerance": {
-          "printed": true
-        }
-      },
-      "verdict": "agrees"
-    },
-    {
-      "id": "web.targets.s_phase",
-      "label": "Our step 4 on the website's S list: the TFs of the non-histone genes",
-      "kind": "value",
-      "source": "papers_data",
-      "method": "values",
-      "assumptions": [
-        {
-          "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
-          "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
-        },
-        {
-          "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
-          "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
-        },
-        {
-          "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
-          "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; with n - 1, logs or 15 time points it does in at most 4."
-        },
-        {
-          "what": "The histone genes are the nine genes of the five histone transcription units (HTA1, HTB1, HTA2, HTB2, HHT1, HHF1, HHT2, HHF2, HHO1)",
-          "source": "our_choice",
-          "sensitivity": "The website's S list holds 2 of them and 6 other genes."
-        }
-      ],
-      "values": {
-        "fields": [
-          {
-            "name": "The website's list: Swi4 over-represented at p < 10^-3 among the non-histone genes",
-            "expected": "yes",
-            "observed": "yes"
-          },
-          {
-            "name": "The website's list: Mbp1 over-represented at p < 10^-3 among the non-histone genes",
-            "expected": "yes",
-            "observed": "yes"
-          },
-          {
-            "name": "The website's list: Fkh2 over-represented at p < 10^-3 among the non-histone genes",
-            "expected": "yes",
-            "observed": "yes"
-          },
-          {
-            "name": "The website's list: Hir1 over-represented at p < 10^-3 among the non-histone genes",
-            "expected": "no",
-            "observed": "no"
-          }
-        ],
-        "tolerance": {
-          "printed": true
-        }
-      },
-      "verdict": "agrees"
-    },
-    {
       "id": "text.inputs",
       "label": "Text: 113 regulators and 4,339 promoters",
       "kind": "value",
@@ -5214,7 +5016,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Ours gives 2.3e-07 for Fkh2 and 2.8e-03 for Fkh1 on 10 promoters; the website lists 11. On the website's list our code gives 4.9e-07 and 3.8e-03, the printed 5 x 10^-7 and 4 x 10^-3 (item web.targets.fkh). So the gap is one promoter of the set, which comes from the upstream sequences; the test itself is the authors'.",
+        "summary": "Ours gives 2.3e-07 for Fkh2 and 2.8e-03 for Fkh1 on 10 promoters; the website lists 11. As a sensitivity run, our code on the website's list gives 4.9e-07 and 3.8e-03, which round to the printed 5 x 10^-7 and 4 x 10^-3 (comparison.json, sensitivity). So the gap is one promoter of the set, which comes from the upstream sequences, and not the test.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -5222,12 +5024,12 @@
         "hypotheses": [
           {
             "hypothesis": "Our hypergeometric test or our sets of bound promoters differ from the authors'",
-            "test": "Run step 4 on the website's list of 11 promoters: 4.9e-07 and 3.8e-03",
+            "test": "Sensitivity run: step 4 on the website's list of 11 promoters gives 4.9e-07 and 3.8e-03",
             "result": "rejected"
           },
           {
             "hypothesis": "The gap comes from the promoter set",
-            "test": "The same run: the printed digits come back",
+            "test": "The same sensitivity run: the printed digits come back once the promoter set is the website's",
             "result": "supported"
           }
         ]
@@ -5355,7 +5157,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Both halves score lower than the whole, as the paper says, and Hir1 is not over-represented among the non-histone genes. But the three TFs are at Mbp1 0.0025, Fkh2 0.0026, Swi4 0.0038, above 10^-3. On the website's own list of 6 non-histone genes our code gives Mbp1 0.00064, Fkh2 0.00067, Swi4 0.00097, all below 10^-3 as printed (item web.targets.s_phase). Ours has three more non-histone genes, which dilute the three TFs.",
+        "summary": "Both halves score lower than the whole, as the paper says, and Hir1 is not over-represented among the non-histone genes. But the three TFs are at Mbp1 0.0025, Fkh2 0.0026, Swi4 0.0038, above 10^-3. As a sensitivity run, our code on the website's own list of 6 non-histone genes gives Mbp1 0.00064, Fkh2 0.00067, Swi4 0.00097, all below 10^-3 (comparison.json, sensitivity). Ours has three more non-histone genes, which dilute the three TFs.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -5363,12 +5165,12 @@
         "hypotheses": [
           {
             "hypothesis": "Our test or our sets of bound promoters differ from the authors'",
-            "test": "Run step 4 on the non-histone genes of the website's S list: Mbp1 0.00064, Fkh2 0.00067, Swi4 0.00097",
+            "test": "Sensitivity run: step 4 on the non-histone genes of the website's S list gives Mbp1 0.00064, Fkh2 0.00067, Swi4 0.00097",
             "result": "rejected"
           },
           {
             "hypothesis": "The gap comes from the gene set",
-            "test": "The same run gives the printed statement",
+            "test": "The same sensitivity run gives the printed statement once the gene set is the website's",
             "result": "supported"
           }
         ]
@@ -5760,8 +5562,7 @@
         "web.spreadsheet.tfs",
         "web.spreadsheet.asd",
         "web.spreadsheet.p",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether our search keeps ACGCGT and ACGCGA with CGCGAA in G1 with those TFs over-represented. Ours: ACGCGT is kept in G1 with Mbp1 and Swi6 over-represented: yes; ACGCGA and CGCGAA is kept in G1 with Swi4, Mbp1 and Stb1 over-represented: yes.",
       "result": "holds"
@@ -5784,8 +5585,7 @@
         "table2.found",
         "table2.exponents",
         "table2.tfs",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether a Fkh motif is kept in S/G2 with Fkh2, and GTAAACA with TTAGGAA in G2/M with the four TFs. Ours: a Fkh motif is kept in S/G2 with Fkh2 over-represented: yes; GTAAACA and TTAGGAA is kept in G2/M with Fkh1, Fkh2, Mcm1 and Ndd1 over-represented: yes.",
       "result": "holds"
@@ -5808,8 +5608,7 @@
         "table2.found",
         "table2.exponents",
         "table2.tfs",
-        "web.targets",
-        "web.targets.tfs"
+        "web.targets"
       ],
       "test": "Whether our search keeps the three M/G1 rows of Table 2 with those TFs over-represented. Ours: TTAGGAAA is kept in M/G1 with Mcm1 over-represented: yes; TGAAACA[A] and CCAGCA is kept in M/G1 with Swi5, Ste12 and Dig1 over-represented: yes; AAACGC and ATAATTA is kept in M/G1 with Mcm1 and Swi4 over-represented: yes.",
       "result": "holds"
@@ -5837,9 +5636,9 @@
     }
   ],
   "summary": {
-    "items": 29,
+    "items": 26,
     "exact": 2,
-    "agrees": 11,
+    "agrees": 8,
     "partly": 10,
     "inconclusive": 0,
     "differs": 1,

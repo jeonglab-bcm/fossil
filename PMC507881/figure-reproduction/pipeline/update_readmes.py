@@ -76,8 +76,7 @@ put(paper / "figure-reproduction" / "README.md", "HYPOTHESES", "\n".join(hy))
 put(paper / "package" / "README.md", "CHECKS",
     f"{F['t2_found']} of the 9 combinations of Table 2 come out of its search on the paper's data, with every TF the paper "
     f"prints; {F['wa_listed']} of the {F['wa_cells']} motifs of the website's table are in its lists; its ASD score equals the "
-    f"website's to 12 decimals in {F['asd_hit']} of {F['asd_n']} rows; and on the authors' own gene list its TF test gives the "
-    f"two p-values the text prints. The p-values of the tables are close and mostly not the printed ones "
+    f"website's to 12 decimals in {F['asd_hit']} of {F['asd_n']} rows. The p-values of the tables are close and mostly not the printed ones "
     f"({F['wa_exact']} of {F['wa_cells']} exponents), because the authors' sequences are lost.", inline=True)
 
 # The front page's verdict (PMC…/index.json): agrees when every attempted item is exact or agrees, partly otherwise.
