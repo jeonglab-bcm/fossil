@@ -155,4 +155,13 @@ workflow does that when started by hand with `full`.
 - **Renders.** The committed `fig*_ours.png` and overlays come from the CI runner (`ubuntu-24.04`, the
   pinned R); `compare_runs.py` compares them by decoded pixels, so a run on a machine with other fonts
   differs in the text pixels only. Every number they draw is checked separately (`figures.json`).
+  `install_r.sh` installs `fonts-liberation`: R's png device asks for Helvetica, which is drawn with
+  Liberation Sans when that font is installed and with DejaVu Sans otherwise. With it, the pinned R on
+  ARM64 draws the same pixels as the committed renders.
+- **Processor.** The committed simulation p-values (`output/sim`) come from ARM64 (aarch64) with the
+  pinned R, the architecture of the CI runners (`fossil-kvm-arm64`). `fdrtool`'s local fdr fit depends on
+  the processor's arithmetic: against the x86-64 run committed before, the `T2.*.lfdr` columns differ in
+  858 of 2,700 cells (98 of 100 replicates), which moves eight local fdr cells of Table 2 by 0.01 to
+  0.03 and no verdict; every other column agrees within 1e-9. A run on x86-64 therefore fails
+  `RERUN_CHECK`.
 - **Figs 2 and 4, left panels.** Drawn and overlaid but not scored: the curves' letter markers overlap.

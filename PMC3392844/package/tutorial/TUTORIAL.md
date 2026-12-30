@@ -71,7 +71,7 @@ for fs in A.FEATURE_SETS:
 ```text
 feature set          AUC     ACC   Prec.  Recall
 chem              0.8180  0.8353  0.5610  0.6707
-bio               0.8144  0.8314  0.5094  0.7617
+bio               0.8144  0.8314  0.5099  0.7617
 pheno             0.8190  0.8311  0.5633  0.6854
 chem+bio          0.8230  0.8367  0.5516  0.7443
 chem+pheno        0.8280  0.8339  0.5679  0.7108
@@ -132,7 +132,7 @@ print((tmp / "scores.csv").read_text().splitlines()[:3])
 
 ```text
 {'auc': 0.8342, 'acc': 0.8386, 'precision': 0.5738, 'recall': 0.7443}
-['drug,adr,label,score', 'D001,ADR0,0,-0.9577270407329385', 'D002,ADR0,0,-1.220476769737426']
+['drug,adr,label,score', 'D001,ADR0,0,-0.957727040732953', 'D002,ADR0,0,-1.220476769737419']
 ```
 
 ## 6. Your own data

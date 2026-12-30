@@ -36,18 +36,18 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC2813257/>
 
 | Result | Verdict | Ours against the paper |
 | --- | --- | --- |
-| Fig. 2A, missing haplotype against distance | partly | 8 of 14 points inside the published error bars plus ours; the recombinant curve follows the published one to 300 bp and then runs 0.03 to 0.06 low |
+| Fig. 2A, missing haplotype against distance | partly | 7 of 14 points inside the published error bars plus ours; the recombinant curve follows the published one to 300 bp and then runs 0.03 to 0.06 low |
 | Fig. 2B, with the fit of Eq. 5 | partly | 7 of 9 points |
-| Fig. 2B legend: c0, c1 and c2 | agrees | 0.106, 0.261 and 4.06e-05 against 0.10, 0.26 and 4.39e-05, each inside the spread of the same fit over the 500 resamples |
+| Fig. 2B legend: c0, c1 and c2 | agrees | 0.107, 0.252 and 4.22e-05 against 0.10, 0.26 and 4.39e-05, each inside the spread of the same fit over the 500 resamples |
 | Methods: `<M pA pB>` | differs | 1.19 against 0.93; this is the divisor that sets the rate |
 | Eq. 3: rho = 1.4 +- 0.6 x 10^-5 | agrees | 9.8e-06, inside the standard deviation the paper prints |
-| Fig. 3, printed mean, median, standard deviation | differs | 0.92, 0.83 and 0.39 x 10^-5 against 1.51, 1.38 and 0.55 |
-| Fig. 3, the bootstrap histogram | differs | On the published axes our peak sits at 9 to 10 x 10^-6 against 13 to 15; a wrong-input control scores better than ours |
-| Fig. 4, the three cumulative distributions | partly | 15 of 18 readable points within two standard errors |
+| Fig. 3, printed mean, median, standard deviation | differs | 0.95, 0.82 and 0.50 x 10^-5 against 1.51, 1.38 and 0.55 |
+| Fig. 3, the bootstrap histogram | differs | On the published axes our peak sits at 5 to 8 x 10^-6 against 13 to 15; a wrong-input control scores better than ours |
+| Fig. 4, the three cumulative distributions | partly | 14 of 18 readable points within two standard errors |
 | Fig. 4 inset, the observation counts | partly | 15 of 32; non-synonymous 9 of 15 bins, synonymous 4 of 10, synonymous without hitch-hiking 0 of 6 |
-| Results: 15% faster than 0.002 per generation | partly | 4 of 5 counted fields; two of our 195 filtered synonymous observations lie beyond 0.003 per generation, where the paper reports none. The paper's own Fig. 4 puts its share at 17.2% where its text says about 15; ours is 15.9, between the two |
-| Results: the two Kolmogorov-Smirnov p values | partly | 7.6e-14, below the paper's 1e-13; 3.6e-21 against its 1e-25 on 195 observations |
-| Results: no distance dependence for other haplotypes | partly | Far flatter than the recombinant curve, but rising 0.054 +- 0.017 over 500 bp where the published one falls 0.041 |
+| Results: 15% faster than 0.002 per generation | partly | 4 of 5 counted fields; two of our 198 filtered synonymous observations lie beyond 0.003 per generation, where the paper reports none. The paper's own Fig. 4 puts its share at 17.2% where its text says about 15; ours is 15.8, between the two |
+| Results: the two Kolmogorov-Smirnov p values | partly | 1.4e-13, just above the paper's 1e-13; 6.0e-21 against its 1e-25 on 198 observations |
+| Results: no distance dependence for other haplotypes | partly | Far flatter than the recombinant curve, but rising 0.053 +- 0.018 over 500 bp where the published one falls 0.041 |
 | Discussion numbers from the paper's own rho | agrees | All four come back: factor 21.4 (20), coinfection 0.093 (0.1), sweep region 155 bp (200), spacing 444 bp (400) |
 | Discussion numbers from our rho | partly | 3 of 4; the factor below template switching is 31 rather than 20 |
 | Methods: the cutoff at 2 or 4 alleles gives similar results | differs | At two alleles rho is 1.3e-05, but at four the fit runs into its bound and gives 4.1e-06 |
@@ -66,8 +66,8 @@ Four things differ. The measured average `<M pA pB>` is 1.19 against the paper's
 `c1 c2` it is what holds our rate below the paper's: with the paper's 0.93 our own fit gives 1.3e-05. The
 bootstrap distribution of Figure 3 and its three printed statistics move with it, about 40 percent low. The
 inset of Figure 4 shows a second, separate gap: the counts behind the curves. Ours are about half the paper's
-for synonymous polymorphisms and a ninth of them for synonymous polymorphisms away from hitch-hiking (195
-against about 1,850), which is also why our second Kolmogorov-Smirnov p value stops at 3.6e-21 rather than
+for synonymous polymorphisms and a ninth of them for synonymous polymorphisms away from hitch-hiking (198
+against about 1,850), which is also why our second Kolmogorov-Smirnov p value stops at 6.0e-21 rather than
 below 1e-25. And the paper's claim that a cutoff at two or four alleles gives similar results does not hold at
 four on our run, where the fit runs into its bound on 3,570 pairs.
 

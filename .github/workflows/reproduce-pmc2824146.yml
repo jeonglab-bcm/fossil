@@ -7,9 +7,11 @@ name: Reproduce PMC2824146
 # per-replicate results, every figure and claim compared, the R package misscox checked, and the
 # fresh run compared with the committed output/ (compare_runs.py).
 #
-# The job runs in an ubuntu:24.04 container so that apt gives the R and R package versions the
-# committed results were made with (R 4.3.3, survival 3.5-8, mice 3.16.0, Hmisc 5.1-1, TH.data
-# 1.1-2); norm 1.0-11.1 and mix 1.0-13 come from CRAN by version and checksum.
+# The job needs Ubuntu 24.04 so that apt gives the R and R package versions the committed results
+# were made with (R 4.3.3, survival 3.5-8, mice 3.16.0, Hmisc 5.1-1, TH.data 1.1-2); norm 1.0-11.1
+# and mix 1.0-13 come from CRAN by version and checksum. On a GitHub-hosted runner it runs in an
+# ubuntu:24.04 container. The fossil-kvm-arm64 runners are Ubuntu 24.04 themselves and have no
+# Docker, so there it runs on the runner directly and installs with sudo.
 #
 # The full simulation (MAR and MNAR 200 replicates, MCAR and combined 100, 20,000 true-value
 # cohorts, about 24 CPU hours) does not run here: it ran with `main.nf --full` on 4 cores, and its
@@ -45,7 +47,13 @@ jobs:
           (github.event_name != 'pull_request' ||
            github.event.pull_request.head.repo.full_name == github.repository) &&
           'fossil-kvm-arm64' || 'ubuntu-24.04' }}
-    container: ubuntu:24.04
+    # An empty image means no container: the self-hosted runners have no Docker. The condition is the
+    # opposite of the one in runs-on.
+    container: >-
+      ${{ !(vars.FOSSIL_LOCAL_CI == 'enabled' &&
+            (github.event_name != 'pull_request' ||
+             github.event.pull_request.head.repo.full_name == github.repository)) &&
+          'ubuntu:24.04' || '' }}
     timeout-minutes: 60
     env:
       DEBIAN_FRONTEND: noninteractive
@@ -54,8 +62,11 @@ jobs:
     steps:
       - name: Install system packages, R and the R packages
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv \
+          # root in the container (which has no sudo), the runner's user outside it
+          if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+          echo "SUDO=$SUDO" >> "$GITHUB_ENV"
+          $SUDO apt-get update
+          $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv \
             openjdk-21-jre-headless pandoc r-base-core r-base-dev r-cran-survival r-cran-mice \
             r-cran-hmisc r-cran-th.data r-cran-jsonlite r-cran-rmarkdown r-cran-knitr r-cran-testthat
 
@@ -69,21 +80,22 @@ jobs:
           get mix_1.0-13.tar.gz mix
           echo "c2ffe6c30fc203337bde49ef630a740141604d8e648c558e58c20116c47963bc  norm_1.0-11.1.tar.gz" | sha256sum -c
           echo "006d4bc0e1f7d4d59f1dba67793ce41846d42be898ae8d413dad776dc9f74d8b  mix_1.0-13.tar.gz" | sha256sum -c
-          R CMD INSTALL norm_1.0-11.1.tar.gz mix_1.0-13.tar.gz
-          R CMD INSTALL PMC2824146/package
+          $SUDO R CMD INSTALL norm_1.0-11.1.tar.gz mix_1.0-13.tar.gz
+          $SUDO R CMD INSTALL PMC2824146/package
           Rscript -e 'for (p in c("survival", "mice", "Hmisc", "TH.data", "norm", "mix", "misscox")) cat(p, format(packageVersion(p)), "\n")'
 
       - name: Install Python packages
         run: |
+          $SUDO install -d -o "$(id -u)" /opt/venv
           python3 -m venv /opt/venv
           /opt/venv/bin/pip install -r PMC2824146/figure-reproduction/requirements.txt
           echo "/opt/venv/bin" >> "$GITHUB_PATH"
 
       - name: Install Nextflow 26.04.3
         run: |
-          curl -sSfL --retry 3 -o /usr/local/bin/nextflow \
+          $SUDO curl -sSfL --retry 3 -o /usr/local/bin/nextflow \
             https://github.com/nextflow-io/nextflow/releases/download/v26.04.3/nextflow-26.04.3-dist
-          chmod +x /usr/local/bin/nextflow
+          $SUDO chmod +x /usr/local/bin/nextflow
           nextflow -version
 
       - name: Run the Nextflow pipeline

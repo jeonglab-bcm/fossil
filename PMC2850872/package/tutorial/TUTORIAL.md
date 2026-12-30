@@ -125,8 +125,8 @@ print(open("decision_values.csv").read().splitlines()[:4])
 ```
 
 ```text
-kernel rbf, C 2, gamma 2, test AUC 0.7905
-['id,decision_value,case', '201,1.05168354,1', '202,1.073647995,1', '203,-0.7757049716,1']
+kernel rbf, C 2, gamma 2, test AUC 0.7907
+['id,decision_value,case', '201,1.051638781,1', '202,1.073587643,1', '203,-0.7756249277,1']
 ```
 
 ## 6. Your own data
