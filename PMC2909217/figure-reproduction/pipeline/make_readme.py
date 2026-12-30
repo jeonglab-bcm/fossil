@@ -28,8 +28,8 @@ def measure(it):
         f = it["values"]["fields"]
         exc = {e["field"] for e in it["values"].get("exceptions", [])}
         counted = [x for x in f if x["name"] not in exc]
-        hits = sum(field_matches(x, it["values"].get("tolerance")) for x in counted)
-        return f"{hits} of {len(counted)} values as printed" + (f" ({len(exc)} paper errors set aside)" if exc else "")
+        hits = sum(field_matches(x, x.get("tolerance") or it["values"].get("tolerance")) for x in counted)
+        return f"{hits} of {len(counted)} values as printed" + (f" ({len(exc)} probable misprints of the paper set aside)" if exc else "")
     if it["method"] == "pixels":
         p = it["pixels"]
         best = max(c["score"] for c in p["controls"])
@@ -49,17 +49,25 @@ def main(results, page, *readmes):
              f"{s['inconclusive']} inconclusive, {s['differs']} differ, {s['not_attempted']} not attempted; "
              f"{s['open_causes']} open causes.", "",
              "| Result | Verdict | Ours against the paper | Why |", "| --- | --- | --- | --- |"]
+    supp = [it for it in R["items"] if it["id"].startswith("figS")]
     supp_done = False
     for it in R["items"]:
         if it["id"].startswith("figS"):
             if supp_done:
                 continue
             supp_done = True
-            lines.append("| Additional file 1, Figs S1-S32 | not attempted | computed, not drawn | "
-                         + first_sentence(it["cause"]["summary"][len("Not drawn. "):]) + " |")
+            vs = [x["verdict"] for x in supp]
+            sc = [min(x["pixels"]["published_near_ours"], x["pixels"]["ours_near_published"]) for x in supp]
+            lines.append("| Additional file 1, Figs S1-S32 (each is an item in results.json) | "
+                         + ", ".join(f"{vs.count(v)} {WORD[v]}" for v in WORD if v in vs)
+                         + f" | {100 * min(sc):.1f}% to {100 * max(sc):.1f}% within 2 px (pass 90%) | "
+                         + "Our curves drawn on the paper's vector drawings: the network and the pairs behind the paper's distributions are not ours. |")
             continue
         why = first_sentence((it.get("cause") or {}).get("summary", ""))
         lines.append(f"| {it['label']} | {WORD[it['verdict']]} | {measure(it)} | {why} |")
+    if R.get("claims"):
+        lines += ["", "The paper's conclusions on our run:", "", "| Conclusion | Where | On our run | Test |", "| --- | --- | --- | --- |"]
+        lines += [f"| {c['text']} | {c['where']} | {c['result']} | {c['test']} |" for c in R["claims"]]
     lines += ["", P["claims_line"], "<!--/RESULTS-->"]
     block = "\n".join(lines)
     for rd in readmes:

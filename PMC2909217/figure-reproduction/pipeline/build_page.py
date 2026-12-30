@@ -63,14 +63,16 @@ def worst(vs):
 
 def measure(it):
     if it["method"] == "values":
-        f = it["values"]["fields"]
         from check_results import field_matches
-        hits = sum(field_matches(x, it["values"].get("tolerance")) for x in f)
-        return f"{hits} of {len(f)} values"
+        f = it["values"]["fields"]
+        exc = {e["field"] for e in it["values"].get("exceptions", [])}
+        counted = [x for x in f if x["name"] not in exc]
+        hits = sum(field_matches(x, x.get("tolerance") or it["values"].get("tolerance")) for x in counted)
+        return f"{hits} of {len(counted)} values" + (f" ({len(exc)} probable misprints of the paper set aside)" if exc else "")
     if it["method"] == "pixels":
         p = it["pixels"]
         s = min(p["published_near_ours"], p["ours_near_published"])
-        return f"{100 * s:.1f}% within {p['tolerance_px']} px"
+        return f"{100 * s:.1f}% within {p['tolerance_px']:g} px"
     return ""
 
 
@@ -90,8 +92,12 @@ def main(results, figs, pub, out):
 
     lede = N["lede"].format(**sm, attempted=sm["items"] - sm["not_attempted"])
     def vrow(a, k, ids):
-        v = worst([by[i]["verdict"] for i in ids])
+        # the stamp is the items' computed verdict; when the items of a row differ, each verdict with its count
+        vs = [by[i]["verdict"] for i in ids]
+        v = worst(vs)
         cls, word = STAMP.get(v, ("none", "Not attempted"))
+        if len(set(vs)) > 1:
+            word = ", ".join(f"{vs.count(x)} {STAMP[x][1].lower()}" for x in ("differs", "inconclusive", "partly", "agrees", "exact") if x in vs)
         return f'<li><a href="#{a}"><span>{esc(k)}</span><span class="v" data-v="{cls}">{esc(word)}</span></a></li>'
     label = "<ol>" + "".join(vrow(a, k, ids) for a, k, ids in N["label_rows"]) + "</ol>"
 
@@ -161,6 +167,16 @@ def main(results, figs, pub, out):
                  + '</dl></div></section><section class="buried" aria-labelledby="buried-head"><div class="container"><div class="plastic buried-band">'
                  '<h2 id="buried-head">What stayed buried</h2><ul>' + "".join(f"<li>{esc(x)}</li>" for x in N["buried"])
                  + f'</ul><p class="so">{esc(N["claims_line"])}</p></div></div></section>')
+    CLAIM = {"holds": ("agrees", "Holds"), "partly": ("partly", "Partly"), "fails": ("differs", "Fails")}
+    if R.get("claims"):
+        recovered += ('<section class="notes" aria-labelledby="claims-head"><div class="container"><h2 id="claims-head">The paper\'s conclusions on our run</h2><dl class="ledger">'
+                      + "".join(f'<div class="row"><dt>{esc(c["text"])} <span class="stamp" data-v="{CLAIM[c["result"]][0]}">{CLAIM[c["result"]][1]}</span></dt>'
+                                f'<dd>{esc(c["where"])}. Test: {esc(c["test"])}</dd></div>' for c in R["claims"])
+                      + '</dl></div></section>')
+    if N.get("why"):
+        recovered += (f'<section class="notes" aria-labelledby="why-head"><div class="container"><h2 id="why-head">{esc(N["why_title"])}</h2><dl class="ledger">'
+                      + "".join(f'<div class="row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in N["why"])
+                      + '</dl></div></section>')
     matched = "".join(f'<div class="row"><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in N["matched"])
 
     page = (HERE / "page_template.html").read_text()
