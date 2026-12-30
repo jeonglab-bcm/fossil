@@ -1,0 +1,71 @@
+name: Reproduce PMC1257471
+
+# Reruns the whole PMC1257471 pipeline (Dettling, Gabrielson and Parmigiani 2005, CorScor: gene pairs with joint
+# differential expression) and checks it: the article PDF, the colon data (Alon et al.), the BRCA1 data (Hedenfalk
+# et al.) and the first author's prepared Golub and colon files are downloaded and their SHA-256 checked; every
+# plotted value of the article's vector figures is read again; the package corscor is installed from the
+# repository; all gene pairs of the colon, BRCA1 and Golub data are scored, with their permutation nulls (100
+# permutations, 3 seeds; 2 for Golub); the logistic-regression scores of all pairs and the simulation (20 runs) are
+# recomputed; Tables 1 to 3, Figs 2 to 7, the sentences of the text and Additional data file 3 are compared with the
+# paper and Figs 2 to 7 drawn on the published frames; check_results.py runs on the fresh results.json; the R
+# package is built and checked and its tutorial rendered; and the fresh run is compared with the committed output/
+# (compare_runs.py; the timing files are left out, since seconds differ by machine). Nothing is skipped in CI.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "PMC1257471/figure-reproduction/**"
+      - "PMC1257471/package/**"
+      - "PMC1257471/results.json"
+      - ".github/workflows/reproduce-pmc1257471.yml"
+  push:
+    branches: [main]
+    paths:
+      - "PMC1257471/figure-reproduction/**"
+      - "PMC1257471/package/**"
+      - "PMC1257471/results.json"
+      - ".github/workflows/reproduce-pmc1257471.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    container:  # ci/Dockerfile: R 4.3.3 with a dated CRAN snapshot, Python, Java, Nextflow (README.md, "The CI image")
+      image: ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner CPU
+        run: grep -m1 "model name" /proc/cpuinfo; nproc
+
+      - name: Install Python packages
+        run: pip install -r PMC1257471/figure-reproduction/requirements.txt
+
+      - name: Install R packages from the image's CRAN snapshot
+        run: Rscript -e 'install.packages(c("jsonlite", "testthat", "knitr", "rmarkdown")); for (p in c("jsonlite", "testthat", "knitr", "rmarkdown")) cat(p, as.character(packageVersion(p)), "\n")'
+
+      - name: Run the Nextflow pipeline
+        run: nextflow run PMC1257471/figure-reproduction/main.nf --outdir results -ansi-log false
+
+      - name: Report
+        if: always()
+        run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmc1257471-reproduction
+          path: |
+            results
+            .nextflow.log
+          include-hidden-files: true

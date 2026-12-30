@@ -1,0 +1,5329 @@
+{
+  "schema": "paper2repro/results/v1",
+  "paper": {
+    "id": "PMC1257471",
+    "title": "Searching for differentially expressed gene combinations",
+    "citation": "Dettling M, Gabrielson E, Parmigiani G. Searching for differentially expressed gene combinations. Genome Biol 6(10):R88 (2005).",
+    "doi": "10.1186/gb-2005-6-10-r88",
+    "license": "CC BY 2.0"
+  },
+  "run": {
+    "pipeline": "PMC1257471/figure-reproduction/main.nf",
+    "command": "nextflow run PMC1257471/figure-reproduction/main.nf --outdir results",
+    "date": "2026-12-30",
+    "inputs": [
+      {
+        "name": "article.pdf",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC1257471.1/PMC1257471.1.pdf",
+        "sha256": "41607f2874850d9a80fcc593d3965325f0bcf18af99861bd9b611959da55849e"
+      },
+      {
+        "name": "I2000.html",
+        "url": "$ALON/I2000.html",
+        "sha256": "74cc7b47d40a0fbca8dde05f42bcb799b7babad29ea634139a221bb4386b1c3d"
+      },
+      {
+        "name": "names.html",
+        "url": "$ALON/names.html",
+        "sha256": "42fadac4d80d665157147f54c68ce4779e4eff360f931209b79aa6e3f0b17a45"
+      },
+      {
+        "name": "tissues.html",
+        "url": "$ALON/tissues.html",
+        "sha256": "0c5b377c5dd5544d015bff479a4260d5ccf0bcf98657f600a1d37e34193e0f52"
+      },
+      {
+        "name": "hedenfalk.rda.gz",
+        "url": "https://strimmerlab.github.io/data/hedenfalk.rda.gz",
+        "sha256": "ee75570b7743185672fb2675e642968a4e5529da1d589c8f0960a06d5fe631c6"
+      },
+      {
+        "name": "leukemia.rda",
+        "url": "https://www.stat.cmu.edu/~jiashun/Research/software/GenomicsData/ALL/leukemia.rda",
+        "sha256": "7a34491e3993da7e7313ae4dc346ec624444f98ab1bce402f42c5da3f3606dd2"
+      },
+      {
+        "name": "colon.rda",
+        "url": "https://www.stat.cmu.edu/~jiashun/Research/software/GenomicsData/Colon/colon.rda",
+        "sha256": "b86e851a4812467c4ad2b91d1dc3efb6500e56004ecfe998d9282de9be95fc96"
+      }
+    ]
+  },
+  "session": {
+    "ledger": "session/ledger.json"
+  },
+  "skill": {
+    "name": "paper2repro",
+    "version": "0.9.1",
+    "tag": "paper2repro-v0.9.1",
+    "commit": null,
+    "modified": null
+  },
+  "claims": [
+    {
+      "id": "c1",
+      "text": "As expected, the class-conditional correlations rho0 and rho1 tend to be high in absolute value and concordant in their signs, whereas the overall correlation is low, and sometimes even has a discordant sign.",
+      "where": "Results, 'Gap/substitution scenario'; Table 1; Fig. 2",
+      "items": [
+        "table1.colon",
+        "table1.brca1",
+        "fig2.colon",
+        "fig2.brca1"
+      ],
+      "test": "for the three best gap/substitution pairs of both data sets: the two within-class correlations have the same sign, and their sum is at least twice the correlation over all samples in size or has the opposite sign",
+      "our_run": "6 of 6 pairs",
+      "result": "holds"
+    },
+    {
+      "id": "c2",
+      "text": "Joint differential expression is clearly present [in the best on/off pairs]: for the wild-type samples there is a high positive correlation [...]; for the BRCA1 mutant samples, the situation is reversed.",
+      "where": "Results, 'On/off scenario'; Table 2; Fig. 4",
+      "items": [
+        "table2.colon",
+        "table2.brca1",
+        "fig4.colon",
+        "fig4.brca1"
+      ],
+      "test": "for the three best on/off pairs of both data sets: the two within-class correlations have opposite signs",
+      "our_run": "6 of 6 pairs",
+      "result": "holds"
+    },
+    {
+      "id": "c3",
+      "text": "We observe that in the gap/substitution scenario, more gene pairs reach very high significance levels. In general, our results confirm that it is unlikely that the gene pairs we report have their joint differential expression due to chance alone.",
+      "where": "Results, 'Permutation analysis'; Table 3; Fig. 5",
+      "items": [
+        "table3.colon_gap",
+        "table3.colon_onoff",
+        "table3.brca1_gap",
+        "table3.brca1_onoff",
+        "fig5.colon_gap",
+        "fig5.colon_onoff",
+        "fig5.brca1_gap",
+        "fig5.brca1_onoff"
+      ],
+      "test": "observed over expected above 1 at each of the four quantiles for colon G/S, BRCA1 G/S and BRCA1 O/O (the three the paper's Table 3 has above 1), and more pairs beyond the largest null score for G/S than for O/O in both data sets",
+      "our_run": "12 of 12 ratios above 1; pairs beyond the largest null score, G/S against O/O: colon 1434 against 0, BRCA1 6 against 3",
+      "result": "holds"
+    },
+    {
+      "id": "c4",
+      "text": "When comparing the colon and BRCA1 permutation scores, we observe that the latter have higher values. This is caused by the difference in sample size. When we arbitrarily restricted the colon dataset to the same size as the BRCA1 dataset, the score values were in the same range (data not shown).",
+      "where": "Results, 'Permutation analysis'",
+      "items": [
+        "text.sample_size"
+      ],
+      "test": "the 95% point of the BRCA1 null is above the colon null's for both scores, and the colon data cut to BRCA1's 15 + 7 samples give a 95% point within 15% of BRCA1's in each of 3 draws",
+      "our_run": "gap/substitution: colon 0.303, BRCA1 0.546, colon cut down 0.521, 0.519, 0.521; on/off: colon 0.508, BRCA1 0.931, colon cut down 0.913, 0.914, 0.922",
+      "result": "holds"
+    },
+    {
+      "id": "c5",
+      "text": "We observe a correlation of 0.54 in the colon data and 0.29 in the BRCA1 data, but many of CorScor's top-scoring gene pairs are not identified by predictive modeling.",
+      "where": "Results, 'Comparison with predictive modeling'; Fig. 6",
+      "items": [
+        "fig6.colon_gap",
+        "fig6.colon_onoff",
+        "fig6.brca1_gap",
+        "fig6.brca1_onoff",
+        "text.fig6_correlations"
+      ],
+      "test": "in all four comparisons the correlation of the two scores is between 0 and 0.6, and fewer than half of CorScor's 100 best pairs are among the 100 best pairs by the predictive score",
+      "our_run": "correlations 0.39, 0.54, 0.30, 0.29; of CorScor's 100 best pairs, 18, 9, 0, 2 are among the predictive 100 best (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O)",
+      "result": "holds"
+    },
+    {
+      "id": "c6",
+      "text": "We observe that logistic regression does better for the slight mean shifts, but for a moderate to large amount of joint differential expression, the two methods perform equally well. [On/off:] We observe only slight differences between logistic regression and CorScor.",
+      "where": "Results, simulation study; Fig. 7",
+      "items": [
+        "fig7.gap",
+        "fig7.onoff"
+      ],
+      "test": "mean area under the curve over 20 simulations: in the gap/substitution case logistic regression is ahead by more than 0.05 at the two weakest levels and by less than 0.05 at the two strongest; in the on/off case the two differ by less than 0.05 at every level",
+      "our_run": "gap/substitution, logistic regression minus CorScor at levels 1 to 5: 0.195, 0.208, 0.071, 0.015, 0.001; on/off, largest difference 0.014",
+      "result": "holds"
+    },
+    {
+      "id": "c7",
+      "text": "A full search with predictive modeling on the colon or the BRCA1 data with less than 3,000 genes each requires about two weeks of central processing unit time, whereas CorScor needs only about 5 seconds.",
+      "where": "Discussion",
+      "items": [
+        "text.timing"
+      ],
+      "test": "time for all pairs on the machine of the run: the logistic-regression scores take more than 10 times as long as the CorScor scores, for both scores and both data sets (both in compiled code of the package)",
+      "our_run": "smallest ratio 32; CorScor with cor() as in the paper: colon 11.6 s, BRCA1 7.2 s (aarch64)",
+      "result": "holds"
+    },
+    {
+      "id": "c8",
+      "text": "The most prominent feature is a group of genes that can be found at positions 39 to 45. It consists of the genes with HUGO symbols GSN, ACTN1, SPARCL1, ITGA7, TPM1, and COL6A2.",
+      "where": "Results, heat map; Fig. 3",
+      "items": [
+        "fig3.colon",
+        "text.heatmap_block"
+      ],
+      "test": "the six genes the text names (GSN, ACTN1, SPARCL1, ITGA7, TPM1, COL6A2) lie in six adjacent rows of our colon heat map",
+      "our_run": "rows 39, 40, 41, 42, 43, 44",
+      "result": "holds"
+    },
+    {
+      "id": "c9",
+      "text": "The scatterplots in the additional data files clearly show the presence of joint differential expression for the gap/substitution situation in all four datasets. [...] They confirm that there are gene pairs with reverse correlation in the case and control samples. [The permutation tables] are qualitatively similar to the ones from the colon and BRCA1 data shown in Table 3.",
+      "where": "Additional data files 1 to 4",
+      "items": [
+        "s3.gap_pairs",
+        "s3.gap_table",
+        "s3.onoff_pairs",
+        "s3.onoff_table",
+        "s1",
+        "s2",
+        "s4"
+      ],
+      "test": "in the data of the additional files: for the 12 best gap/substitution pairs the sum of the two within-class correlations is at least twice the correlation over all samples in size or has the opposite sign, the 12 best on/off pairs have within-class correlations of opposite signs, and observed over expected is above 1 at every quantile for both scores. Only the Golub data (file 3) could be run; files 1, 2 and 4 were not, so the result can be 'holds in part' at most",
+      "our_run": "Golub: gap/substitution 12 of 12 pairs, on/off opposite signs in 12 of 12 pairs, ratios above 1: 8 of 8; 1 of 4 data sets run",
+      "result": "partly"
+    }
+  ],
+  "items": [
+    {
+      "id": "fig1",
+      "label": "Fig. 1, the two kinds of gene pairs (artificial examples)",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "not_a_result",
+        "summary": "Two drawings of made-up points that explain the gap/substitution and the on/off case; the paper gives no data or rule for them. The package's simulate_pairs() makes such pairs.",
+        "status": "explained",
+        "evidence": [
+          "PMC1257471/package/R/simulate.R"
+        ]
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "table1.colon",
+      "label": "Table 1, colon: correlations and score of the three best gap/substitution pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1, rho",
+            "expected": "0.19",
+            "observed": 0.18559892085075
+          },
+          {
+            "name": "pair 1, rho0",
+            "expected": "0.84",
+            "observed": 0.841794663395801
+          },
+          {
+            "name": "pair 1, rho1",
+            "expected": "0.53",
+            "observed": 0.526705270216067
+          },
+          {
+            "name": "pair 1, S",
+            "expected": "1.09",
+            "observed": 1.09010155233574
+          },
+          {
+            "name": "pair 2, rho",
+            "expected": "-0.01",
+            "observed": -0.00702272091246191
+          },
+          {
+            "name": "pair 2, rho0",
+            "expected": "0.65",
+            "observed": 0.647084035372987
+          },
+          {
+            "name": "pair 2, rho1",
+            "expected": "0.33",
+            "observed": 0.328366176855304
+          },
+          {
+            "name": "pair 2, S",
+            "expected": "0.99",
+            "observed": 0.985984293596984
+          },
+          {
+            "name": "pair 3, rho",
+            "expected": "0.02",
+            "observed": 0.0170083851886886
+          },
+          {
+            "name": "pair 3, rho0",
+            "expected": "0.67",
+            "observed": 0.666856572658521
+          },
+          {
+            "name": "pair 3, rho1",
+            "expected": "0.34",
+            "observed": 0.335398384146448
+          },
+          {
+            "name": "pair 3, S",
+            "expected": "0.98",
+            "observed": 0.976742379021936
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        }
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "table1.brca1",
+      "label": "Table 1, BRCA1: correlations and score of the three best gap/substitution pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1, rho",
+            "expected": "0.27",
+            "observed": 0.269582249467908
+          },
+          {
+            "name": "pair 1, rho0",
+            "expected": "-0.79",
+            "observed": -0.78558332986683
+          },
+          {
+            "name": "pair 1, rho1",
+            "expected": "-0.63",
+            "observed": -0.625359921701797
+          },
+          {
+            "name": "pair 1, S",
+            "expected": "1.82",
+            "observed": 1.81531662577049
+          },
+          {
+            "name": "pair 2, rho",
+            "expected": "0.32",
+            "observed": 0.324734868388129
+          },
+          {
+            "name": "pair 2, rho0",
+            "expected": "-0.20",
+            "observed": -0.195815222928451
+          },
+          {
+            "name": "pair 2, rho1",
+            "expected": "-0.96",
+            "observed": -0.959647442692801
+          },
+          {
+            "name": "pair 2, S",
+            "expected": "1.64",
+            "observed": 1.64256496820345
+          },
+          {
+            "name": "pair 3, rho",
+            "expected": "0.31",
+            "observed": 0.308961854938412
+          },
+          {
+            "name": "pair 3, rho0",
+            "expected": "-0.38",
+            "observed": -0.377073425896162
+          },
+          {
+            "name": "pair 3, rho1",
+            "expected": "-0.78",
+            "observed": -0.781879849744811
+          },
+          {
+            "name": "pair 3, S",
+            "expected": "1.62",
+            "observed": 1.62239605804859
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        }
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "table2.colon",
+      "label": "Table 2, colon: correlations and score of the three best on/off pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1, rho0",
+            "expected": "0.54",
+            "observed": 0.540372670807454
+          },
+          {
+            "name": "pair 1, rho1",
+            "expected": "-0.67",
+            "observed": -0.66547842401501
+          },
+          {
+            "name": "pair 1, S",
+            "expected": "1.21",
+            "observed": 1.20585109482246
+          },
+          {
+            "name": "pair 2, rho0",
+            "expected": "0.48",
+            "observed": 0.483907396950875
+          },
+          {
+            "name": "pair 2, rho1",
+            "expected": "-0.68",
+            "observed": -0.683677298311445
+          },
+          {
+            "name": "pair 2, S",
+            "expected": "1.17",
+            "observed": 1.16758469526232
+          },
+          {
+            "name": "pair 3, rho0",
+            "expected": "-0.72",
+            "observed": -0.715415019762846
+          },
+          {
+            "name": "pair 3, rho1",
+            "expected": "0.42",
+            "observed": 0.418574108818011
+          },
+          {
+            "name": "pair 3, S",
+            "expected": "1.13",
+            "observed": 1.13398912858086
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        }
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "table2.brca1",
+      "label": "Table 2, BRCA1: correlations and score of the three best on/off pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1, rho0",
+            "expected": "0.86",
+            "observed": 0.860714285714286
+          },
+          {
+            "name": "pair 1, rho1",
+            "expected": "-1.00",
+            "observed": -1
+          },
+          {
+            "name": "pair 1, S",
+            "expected": "1.86",
+            "observed": 1.86071428571429
+          },
+          {
+            "name": "pair 2, rho0",
+            "expected": "0.93",
+            "observed": 0.927614311424208
+          },
+          {
+            "name": "pair 2, rho1",
+            "expected": "-0.93",
+            "observed": -0.928571428571428
+          },
+          {
+            "name": "pair 2, S",
+            "expected": "1.86",
+            "observed": 1.85618573999564
+          },
+          {
+            "name": "pair 3, rho0",
+            "expected": "0.89",
+            "observed": 0.889285714285714
+          },
+          {
+            "name": "pair 3, rho1",
+            "expected": "-0.95",
+            "observed": -0.954993710457292
+          },
+          {
+            "name": "pair 3, S",
+            "expected": "1.84",
+            "observed": 1.84427942474301
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        }
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig2.colon",
+      "label": "Fig. 2, colon: the three best gap/substitution pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 0",
+            "expected": "0.93",
+            "observed": 0.930101064922564,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 1",
+            "expected": "0.275",
+            "observed": 0.275035043125828,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 0",
+            "expected": "0.8202",
+            "observed": 0.820254487107248,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 1",
+            "expected": "0.2472",
+            "observed": 0.24723201992037,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 0",
+            "expected": "1.007",
+            "observed": 1.00635092125845,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 1",
+            "expected": "0.196",
+            "observed": 0.196031120513254,
+            "tolerance": {
+              "rel": 0.01
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig2_ours.png",
+        "figure-reproduction/output/fig2_overlay.png"
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "fig2.brca1",
+      "label": "Fig. 2, BRCA1: the three best gap/substitution pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 0",
+            "expected": "-2.13",
+            "observed": -2.13030536346535,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 1",
+            "expected": "-5.933",
+            "observed": -5.93341672515252,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 0",
+            "expected": "-0.1345",
+            "observed": -0.1344939161038144,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 1",
+            "expected": "-0.3252",
+            "observed": -0.3251239787710362,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 0",
+            "expected": "-0.3741",
+            "observed": -0.374064070897805,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 1",
+            "expected": "-0.9884",
+            "observed": -1.02663417637836,
+            "tolerance": {
+              "rel": 0.01
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Scatterplots: the second gene of a pair goes on the horizontal axis; for BRCA1 gap/substitution pair 2 and BRCA1 on/off pair 1 the published panel has the other order and ours follows it",
+          "source": "read_from_figure",
+          "sensitivity": "The paper does not say which gene goes on which axis. Our rule gives the published panel for 10 of the 12 pairs. The order changes no number: the dashed line is a principal axis, the same line with the axes exchanged."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "All 66 samples of the three panels are at the published positions and five of the six dashed lines have the published slope. The line of the BRCA1 carriers in pair 3 does not: the published line has slope -0.988 and ours, the first principal component of the same seven points, -1.027. Both pass through the class mean. The paper's line is not the principal component of the points it is drawn on, and we did not find what it is.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The published line is a least-squares line",
+            "test": "y on x: -0.798; x on y: -1.306",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The published line is the principal component of standardized values",
+            "test": "slope -1.021 on the plot (minus the ratio of the two standard deviations)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The positions read from the figure are too coarse",
+            "test": "principal component of the seven published points as read: -1.027, the same as ours; the published line is one straight segment in the PDF, its slope is exact",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "One of the seven samples was left out of the line",
+            "test": "leaving out each sample in turn: -1.163, -0.857, -0.829, -1.020, -1.431, -1.097, -1.015",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/output/brca1.json",
+          "PMC1257471/figure-reproduction/output/published_values.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper says the dashed lines are the first principal components of each class; no cited reference adds a setting.",
+          "leakage": "n/a: a line through plotted samples; no model is tested.",
+          "convergence": "n/a: an eigenvector of a 2 x 2 covariance matrix; nothing iterates."
+        }
+      },
+      "outputs": [
+        "figure-reproduction/output/fig2_ours.png",
+        "figure-reproduction/output/fig2_overlay.png"
+      ],
+      "verdict": "partly"
+    },
+    {
+      "id": "fig4.colon",
+      "label": "Fig. 4, colon: the three best on/off pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 0",
+            "expected": "0.4511",
+            "observed": 0.4511503089747,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 1",
+            "expected": "-1.175",
+            "observed": -1.17450750471067,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 0",
+            "expected": "0.4594",
+            "observed": 0.459364392346054,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 1",
+            "expected": "-0.8801",
+            "observed": -0.879990693814526,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: samples at the published positions (of 62)",
+            "expected": "62",
+            "observed": 62
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 0",
+            "expected": "-2.212",
+            "observed": -2.2114487790507,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 1",
+            "expected": "4.414",
+            "observed": 4.41398992834141,
+            "tolerance": {
+              "rel": 0.01
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig4_ours.png",
+        "figure-reproduction/output/fig4_overlay.png"
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "fig4.brca1",
+      "label": "Fig. 4, BRCA1: the three best on/off pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 0",
+            "expected": "1.52",
+            "observed": 1.5200225891705865,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 1: slope of the dashed line, class 1",
+            "expected": "-1.757",
+            "observed": -1.7570145492087346,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 0",
+            "expected": "0.5023",
+            "observed": 0.502260981613289,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 2: slope of the dashed line, class 1",
+            "expected": "-0.5852",
+            "observed": -0.585113155237739,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: samples at the published positions (of 22)",
+            "expected": "22",
+            "observed": 22
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 0",
+            "expected": "0.6536",
+            "observed": 0.653641089062578,
+            "tolerance": {
+              "rel": 0.01
+            }
+          },
+          {
+            "name": "pair 3: slope of the dashed line, class 1",
+            "expected": "-0.1972",
+            "observed": -0.197265549344792,
+            "tolerance": {
+              "rel": 0.01
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Scatterplots: the second gene of a pair goes on the horizontal axis; for BRCA1 gap/substitution pair 2 and BRCA1 on/off pair 1 the published panel has the other order and ours follows it",
+          "source": "read_from_figure",
+          "sensitivity": "The paper does not say which gene goes on which axis. Our rule gives the published panel for 10 of the 12 pairs. The order changes no number: the dashed line is a principal axis, the same line with the axes exchanged."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig4_ours.png",
+        "figure-reproduction/output/fig4_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig3.colon",
+      "label": "Fig. 3, colon: heat map of the gap/substitution scores of 50 genes",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "tolerance": {
+          "abs": 0
+        },
+        "fields": [
+          {
+            "name": "genes of the published map that are among our 50",
+            "expected": "50",
+            "observed": 50
+          },
+          {
+            "name": "cells with our grey within 0.05 of the published grey (of 2,500)",
+            "expected": "2500",
+            "observed": 2500
+          },
+          {
+            "name": "rows in the published place (of 50)",
+            "expected": "50",
+            "observed": 50
+          }
+        ]
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Heat maps: the first 50 genes of the best pairs; rows ordered by average-linkage clustering on sqrt(2(1 - r)), r the correlation between rows of the score matrix with 0.5 on the diagonal, in hclust's order; grey = 0.1 + 0.9 x score / largest score",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only 'a hierarchical clustering'. 432 variants of distance, linkage, diagonal and leaf order were tried against the published row labels; this one puts 50 of 50 rows in place on both data sets. Average linkage on 1 - r: 26 of 50 (colon) and 50 (BRCA1); Euclidean distance with complete linkage: 2 and 0. The grey scale was fitted to the published cells (largest residual 0.044 of the grey range)."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig3_ours.png",
+        "figure-reproduction/output/fig3_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig3.brca1",
+      "label": "Fig. 3, BRCA1: heat map of the gap/substitution scores of 50 genes",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "tolerance": {
+          "abs": 0
+        },
+        "fields": [
+          {
+            "name": "genes of the published map that are among our 50",
+            "expected": "50",
+            "observed": 50
+          },
+          {
+            "name": "cells with our grey within 0.05 of the published grey (of 2,500)",
+            "expected": "2500",
+            "observed": 2500
+          },
+          {
+            "name": "rows in the published place (of 50)",
+            "expected": "50",
+            "observed": 50
+          }
+        ]
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Heat maps: the first 50 genes of the best pairs; rows ordered by average-linkage clustering on sqrt(2(1 - r)), r the correlation between rows of the score matrix with 0.5 on the diagonal, in hclust's order; grey = 0.1 + 0.9 x score / largest score",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only 'a hierarchical clustering'. 432 variants of distance, linkage, diagonal and leaf order were tried against the published row labels; this one puts 50 of 50 rows in place on both data sets. Average linkage on 1 - r: 26 of 50 (colon) and 50 (BRCA1); Euclidean distance with complete linkage: 2 and 0. The grey scale was fitted to the published cells (largest residual 0.044 of the grey range)."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig3_ours.png",
+        "figure-reproduction/output/fig3_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "text.heatmap_block",
+      "label": "Text, the group of six genes at positions 39 to 45 of the colon heat map",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "GSN: row in the colon heat map",
+            "expected": "39",
+            "observed": 39
+          },
+          {
+            "name": "ACTN1: row in the colon heat map",
+            "expected": "40",
+            "observed": 40
+          },
+          {
+            "name": "SPARCL1: row in the colon heat map",
+            "expected": "41",
+            "observed": 41
+          },
+          {
+            "name": "ITGA7: row in the colon heat map",
+            "expected": "42",
+            "observed": 42
+          },
+          {
+            "name": "TPM1: row in the colon heat map",
+            "expected": "43",
+            "observed": 43
+          },
+          {
+            "name": "COL6A2: row in the colon heat map",
+            "expected": "44",
+            "observed": 44
+          },
+          {
+            "name": "first row of the group",
+            "expected": "39",
+            "observed": 39
+          },
+          {
+            "name": "last row of the group",
+            "expected": "45",
+            "observed": 44
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        },
+        "exceptions": [
+          {
+            "field": "last row of the group",
+            "category": "paper_error",
+            "evidence": "The text says positions 39 to 45, seven rows, and names six genes. In the published Fig. 3 itself the six genes are rows 39 to 44 and row 45 is MCP, which the text does not name."
+          }
+        ]
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Heat maps: the first 50 genes of the best pairs; rows ordered by average-linkage clustering on sqrt(2(1 - r)), r the correlation between rows of the score matrix with 0.5 on the diagonal, in hclust's order; grey = 0.1 + 0.9 x score / largest score",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only 'a hierarchical clustering'. 432 variants of distance, linkage, diagonal and leaf order were tried against the published row labels; this one puts 50 of 50 rows in place on both data sets. Average linkage on 1 - r: 26 of 50 (colon) and 50 (BRCA1); Euclidean distance with complete linkage: 2 and 0. The grey scale was fitted to the published cells (largest residual 0.044 of the grey range)."
+        }
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig5.colon_gap",
+      "label": "Fig. 5, colon gap/substitution: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "dashed line 1 (score of pair 1)",
+            "expected": "1.090",
+            "observed": 1.09010155233574
+          },
+          {
+            "name": "dashed line 2 (score of pair 2)",
+            "expected": "0.986",
+            "observed": 0.985984293596984
+          },
+          {
+            "name": "dashed line 3 (score of pair 3)",
+            "expected": "0.977",
+            "observed": 0.976742379021936
+          },
+          {
+            "name": "tail.p of pair 1",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 2",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 3",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "left end of the histogram (95% point of the null)",
+            "expected": "0.301",
+            "observed": 0.30327421448955,
+            "noise": {
+              "runs": [
+                0.30327421448955,
+                0.3036159322473,
+                0.30232063281485
+              ]
+            }
+          },
+          {
+            "name": "bar 1 (0.301 to 0.331)",
+            "expected": "44145",
+            "observed": 41187,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                41187,
+                40871,
+                42401
+              ]
+            }
+          },
+          {
+            "name": "bar 2 (0.331 to 0.360)",
+            "expected": "27824",
+            "observed": 29119,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                29119,
+                29299,
+                28587
+              ]
+            }
+          },
+          {
+            "name": "bar 3 (0.360 to 0.390)",
+            "expected": "15844",
+            "observed": 16762,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                16762,
+                16836,
+                16412
+              ]
+            }
+          },
+          {
+            "name": "bar 4 (0.390 to 0.420)",
+            "expected": "7768",
+            "observed": 8254,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                8254,
+                8300,
+                8059
+              ]
+            }
+          },
+          {
+            "name": "bar 5 (0.420 to 0.449)",
+            "expected": "3082",
+            "observed": 3263,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                3263,
+                3280,
+                3173
+              ]
+            }
+          },
+          {
+            "name": "bar 6 (0.449 to 0.479)",
+            "expected": "967",
+            "observed": 1000,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                1000,
+                1011,
+                979
+              ]
+            }
+          },
+          {
+            "name": "bar 7 (0.479 to 0.509)",
+            "expected": "274",
+            "observed": 281,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                281,
+                275,
+                265
+              ]
+            }
+          },
+          {
+            "name": "bar 8 (0.509 to 0.539)",
+            "expected": "72",
+            "observed": 76,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                76,
+                74,
+                71
+              ]
+            }
+          },
+          {
+            "name": "bar 9 (0.539 to 0.568)",
+            "expected": "21",
+            "observed": 21,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                21,
+                18,
+                18
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        },
+        {
+          "what": "Fig. 5 is compared by the heights of the published bars (read from the vector figure) against our counts in the same bins, within 2 or the spread of 3 seeds, and by the three dashed lines and tail.p values",
+          "source": "our_choice",
+          "sensitivity": "The published bins are kept; ours are counted in them."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The three dashed lines and tail.p values are as printed. The published histogram starts at 0.301 and ours at 0.303, and the published first bar is higher (44,145 against 41,187): the same gap as in Table 3's column for this score.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 2540, 2716, 2967 pairs beyond the 1e-6 quantile (paper 2,204) and 28,767, 28,734, 29,069 beyond 1e-3 (paper 22,701); 1,000 permutations: 1498 2714 5987 13060 28985",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 1474 2518 5234 11398 26097 against the paper's 1446 2204 5917 11260 22701",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 226 1496 4288 11593 27383 (20 permutations pooled)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The data were prepared differently for this table (raw intensities, log10 without standardization, standardization without log)",
+            "test": "counts 346 654 1336 4118 19635; 5154 7784 13991 27024 51910; 34 54 188 1307 13944",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Spearman correlations were used for the gap/substitution score",
+            "test": "counts 5881 8927 15124 25529 46000",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "outputs": [
+        "figure-reproduction/output/fig5_ours.png",
+        "figure-reproduction/output/fig5_overlay.png"
+      ],
+      "verdict": "partly"
+    },
+    {
+      "id": "table3.colon_gap",
+      "label": "Table 3, colon gap/substitution: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "1446",
+            "observed": 1434,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                1434,
+                1451,
+                1616
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "2204",
+            "observed": 2540,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                2540,
+                2716,
+                2967
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "5917",
+            "observed": 5755,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                5755,
+                6068,
+                6086
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "11260",
+            "observed": 12745,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                12745,
+                12977,
+                13092
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "22701",
+            "observed": 28767,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                28767,
+                28734,
+                29069
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-6",
+            "expected": "1.1e3",
+            "observed": 1270.63531765883,
+            "noise": {
+              "runs": [
+                1270.63531765883,
+                1358.67933966983,
+                1484.24212106053
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-5",
+            "expected": "3.0e2",
+            "observed": 287.893946973487,
+            "noise": {
+              "runs": [
+                287.893946973487,
+                303.551775887944,
+                304.452226113056
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-4",
+            "expected": "5.6e1",
+            "observed": 63.7568784392196,
+            "noise": {
+              "runs": [
+                63.7568784392196,
+                64.9174587293647,
+                65.4927463731866
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-3",
+            "expected": "1.1e1",
+            "observed": 14.3906953476738,
+            "noise": {
+              "runs": [
+                14.3906953476738,
+                14.3741870935468,
+                14.5417708854427
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the colon gap/substitution score we count more pairs than the paper beyond three of the five quantiles (28,767 against 22,701 at 1e-3) and fewer beyond two, and no reading of the permutation scheme or of the data preparation that we tried gives the printed column.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 2540, 2716, 2967 pairs beyond the 1e-6 quantile (paper 2,204) and 28,767, 28,734, 29,069 beyond 1e-3 (paper 22,701); 1,000 permutations: 1498 2714 5987 13060 28985",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 1474 2518 5234 11398 26097 against the paper's 1446 2204 5917 11260 22701",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 226 1496 4288 11593 27383 (20 permutations pooled)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The data were prepared differently for this table (raw intensities, log10 without standardization, standardization without log)",
+            "test": "counts 346 654 1336 4118 19635; 5154 7784 13991 27024 51910; 34 54 188 1307 13944",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Spearman correlations were used for the gap/substitution score",
+            "test": "counts 5881 8927 15124 25529 46000",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig5.colon_onoff",
+      "label": "Fig. 5, colon on/off: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "dashed line 1 (score of pair 1)",
+            "expected": "1.206",
+            "observed": 1.20585109482246
+          },
+          {
+            "name": "dashed line 2 (score of pair 2)",
+            "expected": "1.168",
+            "observed": 1.16758469526232
+          },
+          {
+            "name": "dashed line 3 (score of pair 3)",
+            "expected": "1.134",
+            "observed": 1.13398912858086
+          },
+          {
+            "name": "tail.p of pair 1",
+            "expected": "2.5e-07",
+            "observed": 5.00250125062531e-07,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                5.00250125062531e-07,
+                5.00250125062531e-07,
+                5.00250125062531e-07
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 2",
+            "expected": "7.5e-07",
+            "observed": 1.50075037518759e-06,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                1.50075037518759e-06,
+                1.50075037518759e-06,
+                1.50075037518759e-06
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 3",
+            "expected": "2e-06",
+            "observed": 3.00150075037519e-06,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                3.00150075037519e-06,
+                3.50175087543772e-06,
+                3.50175087543772e-06
+              ]
+            }
+          },
+          {
+            "name": "left end of the histogram (95% point of the null)",
+            "expected": "0.511",
+            "observed": 0.50755824255235,
+            "noise": {
+              "runs": [
+                0.50755824255235,
+                0.50800104805035,
+                0.5052034673694
+              ]
+            }
+          },
+          {
+            "name": "bar 1 (0.511 to 0.542)",
+            "expected": "25291",
+            "observed": 24817,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                24817,
+                24861,
+                24322
+              ]
+            }
+          },
+          {
+            "name": "bar 2 (0.542 to 0.573)",
+            "expected": "19679",
+            "observed": 19264,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                19264,
+                19321,
+                18879
+              ]
+            }
+          },
+          {
+            "name": "bar 3 (0.573 to 0.604)",
+            "expected": "15101",
+            "observed": 14744,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                14744,
+                14785,
+                14398
+              ]
+            }
+          },
+          {
+            "name": "bar 4 (0.604 to 0.635)",
+            "expected": "11430",
+            "observed": 11050,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                11050,
+                11101,
+                10798
+              ]
+            }
+          },
+          {
+            "name": "bar 5 (0.635 to 0.666)",
+            "expected": "8471",
+            "observed": 8194,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                8194,
+                8224,
+                8000
+              ]
+            }
+          },
+          {
+            "name": "bar 6 (0.666 to 0.697)",
+            "expected": "6202",
+            "observed": 5950,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                5950,
+                5989,
+                5805
+              ]
+            }
+          },
+          {
+            "name": "bar 7 (0.697 to 0.729)",
+            "expected": "4443",
+            "observed": 4245,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                4245,
+                4274,
+                4139
+              ]
+            }
+          },
+          {
+            "name": "bar 8 (0.729 to 0.760)",
+            "expected": "3121",
+            "observed": 2972,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                2972,
+                2999,
+                2904
+              ]
+            }
+          },
+          {
+            "name": "bar 9 (0.760 to 0.791)",
+            "expected": "2165",
+            "observed": 2043,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                2043,
+                2058,
+                1998
+              ]
+            }
+          },
+          {
+            "name": "bar 10 (0.791 to 0.822)",
+            "expected": "1475",
+            "observed": 1378,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                1378,
+                1393,
+                1347
+              ]
+            }
+          },
+          {
+            "name": "bar 11 (0.822 to 0.853)",
+            "expected": "976",
+            "observed": 908,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                908,
+                924,
+                890
+              ]
+            }
+          },
+          {
+            "name": "bar 12 (0.853 to 0.884)",
+            "expected": "631",
+            "observed": 584,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                584,
+                596,
+                576
+              ]
+            }
+          },
+          {
+            "name": "bar 13 (0.884 to 0.916)",
+            "expected": "407",
+            "observed": 371,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                371,
+                379,
+                364
+              ]
+            }
+          },
+          {
+            "name": "bar 14 (0.916 to 0.947)",
+            "expected": "254",
+            "observed": 232,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                232,
+                235,
+                229
+              ]
+            }
+          },
+          {
+            "name": "bar 15 (0.947 to 0.978)",
+            "expected": "152",
+            "observed": 139,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                139,
+                143,
+                139
+              ]
+            }
+          },
+          {
+            "name": "bar 16 (0.978 to 1.009)",
+            "expected": "90",
+            "observed": 81,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                81,
+                82,
+                82
+              ]
+            }
+          },
+          {
+            "name": "bar 17 (1.009 to 1.040)",
+            "expected": "50",
+            "observed": 46,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                46,
+                48,
+                47
+              ]
+            }
+          },
+          {
+            "name": "bar 18 (1.040 to 1.071)",
+            "expected": "30",
+            "observed": 26,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                26,
+                27,
+                26
+              ]
+            }
+          },
+          {
+            "name": "bar 19 (1.071 to 1.102)",
+            "expected": "21",
+            "observed": 15,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                15,
+                14,
+                14
+              ]
+            }
+          },
+          {
+            "name": "bar 20 (1.102 to 1.134)",
+            "expected": "10",
+            "observed": 7,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                7,
+                8,
+                8
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        },
+        {
+          "what": "Fig. 5 is compared by the heights of the published bars (read from the vector figure) against our counts in the same bins, within 2 or the spread of 3 seeds, and by the three dashed lines and tail.p values",
+          "source": "our_choice",
+          "sensitivity": "The published bins are kept; ours are counted in them."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The dashed lines are as printed. The three tail.p values are not: the paper prints 2.5e-07, 7.5e-07 and 2e-06, which are 1, 3 and 8 parts of 4,000,000 (the square of 2,000 genes); ours are 1, 3 and 6 null scores of the 1,999,000 pairs. Divided by 4,000,000 the first two of ours would be the printed ones. Most bars are 2 to 10% lower than published.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The paper divided the number of null scores above each pair by p squared (4,000,000), not by the number of pairs",
+            "test": "the three printed values are whole multiples of 1/4,000,000 and not of 1/1,999,000; our counts 1, 3 and 6 give 2.5e-07, 7.5e-07 and 1.5e-06 that way: two of three as printed",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 1 11 167 1948 against the paper's 0 1 11 167 1924: four of five as printed. The same scheme on the gap/substitution score gives 226 1496 4288 11593 27383, far from the printed column, so it is not the paper's scheme for the table as a whole",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 0 1 11 163 1894: three of five as printed, the others closer than ours",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 18, 15, 15 beyond 1e-5 (paper 11) and 202, 187, 195 beyond 1e-4 (paper 167)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Pearson correlations were used for the on/off score",
+            "test": "counts 2 4 27 226 2412",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "outputs": [
+        "figure-reproduction/output/fig5_ours.png",
+        "figure-reproduction/output/fig5_overlay.png"
+      ],
+      "verdict": "partly"
+    },
+    {
+      "id": "table3.colon_onoff",
+      "label": "Table 3, colon on/off: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "1",
+            "observed": 1,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "11",
+            "observed": 18,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                18,
+                15,
+                15
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "167",
+            "observed": 202,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                202,
+                187,
+                195
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "1924",
+            "observed": 2095,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                2095,
+                2062,
+                2133
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-6",
+            "expected": "5.0e-1",
+            "observed": 0.500250125062531,
+            "noise": {
+              "runs": [
+                0.500250125062531,
+                0.500250125062531,
+                0.500250125062531
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-5",
+            "expected": "5.5e-1",
+            "observed": 0.900450225112556,
+            "noise": {
+              "runs": [
+                0.900450225112556,
+                0.750375187593797,
+                0.750375187593797
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-4",
+            "expected": "8.4e-1",
+            "observed": 1.01050525262631,
+            "noise": {
+              "runs": [
+                1.01050525262631,
+                0.935467733866933,
+                0.975487743871936
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-3",
+            "expected": "9.6e-1",
+            "observed": 1.048024012006,
+            "noise": {
+              "runs": [
+                1.048024012006,
+                1.03151575787894,
+                1.06703351675838
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the colon on/off score two counts are as printed (0 and 1) and three are above the paper's (18, 202 and 2,095 against 11, 167 and 1,924). A null pooled over permutations gives four of the five printed counts, and labels drawn freely three, but neither gives the gap/substitution column, so the paper's scheme is not identified.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 1 11 167 1948 against the paper's 0 1 11 167 1924: four of five as printed. The same scheme on the gap/substitution score gives 226 1496 4288 11593 27383, far from the printed column, so it is not the paper's scheme for the table as a whole",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 0 1 11 163 1894: three of five as printed, the others closer than ours",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 18, 15, 15 beyond 1e-5 (paper 11) and 202, 187, 195 beyond 1e-4 (paper 167)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Pearson correlations were used for the on/off score",
+            "test": "counts 2 4 27 226 2412",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig5.brca1_gap",
+      "label": "Fig. 5, BRCA1 gap/substitution: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "dashed line 1 (score of pair 1)",
+            "expected": "1.815",
+            "observed": 1.81531662577049
+          },
+          {
+            "name": "dashed line 2 (score of pair 2)",
+            "expected": "1.643",
+            "observed": 1.64256496820345
+          },
+          {
+            "name": "dashed line 3 (score of pair 3)",
+            "expected": "1.622",
+            "observed": 1.62239605804859
+          },
+          {
+            "name": "tail.p of pair 1",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 2",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 3",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "left end of the histogram (95% point of the null)",
+            "expected": "0.545",
+            "observed": 0.5460696173575,
+            "noise": {
+              "runs": [
+                0.5460696173575,
+                0.5467636424575,
+                0.550368840572
+              ]
+            }
+          },
+          {
+            "name": "bar 1 (0.545 to 0.603)",
+            "expected": "75579",
+            "observed": 74965,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                74965,
+                74479,
+                69943
+              ]
+            }
+          },
+          {
+            "name": "bar 2 (0.603 to 0.661)",
+            "expected": "45853",
+            "observed": 46197,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                46197,
+                46559,
+                47933
+              ]
+            }
+          },
+          {
+            "name": "bar 3 (0.661 to 0.719)",
+            "expected": "26300",
+            "observed": 26426,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                26426,
+                26541,
+                27680
+              ]
+            }
+          },
+          {
+            "name": "bar 4 (0.719 to 0.776)",
+            "expected": "14351",
+            "observed": 14333,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                14333,
+                14345,
+                15190
+              ]
+            }
+          },
+          {
+            "name": "bar 5 (0.776 to 0.834)",
+            "expected": "7423",
+            "observed": 7403,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                7403,
+                7393,
+                7915
+              ]
+            }
+          },
+          {
+            "name": "bar 6 (0.834 to 0.892)",
+            "expected": "3662",
+            "observed": 3624,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                3624,
+                3619,
+                3933
+              ]
+            }
+          },
+          {
+            "name": "bar 7 (0.892 to 0.950)",
+            "expected": "1699",
+            "observed": 1678,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                1678,
+                1680,
+                1854
+              ]
+            }
+          },
+          {
+            "name": "bar 8 (0.950 to 1.008)",
+            "expected": "744",
+            "observed": 726,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                726,
+                723,
+                811
+              ]
+            }
+          },
+          {
+            "name": "bar 9 (1.008 to 1.066)",
+            "expected": "296",
+            "observed": 288,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                288,
+                288,
+                334
+              ]
+            }
+          },
+          {
+            "name": "bar 10 (1.066 to 1.123)",
+            "expected": "112",
+            "observed": 109,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                109,
+                112,
+                130
+              ]
+            }
+          },
+          {
+            "name": "bar 11 (1.123 to 1.181)",
+            "expected": "42",
+            "observed": 42,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                42,
+                44,
+                49
+              ]
+            }
+          },
+          {
+            "name": "bar 12 (1.181 to 1.239)",
+            "expected": "22",
+            "observed": 18,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                18,
+                19,
+                22
+              ]
+            }
+          },
+          {
+            "name": "bar 13 (1.239 to 1.297)",
+            "expected": "10",
+            "observed": 7,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                7,
+                9,
+                9
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        },
+        {
+          "what": "Fig. 5 is compared by the heights of the published bars (read from the vector figure) against our counts in the same bins, within 2 or the spread of 3 seeds, and by the three dashed lines and tail.p values",
+          "source": "our_choice",
+          "sensitivity": "The published bins are kept; ours are counted in them."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig5_ours.png",
+        "figure-reproduction/output/fig5_overlay.png"
+      ],
+      "verdict": "agrees",
+      "basis": "within noise: 13 of 20 fields off the printed digits, inside our runs' spread"
+    },
+    {
+      "id": "table3.brca1_gap",
+      "label": "Table 3, BRCA1 gap/substitution: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "7",
+            "observed": 6,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                6,
+                3,
+                3
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "45",
+            "observed": 45,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                45,
+                37,
+                42
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "444",
+            "observed": 451,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                451,
+                398,
+                377
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "2473",
+            "observed": 2469,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                2469,
+                2431,
+                2249
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "12488",
+            "observed": 12523,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                12523,
+                12513,
+                11582
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-6",
+            "expected": "1.3e1",
+            "observed": 12.7821626907986,
+            "noise": {
+              "runs": [
+                12.7821626907986,
+                10.5097782124344,
+                11.9300185114121
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-5",
+            "expected": "1.3e1",
+            "observed": 12.8105674967782,
+            "noise": {
+              "runs": [
+                12.8105674967782,
+                11.3051127798619,
+                10.7086118542913
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-4",
+            "expected": "7.0e0",
+            "observed": 7.01314659635152,
+            "noise": {
+              "runs": [
+                7.01314659635152,
+                6.90520833362922,
+                6.38824086480136
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-3",
+            "expected": "3.6e0",
+            "observed": 3.55713385281936,
+            "noise": {
+              "runs": [
+                3.55713385281936,
+                3.55429337222141,
+                3.28984462855177
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "verdict": "agrees",
+      "basis": "within noise: 4 of 9 fields off the printed digits, inside our runs' spread"
+    },
+    {
+      "id": "fig5.brca1_onoff",
+      "label": "Fig. 5, BRCA1 on/off: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "dashed line 1 (score of pair 1)",
+            "expected": "1.861",
+            "observed": 1.86071428571429
+          },
+          {
+            "name": "dashed line 2 (score of pair 2)",
+            "expected": "1.856",
+            "observed": 1.85618573999564
+          },
+          {
+            "name": "dashed line 3 (score of pair 3)",
+            "expected": "1.844",
+            "observed": 1.84427942474301
+          },
+          {
+            "name": "tail.p of pair 1",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 2",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "tail.p of pair 3",
+            "expected": "0",
+            "observed": 0,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "name": "left end of the histogram (95% point of the null)",
+            "expected": "0.926",
+            "observed": 0.931017011656,
+            "noise": {
+              "runs": [
+                0.931017011656,
+                0.929747908928,
+                0.9283622127045
+              ]
+            }
+          },
+          {
+            "name": "bar 1 (0.926 to 0.965)",
+            "expected": "35421",
+            "observed": 31075,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                31075,
+                32239,
+                33263
+              ]
+            }
+          },
+          {
+            "name": "bar 2 (0.965 to 1.005)",
+            "expected": "29655",
+            "observed": 30204,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                30204,
+                30090,
+                29862
+              ]
+            }
+          },
+          {
+            "name": "bar 3 (1.005 to 1.044)",
+            "expected": "24530",
+            "observed": 25041,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                25041,
+                24853,
+                24719
+              ]
+            }
+          },
+          {
+            "name": "bar 4 (1.044 to 1.084)",
+            "expected": "19974",
+            "observed": 20526,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                20526,
+                20338,
+                20194
+              ]
+            }
+          },
+          {
+            "name": "bar 5 (1.084 to 1.123)",
+            "expected": "16141",
+            "observed": 16540,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                16540,
+                16466,
+                16317
+              ]
+            }
+          },
+          {
+            "name": "bar 6 (1.123 to 1.163)",
+            "expected": "12824",
+            "observed": 13222,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                13222,
+                13135,
+                12994
+              ]
+            }
+          },
+          {
+            "name": "bar 7 (1.163 to 1.202)",
+            "expected": "10037",
+            "observed": 10373,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                10373,
+                10261,
+                10217
+              ]
+            }
+          },
+          {
+            "name": "bar 8 (1.202 to 1.242)",
+            "expected": "7750",
+            "observed": 8022,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                8022,
+                7941,
+                7878
+              ]
+            }
+          },
+          {
+            "name": "bar 9 (1.242 to 1.281)",
+            "expected": "5839",
+            "observed": 6097,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                6097,
+                6006,
+                5970
+              ]
+            }
+          },
+          {
+            "name": "bar 10 (1.281 to 1.321)",
+            "expected": "4333",
+            "observed": 4545,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                4545,
+                4476,
+                4448
+              ]
+            }
+          },
+          {
+            "name": "bar 11 (1.321 to 1.360)",
+            "expected": "3155",
+            "observed": 3310,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                3310,
+                3272,
+                3258
+              ]
+            }
+          },
+          {
+            "name": "bar 12 (1.360 to 1.400)",
+            "expected": "2249",
+            "observed": 2373,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                2373,
+                2324,
+                2312
+              ]
+            }
+          },
+          {
+            "name": "bar 13 (1.400 to 1.439)",
+            "expected": "1548",
+            "observed": 1639,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                1639,
+                1614,
+                1606
+              ]
+            }
+          },
+          {
+            "name": "bar 14 (1.439 to 1.479)",
+            "expected": "1039",
+            "observed": 1112,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                1112,
+                1088,
+                1085
+              ]
+            }
+          },
+          {
+            "name": "bar 15 (1.479 to 1.518)",
+            "expected": "673",
+            "observed": 724,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                724,
+                712,
+                704
+              ]
+            }
+          },
+          {
+            "name": "bar 16 (1.518 to 1.558)",
+            "expected": "418",
+            "observed": 451,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                451,
+                446,
+                440
+              ]
+            }
+          },
+          {
+            "name": "bar 17 (1.558 to 1.597)",
+            "expected": "256",
+            "observed": 274,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                274,
+                265,
+                268
+              ]
+            }
+          },
+          {
+            "name": "bar 18 (1.597 to 1.637)",
+            "expected": "144",
+            "observed": 155,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                155,
+                152,
+                150
+              ]
+            }
+          },
+          {
+            "name": "bar 19 (1.637 to 1.676)",
+            "expected": "72",
+            "observed": 83,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                83,
+                81,
+                82
+              ]
+            }
+          },
+          {
+            "name": "bar 20 (1.676 to 1.715)",
+            "expected": "42",
+            "observed": 42,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                42,
+                41,
+                40
+              ]
+            }
+          },
+          {
+            "name": "bar 21 (1.715 to 1.755)",
+            "expected": "22",
+            "observed": 18,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                18,
+                17,
+                18
+              ]
+            }
+          },
+          {
+            "name": "bar 22 (1.755 to 1.794)",
+            "expected": "10",
+            "observed": 8,
+            "tolerance": {
+              "abs": 2
+            },
+            "noise": {
+              "runs": [
+                8,
+                8,
+                7
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        },
+        {
+          "what": "Fig. 5 is compared by the heights of the published bars (read from the vector figure) against our counts in the same bins, within 2 or the spread of 3 seeds, and by the three dashed lines and tail.p values",
+          "source": "our_choice",
+          "sensitivity": "The published bins are kept; ours are counted in them."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The dashed lines and tail.p values are as printed. The published histogram starts at 0.926 and ours at 0.931; the first bar of ours is 12% lower than published and most others are 2 to 8% higher.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 541, 547, 549 beyond 1e-4 (paper 584) and 4668, 4787, 4799 beyond 1e-3 (paper 5,063); the spread is a tenth of the gap",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 2 6 51 434 3931 against the paper's 4 8 69 584 5063",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 5 56 462 4230 (20 permutations pooled)",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/brca1.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "outputs": [
+        "figure-reproduction/output/fig5_ours.png",
+        "figure-reproduction/output/fig5_overlay.png"
+      ],
+      "verdict": "partly"
+    },
+    {
+      "id": "table3.brca1_onoff",
+      "label": "Table 3, BRCA1 on/off: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "4",
+            "observed": 3,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                3,
+                3,
+                3
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "8",
+            "observed": 8,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                8,
+                8,
+                8
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "69",
+            "observed": 67,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                67,
+                68,
+                69
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "584",
+            "observed": 541,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                541,
+                547,
+                549
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "5063",
+            "observed": 4668,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                4668,
+                4787,
+                4799
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-6",
+            "expected": "2.3e0",
+            "observed": 2.2723844783642,
+            "noise": {
+              "runs": [
+                2.2723844783642,
+                2.2723844783642,
+                2.2723844783642
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-5",
+            "expected": "2.0e0",
+            "observed": 1.90312200063002,
+            "noise": {
+              "runs": [
+                1.90312200063002,
+                1.93152680660957,
+                1.95993161258912
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-4",
+            "expected": "1.7e0",
+            "observed": 1.53670000349379,
+            "noise": {
+              "runs": [
+                1.53670000349379,
+                1.55374288708152,
+                1.55942384827743
+              ]
+            }
+          },
+          {
+            "name": "observed over expected at 1e-3",
+            "expected": "1.4e0",
+            "observed": 1.32593634312551,
+            "noise": {
+              "runs": [
+                1.32593634312551,
+                1.35973806224118,
+                1.36314663895873
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the BRCA1 on/off score one count is as printed, one is inside the spread of our seeds, and three are below the paper's (3, 541 and 4,668 against 4, 584 and 5,063).",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: 541, 547, 549 beyond 1e-4 (paper 584) and 4668, 4787, 4799 beyond 1e-3 (paper 5,063); the spread is a tenth of the gap",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 2 6 51 434 3931 against the paper's 4 8 69 584 5063",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 5 56 462 4230 (20 permutations pooled)",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/brca1.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.colon_gap",
+      "label": "Fig. 6, colon gap/substitution: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "cor in the panel title",
+            "expected": "0.39",
+            "observed": 0.389835060975225
+          },
+          {
+            "name": "largest CorScor score (last label of the horizontal axis)",
+            "expected": "1.09",
+            "observed": 1.0901015523
+          },
+          {
+            "name": "largest predictive score (last label of the vertical axis)",
+            "expected": "23.10",
+            "observed": 23.1041082241659
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+          "source": "found_by_search",
+          "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is 0.2837 instead of 0.2865 (printed 0.29; the first rounds to 0.29, the second to 0.28); the other three correlations are the same to four decimals. Without the 633 fits that do not converge the BRCA1 on/off correlation is 0.47."
+        },
+        {
+          "what": "Fig. 6 is compared by the correlation in each panel title and the last tick label of each axis (the largest score); the density picture is drawn anew on the published grid of 50 x 50 cells with a log grey scale of ours",
+          "source": "our_choice",
+          "sensitivity": "The published grey scale and smoothing are not given, so cells are not compared one by one. Rank correlation of our cell counts with the published greys: 0.56, 0.09, 0.43 and 0.37 (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O), for information only."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig6_ours.png",
+        "figure-reproduction/output/fig6_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig6.colon_onoff",
+      "label": "Fig. 6, colon on/off: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "cor in the panel title",
+            "expected": "0.54",
+            "observed": 0.544000131673913
+          },
+          {
+            "name": "largest CorScor score (last label of the horizontal axis)",
+            "expected": "1.21",
+            "observed": 1.2058510948
+          },
+          {
+            "name": "largest predictive score (last label of the vertical axis)",
+            "expected": "18.79",
+            "observed": 18.7940985770541
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+          "source": "found_by_search",
+          "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is 0.2837 instead of 0.2865 (printed 0.29; the first rounds to 0.29, the second to 0.28); the other three correlations are the same to four decimals. Without the 633 fits that do not converge the BRCA1 on/off correlation is 0.47."
+        },
+        {
+          "what": "Fig. 6 is compared by the correlation in each panel title and the last tick label of each axis (the largest score); the density picture is drawn anew on the published grid of 50 x 50 cells with a log grey scale of ours",
+          "source": "our_choice",
+          "sensitivity": "The published grey scale and smoothing are not given, so cells are not compared one by one. Rank correlation of our cell counts with the published greys: 0.56, 0.09, 0.43 and 0.37 (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O), for information only."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig6_ours.png",
+        "figure-reproduction/output/fig6_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig6.brca1_gap",
+      "label": "Fig. 6, BRCA1 gap/substitution: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "cor in the panel title",
+            "expected": "0.30",
+            "observed": 0.299570690605895
+          },
+          {
+            "name": "largest CorScor score (last label of the horizontal axis)",
+            "expected": "1.82",
+            "observed": 1.8153166258
+          },
+          {
+            "name": "largest predictive score (last label of the vertical axis)",
+            "expected": "12.71",
+            "observed": 12.8074941202051
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+          "source": "found_by_search",
+          "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is 0.2837 instead of 0.2865 (printed 0.29; the first rounds to 0.29, the second to 0.28); the other three correlations are the same to four decimals. Without the 633 fits that do not converge the BRCA1 on/off correlation is 0.47."
+        },
+        {
+          "what": "Fig. 6 is compared by the correlation in each panel title and the last tick label of each axis (the largest score); the density picture is drawn anew on the published grid of 50 x 50 cells with a log grey scale of ours",
+          "source": "our_choice",
+          "sensitivity": "The published grey scale and smoothing are not given, so cells are not compared one by one. Rank correlation of our cell counts with the published greys: 0.56, 0.09, 0.43 and 0.37 (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O), for information only."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "The correlation and the largest CorScor score are as printed. The vertical axis of the published panel ends at 12.71; our largest predictive score is 12.807 (genes 1462 and 2431) and our second largest 12.711. The published axis ends at our second pair: one pair of ours scores higher than any of the paper's, and we did not find why.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The logit link of a later R changes the largest score",
+            "test": "with the cut at 30 the largest score is the same, 12.807",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The pair is one whose fit did not converge",
+            "test": "the fit of genes 1462 and 2431 separates the classes (log-likelihood 0) and the score is the single-gene term alone, a valid value; the four fits that do not converge have negative scores and are not near the top",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's 2,654 genes are not exactly ours",
+            "test": "averaging by name alone (2,660 genes) or by clone (3,056) changes the gene count away from the printed one; Tables 1 and 2 come back only with ours; not tested pair by pair",
+            "result": "inconclusive"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/glm_link.txt",
+          "PMC1257471/figure-reproduction/output/pred_brca1.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper gives Equations (3) to (5) and names R (ref. 20); R 2.1.1 of June 2005 was read for its logit link (eta cut at -log(eps)), R 2.2.0 moved the link to compiled code with a cut at 30.",
+          "leakage": "n/a: the scores are in-sample log-likelihoods by the paper's own definition; nothing is tested on held-out samples.",
+          "convergence": "Checked. 4 gap/substitution and 633 on/off fits of the BRCA1 data do not converge (classes separate perfectly); they are kept as glm returns them, and 4,400 of 4,400 sampled scores equal stats::glm (check.glm)."
+        }
+      },
+      "outputs": [
+        "figure-reproduction/output/fig6_ours.png",
+        "figure-reproduction/output/fig6_overlay.png"
+      ],
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.brca1_onoff",
+      "label": "Fig. 6, BRCA1 on/off: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "cor in the panel title",
+            "expected": "0.29",
+            "observed": 0.286523249269409
+          },
+          {
+            "name": "largest CorScor score (last label of the horizontal axis)",
+            "expected": "1.86",
+            "observed": 1.8607142857
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+          "source": "found_by_search",
+          "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is 0.2837 instead of 0.2865 (printed 0.29; the first rounds to 0.29, the second to 0.28); the other three correlations are the same to four decimals. Without the 633 fits that do not converge the BRCA1 on/off correlation is 0.47."
+        },
+        {
+          "what": "Fig. 6 is compared by the correlation in each panel title and the last tick label of each axis (the largest score); the density picture is drawn anew on the published grid of 50 x 50 cells with a log grey scale of ours",
+          "source": "our_choice",
+          "sensitivity": "The published grey scale and smoothing are not given, so cells are not compared one by one. Rank correlation of our cell counts with the published greys: 0.56, 0.09, 0.43 and 0.37 (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O), for information only."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig6_ours.png",
+        "figure-reproduction/output/fig6_overlay.png"
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "text.fig6_correlations",
+      "label": "Text, correlations of CorScor with the predictive scores (0.39, 0.54, 0.30, 0.29)",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "Colon, gap/substitution",
+            "expected": "0.39",
+            "observed": 0.389835060975225
+          },
+          {
+            "name": "Colon, on/off",
+            "expected": "0.54",
+            "observed": 0.544000131673913
+          },
+          {
+            "name": "BRCA1, gap/substitution",
+            "expected": "0.30",
+            "observed": 0.299570690605895
+          },
+          {
+            "name": "BRCA1, on/off",
+            "expected": "0.29",
+            "observed": 0.286523249269409
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+          "source": "paper",
+          "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within 7.6e-7 (check.colon_data)."
+        },
+        {
+          "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+          "source": "found_by_search",
+          "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives 2660 genes, by clone id 3056, no averaging 3226. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed; with log ratios none of the top pairs is the paper's."
+        },
+        {
+          "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+          "source": "found_by_search",
+          "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is 0.2837 instead of 0.2865 (printed 0.29; the first rounds to 0.29, the second to 0.28); the other three correlations are the same to four decimals. Without the 633 fits that do not converge the BRCA1 on/off correlation is 0.47."
+        }
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig7.gap",
+      "label": "Fig. 7, simulation of the gap/substitution case: area under the ROC curves",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "area under the curve, level 1/10, CorScor",
+            "expected": "0.561",
+            "observed": 0.5966,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.5966,
+                0.5265,
+                0.5751,
+                0.5836,
+                0.6284,
+                0.5609,
+                0.6509,
+                0.5982,
+                0.5805,
+                0.576,
+                0.6132,
+                0.5904,
+                0.6114,
+                0.6203,
+                0.6656,
+                0.5622,
+                0.5397,
+                0.5633,
+                0.5862,
+                0.5224
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 1/10, logistic regression",
+            "expected": "0.816",
+            "observed": 0.8139,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.8139,
+                0.7817,
+                0.749,
+                0.7622,
+                0.7783,
+                0.7296,
+                0.7747,
+                0.7983,
+                0.7635,
+                0.7688,
+                0.8172,
+                0.7989,
+                0.8089,
+                0.8137,
+                0.8329,
+                0.7843,
+                0.7728,
+                0.7353,
+                0.7919,
+                0.7747
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 2/10, CorScor",
+            "expected": "0.733",
+            "observed": 0.7937,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.7937,
+                0.7576,
+                0.7792,
+                0.7428,
+                0.7643,
+                0.7313,
+                0.7555,
+                0.7948,
+                0.7868,
+                0.8297,
+                0.7977,
+                0.8175,
+                0.7499,
+                0.7528,
+                0.7574,
+                0.7714,
+                0.7796,
+                0.7519,
+                0.8245,
+                0.6487
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 2/10, logistic regression",
+            "expected": "0.986",
+            "observed": 0.9752,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9752,
+                0.9813,
+                0.9705,
+                0.9766,
+                0.9838,
+                0.97,
+                0.9943,
+                0.9794,
+                0.9671,
+                0.9871,
+                0.9883,
+                0.9693,
+                0.965,
+                0.9815,
+                0.9772,
+                0.9838,
+                0.9846,
+                0.9658,
+                0.9818,
+                0.9716
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 3/10, CorScor",
+            "expected": "0.936",
+            "observed": 0.8947,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.8947,
+                0.9416,
+                0.9236,
+                0.9309,
+                0.9016,
+                0.9474,
+                0.9285,
+                0.9515,
+                0.9298,
+                0.9597,
+                0.9279,
+                0.9257,
+                0.9271,
+                0.9298,
+                0.9408,
+                0.9439,
+                0.9228,
+                0.9344,
+                0.9142,
+                0.8997
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 3/10, logistic regression",
+            "expected": "1.000",
+            "observed": 0.9999,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9999,
+                0.9997,
+                0.9985,
+                0.9991,
+                1,
+                0.999,
+                1,
+                0.9995,
+                0.9987,
+                0.9993,
+                0.9999,
+                0.9998,
+                0.9994,
+                1,
+                1,
+                0.9991,
+                0.9982,
+                0.9997,
+                0.9988,
+                1
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 4/10, CorScor",
+            "expected": "0.990",
+            "observed": 0.9901,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9901,
+                0.9676,
+                0.978,
+                0.9847,
+                0.999,
+                0.9943,
+                0.9891,
+                0.9783,
+                0.9941,
+                0.9842,
+                0.9783,
+                0.9972,
+                0.9789,
+                0.9846,
+                0.989,
+                0.9928,
+                0.9929,
+                0.9838,
+                0.9821,
+                0.9633
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 4/10, logistic regression",
+            "expected": "1.000",
+            "observed": 1,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                0.9999,
+                0.9998,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 5/10, CorScor",
+            "expected": "1.000",
+            "observed": 0.9993,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9993,
+                1,
+                0.9975,
+                0.9994,
+                0.9999,
+                1,
+                0.9982,
+                0.9996,
+                0.9931,
+                0.9998,
+                1,
+                0.9997,
+                0.9986,
+                0.9965,
+                0.9992,
+                0.9999,
+                0.9999,
+                1,
+                1,
+                0.9926
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 5/10, logistic regression",
+            "expected": "1.000",
+            "observed": 1,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Simulation: 22 + 40 samples, 100 pairs per level, bivariate normal with unit variances; gap/substitution: correlation 0.6 in both classes, class 1 moved by +level and class 0 by -level standard deviations, in opposite directions on the two genes, levels 1/10 to 5/10; on/off: correlations +level and -level in the two classes, no shift; seed 1 for the value, seeds 1 to 20 for the noise",
+          "source": "found_by_search",
+          "sensitivity": "The level formulas are pictures in the text and were read from the PDF. The paper says 'a shift in the means on both axes', not which class moves or in which direction. The published curves of Fig. 7 were read (area under each): with one class moved the areas for CorScor are 0.52 to 0.84, with both classes moved along the common axis 0.47 to 0.17; the published curves have 0.56 to 1.00, which only the setting used gives (0.59 to 1.00 on average)."
+        },
+        {
+          "what": "Fig. 7 is compared by the area under each published curve, read from the vector figure, against the area of our run with seed 1, within 0.005 or the spread of 20 seeds",
+          "source": "our_choice",
+          "sensitivity": "The paper shows one simulation and gives no seed; one draw of 100 + 100 pairs moves the area by up to 0.07 at the weak levels."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig7_ours.png",
+        "figure-reproduction/output/fig7_overlay.png"
+      ],
+      "verdict": "agrees",
+      "basis": "within noise: 4 of 10 fields off the printed digits, inside our runs' spread"
+    },
+    {
+      "id": "fig7.onoff",
+      "label": "Fig. 7, simulation of the on/off case: area under the ROC curves",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "area under the curve, level 1/10, CorScor",
+            "expected": "0.547",
+            "observed": 0.5626,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.5626,
+                0.585,
+                0.6289,
+                0.6025,
+                0.61,
+                0.5886,
+                0.5919,
+                0.584,
+                0.4739,
+                0.473,
+                0.5202,
+                0.6052,
+                0.5761,
+                0.5701,
+                0.6391,
+                0.5542,
+                0.5164,
+                0.5665,
+                0.5917,
+                0.5162
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 1/10, logistic regression",
+            "expected": "0.561",
+            "observed": 0.6085,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.6085,
+                0.564,
+                0.6225,
+                0.5648,
+                0.636,
+                0.5982,
+                0.59,
+                0.5606,
+                0.513,
+                0.4422,
+                0.5412,
+                0.6527,
+                0.6263,
+                0.5681,
+                0.6654,
+                0.5851,
+                0.5597,
+                0.5873,
+                0.5701,
+                0.548
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 2/10, CorScor",
+            "expected": "0.716",
+            "observed": 0.7022,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.7022,
+                0.71835,
+                0.7519,
+                0.7981,
+                0.7631,
+                0.7186,
+                0.7119,
+                0.8103,
+                0.6803,
+                0.6836,
+                0.7115,
+                0.7432,
+                0.7559,
+                0.6407,
+                0.7533,
+                0.7113,
+                0.6824,
+                0.74,
+                0.8056,
+                0.6923
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 2/10, logistic regression",
+            "expected": "0.743",
+            "observed": 0.7585,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.7585,
+                0.7165,
+                0.7714,
+                0.7794,
+                0.8051,
+                0.7266,
+                0.7306,
+                0.7818,
+                0.7274,
+                0.691,
+                0.7022,
+                0.79,
+                0.7585,
+                0.6792,
+                0.7692,
+                0.7552,
+                0.7048,
+                0.7205,
+                0.7962,
+                0.6911
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 3/10, CorScor",
+            "expected": "0.916",
+            "observed": 0.8892,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.8892,
+                0.8905,
+                0.8884,
+                0.909,
+                0.8619,
+                0.8889,
+                0.8508,
+                0.8923,
+                0.812,
+                0.8714,
+                0.8356,
+                0.9145,
+                0.8708,
+                0.8254,
+                0.8965,
+                0.8886,
+                0.8789,
+                0.8752,
+                0.8579,
+                0.9042
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 3/10, logistic regression",
+            "expected": "0.923",
+            "observed": 0.8998,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.8998,
+                0.8966,
+                0.9137,
+                0.9036,
+                0.8565,
+                0.9072,
+                0.8633,
+                0.8987,
+                0.8521,
+                0.8782,
+                0.8423,
+                0.9084,
+                0.8864,
+                0.851,
+                0.8874,
+                0.9159,
+                0.9114,
+                0.865,
+                0.8792,
+                0.9017
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 4/10, CorScor",
+            "expected": "0.971",
+            "observed": 0.9615,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9615,
+                0.9518,
+                0.9525,
+                0.9741,
+                0.9677,
+                0.947,
+                0.956,
+                0.9727,
+                0.9436,
+                0.9604,
+                0.9315,
+                0.9347,
+                0.9692,
+                0.9406,
+                0.9861,
+                0.9551,
+                0.9592,
+                0.9468,
+                0.9336,
+                0.9393
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 4/10, logistic regression",
+            "expected": "0.970",
+            "observed": 0.9737,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9737,
+                0.9511,
+                0.9598,
+                0.9787,
+                0.9653,
+                0.9493,
+                0.9613,
+                0.9838,
+                0.963,
+                0.9557,
+                0.9296,
+                0.9581,
+                0.9843,
+                0.956,
+                0.9892,
+                0.9526,
+                0.9718,
+                0.9523,
+                0.9357,
+                0.9521
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 5/10, CorScor",
+            "expected": "0.997",
+            "observed": 0.9919,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9919,
+                0.9888,
+                0.9942,
+                0.9913,
+                0.9858,
+                0.9832,
+                0.9862,
+                0.9961,
+                0.9865,
+                0.9939,
+                0.979,
+                0.9902,
+                0.9869,
+                0.9839,
+                0.9878,
+                0.9942,
+                0.9745,
+                0.984,
+                0.9951,
+                0.9849
+              ]
+            }
+          },
+          {
+            "name": "area under the curve, level 5/10, logistic regression",
+            "expected": "0.996",
+            "observed": 0.9947,
+            "tolerance": {
+              "abs": 0.005
+            },
+            "noise": {
+              "runs": [
+                0.9947,
+                0.9881,
+                0.9945,
+                0.9894,
+                0.9863,
+                0.9881,
+                0.9869,
+                0.9969,
+                0.9909,
+                0.9895,
+                0.9781,
+                0.9946,
+                0.9948,
+                0.9839,
+                0.9889,
+                0.996,
+                0.9759,
+                0.9868,
+                0.994,
+                0.9885
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "layout": {
+        "drawn_on_published": true
+      },
+      "assumptions": [
+        {
+          "what": "Simulation: 22 + 40 samples, 100 pairs per level, bivariate normal with unit variances; gap/substitution: correlation 0.6 in both classes, class 1 moved by +level and class 0 by -level standard deviations, in opposite directions on the two genes, levels 1/10 to 5/10; on/off: correlations +level and -level in the two classes, no shift; seed 1 for the value, seeds 1 to 20 for the noise",
+          "source": "found_by_search",
+          "sensitivity": "The level formulas are pictures in the text and were read from the PDF. The paper says 'a shift in the means on both axes', not which class moves or in which direction. The published curves of Fig. 7 were read (area under each): with one class moved the areas for CorScor are 0.52 to 0.84, with both classes moved along the common axis 0.47 to 0.17; the published curves have 0.56 to 1.00, which only the setting used gives (0.59 to 1.00 on average)."
+        },
+        {
+          "what": "Fig. 7 is compared by the area under each published curve, read from the vector figure, against the area of our run with seed 1, within 0.005 or the spread of 20 seeds",
+          "source": "our_choice",
+          "sensitivity": "The paper shows one simulation and gives no seed; one draw of 100 + 100 pairs moves the area by up to 0.07 at the weak levels."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/fig7_ours.png",
+        "figure-reproduction/output/fig7_overlay.png"
+      ],
+      "verdict": "agrees",
+      "basis": "within noise: 8 of 10 fields off the printed digits, inside our runs' spread"
+    },
+    {
+      "id": "text.timing",
+      "label": "Text, CorScor takes seconds and predictive modelling far longer",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "Colon: one search over all pairs takes seconds (under a minute), with cor() as in the paper",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "BRCA1: one search over all pairs takes seconds (under a minute), with cor() as in the paper",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "Colon: predictive modelling takes longer than CorScor, gap/substitution",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "Colon: predictive modelling takes longer than CorScor, on/off",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "BRCA1: predictive modelling takes longer than CorScor, gap/substitution",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "BRCA1: predictive modelling takes longer than CorScor, on/off",
+            "expected": "yes",
+            "observed": "yes"
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Compared as statements, not as times: CorScor with stats::cor (as the paper computed it) under a minute for all pairs, and the logistic regressions slower than CorScor; times are of the machine of the run",
+          "source": "our_choice",
+          "sensitivity": "The paper's 5 seconds and two weeks are for hardware of 2005 and interpreted R; our logistic regressions are compiled C, which is why they take seconds, not weeks."
+        }
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "text.sample_size",
+      "label": "Text, the BRCA1 null scores are higher because of sample size (data not shown)",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "gap/substitution: 95% point of the BRCA1 null above that of the colon null",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "gap/substitution: colon cut to 15 + 7 samples, 95% point of its null within 15% of BRCA1's (3 draws)",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "on/off: 95% point of the BRCA1 null above that of the colon null",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "on/off: colon cut to 15 + 7 samples, 95% point of its null within 15% of BRCA1's (3 draws)",
+            "expected": "yes",
+            "observed": "yes"
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        },
+        {
+          "what": "'In the same range' is tested as: the 95% point of the null of the colon data cut to 15 + 7 random samples is within 15% of BRCA1's, in each of 3 draws",
+          "source": "our_choice",
+          "sensitivity": "The paper shows no data for this. Ours: gap/substitution 0.521, 0.519, 0.521 against 0.546; on/off 0.913, 0.914, 0.922 against 0.931; the full colon data 0.303 and 0.508."
+        }
+      ],
+      "verdict": "exact"
+    },
+    {
+      "id": "text.arithmetic",
+      "label": "The paper's numbers against each other (scores from correlations, ratios from counts)",
+      "kind": "code_check",
+      "source": "none",
+      "method": "check",
+      "check": {
+        "passed": false,
+        "detail": "27 of 28 values of Tables 1 to 3 follow from the paper's own numbers: not Table 3, brca1 gap at 1e-3: 12488 / 3520.5 = 3.547, printed 3.6e0"
+      },
+      "cause": {
+        "category": "paper_error",
+        "status": "explained",
+        "summary": "27 of 28 printed values follow from the paper's other printed values. One does not: Table 3, BRCA1 gap/substitution at 1e-3, 12,488 pairs over 3,520.5 expected is 3.547, and the paper prints 3.6.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/pipeline/paper_values.json",
+          "PMC1257471/figure-reproduction/pipeline/compare.py"
+        ]
+      },
+      "verdict": "differs"
+    },
+    {
+      "id": "s3.gap_pairs",
+      "label": "Additional file 3 (Golub), the 12 best gap/substitution pairs and their scores",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: genes",
+            "expected": "979, 672",
+            "observed": "979, 672"
+          },
+          {
+            "name": "genes 979 and 672: score",
+            "expected": "1.36",
+            "observed": 1.35952809068079,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 2: genes",
+            "expected": "1356, 956",
+            "observed": "1356, 956"
+          },
+          {
+            "name": "genes 1356 and 956: score",
+            "expected": "1.32",
+            "observed": 1.32311489345829,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 3: genes",
+            "expected": "3201, 3038",
+            "observed": "3201, 3038"
+          },
+          {
+            "name": "genes 3201 and 3038: score",
+            "expected": "1.3",
+            "observed": 1.29551363669355,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 4: genes",
+            "expected": "2614, 2481",
+            "observed": "2614, 2481"
+          },
+          {
+            "name": "genes 2614 and 2481: score",
+            "expected": "1.26",
+            "observed": 1.25558568288523,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 5: genes",
+            "expected": "3098, 436",
+            "observed": "3098, 436"
+          },
+          {
+            "name": "genes 3098 and 436: score",
+            "expected": "1.25",
+            "observed": 1.24925354017093,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 6: genes",
+            "expected": "2198, 1225",
+            "observed": "2198, 1225"
+          },
+          {
+            "name": "genes 2198 and 1225: score",
+            "expected": "1.25",
+            "observed": 1.24663898277685,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 7: genes",
+            "expected": "979, 626",
+            "observed": "979, 626"
+          },
+          {
+            "name": "genes 979 and 626: score",
+            "expected": "1.22",
+            "observed": 1.22406915969103,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 8: genes",
+            "expected": "3098, 3038",
+            "observed": "3098, 3038"
+          },
+          {
+            "name": "genes 3098 and 3038: score",
+            "expected": "1.21",
+            "observed": 1.21013637917666,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 9: genes",
+            "expected": "3038, 1219",
+            "observed": "3038, 1219"
+          },
+          {
+            "name": "genes 3038 and 1219: score",
+            "expected": "1.2",
+            "observed": 1.20115782559321,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 10: genes",
+            "expected": "3038, 1780",
+            "observed": "3038, 1780"
+          },
+          {
+            "name": "genes 3038 and 1780: score",
+            "expected": "1.2",
+            "observed": 1.20067426307164,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 11: genes",
+            "expected": "2789, 956",
+            "observed": "2789, 956"
+          },
+          {
+            "name": "genes 2789 and 956: score",
+            "expected": "1.2",
+            "observed": 1.19761450925546,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 12: genes",
+            "expected": "918, 376",
+            "observed": "918, 376"
+          },
+          {
+            "name": "genes 918 and 376: score",
+            "expected": "1.19",
+            "observed": 1.18685857972382,
+            "tolerance": {
+              "printed": true
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Golub data: the first author's own prepared file (leukemia.rda: 72 x 3,571, thresholded, filtered, log10, standardized), found on a public mirror of his data sets; the gene numbers of the additional file are its columns",
+          "source": "found_by_search",
+          "sensitivity": "The paper gives 3,571 genes and 47 + 25 samples, which the file has. The 12 gap/substitution pairs of the additional file are the 12 best pairs of this file, with the printed scores."
+        }
+      ],
+      "verdict": "agrees"
+    },
+    {
+      "id": "s3.gap_table",
+      "label": "Additional file 3 (Golub), gap/substitution: pairs beyond the null quantiles",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "194",
+            "observed": 196,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                196,
+                171
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "395",
+            "observed": 377,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                377,
+                375
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-6",
+            "expected": "61.97",
+            "observed": 59.1443522242277,
+            "noise": {
+              "runs": [
+                59.1443522242277,
+                58.8305890824546
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "1077",
+            "observed": 1007,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                1007,
+                1039
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-5",
+            "expected": "16.90",
+            "observed": 15.7979741882751,
+            "noise": {
+              "runs": [
+                15.7979741882751,
+                16.2999952151121
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "14370",
+            "observed": 15020,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                15020,
+                13280
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-4",
+            "expected": "22.54",
+            "observed": 23.5636119471591,
+            "noise": {
+              "runs": [
+                23.5636119471591,
+                20.8338726137333
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "106948",
+            "observed": 133242,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                133242,
+                127522
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-3",
+            "expected": "16.78",
+            "observed": 20.9032142680651,
+            "noise": {
+              "runs": [
+                20.9032142680651,
+                20.0058516825941
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Golub data: the first author's own prepared file (leukemia.rda: 72 x 3,571, thresholded, filtered, log10, standardized), found on a public mirror of his data sets; the gene numbers of the additional file are its columns",
+          "source": "found_by_search",
+          "sensitivity": "The paper gives 3,571 genes and 47 + 25 samples, which the file has. The 12 gap/substitution pairs of the additional file are the 12 best pairs of this file, with the printed scores."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (the 12 best pairs and their scores come back as printed), so the gap is in the permutations. Two of the five counts are inside the spread of our two seeds; beyond the 1e-3 quantile we count 133,242 pairs against 106,948.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1 and 2: see the two runs of each field; for the gap/substitution score two of five counts fall between or next to our two seeds, at 1e-3 both are above (133,242 and 127,522 against 106,948)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "gap/substitution 188 368 1050 14208 128598 (paper 194 395 1077 14370 106948); on/off 164 520 1681 6506 30745 (paper 136 476 1566 6342 30017): closer to the paper than ours at most quantiles, as printed at none",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "gap/substitution 27 308 792 13599 128269; on/off 73 432 1535 6123 29487",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_null_variants.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+          "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+          "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+          "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "s3.onoff_pairs",
+      "label": "Additional file 3 (Golub), the 12 best on/off pairs and their scores",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pair 1: genes",
+            "expected": "2854, 1268",
+            "observed": "2399, 1000"
+          },
+          {
+            "name": "genes 2854 and 1268: score",
+            "expected": "1.36",
+            "observed": 1.36032484167082,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 2: genes",
+            "expected": "2427, 716",
+            "observed": "2177, 1179"
+          },
+          {
+            "name": "genes 2427 and 716: score",
+            "expected": "1.35",
+            "observed": 1.35186259161745,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 3: genes",
+            "expected": "3359, 1991",
+            "observed": "2765, 1179"
+          },
+          {
+            "name": "genes 3359 and 1991: score",
+            "expected": "1.33",
+            "observed": 1.33329858393226,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 4: genes",
+            "expected": "3387, 1268",
+            "observed": "881, 819"
+          },
+          {
+            "name": "genes 3387 and 1268: score",
+            "expected": "1.31",
+            "observed": 1.31170212765957,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 5: genes",
+            "expected": "3260, 1000",
+            "observed": "3539, 1268"
+          },
+          {
+            "name": "genes 3260 and 1000: score",
+            "expected": "1.28",
+            "observed": 1.28090763538035,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 6: genes",
+            "expected": "2678, 1026",
+            "observed": "3309, 2204"
+          },
+          {
+            "name": "genes 2678 and 1026: score",
+            "expected": "1.28",
+            "observed": 1.2779520387106,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 7: genes",
+            "expected": "1000, 886",
+            "observed": "1000, 835"
+          },
+          {
+            "name": "genes 1000 and 886: score",
+            "expected": "1.26",
+            "observed": 1.25966946559454,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 8: genes",
+            "expected": "1109, 324",
+            "observed": "1138, 1000"
+          },
+          {
+            "name": "genes 1109 and 324: score",
+            "expected": "1.25",
+            "observed": 1.2548366896748,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 9: genes",
+            "expected": "3554, 1000",
+            "observed": "3002, 1109"
+          },
+          {
+            "name": "genes 3554 and 1000: score",
+            "expected": "1.25",
+            "observed": 1.24882302711165,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 10: genes",
+            "expected": "3381, 869",
+            "observed": "2818, 1179"
+          },
+          {
+            "name": "genes 3381 and 869: score",
+            "expected": "1.24",
+            "observed": 1.24496691097986,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 11: genes",
+            "expected": "3081, 1030",
+            "observed": "1268, 924"
+          },
+          {
+            "name": "genes 3081 and 1030: score",
+            "expected": "1.24",
+            "observed": 1.24487298085818,
+            "tolerance": {
+              "printed": true
+            }
+          },
+          {
+            "name": "pair 12: genes",
+            "expected": "2958, 1887",
+            "observed": "1676, 1179"
+          },
+          {
+            "name": "genes 2958 and 1887: score",
+            "expected": "1.24",
+            "observed": 1.23588450864584,
+            "tolerance": {
+              "printed": true
+            }
+          }
+        ],
+        "tolerance": {
+          "abs": 0
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Golub data: the first author's own prepared file (leukemia.rda: 72 x 3,571, thresholded, filtered, log10, standardized), found on a public mirror of his data sets; the gene numbers of the additional file are its columns",
+          "source": "found_by_search",
+          "sensitivity": "The paper gives 3,571 genes and 47 + 25 samples, which the file has. The 12 gap/substitution pairs of the additional file are the 12 best pairs of this file, with the printed scores."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "The 12 published pairs have the printed scores in our run, all 12 to two decimals. But they are not our 12 best: 33 pairs score higher than the published first pair in ours (our best: 1.51, genes 1000 and 2399), and the published pairs have ranks 34 to 204. The pairs above them all involve genes with many floor values (tied ranks). The paper's search left such pairs out or ranked them otherwise, and we did not find the rule.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The paper used Pearson or Kendall correlations for this file",
+            "test": "published pairs among the 12 best: Spearman 0 of 12 (best score 1.511), Pearson 0 of 12 (best score 1.477), Kendall 0 of 12 (best score 1.277); the printed scores are the Spearman scores of the published pairs to both decimals",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The floor values of the thresholded data (many equal values in a gene) were treated differently, for example ranked apart",
+            "test": "with the floor values set far apart from the rest, 4 of our 5 best pairs are published ones (ranks 2, 3, 11 and 12 of the published list), but the published first pair is not among our best 14 and the scores of the others change",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Genes with floor values were left out",
+            "test": "without the 2,564 genes that have a floor value none of our 14 best pairs is a published one, and 9 of the 21 published genes have floor values",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_onoff.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data file is the first author's own (leukemia.rda), so no archive was needed for the data.",
+          "references": "Additional data file 3 gives only the pictures, the gene indices and the table; Golub et al. (ref. 31) and Dudoit et al.'s preprocessing (thresholds 100 and 16,000, fold 5, difference 500, log10, standardized), which gives the 3,571 genes of the file, were read. No setting for ties is given anywhere.",
+          "leakage": "n/a: scores and permutation counts; no model is tested.",
+          "convergence": "n/a: nothing iterates."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "s3.onoff_table",
+      "label": "Additional file 3 (Golub), on/off: pairs beyond the null quantiles",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "pairs beyond the 0 quantile",
+            "expected": "136",
+            "observed": 179,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                179,
+                151
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-6 quantile",
+            "expected": "476",
+            "observed": 573,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                573,
+                527
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-6",
+            "expected": "74.68",
+            "observed": 89.8931401179906,
+            "noise": {
+              "runs": [
+                89.8931401179906,
+                82.6765878572095
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-5 quantile",
+            "expected": "1566",
+            "observed": 1807,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                1807,
+                1733
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-5",
+            "expected": "24.57",
+            "observed": 28.3484998591988,
+            "noise": {
+              "runs": [
+                28.3484998591988,
+                27.1875762346384
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-4 quantile",
+            "expected": "6342",
+            "observed": 6968,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                6968,
+                6805
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-4",
+            "expected": "9.95",
+            "observed": 10.9315078593745,
+            "noise": {
+              "runs": [
+                10.9315078593745,
+                10.6757908988294
+              ]
+            }
+          },
+          {
+            "name": "pairs beyond the 1e-3 quantile",
+            "expected": "30017",
+            "observed": 32540,
+            "tolerance": {
+              "abs": 0
+            },
+            "noise": {
+              "runs": [
+                32540,
+                31838
+              ]
+            }
+          },
+          {
+            "name": "fold advantage at 1e-3",
+            "expected": "4.71",
+            "observed": 5.10492631664819,
+            "noise": {
+              "runs": [
+                5.10492631664819,
+                4.99479545388584
+              ]
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "assumptions": [
+        {
+          "what": "Golub data: the first author's own prepared file (leukemia.rda: 72 x 3,571, thresholded, filtered, log10, standardized), found on a public mirror of his data sets; the gene numbers of the additional file are its columns",
+          "source": "found_by_search",
+          "sensitivity": "The paper gives 3,571 genes and 47 + 25 samples, which the file has. The 12 gap/substitution pairs of the additional file are the 12 best pairs of this file, with the printed scores."
+        },
+        {
+          "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+          "source": "our_choice",
+          "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+        }
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "All five counts of ours are above the paper's (179 against 136 beyond the largest null score, 32,540 against 30,017 at 1e-3). It follows from the on/off scores themselves: our run has high-scoring pairs of genes with tied floor values that the paper's list does not have (see the pairs).",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The floor values of the thresholded data (many equal values in a gene) were treated differently, for example ranked apart",
+            "test": "with the floor values set far apart from the rest, 4 of our 5 best pairs are published ones (ranks 2, 3, 11 and 12 of the published list), but the published first pair is not among our best 14 and the scores of the others change",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Genes with floor values were left out",
+            "test": "without the 2,564 genes that have a floor value none of our 14 best pairs is a published one, and 9 of the 21 published genes have floor values",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1 and 2: see the two runs of each field; for the gap/substitution score two of five counts fall between or next to our two seeds, at 1e-3 both are above (133,242 and 127,522 against 106,948)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "gap/substitution 188 368 1050 14208 128598 (paper 194 395 1077 14370 106948); on/off 164 520 1681 6506 30745 (paper 136 476 1566 6342 30017): closer to the paper than ours at most quantiles, as printed at none",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "gap/substitution 27 308 792 13599 128269; on/off 73 432 1535 6123 29487",
+            "result": "rejected"
+          }
+        ],
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_onoff.txt",
+          "PMC1257471/figure-reproduction/experiments/golub_null_variants.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data file is the first author's own (leukemia.rda), so no archive was needed for the data.",
+          "references": "Additional data file 3 gives only the pictures, the gene indices and the table; Golub et al. (ref. 31) and Dudoit et al.'s preprocessing (thresholds 100 and 16,000, fold 5, difference 500, log10, standardized), which gives the 3,571 genes of the file, were read. No setting for ties is given anywhere.",
+          "leakage": "n/a: scores and permutation counts; no model is tested.",
+          "convergence": "n/a: nothing iterates."
+        }
+      },
+      "verdict": "differs"
+    },
+    {
+      "id": "s1",
+      "label": "Additional file 1 (Armstrong leukemia, ALL against AML): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "explained",
+        "summary": "The additional file says the data have 6,177 genes 'after our normalization' and gives no rule. The public data have 12,582 and 12,600 probe sets. Thresholds (floors 1 to 100, ceilings 16,000 or 45,000) with fold and difference filters (fold 3 to 10, difference 100 to 1,000), on all samples or on the two classes, give 5,888 to 11,628 genes, never 6,177. The gene numbers of the file's pictures and its table cannot be matched to genes without the paper's gene list, so nothing could be compared.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/filter_search_mll.txt",
+          "PMC1257471/figure-reproduction/experiments/filter_search.py"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data were found elsewhere (the DBC repository copies of the two public data sets), so no archive was queried for them.",
+          "references": "Armstrong et al. (ref. 27) and Bhattacharjee et al. (ref. 29) were read for their filters; the additional file says only 'after our normalization'. Dettling's own later papers give threshold 100 and 16,000, fold 5 and difference 500 for the Golub data, the rule tried first here.",
+          "leakage": "n/a: nothing was fitted.",
+          "convergence": "n/a: nothing was run."
+        }
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "s2",
+      "label": "Additional file 2 (Bhattacharjee lung, carcinoid against normal): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "explained",
+        "summary": "The additional file says the data have 3,171 genes 'after our normalization' and gives no rule. The public data have 12,582 and 12,600 probe sets. Thresholds (floors 1 to 100, ceilings 16,000 or 45,000) with fold and difference filters (fold 3 to 10, difference 100 to 1,000), on all samples or on the two classes, give 303 to 8,486 genes, never 3,171. The gene numbers of the file's pictures and its table cannot be matched to genes without the paper's gene list, so nothing could be compared.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/filter_search_lung.txt",
+          "PMC1257471/figure-reproduction/experiments/filter_search.py"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data were found elsewhere (the DBC repository copies of the two public data sets), so no archive was queried for them.",
+          "references": "Armstrong et al. (ref. 27) and Bhattacharjee et al. (ref. 29) were read for their filters; the additional file says only 'after our normalization'. Dettling's own later papers give threshold 100 and 16,000, fold 5 and difference 500 for the Golub data, the rule tried first here.",
+          "leakage": "n/a: nothing was fitted.",
+          "convergence": "n/a: nothing was run."
+        }
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "s4",
+      "label": "Additional file 4 (Gruvberger breast, ER negative against positive): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "data_unavailable",
+        "status": "explained",
+        "summary": "The data file of Gruvberger et al. (ER_data.txt on research.nhgri.nih.gov) is gone from its site. The Wayback Machine lists a capture of 2004, but it answered our two download tries with HTTP 429 on 2026-12-30 and we did not work around the block. Someone with access to the capture can add this file to fetch_inputs.sh and run the same steps as for the Golub data.",
+        "evidence": [
+          "http://web.archive.org/web/20041021200129/http://research.nhgri.nih.gov/microarray/ER_data.txt"
+        ],
+        "checklist": {
+          "wayback": "Queried on 2026-12-30. The availability API reports a capture of the data file (web.archive.org/web/20041021200129/http://research.nhgri.nih.gov/microarray/ER_data.txt). Downloading it was answered with HTTP 429 twice, about 25 minutes apart. The block was not worked around, so this check is not done: the capture exists but its content was not read.",
+          "references": "Gruvberger et al. (ref. 33) and the paper's ref. 34 (the NHGRI supplement page, now gone) were read; the paper gives 3,389 genes and 30 + 28 samples and no other setting.",
+          "leakage": "n/a: nothing was fitted.",
+          "convergence": "n/a: nothing was run."
+        }
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "check.glm",
+      "label": "Check: the package's logistic-regression scores against stats::glm",
+      "kind": "code_check",
+      "source": "reconstructed",
+      "method": "check",
+      "check": {
+        "passed": true,
+        "detail": "4400 of 4400 logistic-regression scores equal stats::glm to 6 digits (a sample of pairs and the 100 most extreme of each data set and score)"
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "check.colon_data",
+      "label": "Check: our colon matrix against the first author's own prepared file",
+      "kind": "code_check",
+      "source": "public_data",
+      "method": "check",
+      "check": {
+        "passed": true,
+        "detail": "our colon matrix equals the first author's own prepared file: largest difference 7.6e-07 over 62 x 2000 values, classes equal"
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "check.fast_scores",
+      "label": "Check: the package's matrix-product scores against stats::cor, all pairs",
+      "kind": "code_check",
+      "source": "reconstructed",
+      "method": "check",
+      "check": {
+        "passed": true,
+        "detail": "4 of 4 runs (2 data sets, 2 scores): the matrix-product scores of all 5,519,531 pairs equal the scores from stats::cor within 1e-9"
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "package",
+      "label": "The method as the R package corscor (R CMD check, tests, tutorial)",
+      "kind": "code_check",
+      "source": "reconstructed",
+      "check": {
+        "passed": true,
+        "detail": "R package corscor: R CMD check OK; tests 60 passed, 0 failed, 0 skipped; tutorial rendering equals the committed TUTORIAL.md (figures by name)"
+      },
+      "method": "check",
+      "verdict": "agrees"
+    }
+  ],
+  "summary": {
+    "items": 41,
+    "exact": 6,
+    "agrees": 19,
+    "partly": 10,
+    "inconclusive": 0,
+    "differs": 2,
+    "not_attempted": 4,
+    "open_causes": 11,
+    "for_review": 8,
+    "claims": {
+      "fails": 0,
+      "holds": 8,
+      "partly": 1
+    }
+  }
+}
