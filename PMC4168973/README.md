@@ -35,11 +35,11 @@ Install the package: `remotes::install_github("jeonglab-bcm/fossil/PMC4168973/pa
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-14 agrees, 21 partly, 7 inconclusive, 11 differs, 4 not attempted; 35 open causes.
+1 exact, 13 agrees, 22 partly, 6 inconclusive, 12 differs, 7 not attempted; 39 open causes.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
-| Table 1, training set (Miller) | agrees | 39 of 39 fields as printed, 6 paper errors |
+| Table 1, training set (Miller) | partly | 39 of 40 fields as printed, 5 paper errors |
 | Table 1, test set 1 (Pawitan) | agrees | 14 of 14 fields as printed |
 | Table 1, test set 2 (Ivshina) | partly | 37 of 40 fields as printed |
 | Table 1, test set 3 (Desmedt) | partly | 29 of 30 fields as printed |
@@ -56,53 +56,62 @@ Install the package: `remotes::install_github("jeonglab-bcm/fossil/PMC4168973/pa
 | Fig. 3, chi-square p of ER, PG, p53, grade and LN against relapse (more digits) | agrees | 5 of 5 fields as printed |
 | Fig. 3 and text, PDS clusters against relapse and median-PDS correlation | differs | 0 of 3 fields as printed |
 | Table 2, pathway-based genomic model: pathways and coefficients | partly | 3 of 30 fields as printed |
-| Table 2, univariate Cox p of the 15 pathways on our scores | partly | 4 of 15 fields as printed |
-| Table 2, clinical model: features and coefficients | partly | 5 of 9 fields as printed |
+| Table 2, univariate Cox p of the 15 pathways on our scores | differs | 0 of 15 fields as printed |
+| Table 2, clinical model: features and coefficients | agrees | 9 of 9 fields as printed |
 | Table 2, univariate Cox p of LN, size, grade and p53 | agrees | 4 of 4 fields as printed |
 | Table 2 and text, combined model: pathways kept and clinical features | partly | 4 of 5 fields as printed |
 | Fig. 4 and text, log-rank p and AUC of the genomic model on the four sets | partly | 1 of 8 fields as printed |
-| Fig. 4A, training set (Miller) | partly | 36.83% within 2 px (pass 90.0%, best control 33.6%) |
-| Fig. 4B, test set 1 (Pawitan) | partly | 47.02% within 2 px (pass 90.0%, best control 43.1%) |
-| Fig. 4C, test set 2 (Ivshina) | partly | 39.68% within 2 px (pass 90.0%, best control 35.1%) |
-| Fig. 4D, test set 3 (Desmedt) | inconclusive | 13.62% within 2 px (pass 90.0%, best control 24.8%) |
-| Fig. 4E, ROC curves of the genomic model | partly | 9.96% within 2 px (pass 90.0%, best control 8.8%) |
-| Fig. S1 and text, AUC falls as fewer pathways are kept | differs | median AUC 1/2 0.715, 1/4 0.722, 1/8 0.712, 1/16 0.707; 1/2 against 1/4 t-test p 0.222; AUC range 0.661 to 0.794 (paper: decreasing, p < 0.05, 0.69 to 0.81) |
-| Fig. 5 and text, log-rank p and AUC of the gene- and pathway-based models | partly | 2 of 16 fields as printed |
-| Fig. 5A, Miller gene-based model | inconclusive | 72.29% within 2 px (pass 90.0%, best control 74.7%) |
-| Fig. 5B, Miller pathway-based model | inconclusive | 56.75% within 2 px (pass 90.0%, best control 57.3%) |
+| Fig. 4A, training set (Miller) | partly | 42.20% within 2 px (pass 90.0%, best control 37.6%) |
+| Fig. 4B, test set 1 (Pawitan) | partly | 33.08% within 2 px (pass 90.0%, best control 31.9%) |
+| Fig. 4C, test set 2 (Ivshina) | inconclusive | 24.22% within 2 px (pass 90.0%, best control 27.4%) |
+| Fig. 4D, test set 3 (Desmedt) | inconclusive | 7.07% within 2 px (pass 90.0%, best control 13.6%) |
+| Fig. 4E, ROC curves of the genomic model | partly | 11.26% within 2 px (pass 90.0%, best control 10.9%) |
+| Fig. S1 and text, AUC falls as fewer pathways are kept | differs | median AUC 1/2 0.718, 1/4 0.720, 1/8 0.709, 1/16 0.708; 1/2 against 1/4 t-test p 0.184; AUC range 0.664 to 0.850 (paper: decreasing, p < 0.05, 0.69 to 0.81) |
+| Fig. S1, boxplots of the AUC with 1/2 to 1/16 of the pathways | not attempted | not attempted |
+| Fig. 5 and text, log-rank p and AUC of the gene- and pathway-based models | partly | 0 of 16 fields as printed, 1 more within noise |
+| Fig. 5A, Miller gene-based model | inconclusive | 58.24% within 2 px (pass 90.0%, best control 76.8%) |
+| Fig. 5B, Miller pathway-based model | partly | 66.37% within 2 px (pass 90.0%, best control 51.7%) |
 | Fig. 5C, Pawitan gene-based model | partly | 56.01% within 2 px (pass 90.0%, best control 49.7%) |
-| Fig. 5D, Pawitan pathway-based model | partly | 55.90% within 2 px (pass 90.0%, best control 50.9%) |
-| Fig. 5E, Ivshina gene-based model | inconclusive | 15.04% within 2 px (pass 90.0%, best control 45.1%) |
-| Fig. 5F, Ivshina pathway-based model | partly | 53.58% within 2 px (pass 90.0%, best control 52.6%) |
-| Fig. 5G, Desmedt gene-based model | differs | 0.69% within 2 px (pass 90.0%, best control 6.6%) |
-| Fig. 5H, Desmedt pathway-based model | differs | 0.85% within 2 px (pass 90.0%, best control 26.1%) |
+| Fig. 5D, Pawitan pathway-based model | partly | 56.43% within 2 px (pass 90.0%, best control 51.9%) |
+| Fig. 5E, Ivshina gene-based model | inconclusive | 15.51% within 2 px (pass 90.0%, best control 35.0%) |
+| Fig. 5F, Ivshina pathway-based model | partly | 62.48% within 2 px (pass 90.0%, best control 56.7%) |
+| Fig. 5G, Desmedt gene-based model | differs | 0.69% within 2 px (pass 90.0%, best control 6.9%) |
+| Fig. 5H, Desmedt pathway-based model | differs | 0.85% within 2 px (pass 90.0%, best control 27.9%) |
+| Fig. 5I, ROC curves of the gene- and pathway-based models | partly | 7.89% within 2 px (pass 90.0%, best control 6.2%) |
 | Text: pathway-based models beat gene-based models on all four sets | differs | pathway-based better than gene-based (lower p and higher AUC) in 1 of 4 sets: pawitan |
 | Fig. S2: LOOCV, pathway-based above gene-based on all four sets (t-test p < 0.001) | differs | LOOCV: pathway-based above gene-based with t-test p < 0.001 for both p and AUC in 2 of 4 sets |
-| Fig. S3 and text, NKI70 on the training set: log-rank p and AUC | agrees | 2 of 2 fields as printed |
-| Fig. S3, ROC of NKI70 and the pathway-based model | inconclusive | 14.38% within 2 px (pass 90.0%, best control 14.5%) |
-| Fig. 6 and text, log-rank p and AUC of the genomic, combined and clinical models | partly | 6 of 12 fields as printed |
-| Fig. 6A, Miller genomic model | partly | 37.57% within 2 px (pass 90.0%, best control 33.6%) |
-| Fig. 6B, Ivshina genomic model | partly | 35.47% within 2 px (pass 90.0%, best control 32.3%) |
-| Fig. 6C, Miller combined model | partly | 43.70% within 2 px (pass 90.0%, best control 38.0%) |
-| Fig. 6D, Ivshina combined model | inconclusive | 52.59% within 2 px (pass 90.0%, best control 52.6%) |
-| Fig. 6E, Miller clinical model | partly | 69.09% within 2 px (pass 90.0%, best control 56.3%) |
-| Fig. 6F, Ivshina clinical model | inconclusive | 25.36% within 2 px (pass 90.0%, best control 29.1%) |
-| Fig. 6G, ROC curves of the three models | partly | 25.14% within 2 px (pass 90.0%, best control 21.4%) |
-| Text: combined beats genomic beats clinical, on Miller and Ivshina | differs | combined > genomic > clinical by AUC, combined below genomic by p: miller no, ivshina yes |
-| Fig. S4: LOOCV, combined above pathway above clinical (t-test p < 0.001) | differs | LOOCV: combined > pathway > clinical by AUC with t-test p < 0.001: miller no, ivshina yes |
+| Fig. S2, boxplots of the leave-one-out p-values and AUCs, gene- against pathway-based | not attempted | not attempted |
+| Fig. S3 and text, NKI70 on the training set: log-rank p and AUC | differs | 0 of 2 fields as printed |
+| Fig. S3, ROC of NKI70 and the pathway-based model | inconclusive | 15.38% within 2 px (pass 90.0%, best control 15.8%) |
+| Fig. 6 and text, log-rank p and AUC of the genomic, combined and clinical models | partly | 3 of 12 fields as printed |
+| Fig. 6A, Miller genomic model | partly | 43.12% within 2 px (pass 90.0%, best control 38.1%) |
+| Fig. 6B, Ivshina genomic model | inconclusive | 22.65% within 2 px (pass 90.0%, best control 27.1%) |
+| Fig. 6C, Miller combined model | partly | 34.71% within 2 px (pass 90.0%, best control 31.8%) |
+| Fig. 6D, Ivshina combined model | partly | 45.65% within 2 px (pass 90.0%, best control 42.4%) |
+| Fig. 6E, Miller clinical model | agrees | 99.68% within 2 px (pass 90.0%, best control 80.2%) |
+| Fig. 6F, Ivshina clinical model | partly | 28.74% within 2 px (pass 90.0%, best control 24.2%) |
+| Fig. 6G, ROC curves of the three models | partly | 17.23% within 2 px (pass 90.0%, best control 11.8%) |
+| Text: combined beats genomic beats clinical, on Miller and Ivshina | differs | combined, then genomic, then clinical, by AUC and by log-rank p (as the paper's Fig. 6 has it): miller by AUC yes, by p no; ivshina by AUC yes, by p yes |
+| Fig. S4: LOOCV, combined above pathway above clinical (t-test p < 0.001) | differs | LOOCV: combined above pathway above clinical, for the AUC and for -log10 p, each with t-test p < 0.001 (the two panels of Fig. S4): miller by AUC yes, by p no; ivshina by AUC yes, by p yes |
+| Fig. S4, boxplots of the leave-one-out p-values and AUCs, genomic, clinical and combined | not attempted | not attempted |
 | Table 3, genomic-model counts and weighted counts of the top 30 genes | agrees | 60 of 60 fields as printed |
 | Table 3, combined-model counts and weighted counts, and the 265 shared genes | not attempted | not attempted |
-| Discussion: genes covered by the 403 pathways and expressed | differs | 403 pathways: 403; over 4500 genes in them: 5555; over 3200 expressed (mean log2 > 7): 1502; U133A over 14,000 genes: 12502; over 10,000 expressed: 3936 |
-| Claims recomputed from the paper's own tables and figure titles | agrees | 9 of 9 claims come back from the paper's own tables and figure titles |
+| Discussion: genes covered by the 403 pathways and expressed | partly | 4 of 5 fields as printed |
+| Statements of the text against the paper's own tables and figure titles | exact | 9 of 9 fields as printed, 7 paper errors |
 | Text: the main claims on our run (test p < 0.0005, average test AUC 0.68, combined 3 orders better) | differs | 0 of 3 fields as printed |
-| R package pdscox and its tutorial | agrees | R package pdscox: R CMD check OK; tests 17 passed, 0 failed, 0 skipped; tutorial rendering equals the committed TUTORIAL.md (figures by name) |
+| R package pdscox and its tutorial | agrees | R package pdscox: R CMD check OK; tests 23 passed, 0 failed, 0 skipped; tutorial rendering equals the committed TUTORIAL.md (figures by name) |
 <!--/RESULTS-SUMMARY-->
 
-The clinical side comes back: Table 1, Fig. 1's p-values and curves, the clinical model, Table 3's
-genomic genes and NKI70. The pathway model does not: on our pathway scores the paper's 15 pathways
-are much weaker, our model keeps 5 pathways (3 of them the paper's), and it does not carry to Desmedt. Adding clinical
-features still helps on both sets the paper shows. Test set 2 (Ivshina) shares 232 of its 249
-arrays with the training set.
+<!-- from results_notes.json, numbers filled from the outputs (update_readmes.py); do not edit by hand -->
+<!--RESULTS-PROSE-->
+**As printed.** Table 1's counts, apart from two slips of the paper, one last digit and the size classes (below); Fig. 1's five chi-square and six log-rank p-values and its four Kaplan-Meier panels (96 to 98% of the curve pixels within 2 px); the clinical model of Table 2, whose four coefficients come back to all six decimals, with its univariate p-values, its Fig. 6E curves (99.7%) and its two AUCs; Table 3's genomic columns; four of the five gene counts of the Discussion. Three settings behind these were found by search and are recorded as such in `results.json`: the size groups of Fig. 1E (21 and 35 mm; the legend prints 21 and 42), the clinical model's patients (the 222 without a missing value) and its penalty (exactly 8).
+
+**Not as printed, on data that do not depend on the pathway scores.** NKI70 (p 0.0076 against 2.58e-3, AUC 0.64 against 0.62); the clinical model's two log-rank p-values (8.6e-11 against 2.21e-10, 1.6e-5 against 2.7e-3); the PAM50 cluster p of Fig. 1A and the PAM50 correlation of the text (0.17 against 0.08); in Table 1, Miller's mean relapse-free survival (8.168 against 8.167), Ivshina's tumours under 10 mm (15 against 14) and the 50 mm tumours, which the paper counts by two rules.
+
+**The pathway model does not come back.** On our pathway scores 11 of the paper's 15 pathways are more than ten times weaker than printed, our model keeps 9 pathways (3 of them the paper's) and it does not carry to Desmedt (p 0.49 against 3.73e-4). The cause is open. The nearest lead is a leak of the outcome into the scores (pathifier given the non-relapse patients as its reference group): it moves the 15 pathways, the number of selected pathways and some AUCs towards the paper, but not the 15 pathways themselves, the training p-value or anything on Desmedt (`figure-reproduction/experiments/pds_nonrelapse_reference.txt`, `pds_pooled_reference.txt`).
+
+**The paper's conclusions on our run** (`claims` in `results.json`): the genomic model predicts relapse on two of the three test sets; the pathway model beats the gene model on 1 of 4 sets; the combined model has the highest AUC and the lowest p on both sets the paper shows, though on Miller the clinical model has a lower p than our genomic model, and its p is at least three orders of magnitude below the single models in 3 of 4 comparisons (on Ivshina it is 1.8 orders below the genomic model). Test set 2 (Ivshina) shares 232 of its 249 arrays with the training set.
+<!--/RESULTS-PROSE-->
 
 ## Kept local, not in the repository
 

@@ -26,7 +26,8 @@ import facts  # noqa: E402
 r = subprocess.run([sys.executable, here / "check_results.py", paper / "results.json", "--markdown", "--root", paper],
                    capture_output=True, text=True, check=True)
 lines = [l for l in r.stdout.splitlines() if l.startswith("|")]
-summary = [l for l in r.stdout.splitlines() if l and not l.startswith("|") and not l.startswith("OK ")][-1]
+# the count line ("1 exact, 13 agrees, ...; 39 open causes."), not the notes for a person that follow it
+summary = [l for l in r.stdout.splitlines() if re.match(r"\d+ \w+, .*open causes", l)][-1]
 short = ["| " + " | ".join([c.strip() for c in l.strip("|").split("|")][:3]) + " |" for l in lines]
 
 
