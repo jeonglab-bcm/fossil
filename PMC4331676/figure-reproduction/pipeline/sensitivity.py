@@ -40,6 +40,35 @@ with LIBSVM's default parameters (C = 1, gamma = 1 / dimension) on the scaled an
 features, and with the C and gamma that the grid search chose for PSSM-DT. For Table 4 the PDB186 test is also
 repeated with the UniRef90 PSSMs, with and without the 25 % filter.
 
+For Table 1 the two halves, PSSM-DDT and PSSM-SDT, are rerun (each with its own grid search and
+jackknife) under the variants of PSSM-DT: UniRef90 profiles, the logistic PSSM, without the 12
+defective chains, another split for C and gamma, and unscaled features (table1_halves). The paper's
+conclusion that PSSM-DT is above both halves is then tested in the main run and with UniRef90.
+
+occurrence_probabilities reads the paper's "occurrence probability of amino acid j at position i"
+literally. PSI-BLAST's score is ln(q / p) / lambda, rounded, with q the probability it estimates
+for the amino acid at the position, p the background frequency and lambda = 0.3176 (BLOSUM62,
+ungapped), so exp(lambda * score) is q up to a factor per amino acid, which the scaling of each
+feature to [-1, 1] removes. PSSM-DT is computed on that and everything rerun: grid search and
+jackknife (and the two halves), the PDB186 test with the 25 % filter and without, and the ranks
+of Fig. 2's four pairs.
+
+fig2_references holds the readings of Eq. 12 that the papers it cites allow (ref. 50, Liu et al.
+2012, which takes the equation from Lingner and Meinicke 2008): the rows of M at unit length (the
+Gist package ref. 50 used normalises its kernel that way); all descriptor weights squared, not
+only the positive ones (ref. 50 ranks by absolute weight); the model trained on the unscaled
+features (ref. 50 scales nothing); and a linear kernel, for which W = A M is the discriminant
+itself (as in Lingner and Meinicke), with C chosen by 5-fold cross validation.
+
+comparators_as_cited builds the two DNAbinder encodings as Kumar et al. 2007 (ref. 21) define
+them, not as Lou et al. 2014 do: PSSM-21 is the sum of each column of the PSSM (a sum over the
+sequence, not a mean; today's PSSM has no column for X, so 20 values), on the raw scores and on
+the scores scaled to 0..1 by (value - minimum) / (maximum - minimum) within the PSSM; PSSM-400 is,
+for each residue type, the sum of the rows of that min-max PSSM at the positions where the
+sequence has it. Each is run with its own grid search and jackknife, on features scaled to
+[-1, 1] and unscaled. ACC (Dong et al. 2009, ref. 76) is rerun with LG = 2 and LG = 10 on the
+logistic and on the raw scores; the paper does not give the LG of its ACC.
+
 These are hypothesis tests for the causes in results.json; none of them is the reproduction.
 """
 import argparse
@@ -57,6 +86,8 @@ from pssmdt.svm import LOG2C, LOG2G
 WIDE_C = tuple(range(-5, 22, 2))
 WIDE_G = tuple(range(3, -26, -2))
 PAPER_FPR_186 = 100 - 72.83  # Table 4: SP 72.83, SN 87.09
+
+LAMBDA = 0.3176  # BLOSUM62, ungapped: a PSI-BLAST score is ln(q / p) / LAMBDA, rounded
 
 DEFECTS = {"1AOII", "3THWD", "4FCYC", "4GNXL", "4GNXK", "4JJNJ", "4JJNI",
            "1XMZA", "2C15A", "2V5IA", "2QM0A", "2Y0GA"}
@@ -152,13 +183,126 @@ def raw_encoding(pssm, seq, e):
         pssmdt.core.logistic = orig
 
 
-def ranks(W):
-    """Rank (1 = largest) of the four pairs by the root sum of squares of positive weights."""
+def ranks(W, positive_only=True):
+    """Rank (1 = largest) of the four pairs by the root sum of squares of their positive descriptor
+    weights (of all their descriptor weights with positive_only=False), the four pairs on top, and
+    how many of the 20 descriptor weights of the four pairs (panel B of Fig. 2) are positive."""
     aa = pssmdt.AMINO_ACIDS
-    P = pssmdt.pair_weights(W, 5).ravel()
+    w = np.asarray(W).reshape(5, 20, 20)
+    P = (pssmdt.pair_weights(W, 5) if positive_only else np.sqrt((w ** 2).sum(0))).ravel()
     order = list(np.argsort(-P, kind="stable"))
     return {p: order.index(aa.index(p[0]) * 20 + aa.index(p[1])) + 1 for p in PAIRS} | \
-        {"top4": ["".join((aa[k // 20], aa[k % 20])) for k in order[:4]]}
+        {"top4": ["".join((aa[k // 20], aa[k % 20])) for k in order[:4]],
+         "positive_of_20": int(sum(w[l, aa.index(p[0]), aa.index(p[1])] > 0 for p in PAIRS for l in range(5)))}
+
+
+def signed_alpha(model):
+    """alpha_i * y_i of the support vectors, positive for DNA-binding."""
+    return model.dual_coef_.ravel() * (1.0 if model.classes_[1] == 1 else -1.0)
+
+
+def _linear_cv(K, y, log2c):
+    from pssmdt.svm import cv_decision
+    return float(np.mean((cv_decision(K, y, 2.0 ** log2c, 5, 0) > 0) == (y > 0)))
+
+
+def reference_weight_variants(X, y, main_run, unscaled_run, jobs):
+    """Eq. 12 as the papers it cites allow it to be read (see the module docstring)."""
+    from sklearn.svm import SVC
+    from pssmdt.svm import TOL
+    clf = pssmdt.PSSMDTClassifier(2.0 ** main_run["log2C"], 2.0 ** main_run["log2gamma"]).fit(X, y)
+    A, sv, Xs = signed_alpha(clf.model_), clf.model_.support_, clf.Xs_
+    out = {"unit_length_rows": ranks(A @ (Xs / np.linalg.norm(Xs, axis=1, keepdims=True))[sv]),
+           "all_weights_not_only_positive": ranks(A @ Xs[sv], positive_only=False)}
+    m = SVC(C=2.0 ** unscaled_run["log2C"], kernel="rbf", gamma=2.0 ** unscaled_run["log2gamma"], tol=TOL).fit(X, y)
+    out["model_on_unscaled_features"] = {"log2C": unscaled_run["log2C"], "log2gamma": unscaled_run["log2gamma"],
+                                         **ranks(signed_alpha(m) @ X[m.support_])}
+    K = Xs @ Xs.T
+    grid_c = tuple(range(-15, 0, 2))
+    accs = Parallel(n_jobs=jobs)(delayed(_linear_cv)(K, y, c) for c in grid_c)
+    best = grid_c[int(np.argmax(accs))]  # ties to the smaller C
+    lin = SVC(C=2.0 ** best, kernel="linear", tol=TOL).fit(Xs, y)
+    out["linear_kernel"] = {"log2C": best, "cv_accuracy": round(max(accs), 6), "log2C_grid": [grid_c[0], grid_c[-1]],
+                            **ranks(signed_alpha(lin) @ Xs[lin.support_])}
+    return out
+
+
+def halves(X, y, jobs, seed=0, scale=True):
+    """PSSM-DDT and PSSM-SDT cut from PSSM-DT features, each with its own grid search and jackknife."""
+    sdt = pssmdt.sdt_mask(5)
+    return {"PSSM-DDT": run(X[:, ~sdt], y, jobs, seed, scale), "PSSM-SDT": run(X[:, sdt], y, jobs, seed, scale)}
+
+
+def probabilities(pssm):
+    """exp(LAMBDA * score): PSI-BLAST's probability of each amino acid at each position, up to a
+    factor per amino acid (its background frequency)."""
+    return np.exp(LAMBDA * np.asarray(pssm, dtype=np.float64))
+
+
+def pdb186_with(D, X, y, idx, feature, blastp, chosen):
+    """PDB186 metrics of a model on the given features, trained with the 25 % filter and without."""
+    label = {str(D["id"][i]): int(D["label"][i]) for i in range(len(D["id"])) if D["set"][i] == "benchmark"}
+    plabel = {str(D["id"][i]): int(D["label"][i]) for i in range(len(D["id"])) if D["set"][i] == "pdb186"}
+    best = {}
+    for line in Path(blastp).read_text().splitlines():
+        q, s_, nident, length, qlen, slen, ev = line.split("\t")
+        q, s_ = q.split("|")[0], s_.split("|")[0]
+        if label[q] == plabel[s_]:
+            best[q] = max(best.get(q, 0.0), int(nident) / min(int(qlen), int(slen)))
+    te = subset(D, "pdb186")
+    Xte, yte = np.array([feature(D["pssm"][i]) for i in te]), D["label"][te]
+    ids = [str(D["id"][i]) for i in idx]
+    out = {}
+    for name, keep in (("filter_25", [k for k, pid in enumerate(ids) if best.get(pid, 0.0) <= 0.25]),
+                       ("no_filter", list(range(len(ids))))):
+        clf = pssmdt.PSSMDTClassifier(2.0 ** chosen["log2C"], 2.0 ** chosen["log2gamma"]).fit(X[keep], y[keep])
+        out[name] = {"training": len(keep), **rounded(pssmdt.metrics(yte, clf.decision_function(Xte)))}
+    return out
+
+
+def minmax(pssm):
+    s = np.asarray(pssm, dtype=np.float64)
+    return (s - s.min()) / (s.max() - s.min())
+
+
+def kumar_pssm21(pssm, sequence, normalised):
+    """Kumar et al. 2007, PSSM-21: the sum of each column of the PSSM (20 values without X)."""
+    return (minmax(pssm) if normalised else np.asarray(pssm, dtype=np.float64)).sum(axis=0)
+
+
+def kumar_pssm400(pssm, sequence):
+    """Kumar et al. 2007, PSSM-400: for each residue type, the sum of the rows of the min-max PSSM
+    at the positions where the sequence has it (residue-major, 20 x 20)."""
+    p = minmax(pssm)
+    seq = np.array(list(sequence.upper()))
+    return np.concatenate([p[seq == r].sum(axis=0) for r in pssmdt.AMINO_ACIDS])
+
+
+def acc_lg(pssm, lg_max, logistic):
+    """Auto-cross covariance (the package's ACC) with another LG, on the logistic or the raw scores."""
+    p = pssmdt.logistic(pssm) if logistic else np.asarray(pssm, dtype=np.float64)
+    p = p - p.mean(axis=0)
+    n = p.shape[0]
+    return np.concatenate([(p[: n - lg].T @ p[lg:]).ravel() / (n - lg) for lg in range(1, lg_max + 1)])
+
+
+def comparators_as_cited(D, idx, y, jobs):
+    seqs = [str(D["sequence"][i]) for i in idx]
+    enc = {"PSSM-21, column sums of the raw scores": lambda S, q: kumar_pssm21(S, q, False),
+           "PSSM-21, column sums of the min-max PSSM": lambda S, q: kumar_pssm21(S, q, True),
+           "PSSM-400, sums by residue type of the min-max PSSM": kumar_pssm400}
+    out = {"kumar_2007": {}, "acc_other_lg": {}}
+    for name, f in enc.items():
+        X = np.array([f(D["pssm"][i], q) for i, q in zip(idx, seqs)])
+        out["kumar_2007"][name] = {"scaled": run(X, y, jobs), "unscaled": run(X, y, jobs, scale=False)}
+        print(name, out["kumar_2007"][name], flush=True)
+    for lg in (2, 10):
+        for logistic in (True, False):
+            X = np.array([acc_lg(D["pssm"][i], lg, logistic) for i in idx])
+            name = f"LG {lg}, {'logistic' if logistic else 'raw'} scores"
+            out["acc_other_lg"][name] = run(X, y, jobs)
+            print("ACC", name, out["acc_other_lg"][name], flush=True)
+    return out
 
 
 def weight_variants(X, y, run_res):
@@ -209,6 +353,23 @@ def main():
     res["fig2_weights"] = {"raw_pssm": weight_variants(X, y, res["main"]),
                            "logistic_pssm": weight_variants(Xl, y, res["logistic"])}
     print("fig2", res["fig2_weights"], flush=True)
+    res["fig2_references"] = reference_weight_variants(X, y, res["main"], res["unscaled"], a.jobs)
+    print("fig2_references", res["fig2_references"], flush=True)
+    X90 = features(D90, i90, "PSSM-DT")
+    res["table1_halves"] = {"uniref90": halves(X90, D90["label"][i90], a.jobs),
+                            "logistic": halves(Xl, y, a.jobs),
+                            "no_defects": halves(X[keep], y[keep], a.jobs),
+                            "split_seed_1": halves(X, y, a.jobs, seed=1),
+                            "unscaled": halves(X, y, a.jobs, scale=False)}
+    print("table1_halves", res["table1_halves"], flush=True)
+    Xq = np.array([pssmdt.pssm_dt(probabilities(D["pssm"][i]), 5) for i in idx])
+    q = run(Xq, y, a.jobs)
+    res["occurrence_probabilities"] = {
+        "lambda": LAMBDA, **q, "halves": halves(Xq, y, a.jobs),
+        "fig2_weights": weight_variants(Xq, y, q)["scaled"],
+        "pdb186": pdb186_with(D, Xq, y, idx, lambda S: pssmdt.pssm_dt(probabilities(S), 5), a.blastp, q)}
+    print("occurrence_probabilities", res["occurrence_probabilities"], flush=True)
+    res["comparators_as_cited"] = comparators_as_cited(D, idx, y, a.jobs)
     res["pdb186_filters"] = filters(D, X, y, idx, a.blastp, res["main"])
     res["pdb186_uniref90"] = filters(D90, features(D90, i90, "PSSM-DT"), D90["label"][i90], i90, a.blastp,
                                      res["uniref90"])
