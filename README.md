@@ -86,6 +86,16 @@ item by a field), from CSV (`"column"`, `"where"`, `"agg"`), or as a file's SHA-
 maps them to the committed layout where the two differ. A tolerance is `{"abs": …}`, `{"rel": …}` or both. Without one, the value
 must be equal. Timings and other values that depend on the machine are left out.
 
+## The CI image
+
+`ci/Dockerfile` is the environment the reproductions are moving to: Ubuntu 24.04 packages and CRAN as they stood
+on one day, Python 3.12, R 4.3.3 on OpenBLAS, Java 21, Nextflow 26.04.3, uv, LaTeX, poppler, fonts and the
+locale. `.github/workflows/ci-image.yml` builds it, tests it with `ci/test_image.sh` and pushes it to
+`ghcr.io/jeonglab-bcm/fossil-ci`; its job summary gives the digest.
+
+A workflow names the image by digest (`fossil-ci@sha256:…`), never by tag. A paper's own packages stay in its
+`requirements.txt`. A fix to the environment is a pull request on `ci/Dockerfile`, not a setting in one paper.
+
 ## Ready for review
 
 A reproduction pull request (one that adds or changes a `PMC…/results.json`) is opened as a draft and
@@ -100,10 +110,18 @@ on the PR that lists each condition:
 - the PR body holds every row (item, verdict, measure) of `check_results.py --markdown`, so it was
   regenerated from `results.json` after the last change;
 - every `review` block the PR adds or changes has a `reason` with a `kind` and a `text`. One already on
-  `main` without a reason only gets a note until it is backfilled.
+  `main` without a reason only gets a note until it is backfilled;
+- a PR that adds a paper changes nothing under `tools/` and no shared workflow. A shared change is its own PR,
+  with tests. A new check comes in the same PR as the backfill of the papers on `main` it would fail;
+- no reviewer's last decision is "changes requested".
 
-When a condition fails and the PR is not a draft, the gate moves it back to a draft. The gate never marks
-a PR ready. A PR that changes no `results.json` is held only to the CI conditions.
+When a condition fails and the PR is not a draft, the gate moves it back to a draft. Requested changes are
+the exception: they fail the gate but leave the PR open for the reviewer to look at again. The gate never marks
+a PR ready. A PR that changes no `results.json` is held only to the CI conditions and the reviewers' decision.
+
+Branch protection on `main` requires the `ready gate` check and a branch that is up to date with `main`. The
+Reproduce workflows are not required by name, because each runs only for its own paper; the gate waits for
+every check that did start, and fails when one fails.
 
 ```sh
 python3 tools/ready_gate.py --pr 118 --dry-run   # what the gate would say (needs gh, signed in)

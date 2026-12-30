@@ -1,0 +1,39 @@
+name: Ready gate on review
+
+# A review that approves, asks for changes or is dismissed can change what the ready gate says, so this reruns the
+# PR's own gate run. The gate does not listen to reviews itself: a run from another event is a second "ready gate"
+# check next to the first, and branch protection holds the PR back while either one is cancelled or failed.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  actions: write   # rerun the gate
+
+concurrency:
+  group: ready-gate-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rerun:
+    name: rerun ready gate   # tools/ready_gate.py leaves this check out of the checks it waits for
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.action == 'dismissed' || github.event.review.state != 'commented')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          latest() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ready-gate.yml/runs?event=pull_request&head_sha=$SHA" \
+              --jq '.workflow_runs | max_by(.run_number) | select(. != null) | "\(.id) \(.status)"'
+          }
+          run=$(latest)
+          [ -n "$run" ] || { echo "no gate run on $SHA yet: the next one reads this review"; exit 0; }
+          # A run that is still going may have read the reviews already: let it finish first.
+          while [ "${run#* }" != completed ]; do sleep 30; run=$(latest); done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/${run% *}/rerun"
+          echo "gate run ${run% *} reruns"
