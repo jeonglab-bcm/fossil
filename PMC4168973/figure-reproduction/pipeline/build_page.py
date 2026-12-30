@@ -129,12 +129,23 @@ def main(results, outdir, pub, out):
                         f'<div class="station-foot"><dl class="dose">{stats}</dl>{note}</div></section>')
 
     word = {"holds": "Holds", "partly": "Holds in part", "fails": "Does not hold"}
-    crows = "".join(f"<tr><td>{esc(c['text'])}<br><small>{esc(c['where'])}</small></td><td>{esc(word[c['result']])}</td><td>{esc(c['test'])}</td></tr>"
-                    for c in R.get("claims", []))
+    crows = "".join(f"<tr><td>{esc(c['text'])}<br><small>{esc(c['where'])}</small></td><td>{esc(word[c['result']])}</td><td>{esc(c['test'])}</td>"
+                    f"<td>{esc(c.get('our_run', ''))}</td></tr>" for c in R.get("claims", []))
+    # items a person must decide: the claims resting on them hold, but the cause of their gap is open
+    cof = {}
+    for c in R.get("claims", []):
+        for i in c["items"]:
+            cof.setdefault(i, []).append(c)
+    review = [f"{by[i]['label']}: its conclusion holds ({', '.join(c['id'] for c in cs)}) but the cause of the gap in its numbers is open; a person decides"
+              for i, cs in cof.items() if i in by and by[i]["verdict"] in ("partly", "inconclusive", "differs")
+              and all(c["result"] == "holds" for c in cs) and (by[i].get("cause") or {}).get("status") == "open" and not by[i].get("review")]
+    if len(review) != sm.get("for_review", 0):
+        raise SystemExit(f"page: {len(review)} items for a person, results.json counts {sm.get('for_review', 0)}")
+    review_html = ('<p class="note"><strong>For a person to decide:</strong> ' + " ".join(esc(r) + "." for r in review) + "</p>") if review else ""
     claims = (f'<div class="station surface" id="claims"><header class="station-head"><h2 id="claims-head">The paper\'s conclusions on our run</h2>'
               f'<p class="caption">{esc(N["claims_caption"])}</p></header>'
               f'<div class="table-wrap"><table class="record dense"><thead><tr><th scope="col">Conclusion</th><th scope="col">On our run</th>'
-              f'<th scope="col">Test</th></tr></thead><tbody>{crows}</tbody></table></div></div>') if crows else ""
+              f'<th scope="col">Test</th><th scope="col">Our run</th></tr></thead><tbody>{crows}</tbody></table></div>{review_html}</div>') if crows else ""
     rows = []
     for i in items:
         cause = (i.get("cause") or {}).get("summary", "")

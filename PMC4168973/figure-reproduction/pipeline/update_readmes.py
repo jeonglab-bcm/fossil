@@ -29,6 +29,13 @@ lines = [l for l in r.stdout.splitlines() if l.startswith("|")]
 # the count line ("1 exact, 13 agrees, ...; 39 open causes."), not the notes for a person that follow it
 summary = [l for l in r.stdout.splitlines() if re.match(r"\d+ \w+, .*open causes", l)][-1]
 short = ["| " + " | ".join([c.strip() for c in l.strip("|").split("|")][:3]) + " |" for l in lines]
+# the items a person must decide ("For a person:" and its list), which follow the count line
+out = r.stdout.splitlines()
+person = []
+if "For a person:" in out:
+    k = out.index("For a person:")
+    person = ["", "For a person to decide:", ""] + [l for l in out[k + 1:] if l.startswith("- ")]
+person = "\n".join(person)
 
 
 def put(path, tag, body, sep="\n"):
@@ -39,8 +46,8 @@ def put(path, tag, body, sep="\n"):
     path.write_text(new)
 
 
-put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
-put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
+put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short) + ("\n" + person if person else ""))
+put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines) + ("\n" + person if person else ""))
 notes = facts.fill_all(json.load(open(paper / "figure-reproduction" / "results_notes.json")),
                        facts.load(paper / "figure-reproduction" / "output"))
 res = json.load(open(paper / "results.json"))

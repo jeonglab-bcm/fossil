@@ -12,7 +12,8 @@ Prose of the notes names the numbers it quotes ({m:genomic.lambda|f2}, see facts
 filled in from the outputs next to COMPARISON. A cause may share its hypotheses and its checklist
 with other items: "hypotheses_ref" lists names of the notes' "shared_hypotheses" (placed before the
 item's own hypotheses) and "checklist_ref" names one of "shared_checklists". The paper's
-conclusions ("claims": id, text, where, items) get their test and result from the comparison.
+conclusions ("claims": id, text, where, items) get their test, the numbers of our run behind it
+("our_run") and their result from the comparison.
 """
 import argparse
 import json
@@ -98,7 +99,7 @@ for c in notes.get("claims", []):
     t = whole.get("claims", {}).get(c["id"])
     if t is None:
         raise SystemExit(f"claim {c['id']} has no test in the comparison")
-    claims.append({**c, "test": f"{t['test']}. Our run: {t['detail']}.", "result": t["result"]})
+    claims.append({**c, "test": t["test"], "our_run": t["detail"], "result": t["result"]})
 doc = {"schema": "paper2repro/results/v1", "paper": notes["paper"], "run": run, "session": notes["session"],
        "skill": notes["skill"], "claims": claims, "items": items}
 Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

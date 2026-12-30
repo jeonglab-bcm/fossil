@@ -30,6 +30,12 @@ out <- list(
   weighted_from_printed_hr = setNames(as.list(w_hr$weighted), w_hr$gene),
   rank = setNames(as.list(rank(-round(w$weighted, 6), ties.method = "min")), w$gene),
   starred_pathway_counts = setNames(as.list(vapply(w$gene, function(g) sum(vapply(gs[starred], function(s) g %in% s, logical(1))), numeric(1))), w$gene),
+  # "A total of 265 genes are overlapped between the selected pathways of the genomic model and the
+  # combined model": the paper lists the combined model's pathways only as stars on ten of the
+  # genomic model's fifteen, so the genes of the fifteen that are in a starred pathway are a lower bound.
+  shared = list(genes_in_genomic_pathways = length(unique(unlist(gs[names(coef)]))),
+                genes_also_in_starred_pathways = length(intersect(unique(unlist(gs[names(coef)])), unique(unlist(gs[starred])))),
+                share = length(intersect(unique(unlist(gs[names(coef)])), unique(unlist(gs[starred])))) / length(unique(unlist(gs[names(coef)])))),
   coverage = list(pathways = length(gs), genes_in_pathways = length(pg), genes_in_pathways_on_array = length(on_array),
                   genes_in_pathways_expressed = sum(mean_log2[on_array] > 7),
                   genes_on_array = nrow(m$expr), genes_on_array_expressed = sum(mean_log2 > 7),
@@ -39,5 +45,6 @@ out <- list(
                   # "averaged log 2 expression intensities > 7": the same counts on values / ln 2.
                   mean_of_all_values = mean(m$expr), ln_500 = log(500), log2_500 = log2(500),
                   log2 = list(genes_in_pathways_expressed = sum(mean_log2[on_array] / log(2) > 7),
-                              genes_on_array_expressed = sum(mean_log2 / log(2) > 7))))
+                              genes_on_array_expressed = sum(mean_log2 / log(2) > 7),
+                              share_of_expressed_genes_covered = sum(mean_log2[on_array] / log(2) > 7) / sum(mean_log2 / log(2) > 7))))
 write_json(out, file.path(a[2], "table3.json"), auto_unbox = TRUE, pretty = TRUE, digits = NA)

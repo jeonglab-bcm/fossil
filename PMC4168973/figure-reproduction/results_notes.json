@@ -44,7 +44,7 @@
     "gene_sets": {
       "what": "The 403 gene sets are MSigDB v6.0 c2.cp.biocarta (217) and c2.cp.kegg (186), as gene symbols",
       "source": "our_choice",
-      "sensitivity": "The release the paper used (2013 or 2014, MSigDB 3.x or 4.0) is not on the public download server. v6.0 has the 403 sets and all 15 of Table 2, and gives Table 3's genomic counts and weights exactly; v6.2 is identical."
+      "sensitivity": "The release of the paper's time is MSigDB v4.0 (May 2013), no longer on the Broad download server. Its two files, found mirrored in a public GitHub repository, hold the same 403 sets: the BioCarta file is byte for byte v6.0's, and the KEGG file differs in one gene symbol of three sets (PDK1 in v4.0, PDPK1 in v6.0), none of them among Table 2's 15 pathways (experiments/msigdb_v4.txt). v6.0 gives Table 3's genomic counts and weights exactly; v6.2 is identical."
     },
     "probes": {
       "what": "Probes are mapped to gene symbols with GEO's current GPL96 annotation; probes for several genes are left out; a gene's value is the geometric mean of its probes' log2 values",
@@ -92,14 +92,19 @@
       "sensitivity": "With the missing values filled by the median and all 236 patients, no penalty gives Table 2's coefficients (at penalty 8: node {m:clinical.variants.all_patients_median_fill_penalty_8.node|f4}, size {m:clinical.variants.all_patients_median_fill_penalty_8.size_mm|f4}, grade {m:clinical.variants.all_patients_median_fill_penalty_8.grade|f4}, p53 {m:clinical.variants.all_patients_median_fill_penalty_8.p53|f4}; the smallest largest gap over penalties 2 to 16 is 0.024). Inputs searched: median or mean fill, SD with divisor n - 1 or n, unstandardized, scaled to 0-1, grade as grade 3 against 1-2, log size, size as T class, the two patients without a time dropped, p53 unknown filled or dropped, complete cases (experiments/clinical_penalty.txt). Only the complete cases give the printed coefficients, and Fig. 6E's published curves are theirs ({px:fig6.E.pixels.ours_near_published|pct} of our curve pixels within 2 px)."
     },
     "size_cuts": {
-      "what": "Fig. 1E's three size groups are below 21 mm, 21 to below 35 mm, and 35 mm or more; the panel's legend prints 21 and 42 mm",
+      "what": "Fig. 1E's three size groups are below 21 mm, 21 to below 35 mm, and 35 mm or more; the panel's legend prints 21 and 42 (and our picture keeps the published legend text, so its legend still reads 21 and 42 while the curves drawn are the groups cut at 21 and 35 mm)",
       "source": "found_by_search",
-      "sensitivity": "Searched: every pair of cuts with the lower cut at 15 to 26 mm and the upper cut up to 60 mm ({c:fig1_variants.size_cut_grid.pairs_tried|d} pairs). {c:fig1_variants.size_cut_grid.pairs_giving_printed_p|d} pairs give the printed p 1.92e-7, the cuts 21 and 34 and 21 and 35 mm, which are the same three groups (119, 93 and 24 tumours; no tumour measures 34 mm). The legend's cuts, 21 and 42 mm, give p {c:fig1_variants.size_legend_cuts_21_42|p3} and curves that fit the published panel less well ({px:fig1.E.pixels.controls.4.score|pct} within 2 px against {px:fig1.E.pixels.ours_near_published|pct}); neighbours: 21 and 33 mm {c:fig1_variants.size_cut_grid.lower_21_by_upper.33|p3}, 21 and 36 mm {c:fig1_variants.size_cut_grid.lower_21_by_upper.36|p3}. The legend and the plotted groups disagree in the paper; the fit rests on one p-value and the curves."
+      "sensitivity": "Searched: every pair of cuts with the lower cut at 15 to 26 mm and the upper cut up to 60 mm ({c:fig1_variants.size_cut_grid.pairs_tried|d} pairs). {c:fig1_variants.size_cut_grid.pairs_giving_printed_p|d} pairs give the printed p 1.92e-7, the cuts 21 and 34 and 21 and 35 mm, which are the same three groups (119, 93 and 24 tumours; no tumour measures 34 mm). The legend's cuts, 21 and 42 mm, give p {c:fig1_variants.size_legend_cuts_21_42|p3} and curves that fit the published panel less well ({px:fig1.E.pixels.controls.5.score|pct} within 2 px against {px:fig1.E.pixels.ours_near_published|pct}); neighbours: 21 and 33 mm {c:fig1_variants.size_cut_grid.lower_21_by_upper.33|p3}, 21 and 36 mm {c:fig1_variants.size_cut_grid.lower_21_by_upper.36|p3}. The legend and the plotted groups disagree in the paper; the fit rests on one p-value and the curves."
     },
     "pct_rule": {
       "what": "Table 1's percentages are compared within one point of the share of the count; its counts as printed",
       "source": "our_choice",
       "sensitivity": "The paper does not round consistently (Ivshina: 89 of 249 is 35.7%, printed 35%; Desmedt: 64 of 198 is 32.3%, printed 33%). Of the percentages whose count is ours, {x:pct_rounded|d} are the rounded share and {x:pct_within_one_point|d} are one point off it; at printed precision those {x:pct_within_one_point|d} would not match."
+    },
+    "km_marks": {
+      "what": "The censor marks of the Kaplan-Meier curves are scored together with their curve, not as a separate measure",
+      "source": "our_choice",
+      "sensitivity": "The published crosses are drawn in their curve's colour and touch it, so the colour mask that finds a published curve holds its crosses, and colour cannot take them apart; ours is drawn with a cross at every censoring time, in the same mask. A cross of ours more than 2 px from a published one therefore lowers the score both ways. How much of the score the crosses carry is recorded for every panel as without_censor_marks in output/pixel_scores.json, the score with ours drawn without crosses: on the panels that agree it falls from {px:fig1.B.pixels.ours_near_published|pct} to {px:fig1.B.without_censor_marks|pct} (Fig. 1B), from {px:fig1.C.pixels.ours_near_published|pct} to {px:fig1.C.without_censor_marks|pct} (1C), from {px:fig1.D.pixels.ours_near_published|pct} to {px:fig1.D.without_censor_marks|pct} (1D), from {px:fig1.E.pixels.ours_near_published|pct} to {px:fig1.E.without_censor_marks|pct} (1E) and from {px:fig6.E.pixels.ours_near_published|pct} to {px:fig6.E.without_censor_marks|pct} (Fig. 6E): the published crosses are about a fifth of the published ink and sit where ours are."
     }
   },
   "items": [
@@ -333,7 +338,8 @@
       "assumptions_ref": [
         "miller_clinical",
         "missing_time",
-        "p53_missing"
+        "p53_missing",
+        "km_marks"
       ]
     },
     {
@@ -344,7 +350,8 @@
       "assumptions_ref": [
         "miller_clinical",
         "missing_time",
-        "p53_missing"
+        "p53_missing",
+        "km_marks"
       ]
     },
     {
@@ -355,7 +362,8 @@
       "assumptions_ref": [
         "miller_clinical",
         "missing_time",
-        "p53_missing"
+        "p53_missing",
+        "km_marks"
       ]
     },
     {
@@ -367,7 +375,8 @@
         "miller_clinical",
         "missing_time",
         "p53_missing",
-        "size_cuts"
+        "size_cuts",
+        "km_marks"
       ]
     },
     {
@@ -676,7 +685,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -706,7 +716,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -736,7 +747,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -766,7 +778,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -800,7 +813,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "The four ROC curves follow our model, not the paper's; see fig4.values. The bars of the inset are redrawn at our AUCs.",
+        "summary": "The four ROC curves follow our model, not the paper's; see fig4.values. With the near-miss controls on both sides, our curves ({px:fig4.E.pixels.ours_near_published|pct} within 2 px) do not score above the same curves shifted by 1% of the x axis to the left ({px:fig4.E.pixels.controls.4.score|pct}), so the pixel score cannot tell ours from a slightly wrong version and the panel is inconclusive; in the overlay the published and our curves run apart over the whole range. The bars of the inset are redrawn at our AUCs, which are compared as values in fig4.values.",
         "status": "open",
         "hypotheses_ref": [
           "pathway_scores"
@@ -862,20 +875,53 @@
     },
     {
       "id": "figS1",
-      "label": "Fig. S1, boxplots of the AUC with 1/2 to 1/16 of the pathways",
+      "label": "Fig. S1, medians of the AUC boxplots with 1/2 to 1/16 of the pathways",
       "kind": "figure",
       "source": "reconstructed",
-      "method": "none",
       "cause": {
-        "category": "metric_resolution",
-        "status": "explained",
-        "summary": "Not drawn against the published picture: a boxplot of 18 simulations per fraction, whose pathway draws the paper does not give, has no point of ours that should fall on a published one. What the figure shows is compared as numbers in figS1.claim (medians, range, t-test); read off the published boxes the medians are about 0.76, 0.73, 0.72 and 0.72, ours {m:s1.median_auc.1/2|f2}, {m:s1.median_auc.1/4|f2}, {m:s1.median_auc.1/8|f2} and {m:s1.median_auc.1/16|f2}.",
-        "checklist_ref": "boxplot",
+        "category": "unknown",
+        "status": "open",
+        "summary": "None of the four medians is the published one: ours are {m:s1.median_auc.1/2|f3}, {m:s1.median_auc.1/4|f3}, {m:s1.median_auc.1/8|f3} and {m:s1.median_auc.1/16|f3} against 0.764, 0.734, 0.724 and 0.719 read off the published boxes. The paper's medians fall by 0.045 from 1/2 to 1/16 of the pathways, ours by {x:s1_median_drop|f3}; see figS1.claim. Our models are fitted on our pathway scores, which are not the paper's (table2.genomic_univariate). Only the medians are compared: the pathway draws of the 18 simulations are not given, so no box edge or whisker of ours should fall on a published one, and the boxes are not drawn against the picture.",
+        "hypotheses_ref": [
+          "pathway_scores"
+        ],
+        "checklist_ref": "pathway",
         "evidence": [
+          "PMC4168973/figure-reproduction/output/models.json",
+          "PMC4168973/figure-reproduction/output/pds/miller.csv",
+          "PMC4168973/figure-reproduction/experiments/pds_variants.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_reference_scale.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_batch_mapping.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_nonrelapse_reference.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_pooled_reference.txt",
           "PMC4168973/figure-reproduction/output/curves/figS1.csv",
-          "PMC4168973/figure-reproduction/output/models.json"
+          "PMC4168973/figure-reproduction/experiments/boxplot_medians.txt"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "Fewer cross-validation runs flatten the curve (25 per model here, 250 in the paper)",
+            "test": "the first two draws of each fraction refitted with 250 runs (experiments/figS1_runs.txt): 7 of the 8 models get the same integer penalty, the same pathways and the same AUC; one (1/16, draw 1) goes from penalty 1 to 2 and AUC 0.723 to 0.710",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "A draw does well when it happens to contain the full model's pathways",
+            "test": "Spearman correlation of a draw's AUC with the number of the full model's {m:s1.full_model_pathways|d} pathways it contains: {m:s1.spearman_auc_with_full_model_pathways_in_draw|f2} over all 72 draws (output/curves/figS1.csv, models.json s1)",
+            "result": "inconclusive"
+          }
         ]
-      }
+      },
+      "assumptions_ref": [
+        "pathifier",
+        "lasso",
+        "penalty_integer"
+      ],
+      "assumptions": [
+        {
+          "what": "The medians of the published boxes are read off the picture: each panel's axis is calibrated on its tick marks and a median is the centre of the box's thick line (experiments/boxplot_medians.py)",
+          "source": "read_from_figure",
+          "sensitivity": "The tick fits leave at most 0.012 in -log10 p and less than 0.0001 in AUC; one pixel is 0.00004 to 0.00025 AUC and 0.006 to 0.034 in -log10 p, so the AUCs are compared to three decimals and the -log10 p to one (experiments/boxplot_medians.txt). The boxes, whiskers and outliers are not compared."
+        }
+      ]
     },
     {
       "id": "fig5.values",
@@ -947,7 +993,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -977,7 +1024,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1007,7 +1055,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1037,7 +1086,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1067,7 +1117,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1097,7 +1148,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1127,7 +1179,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1157,7 +1210,8 @@
         "pathifier",
         "lasso",
         "penalty_integer",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1198,7 +1252,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Eight ROC curves, read by colour (data set) and line type (model). They follow our models, not the paper's; see fig5.values. Both Desmedt models are empty, so their curves are the diagonal. The bars of the inset are redrawn at our AUCs.",
+        "summary": "Eight ROC curves, read by colour (data set) and line type (model). They follow our models, not the paper's; see fig5.values. Both Desmedt models are empty, so their curves are the diagonal. The bars of the inset are redrawn at our AUCs and outlined in red over the published bars in the overlay; the AUCs are compared as values in fig5.values.",
         "status": "open",
         "hypotheses_ref": [
           "pathway_scores"
@@ -1275,20 +1329,41 @@
     },
     {
       "id": "figS2",
-      "label": "Fig. S2, boxplots of the leave-one-out p-values and AUCs, gene- against pathway-based",
+      "label": "Fig. S2, medians of the leave-one-out boxplots, gene- against pathway-based",
       "kind": "figure",
       "source": "reconstructed",
-      "method": "none",
       "cause": {
-        "category": "metric_resolution",
-        "status": "explained",
-        "summary": "Not drawn against the published picture: boxplots of leave-one-out runs of models that are not the paper's (fig5.values). What the figure shows, pathway-based above gene-based on all four sets, is compared in figS2.claim.",
-        "checklist_ref": "boxplot",
+        "category": "unknown",
+        "status": "open",
+        "summary": "None of the 16 medians read off the published boxes is ours. The pathway models are fitted on our pathway scores, which are not the paper's (table2.genomic_univariate), and the gene models lack the paper's batch correction (fig5.values); Desmedt has no model on our run, so no p-value and an AUC of 0.5 (published medians: -log10 p 27.7 and AUC 0.927 for the pathway model). On Ivshina the order is the reverse of the published one (ours: gene above pathway). Only the medians are compared; what the figure is to show is tested in figS2.claim.",
+        "hypotheses_ref": [
+          "pathway_scores"
+        ],
+        "checklist_ref": "pathway",
         "evidence": [
-          "PMC4168973/figure-reproduction/output/curves/figS1.csv",
-          "PMC4168973/figure-reproduction/output/models.json"
+          "PMC4168973/figure-reproduction/output/models.json",
+          "PMC4168973/figure-reproduction/output/pds/miller.csv",
+          "PMC4168973/figure-reproduction/experiments/pds_variants.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_reference_scale.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_batch_mapping.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_nonrelapse_reference.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_pooled_reference.txt",
+          "PMC4168973/figure-reproduction/output/curves/loo.csv",
+          "PMC4168973/figure-reproduction/experiments/boxplot_medians.txt"
         ]
-      }
+      },
+      "assumptions_ref": [
+        "pathifier",
+        "lasso",
+        "penalty_integer"
+      ],
+      "assumptions": [
+        {
+          "what": "The medians of the published boxes are read off the picture: each panel's axis is calibrated on its tick marks and a median is the centre of the box's thick line (experiments/boxplot_medians.py)",
+          "source": "read_from_figure",
+          "sensitivity": "The tick fits leave at most 0.012 in -log10 p and less than 0.0001 in AUC; one pixel is 0.00004 to 0.00025 AUC and 0.006 to 0.034 in -log10 p, so the AUCs are compared to three decimals and the -log10 p to one (experiments/boxplot_medians.txt). The boxes, whiskers and outliers are not compared."
+        }
+      ]
     },
     {
       "id": "figS3.nki70",
@@ -1447,7 +1522,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1478,7 +1554,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1516,7 +1593,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1547,7 +1625,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1587,7 +1666,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ]
     },
     {
@@ -1599,7 +1679,8 @@
         "lasso",
         "penalty_integer",
         "complete_cases",
-        "cutoff"
+        "cutoff",
+        "km_marks"
       ],
       "cause": {
         "category": "unknown",
@@ -1649,7 +1730,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Six ROC curves, read by colour (data set) and line type (model). The clinical model's curves are ours and the paper's; the genomic and combined models follow our pathway scores, not the paper's; see fig6.values. The bars of the inset are redrawn at our AUCs.",
+        "summary": "Six ROC curves, read by colour (data set) and line type (model). The clinical model's curves are ours and the paper's; the genomic and combined models follow our pathway scores, not the paper's; see fig6.values. The bars of the inset are redrawn at our AUCs and outlined in red over the published bars in the overlay; the AUCs are compared as values in fig6.values.",
         "status": "open",
         "hypotheses_ref": [
           "pathway_scores"
@@ -1735,20 +1816,41 @@
     },
     {
       "id": "figS4",
-      "label": "Fig. S4, boxplots of the leave-one-out p-values and AUCs, genomic, clinical and combined",
+      "label": "Fig. S4, medians of the leave-one-out boxplots, genomic, clinical and combined",
       "kind": "figure",
       "source": "reconstructed",
-      "method": "none",
       "cause": {
-        "category": "metric_resolution",
-        "status": "explained",
-        "summary": "Not drawn against the published picture: boxplots of leave-one-out runs, two of whose three models are not the paper's (fig6.values). What the figure shows, combined above pathway above clinical, is compared in figS4.claim.",
-        "checklist_ref": "boxplot",
+        "category": "unknown",
+        "status": "open",
+        "summary": "None of the 12 medians read off the published boxes is ours. The genomic and combined models are fitted on our pathway scores, which are not the paper's (table2.genomic_univariate). The clinical model is the paper's (table2.clinical) and comes near: Miller AUC {m:loo.S4_miller.clinic.median_auc|f3} against 0.744 and -log10 p {m:loo.S4_miller.clinic.median_mlog10p|f1} against 11.5; Ivshina {m:loo.S4_ivshina.clinic.median_auc|f3} against 0.648 and {m:loo.S4_ivshina.clinic.median_mlog10p|f1} against 4.0, a gap of the same kind as its two log-rank p-values in fig6.values. The published picture itself has the clinical model above the pathway model on Miller by p (medians 11.5 and 10.5), as our run does, against the order the text gives. Only the medians are compared; what the figure is to show is tested in figS4.claim.",
+        "hypotheses_ref": [
+          "pathway_scores"
+        ],
+        "checklist_ref": "pathway",
         "evidence": [
-          "PMC4168973/figure-reproduction/output/curves/figS1.csv",
-          "PMC4168973/figure-reproduction/output/models.json"
+          "PMC4168973/figure-reproduction/output/models.json",
+          "PMC4168973/figure-reproduction/output/pds/miller.csv",
+          "PMC4168973/figure-reproduction/experiments/pds_variants.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_reference_scale.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_batch_mapping.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_nonrelapse_reference.txt",
+          "PMC4168973/figure-reproduction/experiments/pds_pooled_reference.txt",
+          "PMC4168973/figure-reproduction/output/curves/loo.csv",
+          "PMC4168973/figure-reproduction/experiments/boxplot_medians.txt"
         ]
-      }
+      },
+      "assumptions_ref": [
+        "pathifier",
+        "lasso",
+        "penalty_integer"
+      ],
+      "assumptions": [
+        {
+          "what": "The medians of the published boxes are read off the picture: each panel's axis is calibrated on its tick marks and a median is the centre of the box's thick line (experiments/boxplot_medians.py)",
+          "source": "read_from_figure",
+          "sensitivity": "The tick fits leave at most 0.012 in -log10 p and less than 0.0001 in AUC; one pixel is 0.00004 to 0.00025 AUC and 0.006 to 0.034 in -log10 p, so the AUCs are compared to three decimals and the -log10 p to one (experiments/boxplot_medians.txt). The boxes, whiskers and outliers are not compared."
+        }
+      ]
     },
     {
       "id": "table3.genomic",
@@ -1768,16 +1870,17 @@
     },
     {
       "id": "table3.combined",
-      "label": "Table 3, combined-model counts and weighted counts, and the 265 shared genes",
+      "label": "Table 3, combined-model counts and weighted counts of the top 30 genes",
       "kind": "table",
       "source": "none",
       "method": "none",
       "cause": {
         "category": "undocumented_setting",
-        "summary": "The combined model's hazard ratios are not printed, and its gene counts are higher than its 10 starred pathways can give, so the columns cannot be rebuilt; our combined model differs as well (table2.combined).",
+        "summary": "The combined model's pathways and hazard ratios are not printed. Table 2 stars the ten of the genomic model's fifteen pathways that the combined model keeps, but 22 of the 30 genes have a combined count above what the ten starred pathways give, so the combined model holds further pathways that the paper does not name: at least 5 more are needed to meet the printed counts, and many such sets exist (experiments/table3_combined.txt). The two columns cannot be rebuilt; our combined model differs as well (table2.combined). The 265 shared genes of the text are item table3.shared_genes.",
         "status": "explained",
         "evidence": [
-          "PMC4168973/figure-reproduction/output/table3.json"
+          "PMC4168973/figure-reproduction/output/table3.json",
+          "PMC4168973/figure-reproduction/experiments/table3_combined.txt"
         ],
         "checklist": {
           "wayback": "n/a: the columns need the combined model's hazard ratios, which only the paper's code or a supplement could give; no archived copy of either was found (see the pathway items).",
@@ -1788,8 +1891,57 @@
       }
     },
     {
+      "id": "table3.shared_genes",
+      "label": "Text: 265 genes shared by the pathways of the genomic and the combined model, 'about 60%' of the genomic model's genes",
+      "kind": "value",
+      "source": "papers_data",
+      "assumptions_ref": [
+        "gene_sets"
+      ],
+      "assumptions": [
+        {
+          "what": "Ours counts the genes of Table 2's fifteen pathways that are in one of its ten starred pathways",
+          "source": "our_choice",
+          "sensitivity": "The stars are all the paper gives of the combined model's pathways, so ours is a lower bound of the paper's number: {t:shared.genes_also_in_starred_pathways|d} of the {t:shared.genes_in_genomic_pathways|d} genes. Both counts come from the paper's own pathway lists and the MSigDB sets, not from our models."
+        },
+        {
+          "what": "'About 60%' is read as within 5 points of 60%",
+          "source": "our_choice",
+          "sensitivity": "Ours is {t:shared.share|pct}; the paper's own 265 of {t:shared.genes_in_genomic_pathways|d} genes is 62.2%."
+        }
+      ],
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "explained",
+        "summary": "We count {t:shared.genes_also_in_starred_pathways|d} shared genes against the paper's 265, {t:shared.share|pct} of the {t:shared.genes_in_genomic_pathways|d} genes in the fifteen pathways (the paper: 'about 60%'; 265 of {t:shared.genes_in_genomic_pathways|d} is 62.2%). The 17 genes we lack are not a difference of gene sets: the MSigDB release of the paper's time has the same fifteen sets (experiments/msigdb_v4.txt) and Table 3's genomic columns come back 60 of 60. They belong to pathways of the combined model that the paper does not list: Table 3's combined counts need at least 5 pathways besides the ten starred ones, and sets of 6 added pathways exist that give the 30 printed counts, the 30 printed weighted counts and exactly 265 shared genes together (experiments/table3_combined.txt). Such a set is one of many, so the 265 cannot be recomputed from what is printed; {t:shared.genes_also_in_starred_pathways|d} is the part that can.",
+        "evidence": [
+          "PMC4168973/figure-reproduction/output/table3.json",
+          "PMC4168973/figure-reproduction/experiments/table3_combined.txt",
+          "PMC4168973/figure-reproduction/experiments/msigdb_v4.txt"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The combined model keeps pathways outside the fifteen, which the paper does not list, and the 17 genes are theirs",
+            "test": "integer program over the other 388 pathways (experiments/table3_combined.txt): 22 of the 30 genes of Table 3 have a combined count above the number of starred pathways that hold them; at least 5 added pathways are needed to meet all 30 counts; 24 of the first 25 sets found also admit weights that give all 30 printed weighted counts, with 248 to 261 shared genes; with the number of shared genes fixed at 265, 4 of the first 5 sets found meet counts and weighted counts as well",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The gene sets of the paper's MSigDB release differ from v6.0's",
+            "test": "MSigDB v4.0 against v6.0 (experiments/msigdb_v4.txt): 0 of the 15 pathways differ",
+            "result": "rejected"
+          }
+        ],
+        "checklist": {
+          "wayback": "n/a for the count itself; the paper's code, which alone could give the combined model's pathways, was searched for under the pathway items (no archived copy, no repository).",
+          "references": "Table 2 stars the 10 pathways the combined model keeps and prints only the genomic model's coefficients; no supplement lists the combined model's pathways.",
+          "leakage": "n/a: counting genes in pathways.",
+          "convergence": "n/a: nothing iterates (the integer program of the experiment is solved to optimality)."
+        }
+      }
+    },
+    {
       "id": "text.coverage",
-      "label": "Discussion: genes covered by the 403 pathways and expressed",
+      "label": "Discussion: genes covered by the 403 pathways and expressed ('over N' statements)",
       "kind": "value",
       "source": "public_data",
       "assumptions_ref": [
@@ -1798,7 +1950,7 @@
       ],
       "cause": {
         "category": "unknown",
-        "summary": "Four of the five counts hold once the cutoff is read on a log2 scale: 403 pathways, {t:coverage.genes_in_pathways|d} genes in them (paper: over 4500), {t:coverage.log2.genes_in_pathways_expressed|d} of them expressed (over 3200) and {t:coverage.log2.genes_on_array_expressed|d} expressed genes on the array (over 10,000). The fifth does not: we count {t:coverage.genes_on_array|d} genes on U133A, not 'over 14,000'; with every gene of a multi-gene probe 13,299. Affymetrix describes the array as about 14,500 genes, which may be where the paper's number comes from.",
+        "summary": "The Discussion gives no counts, only 'over N' statements, and four of its five hold on our numbers as inequalities, two of them only on a reading found by search: 403 pathways; {t:coverage.genes_in_pathways|d} genes in them (paper: over 4500); {t:coverage.log2.genes_in_pathways_expressed|d} of them expressed (over 3200) and {t:coverage.log2.genes_on_array_expressed|d} expressed genes on the array (over 10,000), both once the cutoff is applied to the values as log2 (as downloaded: {t:coverage.genes_in_pathways_expressed|d} and {t:coverage.genes_on_array_expressed|d}, far below). The fifth does not hold: we count {t:coverage.genes_on_array|d} genes on U133A, not 'over 14,000'; with every gene of a multi-gene probe 13,299. Affymetrix describes the array as about 14,500 genes, which may be where the paper's number comes from. The share the paper draws from these, 'about 1/3 of the gene-level information', is {t:coverage.log2.share_of_expressed_genes_covered|f2} on our numbers ({t:coverage.share_of_expressed_genes_covered|f2} as downloaded; the paper's own 3200 of 10,000 is 0.32).",
         "status": "open",
         "hypotheses": [
           {
@@ -1815,6 +1967,11 @@
             "hypothesis": "The number is the manufacturer's description of the array (about 14,500 genes), not a count from the data",
             "test": "not testable from the data; the paper's mapping (biomaRt through RefSeq, release not given) cannot be rerun as it was",
             "result": "inconclusive"
+          },
+          {
+            "hypothesis": "'Genes enlisted in the pathways' means the pathway genes that are on the array",
+            "test": "{t:coverage.genes_in_pathways_on_array|d} of the {t:coverage.genes_in_pathways|d} genes of the 403 sets are on our U133A gene list (output/table3.json): not 'over 4500', so the paper's statement fits the genes of the gene set files, not those on the array",
+            "result": "rejected"
           }
         ],
         "checklist_ref": "clinical",
@@ -1828,6 +1985,11 @@
           "what": "The expression cutoff ('averaged log 2 expression intensities > 7') is applied to the Miller values divided by ln 2",
           "source": "found_by_search",
           "sensitivity": "The GEO series matrix of GSE3494 holds natural logs of MAS5 signals scaled to 500: the mean of all values is {t:coverage.mean_of_all_values|f3}, ln 500 is {t:coverage.ln_500|f3} and log2 500 is {t:coverage.log2_500|f3}. On the values as downloaded {t:coverage.genes_on_array_expressed|d} genes and {t:coverage.genes_in_pathways_expressed|d} pathway genes have a mean above 7, far from the paper's 'over 10,000' and 'over 3200'; as log2, {t:coverage.log2.genes_on_array_expressed|d} and {t:coverage.log2.genes_in_pathways_expressed|d}. Readings searched: values as downloaded or as log2; gene as the mean or the highest of its probes; multi-gene probes kept; probes instead of genes; the three other data sets (experiments/coverage.txt). The pipeline's models use the values as downloaded: the log2 scale does not bring the paper's pathway scores back (experiments/pds_reference_scale.txt)."
+        },
+        {
+          "what": "'About 1/3' is read as within 0.05 of 1/3",
+          "source": "our_choice",
+          "sensitivity": "Ours is {t:coverage.log2.share_of_expressed_genes_covered|f3} on the log2 reading and {t:coverage.share_of_expressed_genes_covered|f3} on the values as downloaded; both are within 0.05, so this field does not depend on the reading."
         }
       ]
     },
@@ -1841,6 +2003,11 @@
           "what": "expected is what the text says, observed what the paper's own tables and figure titles give; nothing here comes from our run",
           "source": "paper",
           "sensitivity": "{x:arith_miss|d} of the {x:arith_n|d} statements are contradicted by the paper's own numbers and are listed as its errors."
+        },
+        {
+          "what": "'About 1/3 of the gene-level information' is read as within 0.05 of 1/3",
+          "source": "our_choice",
+          "sensitivity": "The paper's own 'over 3200' of 'over 10,000' expressed genes is 0.32."
         }
       ]
     },
@@ -1956,6 +2123,15 @@
         [
           "table3.genomic"
         ]
+      ],
+      [
+        "fig-S",
+        "Figs S1, S2, S4, medians",
+        [
+          "figS1",
+          "figS2",
+          "figS4"
+        ]
       ]
     ],
     "stations": [
@@ -1974,7 +2150,7 @@
         "id": "fig-1",
         "figure": "1",
         "title": "Fig. 1",
-        "caption": "The training set (Miller): PAM50 heatmap and Kaplan-Meier curves by lymph node status, grade, p53 status and tumour size.",
+        "caption": "The training set (Miller): PAM50 heatmap and Kaplan-Meier curves by lymph node status, grade, p53 status and tumour size. In our picture every label is the published one: the legend of panel E still prints 21 and 42, while the groups drawn are cut at 21 and 35 mm (found by search).",
         "items": [
           "fig1.A.chisq",
           "fig1.A.pam50_groups",
@@ -2001,7 +2177,7 @@
         "id": "fig-4",
         "figure": "4",
         "title": "Fig. 4",
-        "caption": "The pathway-based genomic model, trained on Miller and cut at its 3rd quartile, on the four data sets; ROC curves.",
+        "caption": "The pathway-based genomic model, trained on Miller and cut at its 3rd quartile, on the four data sets; ROC curves. In our picture the p-value line of each panel's title is the log-rank p of our curves (\"no p: one group\" where our model keeps no feature), and the bars of the AUC inset are at our AUCs; every other label is the published one.",
         "items": [
           "fig4.values",
           "fig4.A",
@@ -2015,7 +2191,7 @@
         "id": "fig-5",
         "figure": "5",
         "title": "Fig. 5",
-        "caption": "Gene-based against pathway-based models, each trained on its own data set.",
+        "caption": "Gene-based against pathway-based models, each trained on its own data set. In our picture the p-value line of each panel's title is the log-rank p of our curves (\"no p: one group\" where our model keeps no feature), and the bars of the AUC inset are at our AUCs; every other label is the published one.",
         "items": [
           "fig5.values",
           "fig5.A",
@@ -2034,7 +2210,7 @@
         "id": "fig-6",
         "figure": "6",
         "title": "Fig. 6",
-        "caption": "Genomic, combined and clinical models on Miller and Ivshina.",
+        "caption": "Genomic, combined and clinical models on Miller and Ivshina. In our picture the p-value line of each panel's title is the log-rank p of our curves (\"no p: one group\" where our model keeps no feature), and the bars of the AUC inset are at our AUCs; every other label is the published one.",
         "items": [
           "fig6.values",
           "fig6.A",
@@ -2058,16 +2234,30 @@
         ]
       },
       {
+        "id": "fig-S",
+        "title": "Figs S1, S2 and S4",
+        "caption": "Boxplots of the subsampling and leave-one-out runs. Compared by the medians read off the published boxes, and by what each figure is to show.",
+        "items": [
+          "figS1",
+          "figS1.claim",
+          "figS2",
+          "figS2.claim",
+          "figS4",
+          "figS4.claim"
+        ]
+      },
+      {
         "id": "table3",
         "title": "Table 3",
-        "caption": "The 30 genes most often found in the genomic model's pathways, counted and weighted by hazard ratio.",
+        "caption": "The 30 genes most often found in the genomic model's pathways, counted and weighted by hazard ratio, and the genes shared with the combined model's pathways.",
         "items": [
-          "table3.genomic"
+          "table3.genomic",
+          "table3.shared_genes"
         ]
       }
     ],
     "items_caption": "Every figure panel, table and number of the paper, with our value and the verdict computed from results.json.",
-    "claims_line": "The paper's conclusions on our run: the genomic model separates the risk groups of Pawitan (p {m:genomic.sets.pawitan.p|p}) and Ivshina ({m:genomic.sets.ivshina.p|p}) but not Desmedt ({m:genomic.sets.desmedt.p|p}); the pathway model beats the gene model on {x:fig5_better_n|d} of 4 sets ({x:fig5_better|s}); the combined model has the highest AUC and the lowest p on both sets (Miller {m:fig6.combined_miller.auc|f2} against {m:fig6.genomic_miller.auc|f2} genomic and {m:fig6.clinical_miller.auc|f2} clinical; Ivshina {m:fig6.combined_ivshina.auc|f2}, {m:fig6.genomic_ivshina.auc|f2}, {m:fig6.clinical_ivshina.auc|f2}), and its p is three orders of magnitude below both single models on Miller but only {x:orders_genomic_ivshina|f1} orders below the genomic model on Ivshina. Ivshina is not an independent test set: {d:miller_ivshina_shared_tumours|d} of its 249 arrays are Miller's.",
+    "claims_line": "The paper's conclusions on our run ({x:claims_holds|d} hold, {x:claims_partly|d} hold in part, {x:claims_fails|d} does not). Predictive on the test sets: in part. At the paper's threshold (log-rank p < 0.0005) the genomic model separates the risk groups of {x:test_sets_p0005|d} of the 3 test sets ({x:test_sets_p0005_names|s}, p {m:genomic.sets.ivshina.p|p}, which shares {d:miller_ivshina_shared_tumours|d} of its 249 arrays with the training set); at p < 0.05 of {x:test_sets_p05|d} (Pawitan {m:genomic.sets.pawitan.p|p}, Desmedt {m:genomic.sets.desmedt.p|p}). Fewer pathways, lower AUC (Fig. S1): no; the median AUC stays at {m:s1.median_auc.1/2|f3}, {m:s1.median_auc.1/4|f3}, {m:s1.median_auc.1/8|f3} and {m:s1.median_auc.1/16|f3} (1/2 against 1/4: t-test p {m:s1.t_p_half_vs_quarter|f2}). Pathway beats gene: in part, on {x:fig5_better_n|d} of 4 sets ({x:fig5_better|s}). Combined beats single: in part. The combined model has the highest AUC and the lowest p on both sets (Miller {m:fig6.combined_miller.auc|f2} against {m:fig6.genomic_miller.auc|f2} genomic and {m:fig6.clinical_miller.auc|f2} clinical; Ivshina {m:fig6.combined_ivshina.auc|f2}, {m:fig6.genomic_ivshina.auc|f2}, {m:fig6.clinical_ivshina.auc|f2}), and its p is three orders of magnitude below both single models on Miller but only {x:orders_genomic_ivshina|f1} orders below the genomic model on Ivshina. Selected pathways beat PAM50: in part. The two clusters of the pathway scores are more strongly associated with relapse than the two PAM50 clusters (chi-square p {m:fig3_our_pathways.chisq_pds_groups|p} for the pathways our model selects and {m:fig3.chisq_pds_groups|p} for the paper's 15, against {m:fig1a.chisq_pam50_groups|p}), but the median score correlates less with relapse than the median PAM50 expression ({m:fig3_our_pathways.cor_median_pds|f3} and {m:fig3.cor_median_pds|f3} against {m:fig3.cor_median_pam50|f3}). Better than NKI70 on the training set: yes (p {m:genomic.sets.miller.p|p} against {m:nki70.p|p}, AUC {m:genomic.sets.miller.auc|f2} against {m:nki70.auc|f2}), although NKI70's two numbers are not as printed and that gap is open, so a person decides on those two items. In one line: the main claim, a pathway model that predicts relapse on three test sets, holds in part on our run (one test set at the paper's threshold, and that one is mostly training data); every conclusion that does not hold in full traces to our pathway scores not being the paper's, a cause that is still open.",
     "came_back": [
       [
         "The pipeline",
@@ -2087,11 +2277,11 @@
       ],
       [
         "Table 3",
-        "The genomic model's top 30 genes with their counts and weights, 60 of 60 fields, from the paper's own pathways and hazard ratios."
+        "The genomic model's top 30 genes with their counts and weights, 60 of 60 fields, from the paper's own pathways and hazard ratios. Of the 265 genes the text says the two models' pathways share, {t:shared.genes_also_in_starred_pathways|d} can be counted from what is printed; the rest belong to pathways of the combined model that the paper does not list."
       ],
       [
         "The gene counts",
-        "Four of the five counts of the Discussion, once its expression cutoff is read in log2: GEO's values for Miller are natural logs ({t:coverage.log2.genes_on_array_expressed|d} expressed genes, {t:coverage.log2.genes_in_pathways_expressed|d} of them in the pathways)."
+        "Four of the five 'over N' statements of the Discussion hold as inequalities, two of them only once its expression cutoff is read in log2 (a reading found by search): GEO's values for Miller are natural logs ({t:coverage.log2.genes_on_array_expressed|d} expressed genes, {t:coverage.log2.genes_in_pathways_expressed|d} of them in the pathways)."
       ]
     ],
     "buried": [
@@ -2102,7 +2292,8 @@
       "The PAM50 clusters of Fig. 1A and the pathway clusters of Fig. 3: no clustering we tried reaches the printed p-values (best 0.011 against 7.46e-5, and 7.4e-4 against 1.99e-6). The median PAM50 expression correlates with relapse at {m:fig3.cor_median_pam50|f2}, not the printed 0.08.",
       "NKI70: p {m:nki70.p|p} against 2.58e-3 and AUC {m:nki70.auc|f2} against 0.62; none of {x:nki_variants|d} variants of the score gives both.",
       "The clinical model's two log-rank p-values, although its coefficients and its Miller curves are the paper's.",
-      "Fig. S1: with fewer pathways the AUC hardly falls (median {m:s1.median_auc.1/2|f3} to {m:s1.median_auc.1/16|f3})."
+      "Fig. S1: with fewer pathways the AUC hardly falls (median {m:s1.median_auc.1/2|f3} to {m:s1.median_auc.1/16|f3}).",
+      "Figs S1, S2 and S4: none of the 32 medians read off the published boxplots is ours."
     ],
     "matched_intro": "What we compared, and how.",
     "matched": [
@@ -2112,23 +2303,27 @@
       ],
       [
         "Kaplan-Meier and ROC panels",
-        "Our curves drawn on each published panel's pixel grid, placed through its tick marks and scored within 2 px against controls (shifted and swapped curves). ROC curves of one colour are told apart by line type; the bars of the AUC insets are redrawn at our values."
+        "Our curves drawn on each published panel's pixel grid, placed through its tick marks and scored within 2 px against controls (swapped curves, and near misses on both sides: survival or true positive rate times 0.95 and 1.05, a shift of 1% of the x axis right and left). Censor marks are scored with their curve. ROC curves of one colour are told apart by line type. In our pictures the p-value line of each title of Figs 4 to 6 is our own p and the bars of the AUC insets are at our values (outlined in red in the overlays); the AUCs are compared as numbers. All other text, legends included, is the published one."
       ],
       [
         "Conclusions",
-        "Five conclusions of the paper, each with a test fixed before the numbers. {x:arith_n|d} statements of the text were also checked against the paper's own tables and figure titles; {x:arith_miss|d} are contradicted there."
+        "{x:claims_n|d} conclusions of the paper, each with a test computed on our run at the paper's own threshold where it gives one (the tests were written during this reproduction and two were tightened in review). {x:arith_n|d} statements of the text were also checked against the paper's own tables and figure titles; {x:arith_miss|d} are contradicted there."
+      ],
+      [
+        "Boxplots",
+        "Figs S1, S2 and S4 are compared by the medians of their boxes, read off the published pictures on axes calibrated at the tick marks, and by the order each figure is to show."
       ]
     ],
     "closing": "We dug up Huang et al. 2014 on 18 Nov 2026.",
-    "claims_caption": "Five conclusions the paper draws, each with a test fixed before the numbers and its outcome on our run. A conclusion can hold on our run although the paper's numbers do not come back.",
+    "claims_caption": "{x:claims_n|d} conclusions the paper draws, each with a test computed on our run, at the paper's own threshold where it gives one, and the numbers of our run behind the outcome. The tests were written during this reproduction, not before its first numbers, and two were tightened in review: the test-set threshold went from p < 0.05 to the paper's p < 0.0005, and the three-orders test now counts all four comparisons. A conclusion can hold on our run although the paper's numbers do not come back; where that happens and the cause of the gap is open, the item is listed for a person to decide.",
     "readme_summary": [
-      "**As printed.** Table 1's counts, apart from two slips of the paper, one last digit and the size classes (below); Fig. 1's five chi-square and six log-rank p-values and its four Kaplan-Meier panels (96 to 98% of the curve pixels within 2 px); the clinical model of Table 2, whose four coefficients come back to all six decimals, with its univariate p-values, its Fig. 6E curves ({px:fig6.E.pixels.ours_near_published|pct}) and its two AUCs; Table 3's genomic columns; four of the five gene counts of the Discussion. Three settings behind these were found by search and are recorded as such in `results.json`: the size groups of Fig. 1E (21 and 35 mm; the legend prints 21 and 42), the clinical model's patients (the {m:clinical.patients|d} without a missing value) and its penalty (exactly 8).",
+      "**As printed.** Table 1's counts, apart from two slips of the paper, one last digit and the size classes (below); Fig. 1's five chi-square and six log-rank p-values and its four Kaplan-Meier panels (96 to 98% of the curve pixels within 2 px); the clinical model of Table 2, whose four coefficients come back to all six decimals, with its univariate p-values, its Fig. 6E curves ({px:fig6.E.pixels.ours_near_published|pct}) and its two AUCs; Table 3's genomic columns; four of the five 'over N' statements of the Discussion's gene counts, as inequalities. Settings behind these were found by search and are recorded as such in `results.json`: the size groups of Fig. 1E (21 and 35 mm; the legend prints 21 and 42), the clinical model's patients (the {m:clinical.patients|d} without a missing value) and its penalty (the cross-validated median rounded to exactly 8), the plain log-rank test (rho = 0) behind the 'Wilcoxon log-rank' p-values, time 0 for the two Miller patients without a relapse time, Pawitan's relapse-free time, and the log2 reading of the expression cutoff, without which two of the four inequalities fail.",
       "**Not as printed, on data that do not depend on the pathway scores.** NKI70 (p {m:nki70.p|p} against 2.58e-3, AUC {m:nki70.auc|f2} against 0.62); the clinical model's two log-rank p-values ({m:fig6.clinical_miller.p|p} against 2.21e-10, {m:fig6.clinical_ivshina.p|p} against 2.7e-3); the PAM50 cluster p of Fig. 1A and the PAM50 correlation of the text ({m:fig3.cor_median_pam50|f2} against 0.08); in Table 1, Miller's mean relapse-free survival (8.168 against 8.167), Ivshina's tumours under 10 mm (15 against 14) and the 50 mm tumours, which the paper counts by two rules.",
       "**The pathway model does not come back.** On our pathway scores {x:uni_10x_weaker|d} of the paper's 15 pathways are more than ten times weaker than printed, our model keeps {m:genomic.n_pathways|d} pathways ({m:genomic.paper_pathways|d} of them the paper's) and it does not carry to Desmedt (p {m:genomic.sets.desmedt.p|p} against 3.73e-4). The cause is open. The nearest lead is a leak of the outcome into the scores (pathifier given the non-relapse patients as its reference group): it moves the 15 pathways, the number of selected pathways and some AUCs towards the paper, but not the 15 pathways themselves, the training p-value or anything on Desmedt (`figure-reproduction/experiments/pds_nonrelapse_reference.txt`, `pds_pooled_reference.txt`).",
-      "**The paper's conclusions on our run** (`claims` in `results.json`): the genomic model predicts relapse on two of the three test sets; the pathway model beats the gene model on {x:fig5_better_n|d} of 4 sets; the combined model has the highest AUC and the lowest p on both sets the paper shows, though on Miller the clinical model has a lower p than our genomic model, and its p is at least three orders of magnitude below the single models in 3 of 4 comparisons (on Ivshina it is {x:orders_genomic_ivshina|f1} orders below the genomic model). Test set 2 (Ivshina) shares {d:miller_ivshina_shared_tumours|d} of its 249 arrays with the training set."
+      "**The paper's conclusions on our run** (`claims` in `results.json`: {x:claims_holds|d} hold, {x:claims_partly|d} hold in part, {x:claims_fails|d} does not). Predictive on the test sets: in part. At the paper's threshold (log-rank p < 0.0005) the genomic model separates the risk groups of {x:test_sets_p0005|d} of the 3 test sets ({x:test_sets_p0005_names|s}, p {m:genomic.sets.ivshina.p|p}, which shares {d:miller_ivshina_shared_tumours|d} of its 249 arrays with the training set); at p < 0.05 of {x:test_sets_p05|d} (Pawitan {m:genomic.sets.pawitan.p|p}, Desmedt {m:genomic.sets.desmedt.p|p}). Fewer pathways, lower AUC (Fig. S1): no; the median AUC stays at {m:s1.median_auc.1/2|f3}, {m:s1.median_auc.1/4|f3}, {m:s1.median_auc.1/8|f3} and {m:s1.median_auc.1/16|f3} (1/2 against 1/4: t-test p {m:s1.t_p_half_vs_quarter|f2}). Pathway beats gene: in part, on {x:fig5_better_n|d} of 4 sets ({x:fig5_better|s}). Combined beats single: in part. The combined model has the highest AUC and the lowest p on both sets (Miller {m:fig6.combined_miller.auc|f2} against {m:fig6.genomic_miller.auc|f2} genomic and {m:fig6.clinical_miller.auc|f2} clinical; Ivshina {m:fig6.combined_ivshina.auc|f2}, {m:fig6.genomic_ivshina.auc|f2}, {m:fig6.clinical_ivshina.auc|f2}), and its p is three orders of magnitude below both single models on Miller but only {x:orders_genomic_ivshina|f1} orders below the genomic model on Ivshina. Selected pathways beat PAM50: in part. The two clusters of the pathway scores are more strongly associated with relapse than the two PAM50 clusters (chi-square p {m:fig3_our_pathways.chisq_pds_groups|p} for the pathways our model selects and {m:fig3.chisq_pds_groups|p} for the paper's 15, against {m:fig1a.chisq_pam50_groups|p}), but the median score correlates less with relapse than the median PAM50 expression ({m:fig3_our_pathways.cor_median_pds|f3} and {m:fig3.cor_median_pds|f3} against {m:fig3.cor_median_pam50|f3}). Better than NKI70 on the training set: yes (p {m:genomic.sets.miller.p|p} against {m:nki70.p|p}, AUC {m:genomic.sets.miller.auc|f2} against {m:nki70.auc|f2}), although NKI70's two numbers are not as printed and that gap is open, so a person decides on those two items. In one line: the main claim, a pathway model that predicts relapse on three test sets, holds in part on our run (one test set at the paper's threshold, and that one is mostly training data); every conclusion that does not hold in full traces to our pathway scores not being the paper's, a cause that is still open."
     ],
     "readme_findings": [
-      "The paper's conclusions on our run: the genomic model separates the risk groups of Pawitan (p {m:genomic.sets.pawitan.p|p}) and Ivshina ({m:genomic.sets.ivshina.p|p}) but not Desmedt ({m:genomic.sets.desmedt.p|p}); the pathway model beats the gene model on {x:fig5_better_n|d} of 4 sets ({x:fig5_better|s}); the combined model has the highest AUC and the lowest p on both sets (Miller {m:fig6.combined_miller.auc|f2} against {m:fig6.genomic_miller.auc|f2} genomic and {m:fig6.clinical_miller.auc|f2} clinical; Ivshina {m:fig6.combined_ivshina.auc|f2}, {m:fig6.genomic_ivshina.auc|f2}, {m:fig6.clinical_ivshina.auc|f2}), and its p is three orders of magnitude below both single models on Miller but only {x:orders_genomic_ivshina|f1} orders below the genomic model on Ivshina. Ivshina is not an independent test set: {d:miller_ivshina_shared_tumours|d} of its 249 arrays are Miller's."
+      "The paper's conclusions on our run ({x:claims_holds|d} hold, {x:claims_partly|d} hold in part, {x:claims_fails|d} does not). Predictive on the test sets: in part. At the paper's threshold (log-rank p < 0.0005) the genomic model separates the risk groups of {x:test_sets_p0005|d} of the 3 test sets ({x:test_sets_p0005_names|s}, p {m:genomic.sets.ivshina.p|p}, which shares {d:miller_ivshina_shared_tumours|d} of its 249 arrays with the training set); at p < 0.05 of {x:test_sets_p05|d} (Pawitan {m:genomic.sets.pawitan.p|p}, Desmedt {m:genomic.sets.desmedt.p|p}). Fewer pathways, lower AUC (Fig. S1): no; the median AUC stays at {m:s1.median_auc.1/2|f3}, {m:s1.median_auc.1/4|f3}, {m:s1.median_auc.1/8|f3} and {m:s1.median_auc.1/16|f3} (1/2 against 1/4: t-test p {m:s1.t_p_half_vs_quarter|f2}). Pathway beats gene: in part, on {x:fig5_better_n|d} of 4 sets ({x:fig5_better|s}). Combined beats single: in part. The combined model has the highest AUC and the lowest p on both sets (Miller {m:fig6.combined_miller.auc|f2} against {m:fig6.genomic_miller.auc|f2} genomic and {m:fig6.clinical_miller.auc|f2} clinical; Ivshina {m:fig6.combined_ivshina.auc|f2}, {m:fig6.genomic_ivshina.auc|f2}, {m:fig6.clinical_ivshina.auc|f2}), and its p is three orders of magnitude below both single models on Miller but only {x:orders_genomic_ivshina|f1} orders below the genomic model on Ivshina. Selected pathways beat PAM50: in part. The two clusters of the pathway scores are more strongly associated with relapse than the two PAM50 clusters (chi-square p {m:fig3_our_pathways.chisq_pds_groups|p} for the pathways our model selects and {m:fig3.chisq_pds_groups|p} for the paper's 15, against {m:fig1a.chisq_pam50_groups|p}), but the median score correlates less with relapse than the median PAM50 expression ({m:fig3_our_pathways.cor_median_pds|f3} and {m:fig3.cor_median_pds|f3} against {m:fig3.cor_median_pam50|f3}). Better than NKI70 on the training set: yes (p {m:genomic.sets.miller.p|p} against {m:nki70.p|p}, AUC {m:genomic.sets.miller.auc|f2} against {m:nki70.auc|f2}), although NKI70's two numbers are not as printed and that gap is open, so a person decides on those two items. In one line: the main claim, a pathway model that predicts relapse on three test sets, holds in part on our run (one test set at the paper's threshold, and that one is mostly training data); every conclusion that does not hold in full traces to our pathway scores not being the paper's, a cause that is still open."
     ],
     "readme_limits": [
       "**Our pathway scores are not the paper's.** On our scores {x:uni_10x_weaker|d} of the paper's 15 selected pathways have univariate p-values more than ten times larger than printed. pathifier gives the same scores with seeds 1, 2 and 3, and skipping the normalization, pathifier's filters or its stability option, linear expression (`experiments/pds_variants.txt`), a log2 scale (`experiments/pds_reference_scale.txt`), ComBat across the four data sets and three other probe-to-gene mappings (`experiments/pds_batch_mapping.txt`) do not bring them back. Every pathway and combined model result that differs follows from this.",
@@ -2139,9 +2334,11 @@
       "**Miller's clinical data** are not in GEO. They come from Bioconductor's breastCancerUPP, with p53 from GSE4922; two patients without a relapse time count as time 0, which gives Fig. 1's p-values.",
       "**The expression values of Miller, Pawitan and Ivshina are natural logs** in GEO (mean ln 500), not log2. The pipeline uses them as downloaded; the Discussion's gene counts hold on the log2 scale (`experiments/coverage.txt`).",
       "**Clustering.** How the paper clustered the PAM50 genes (Fig. 1A) and the pathways (Fig. 3) is not given; no variant we tried gives its chi-square p-values (`experiments/`).",
-      "**Fig. S1** uses 25 cross-validation runs per model, not 250 (72 models: 4 fractions, 18 draws each); 8 of them were rerun with 250 (`experiments/figS1_runs.txt`). Figs S1, S2 and S4 are compared as numbers, not as pictures.",
-      "**Renders.** The committed `fig*_ours.png` and overlays are drawn with Pillow (no text is drawn); `compare_runs.py` compares them with a fresh run by decoded pixels, and the pixel scores to 1e-9.",
-      "**Platform.** The committed outputs come from Linux; the checks of the default run (the rerun cross-validations and pathway scores equal to 1e-8, the outputs equal to the committed ones) are made for x86_64, the CI platform. On aarch64 one rerun cross-validation penalty (the first Fig. S1 model with 1/4 of the pathways) differs beyond 1e-8 and that check fails."
+      "**Fig. S1** uses 25 cross-validation runs per model, not 250 (72 models: 4 fractions, 18 draws each); 8 of them were rerun with 250 (`experiments/figS1_runs.txt`). Figs S1, S2 and S4 are compared by the medians read off the published boxes (`experiments/boxplot_medians.txt`) and by the order each is to show, not as pictures.",
+      "**Renders.** The committed `fig*_ours.png` and overlays are drawn with Pillow on a copy of the published figure. Three things in them are ours: the curves, the bars of the AUC insets (redrawn at our AUCs; outlined in red in the overlays), and the p-value line of each panel title of Figs 4 to 6, which is replaced by the log-rank p of our curves in Pillow's built-in font, or by \"no p: one group\" for the two Desmedt panels of Fig. 5. Every other label is the published one, legends included: the legend of Fig. 1E still prints 21 and 42 while the groups drawn are cut at 21 and 35 mm. Censor marks are scored with their curve. `compare_runs.py` compares the pictures with a fresh run by decoded pixels, and the pixel scores to 1e-9.",
+      "**Platform.** The committed outputs come from Linux; the checks of the default run (the rerun cross-validations and pathway scores equal to 1e-8, the outputs equal to the committed ones) are made for x86_64, the CI platform. On aarch64 one rerun cross-validation penalty (the first Fig. S1 model with 1/4 of the pathways) differs beyond 1e-8 and that check fails.",
+      "**The combined model's pathways are not listed in the paper** beyond the ten starred in Table 2; Table 3's combined columns show it kept at least five more (`experiments/table3_combined.txt`), so those columns are not attempted and the 265 shared genes are counted only as far as the stars go (248).",
+      "**MSigDB.** The pipeline uses v6.0; v4.0, the release of the paper's time, has the same 403 sets but for one gene symbol in three KEGG sets outside Table 2 (`experiments/msigdb_v4.txt`)."
     ]
   },
   "status_note": "the pathway Cox-LASSO pipeline rebuilt as the R package `pdscox`; Table 1's counts, Fig. 1's 11 p-values and Kaplan-Meier curves, the clinical model of Table 2 (six decimals) with its Fig. 6E curves, and Table 3's genomic genes are as printed; NKI70 and the clinical model's p-values are near but not as printed; our pathway scores of the paper's 15 pathways are weaker, so the genomic model keeps {m:genomic.n_pathways|d}, Desmedt is not predicted (p {m:genomic.sets.desmedt.p|p} against 3.73e-4) and the pathway-over-gene claim holds on {x:fig5_better_n|d} of 4 sets; Ivshina shares {d:miller_ivshina_shared_tumours|d} of 249 arrays with the training set",
@@ -2195,14 +2392,14 @@
       },
       {
         "hypothesis": "An older MSigDB release has other gene sets for these pathways",
-        "test": "not run: releases before 6.0 are not on the public download server (404 for 3.0 to 5.2) and the Wayback Machine has no copy of their gene set files; MSigDB's KEGG and BioCarta collections have 186 + 217 = 403 sets in v6.0, the paper's 403, and v6.0 gives Table 3's gene counts and weights of the 15 pathways exactly (table3.genomic), so the sets of these 15 pathways are the paper's",
+        "test": "MSigDB v4.0 (May 2013, the release of the paper's time; mirrored on GitHub, the Broad server has no release before 6.0) set against v6.0 (experiments/msigdb_v4.txt): 403 sets with the same names in both; the BioCarta file is byte for byte the same; the KEGG file differs in one gene symbol of 3 sets (PDK1 against PDPK1 in T cell receptor, Fc epsilon RI and neurotrophin signalling), 0 of them among the 15 pathways of Table 2. Releases 3.0 and 3.1 were not found; v6.0 also gives Table 3's counts and weights of the top 30 genes exactly (table3.genomic)",
         "result": "rejected"
       }
     ]
   },
   "shared_checklists": {
     "pathway": {
-      "wayback": "Wayback Machine availability API queried for the lab's pages (garmiregroup.org, www2.hawaii.edu/~lgarmire, github.com/lanagarmire) and for MSigDB 3.1 and 4.0 gene set files: the pages are archived but link no code for this paper, the 53 public repositories of github.com/lanagarmire hold none for it, and there is no archived copy of the older gene set files.",
+      "wayback": "Wayback Machine availability API queried for the lab's pages (garmiregroup.org, www2.hawaii.edu/~lgarmire, github.com/lanagarmire) and for MSigDB 3.1 and 4.0 gene set files: the pages are archived but link no code for this paper, the 53 public repositories of github.com/lanagarmire hold none for it, and the Wayback Machine has no copy of the older gene set files. The v4.0 files were then found mirrored in a public GitHub repository and compared with v6.0: the same sets (experiments/msigdb_v4.txt).",
       "references": "pathifier's paper (ref. 25) scores tumours against normal samples and the package takes them as 'normals'; this paper names no reference group. The same group's later pathway package lilikoi (github.com/lanagarmire/lilikoi, R/lilikoi.get_pd_scores.r, 2018) passes the samples' outcome label to pathifier as 'normals'. CONOR (ref. 50) is archived and does not install in our R; its empirical Bayes method is ComBat, run instead (experiments/pds_batch_mapping.txt). penalized (ref. 29) gives optL1, used as the paper describes.",
       "leakage": "Tested as the main candidate. The paper's pathway scores may carry the outcome: pathifier needs a reference group and the paper names none. With the non-relapse patients as the reference the scores of the paper's 15 pathways move towards the printed ones (11 of 15 with p below 0.05 and 8 within a factor of ten when the four batch-corrected sets are scored together, against 6 and 2 with a random reference of the same size), and refitted models come near the paper's number of pathways and some of its AUCs, but not its 15 pathways, its training p-value or its Desmedt results (experiments/pds_nonrelapse_reference.txt, pds_pooled_reference.txt). Not confirmed and not excluded. Our pipeline gives pathifier no reference group, so our own scores do not carry the outcome; Ivshina shares 232 of its 249 arrays with the training set, in the paper and in ours.",
       "convergence": "pathifier is deterministic here: seeds 1 to 3 give identical scores (experiments/pds_variants.txt). The penalized fits converge: the first two cross-validation runs of every model are recomputed in each pipeline run and equal the committed ones to 1e-8 on x86_64 (output/lambda_check.json), and Table 2's clinical coefficients come back to six decimals."
@@ -2218,12 +2415,6 @@
       "references": "The paper's Methods give Euclidean distance for the heatmaps' clustering and nothing on scaling, palette or ordering.",
       "leakage": "n/a: a picture of data, no model.",
       "convergence": "n/a: nothing iterates."
-    },
-    "boxplot": {
-      "wayback": "n/a: the values behind the boxes are computed by our pipeline; only the paper's own per-simulation values are missing, and no archived copy of its code or data was found (see the pathway items).",
-      "references": "The paper and its supporting information give the boxplots only, no table of the simulations behind them.",
-      "leakage": "n/a here: the leave-one-out and subsampling runs are evaluated in-sample in the paper and in ours, and that is compared in the claim items.",
-      "convergence": "n/a: the picture is not drawn; the models behind it are checked under the claim items."
     }
   },
   "claims": [
@@ -2239,7 +2430,17 @@
         "fig4.D",
         "fig4.E",
         "table2.genomic",
-        "text.main_claims"
+        "text.main_claims",
+        "table2.genomic_univariate"
+      ]
+    },
+    {
+      "id": "fewer_pathways_lower_auc",
+      "text": "The boxplot in Figure S1 shows a gradual decrease of AUCs due to the input pathways, in the order of 1/2>1/4>1/8>1/16 pathway-based models. The difference between 1/2 and 1/4 pathways is significant (p-value<0.05).",
+      "where": "Results, 'The Pathway-Based Genomic Model Is Predictive on Multiple Testing Data Sets'; Fig. S1",
+      "items": [
+        "figS1.claim",
+        "figS1"
       ]
     },
     {
@@ -2248,9 +2449,18 @@
       "where": "Abstract; Results, 'The Pathway-Based Genomic Model Is Superior to the Gene-Based Genomic Model'; Figs 5 and S2",
       "items": [
         "fig5.values",
+        "fig5.A",
+        "fig5.B",
+        "fig5.C",
+        "fig5.D",
+        "fig5.E",
+        "fig5.F",
+        "fig5.G",
+        "fig5.H",
+        "fig5.I",
         "text.fig5_claim",
         "figS2.claim",
-        "fig5.I"
+        "figS2"
       ]
     },
     {
@@ -2259,8 +2469,17 @@
       "where": "Abstract; Results, 'The Combined Model with Pathway-Based Genomic and Clinical Features Is Superior to the Genomic or Clinical Model Alone'; Figs 6 and S4",
       "items": [
         "fig6.values",
+        "fig6.A",
+        "fig6.B",
+        "fig6.C",
+        "fig6.D",
+        "fig6.E",
+        "fig6.F",
+        "fig6.G",
         "text.fig6_claim",
         "figS4.claim",
+        "figS4",
+        "table2.combined",
         "text.main_claims"
       ]
     },

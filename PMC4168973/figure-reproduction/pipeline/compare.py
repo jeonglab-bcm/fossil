@@ -26,6 +26,7 @@ out = Path(sys.argv[2])
 clin = json.load(open(out / "clinical.json"))
 mod = json.load(open(out / "models.json"))
 t3 = json.load(open(out / "table3.json"))
+ds = json.load(open(out / "datasets.json"))
 px = json.load(open(out / "pixel_scores.json"))
 items = {}
 NOISE = mod.get("noise", {})
@@ -186,6 +187,29 @@ items["figS1.claim"] = {"method": "check", "check": {"passed": bool(ordered and 
                f"1/2 against 1/4 t-test p {s1['t_p_half_vs_quarter']:.3g}; AUC range {s1['auc_range'][0]:.3f} to {s1['auc_range'][1]:.3f} "
                "(paper: decreasing, p < 0.05, 0.69 to 0.81)")}}
 
+# Figs S1, S2 and S4 are boxplots; their medians were read off the published pictures
+# (experiments/boxplot_medians.txt, typed into paper_values.json) and are set against the medians
+# of our runs: AUCs to three decimals, -log10 p to one.
+r3 = lambda v: None if v is None else round(v, 3)
+r1 = lambda v: None if v is None else round(v, 1)
+items["figS1"] = values([field(f"median AUC, {k} of the pathways", v, r3(med[k])) for k, v in pv["figS1_medians"].items()])
+fs = []
+for s in ("miller", "pawitan", "ivshina", "desmedt"):
+    L = loo[f"S2_{s}"]
+    for m in ("pathway", "gene"):
+        fs.append(field(f"{s}, {m}-based: median -log10 p", pv["figS2_medians"][s][m][0], r1(L[f"{m}_median_mlog10p"])))
+        fs.append(field(f"{s}, {m}-based: median AUC", pv["figS2_medians"][s][m][1], r3(L[f"{m}_median_auc"])))
+items["figS2"] = values(fs)
+fs = []
+for s in ("miller", "ivshina"):
+    for m in ("pathway", "combined", "clinic"):
+        L = loo.get(f"S4_{s}", {}).get(m, {})
+        fs.append(field(f"{s}, {m}: median -log10 p", pv["figS4_medians"][s][m][0], r1(L.get("median_mlog10p"))))
+        fs.append(field(f"{s}, {m}: median AUC", pv["figS4_medians"][s][m][1], r3(L.get("median_auc"))))
+items["figS4"] = values(fs)
+s4pub = pv["figS4_medians"]["miller"]
+facts["figS4_published_miller_pathway_above_clinic_by_p"] = "yes" if float(s4pub["pathway"][0]) > float(s4pub["clinic"][0]) else "no"
+
 
 # Statements of the text against the paper's own tables and figure titles: an arithmetic check that
 # says nothing about our run. expected is what the text says, observed what the paper's own tables
@@ -229,6 +253,8 @@ stated = [  # name, what the text says, what its tables and figures give, eviden
      "the text's 'p-values (1.92e-7 and 4.93e-8) in the univariate Cox-PH models' are the log-rank p-values of Fig. 1E and 1B; Table 2's univariate Cox p of size is 6.03e-7"),
     ("univariate Cox p of lymph node, text against Table 2", "4.93e-8", t2c["node"][2],
      "as for tumour size: 4.93e-8 is the log-rank p of Fig. 1B; Table 2's univariate Cox p of lymph node is 4.46e-7"),
+    ("'our model captures about 1/3 of the gene-level information': over 3200 of over 10,000 expressed genes is 0.32, within 0.05 of 1/3",
+     "yes", yn(abs(3200 / 10000 - 1 / 3) <= 0.05), ""),
 ]
 fs = [field(nm, e, o) for nm, e, o, _ in stated]
 arith = values(fs)
@@ -275,6 +301,14 @@ for gname, (cg, cc, wg, wc) in pv["table3"].items():
     fs.append(field(f"{gname} count", str(cg), str(ours["count"])))
     fs.append(field(f"{gname} weighted", wg, round(ours["weighted"], 9), {"abs": 1e-5}))
 items["table3.genomic"] = values(fs)
+# The genes shared by the two models' pathways. The combined model's pathways are known only as
+# the ten starred ones of Table 2, so ours is a lower bound (experiments/table3_combined.txt).
+sh = t3["shared"]
+items["table3.shared_genes"] = values([
+    field("genes of the genomic model's 15 pathways that are also in a pathway of the combined model (ours: in one of the ten starred pathways)",
+          "265", str(sh["genes_also_in_starred_pathways"])),
+    field(f"share of the genomic model's genes kept by the combined model, in % ('about 60%': within 5 points; ours of {sh['genes_in_genomic_pathways']} genes)",
+          "60", round(100 * sh["share"], 1), {"abs": 5})])
 
 # Gene coverage (Discussion). The Miller series matrix holds natural logs of MAS5 signals (mean of
 # all values ln 500); the paper's cutoff is in log2, so the counts are taken on values / ln 2.
@@ -286,7 +320,9 @@ items["text.coverage"] = values([
           yn(cov["log2"]["genes_in_pathways_expressed"] > 3200)),
     field(f"over 14,000 genes on the U133A array (ours {cov['genes_on_array']})", "yes", yn(cov["genes_on_array"] > 14000)),
     field(f"over 10,000 of them expressed (ours {cov['log2']['genes_on_array_expressed']})", "yes",
-          yn(cov["log2"]["genes_on_array_expressed"] > 10000))])
+          yn(cov["log2"]["genes_on_array_expressed"] > 10000)),
+    field("share of the expressed genes that are in the pathways ('about 1/3': within 0.05)", "0.33",
+          round(cov["log2"]["share_of_expressed_genes_covered"], 3), {"abs": 0.05})])
 
 # Pixel-scored panels: our curves are drawn on a copy of the published picture
 for pid, r in px.items():
@@ -295,16 +331,24 @@ for pid, r in px.items():
                               f"figure-reproduction/output/fig{r['figure']}_overlay.png"]}
 
 # The paper's conclusions, each tested on our run. holds: the test passes everywhere it is made;
-# fails: nowhere; partly: in between. The rule of each test is fixed here, before the numbers.
+# fails: nowhere; partly: in between. Each test is a rule written here, at the paper's own
+# threshold where the paper gives one; "detail" holds the numbers of this run.
 def grade(passed, total):
     return "holds" if passed == total else "fails" if passed == 0 else "partly"
 
 claims = {}
-tests4 = [g4[k]["p"] is not None and g4[k]["p"] < 0.05 for k in ("pawitan", "ivshina", "desmedt")]
+tests4 = [g4[k]["p"] is not None and g4[k]["p"] < 5e-4 for k in ("pawitan", "ivshina", "desmedt")]
+tests4_05 = [g4[k]["p"] is not None and g4[k]["p"] < 0.05 for k in ("pawitan", "ivshina", "desmedt")]
+shared_arrays = ds["miller_ivshina_shared_tumours"]
 claims["predictive_on_test_sets"] = {
-    "test": "the genomic model trained on Miller separates the risk groups of each of the three test sets (log-rank p < 0.05 at the Miller cutoff)",
+    "test": "the genomic model trained on Miller separates the risk groups of each of the three test sets at the paper's threshold (log-rank p < 0.0005 at the Miller cutoff)",
     "result": grade(sum(tests4), 3),
-    "detail": "; ".join(f"{k} p {fmt_p(g4[k]['p'])}, AUC {g4[k]['auc']:.2f}" for k in ("pawitan", "ivshina", "desmedt"))}
+    "detail": "; ".join(f"{k} p {fmt_p(g4[k]['p'])}, AUC {g4[k]['auc']:.2f}" for k in ("pawitan", "ivshina", "desmedt"))
+              + f"; p < 0.0005 on {sum(tests4)} of 3 test sets ({', '.join(k for k, t in zip(('pawitan', 'ivshina', 'desmedt'), tests4) if t) or 'none'}), "
+              + f"p < 0.05 on {sum(tests4_05)} of 3; Ivshina shares {shared_arrays} of its {clin['table1']['ivshina']['patients']} arrays with the training set"}
+facts["test_sets_p0005"] = sum(tests4)
+facts["test_sets_p0005_names"] = ", ".join(k.capitalize() for k, t in zip(("pawitan", "ivshina", "desmedt"), tests4) if t) or "none"
+facts["test_sets_p05"] = sum(tests4_05)
 claims["pathway_beats_gene"] = {
     "test": "on each of the four data sets the pathway-based model has the lower log-rank p and the higher AUC than the gene-based model, and the leave-one-out comparison agrees (t-test p < 0.001)",
     "result": grade(len(set(better) & set(s2)), 4),
@@ -330,6 +374,13 @@ claims["pathways_beat_pam50"] = {
     "detail": (f"paper's 15 pathways on our scores: cluster p {fmt_p(f3['chisq_pds_groups'])} against PAM50's {fmt_p(pam_p)}, "
                f"correlation {f3['cor_median_pds']:.3f} against PAM50's {f3['cor_median_pam50']:.3f}; our model's pathways: "
                f"cluster p {fmt_p(f3o['chisq_pds_groups'])}, correlation {f3o['cor_median_pds']:.3f}")}
+facts["s1_median_drop"] = round(med["1/2"] - med["1/16"], 4)
+tests1 = [bool(ordered), bool(s1["t_p_half_vs_quarter"] < 0.05)]
+claims["fewer_pathways_lower_auc"] = {
+    "test": "with 1/2, 1/4, 1/8 and 1/16 of the pathways the median AUC of the 18 models falls at every step, and the AUCs with 1/2 and with 1/4 differ (t-test p < 0.05)",
+    "result": grade(sum(tests1), 2),
+    "detail": (f"median AUC 1/2 {med['1/2']:.3f}, 1/4 {med['1/4']:.3f}, 1/8 {med['1/8']:.3f}, 1/16 {med['1/16']:.3f}; "
+               f"1/2 against 1/4 t-test p {s1['t_p_half_vs_quarter']:.2g}")}
 if "nki70" in mod:
     nk = mod["nki70"]
     gmil = g["sets"]["miller"]
@@ -382,6 +433,9 @@ facts["size_grid_pairs"] = hi["pairs_tried"]
 facts["size_grid_hits"] = hi["pairs_giving_printed_p"]
 facts["fig6_order"] = "; ".join(order_parts)
 facts["s4_order"] = "; ".join(s4_parts)
+facts["claims_n"] = len(claims)
+for r_ in ("holds", "partly", "fails"):
+    facts[f"claims_{r_}"] = sum(c["result"] == r_ for c in claims.values())
 for cid, c in claims.items():
     facts[f"claim_{cid}"] = {"holds": "holds", "partly": "holds in part", "fails": "does not hold"}[c["result"]]
 
