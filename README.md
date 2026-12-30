@@ -100,10 +100,18 @@ on the PR that lists each condition:
 - the PR body holds every row (item, verdict, measure) of `check_results.py --markdown`, so it was
   regenerated from `results.json` after the last change;
 - every `review` block the PR adds or changes has a `reason` with a `kind` and a `text`. One already on
-  `main` without a reason only gets a note until it is backfilled.
+  `main` without a reason only gets a note until it is backfilled;
+- a PR that adds a paper changes nothing under `tools/` and no shared workflow. A shared change is its own PR,
+  with tests. A new check comes in the same PR as the backfill of the papers on `main` it would fail;
+- no reviewer's last decision is "changes requested".
 
-When a condition fails and the PR is not a draft, the gate moves it back to a draft. The gate never marks
-a PR ready. A PR that changes no `results.json` is held only to the CI conditions.
+When a condition fails and the PR is not a draft, the gate moves it back to a draft. Requested changes are
+the exception: they fail the gate but leave the PR open for the reviewer to look at again. The gate never marks
+a PR ready. A PR that changes no `results.json` is held only to the CI conditions and the reviewers' decision.
+
+Branch protection on `main` requires the `ready gate` check and a branch that is up to date with `main`. The
+Reproduce workflows are not required by name, because each runs only for its own paper; the gate waits for
+every check that did start, and fails when one fails.
 
 ```sh
 python3 tools/ready_gate.py --pr 118 --dry-run   # what the gate would say (needs gh, signed in)

@@ -15,10 +15,18 @@ all of these hold (issue #130):
              tools/site_install.py writes on its results page
   body       the PR body holds every row (item, verdict, measure) of check_results.py --markdown, so it
              was regenerated from results.json after the last change (audit finding A7)
+  decision   no reviewer's last decision is "changes requested"; this blocks the merge but does not move
+             the PR to a draft, because the reviewer has to be able to look at it again
+  tools      a PR that adds a paper changes no shared tool or shared workflow: that is its own PR, with
+             tests (audit finding B6). A new check and its backfill of papers on main go together (B2)
   reviews    every review block the PR adds or changes has a reason {kind, text} (#125); one already
              on main without a reason only warns until it is backfilled (#135)
 
-A PR that changes no PMC…/results.json is not a reproduction PR: only the ci conditions apply.
+A PR that changes no PMC…/results.json is not a reproduction PR: only ci and decision apply.
+
+Branch protection on main requires this check (#134). The reproduce workflows run only on the paths they
+name, so they cannot be required themselves: a PR that does not start one would wait for it forever. This
+check runs on every PR and fails when any of them fails.
 
 The gate keeps one comment on the PR (marker <!-- fossil-ready-gate -->) listing each condition. When
 one fails and the PR is not a draft, it converts the PR back to a draft. It never marks a PR ready;
@@ -40,6 +48,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 MARKER = "<!-- fossil-ready-gate -->"
 GATE_CHECK = "ready gate"  # this workflow's job name; its own check run is not waited for
+GATE_WORKFLOW = "Ready gate"
+SHARED = re.compile(r"^(tools/|\.github/workflows/(?!reproduce))")
 OK_CONCLUSIONS = {"success", "neutral", "skipped"}
 PAPER = re.compile(r"^(PMC\d+)/")
 
@@ -118,6 +128,27 @@ def ci_state(runs, statuses, workflows=None):
     return not pending and not failed, sorted(set(pending)), sorted(set(failed))
 
 
+def workflows_pending(workflow_runs):
+    """Names of the unfinished workflow runs on the commit: one just queued may have no check run yet."""
+    return sorted({w["name"] for w in workflow_runs if w["status"] != "completed" and w["name"] != GATE_WORKFLOW})
+
+
+def changes_requested(reviews):
+    """The reviewers whose last decision asks for changes (reviews come oldest first)."""
+    last = {}
+    for r in reviews:
+        if r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            last[(r.get("user") or {}).get("login", "ghost")] = r["state"]
+    return sorted(who for who, state in last.items() if state == "CHANGES_REQUESTED")
+
+
+def shared_tools_with_new_paper(files):
+    """The shared tools and workflows a PR changes although it also adds a paper."""
+    adds = any(f["status"] == "added" and re.fullmatch(r"PMC\d+/(figure-reproduction/)?results\.json", f["filename"])
+               for f in files)
+    return sorted(f["filename"] for f in files if SHARED.match(f["filename"])) if adds else []
+
+
 def check_ci(repo, pr, wait_minutes):
     lines, ok = [], True
     if pr.get("mergeable") is False or pr.get("mergeable_state") == "dirty":
@@ -131,9 +162,11 @@ def check_ci(repo, pr, wait_minutes):
     sha = pr["head"]["sha"]
     deadline = time.time() + 60 * wait_minutes
     while True:
-        workflows = {str(w["id"]): w["name"] for w in gh(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]}
+        wruns = gh(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+        workflows = {str(w["id"]): w["name"] for w in wruns}
         green, pending, failed = ci_state(gh_pages(f"repos/{repo}/commits/{sha}/check-runs"),
                                           gh(f"repos/{repo}/commits/{sha}/status").get("statuses", []), workflows)
+        pending = sorted(set(pending) | set(workflows_pending(wruns)))
         if not pending or time.time() >= deadline:
             break
         time.sleep(30)
@@ -246,9 +279,9 @@ def papers_changed(repo, n):
     return results, touched
 
 
-def render(n, sha, sections, ready, draft):
+def render(n, sha, sections, ready, draft, moved=False):
     head = ("✅ **Ready for review.**" + (" Mark it ready for review when the work is done." if draft else "")) if ready else (
-        "❌ **Not ready for review.** " + ("This PR was moved back to a draft. " if not draft else "")
+        "❌ **Not ready for review.** " + ("This PR was moved back to a draft. " if moved else "")
         + "Fix what is marked ❌ and push; the gate runs again on every push and when the PR is marked ready.")
     out = [MARKER, "### Ready gate", "", head, ""]
     for title, ok, lines in sections:
@@ -270,10 +303,14 @@ def gate(args):
               file=sys.stderr)
     sections = [("CI on the current " + base_ref, *check_ci(args.repo, pr, args.wait))]
     results, touched = papers_changed(args.repo, args.pr)
+    shared = shared_tools_with_new_paper(gh_pages(f"repos/{args.repo}/pulls/{args.pr}/files"))
+    if shared:
+        sections.append(("Shared tools", False, [f"this PR adds a paper and changes {', '.join(shared[:6])}: move the "
+                                                 "shared change to its own PR, with tests"]))
     if not results:
         names = ", ".join(touched[:4]) + (f" and {len(touched) - 4} more" if len(touched) > 4 else "")
         what = f"touches {names} but " if touched else ""
-        sections.append(("Reproduction", True, [f"this PR {what}changes no PMC…/results.json: only the CI conditions apply"]))
+        sections.append(("Reproduction", True, [f"this PR {what}changes no PMC…/results.json: only CI and the reviewers' decision apply"]))
     for paper in results:
         if not results_path(paper):
             sections.append((f"{paper}: results check", False, ["the PR removes or moves results.json; the results check finds none"]))
@@ -282,14 +319,19 @@ def gate(args):
         sections.append((f"{paper}: Install block", *check_install(paper)))
         sections.append((f"{paper}: PR body", *check_body(paper, pr.get("body"))))
         sections.append((f"{paper}: review reasons", *check_reviews(paper, base_ref)))
-    ready = all(ok for _, ok, _ in sections)
     draft = pr["draft"]
-    if not ready and not draft and not args.dry_run:
+    move = not draft and not all(ok for _, ok, _ in sections)  # changes requested, below, does not move it
+    asked = changes_requested(gh_pages(f"repos/{args.repo}/pulls/{args.pr}/reviews"))
+    sections.append(("Reviewers' decision", not asked,
+                     [f"changes requested by {', '.join(asked)}: they approve, or dismiss the review, before the merge"
+                      if asked else "no changes requested"]))
+    ready = all(ok for _, ok, _ in sections)
+    if move and not args.dry_run:
         to_draft(args.repo, pr)
-    body = render(args.pr, sha, sections, ready, draft or not ready)
+    body = render(args.pr, sha, sections, ready, draft, move)
     if args.dry_run:
         print(body)
-        if not ready and not draft:
+        if move:
             print(f"\n(dry run: PR #{args.pr} would be converted to a draft)")
     else:
         upsert_comment(args.repo, args.pr, body)
