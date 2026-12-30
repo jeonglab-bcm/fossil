@@ -277,6 +277,11 @@ def main():
     summary = {"items": len(items), **counts, "open_causes": open_causes}
     if reviewed:
         summary["reviewed"] = reviewed
+    # A results.json with the paper's claims (top-level "claims") is written by the skill's newer checker,
+    # whose summary also counts the claims and the items left for a person. This copy does not compute
+    # those two; it keeps them as they are and checks the rest.
+    kept = {k: v for k, v in (data.get("summary") or {}).items() if k in ("for_review", "claims")} if data.get("claims") else {}
+    summary.update(kept)
     if data.get("summary") != summary:
         stale.append("summary is out of date")
         data["summary"] = summary
