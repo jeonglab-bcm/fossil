@@ -15,3 +15,8 @@ repository:
 overrules, reviewer, link to the review) sets the item's verdict, and the check fails when the numbers
 later give another verdict than the one reviewed. The same change is on Paper2Repro's
 `claude/bold-davinci-r6d7s4` branch.
+
+A second, smaller change: a `results.json` that carries the paper's `claims` (written by the skill's newer
+checker, 0.9.1, as `PMC4110735/results.json` is) has two more counts in its summary, `claims` and `for_review`.
+This copy does not compute them; it keeps them and checks everything else. Files without `claims` are checked
+exactly as before.
