@@ -22,8 +22,23 @@ scored by the pooled area under the ROC curve and the TPR at FPR 0.09:
                      (average and absolute difference of the weighted degree, mutual neighbours and
                      the hop count), the reviewer's quick test
   gene_identity      SVM and SSL on one-hot gene identity (which genes form the pair), no network
-  weight_scale       Fig. 6 scale: median edge weight and the 99th percentile of the SGI pairs'
-                     weighted-degree difference, with expression as is and standardized per gene
+  weight_scale       Fig. 6 scale: median edge weight, the SGI pairs' median weighted degree (average and
+                     absolute difference; Figs S18 and S20 give the published medians) and its 99th
+                     percentile, with expression as is, standardized per gene, and scaled to unit length
+  four_features_methods   both classifiers on the reviewer's 4 features, on the Methods network
+  svm_grid_libsvm_guide   SVM with the grid of the LIBSVM guide the supplement cites (C 2^-5..2^15,
+                     gamma 2^-15..2^3)
+  oracle_settings    leakage through tuning: sigma (SSL) and C, gamma (SVM) chosen on the test labels
+  convergence        label spreading iterated 10 to 10,000 times against its closed form; SVM at
+                     tolerance 1e-3 (LIBSVM's default) and 1e-5
+  expression_sets    the weights rebuilt without each of the four expression sets in turn (the paper has
+                     10 conditions we lack; this is how much 7 to 17 conditions move the result)
+  gene_identity_sizes   one-hot gene identity at 20, 50 and 80% unlabelled
+  all_pairs_scored   leakage through scoring: the ROC over all 3,000 sampled pairs, the labelled ones
+                     included, at 20, 50 and 80% unlabelled; SSL at alpha 0.99 and 0.5
+  binary_medians     the SGI pairs' median of each binary-network property (as normalized centralities)
+                     on the Methods network, on every physical interaction plus complexes, and with
+                     genetic interactions: Figs S17-S32 give the published medians
 """
 
 from __future__ import annotations
@@ -59,6 +74,48 @@ def evaluate(F, lab, seed, scale=True, sigma_mode="select", alpha=ssl.ALPHA_DEFA
         fpr, tpr = K.roc_curve(np.concatenate(scores), np.concatenate(labels))
         out[method] = {"auc": round(K.auc(fpr, tpr), 4), "tpr_at_0.09": round(K.tpr_at(fpr, tpr, 0.09), 4)}
     return out
+
+
+SIZES = {"unlabelled20": (5, "train_rest"), "unlabelled50": (2, "train_rest"), "unlabelled80": (5, "train_one")}
+
+
+def evaluate_sizes(F, lab, seed, scale=True, alphas=(ssl.ALPHA_DEFAULT,), svm=True):
+    """SSL and SVM at the three training sizes of Figs 2-4 (the first two folds of each), with the area
+    under the ROC curve on the test pairs and on all sampled pairs, the labelled ones included."""
+    from sklearn.svm import SVC
+    rng = np.random.default_rng(seed + 2000)
+    n = len(lab) // 2
+    X = K.scale_features(F) if scale else (F - F.mean(0)) / np.where(F.std(0) == 0, 1, F.std(0))
+    out = {}
+    for setting, (k, mode) in SIZES.items():
+        parts = [np.r_[a, b] for a, b in zip(np.array_split(rng.permutation(n), k), np.array_split(rng.permutation(n) + n, k))]
+        res = {}
+        for f in range(2):
+            test = parts[f] if mode == "train_rest" else np.concatenate([parts[g] for g in range(k) if g != f])
+            train = np.setdiff1d(np.arange(len(lab)), test)
+            yy = lab.copy()
+            yy[test] = -1
+            for alpha in alphas:
+                sg = ssl.select_sigma(X, yy, seed=seed, alpha=alpha)
+                sc = ssl.label_spreading(X, yy, sigma=sg, alpha=alpha)
+                tag = "ssl" if alpha == ssl.ALPHA_DEFAULT else f"ssl_alpha_{alpha}"
+                res.setdefault(f"{tag}_test", []).append(K.auc(*K.roc_curve(sc[test], lab[test])))
+                res.setdefault(f"{tag}_all_pairs", []).append(K.auc(*K.roc_curve(sc, lab)))
+                fa, ta = K.roc_curve(sc, lab)
+                res.setdefault(f"{tag}_all_pairs_tpr_at_0.02", []).append(float(np.interp(0.02, fa, ta)))
+            if svm:
+                st, C, g = K.svm_scores(X[train], lab[train], X[test], seed=seed)
+                sa = SVC(kernel="rbf", C=C, gamma=g).fit(X[train], lab[train]).decision_function(X)
+                res.setdefault("svm_test", []).append(K.auc(*K.roc_curve(st, lab[test])))
+                res.setdefault("svm_all_pairs", []).append(K.auc(*K.roc_curve(sa, lab)))
+        out[setting] = {m: round(float(np.mean(v)), 4) for m, v in res.items()}
+    return out
+
+
+def split50(lab, seed):
+    rng = np.random.default_rng(seed + 1000)
+    n = len(lab) // 2
+    return [np.r_[a, b] for a, b in zip(np.array_split(rng.permutation(n), 2), np.array_split(rng.permutation(n) + n, 2))]
 
 
 def network_features(n, E, w, pairs, weighted=True):
@@ -133,19 +190,124 @@ def variant(args):
         out["sample_sgi_pairs_that_are_edges"] = int(sum(frozenset((genes[a], genes[b])) in added for a, b in pairs[lab == 1]))
         out["sample_nonsgi_pairs_that_are_edges"] = int(sum(frozenset((genes[a], genes[b])) in added for a, b in pairs[lab == 0]))
         return name, out
+    if name == "four_features_methods":
+        Fw, Fb = d["X_weighted"][idx], d["X_binary"][idx]
+        return name, evaluate(np.column_stack([Fw[:, 0], Fw[:, 8], Fw[:, 17], Fb[:, 16]]), lab, 0)
+    if name == "svm_grid_libsvm_guide":
+        grid = {"C": [2.0 ** k for k in range(-5, 16, 2)], "gamma": [2.0 ** k for k in range(-15, 4, 2)]}
+        old, K.SVM_GRID = K.SVM_GRID, grid
+        try:
+            out = evaluate(d["X_weighted"][idx], lab, 0)
+        finally:
+            K.SVM_GRID = old
+        return name, {"svm": out["svm"], "grid": "C 2^-5..2^15, gamma 2^-15..2^3, steps of 2^2"}
+    if name == "oracle_settings":
+        from sklearn.svm import SVC
+        Xs = K.scale_features(d["X_weighted"][idx])
+        parts = split50(lab, 0)
+        base = ssl.median_sigma(Xs)
+        best = {"ssl": [], "svm": []}
+        for f in range(2):
+            test, train = parts[f], parts[1 - f]
+            yy = lab.copy()
+            yy[test] = -1
+            best["ssl"].append(max(K.auc(*K.roc_curve(ssl.label_spreading(Xs, yy, sigma=base * fac)[test], lab[test]))
+                                   for fac in (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0)))
+            best["svm"].append(max(K.auc(*K.roc_curve(SVC(kernel="rbf", C=C, gamma=g).fit(Xs[train], lab[train])
+                                                       .decision_function(Xs[test]), lab[test]))
+                                   for C in K.SVM_GRID["C"] for g in K.SVM_GRID["gamma"]))
+        return name, {m: {"auc": round(float(np.mean(v)), 4)} for m, v in best.items()}
+    if name == "convergence":
+        from sklearn.svm import SVC
+        Xs = K.scale_features(d["X_weighted"][idx])
+        parts = split50(lab, 0)
+        test, train = parts[0], parts[1]
+        yy = lab.copy()
+        yy[test] = -1
+        sg = ssl.select_sigma(Xs, yy, seed=0)
+        W = ssl.affinity(Xs, sg)
+        dd = W.sum(1)
+        dd[dd == 0] = 1.0
+        S = W / np.sqrt(dd)[:, None] / np.sqrt(dd)[None, :]
+        Y = np.zeros((len(yy), 2))
+        Y[yy == 0, 0] = 1.0
+        Y[yy == 1, 1] = 1.0
+        out, Ft, done = {}, Y.copy(), 0
+        for t in (10, 100, 1000, 10000):
+            for _ in range(t - done):
+                Ft = ssl.ALPHA_DEFAULT * (S @ Ft) + (1 - ssl.ALPHA_DEFAULT) * Y
+            done = t
+            sc = Ft[:, 1] / np.where(Ft.sum(1) > 0, Ft.sum(1), 1)
+            out[f"ssl_{t}_iterations"] = round(K.auc(*K.roc_curve(sc[test], lab[test])), 4)
+        out["ssl_closed_form"] = round(K.auc(*K.roc_curve(ssl.label_spreading(Xs, yy, sigma=sg)[test], lab[test])), 4)
+        _, C, g = K.svm_scores(Xs[train], lab[train], Xs[test], seed=0)
+        for tol in (1e-3, 1e-5):
+            sc = SVC(kernel="rbf", C=C, gamma=g, tol=tol).fit(Xs[train], lab[train]).decision_function(Xs[test])
+            out[f"svm_tol_{tol:g}"] = round(K.auc(*K.roc_curve(sc, lab[test])), 4)
+        return name, out
+    if name == "expression_sets":
+        cols = (ind / "expression_columns.txt").read_text().split("\n")
+        sets = sorted({c.split(":")[0] for c in cols if c})
+        out = {}
+        for drop in sets:
+            keep = np.array([bool(c) and not c.startswith(drop + ":") for c in cols[:X.shape[1]]])
+            M = X[:, keep]
+            wd = fgn.edge_weights(M, fgn.dcca(M), E)
+            r = evaluate(network_features(n, E, wd, pairs), lab, 0)
+            out[f"without_{drop}"] = {"conditions": int(keep.sum()), "ssl": r["ssl"], "svm": r["svm"]}
+        return name, out
+    if name == "gene_identity_sizes":
+        genes = np.unique(pairs)
+        pos_of = {g: i for i, g in enumerate(genes)}
+        G = np.zeros((len(pairs), len(genes)))
+        for k, (a, b) in enumerate(pairs):
+            G[k, pos_of[a]] = 1
+            G[k, pos_of[b]] = 1
+        return name, evaluate_sizes(G, lab, 0, scale=False)
+    if name == "all_pairs_scored":
+        return name, evaluate_sizes(d["X_weighted"][idx], lab, 0, alphas=(ssl.ALPHA_DEFAULT, 0.5))
+    if name == "binary_medians":
+        import genetic
+        import igraph as ig
+        genes = list(d["genes"])
+        allp, yy = d["pairs"], d["y"]
+        a, b = allp[yy == 1, 0], allp[yy == 1, 1]
+        Ea = np.unique(np.sort(np.vstack([np.loadtxt(ind / "ppi_edges_all.tsv", dtype=np.int64, ndmin=2), cpx]), axis=1), axis=0)
+        nets = {"methods": (n, E), "all_physical_and_complexes": (n, Ea)}
+        g2, _, E2, _ = genetic.extend(genes, X, E, ind, "genetic_other")
+        nets["genetic_other"] = (len(g2), E2)
+        out = {}
+        for label, (nn, Ex) in nets.items():
+            g = ig.Graph(n=nn, edges=Ex.tolist())
+            m = len(np.unique(Ex))
+            props = {"degree": np.array(g.degree()) / (m - 1),
+                     "closeness": np.nan_to_num(np.array(g.closeness(), dtype=float)),
+                     "betweenness": np.array(g.betweenness(directed=False)) / ((m - 1) * (m - 2) / 2.0),
+                     "clustering": np.nan_to_num(np.array(g.transitivity_local_undirected(mode="zero"), dtype=float))}
+            out[label] = {"genes": int(m), "edges": int(len(Ex))}
+            for p, v in props.items():
+                out[label][f"avg_{p}"] = float(f"{np.median((v[a] + v[b]) / 2):.4g}")
+                out[label][f"diff_{p}"] = float(f"{np.median(np.abs(v[a] - v[b])):.4g}")
+        return name, out
     if name == "weight_scale":
         from scipy.stats import ks_2samp
         out = {}
         allp = d["pairs"]
+        Xc = X - X.mean(1, keepdims=True)
+        ln = np.sqrt((Xc ** 2).sum(1, keepdims=True))
         for label, M in (("as_is", X), ("gene_standardized",
-                         (X - X.mean(1, keepdims=True)) / np.where(X.std(1, keepdims=True) == 0, 1, X.std(1, keepdims=True)))):
+                         (X - X.mean(1, keepdims=True)) / np.where(X.std(1, keepdims=True) == 0, 1, X.std(1, keepdims=True))),
+                         ("unit_length", Xc / np.where(ln == 0, 1, ln))):
             lab_ = fgn.dcca(M)
             ww = fgn.edge_weights(M, lab_, E)
             st = np.zeros(n)
             np.add.at(st, E[:, 0], ww)
             np.add.at(st, E[:, 1], ww)
             dd = np.abs(st[allp[:, 0]] - st[allp[:, 1]])
+            av = (st[allp[:, 0]] + st[allp[:, 1]]) / 2
             out[label] = {"median_weight": round(float(np.median(ww)), 3),
+                          "sgi_degree_avg_median": round(float(np.median(av[y == 1])), 1),
+                          "sgi_degree_diff_median": round(float(np.median(dd[y == 1])), 1),
                           "sgi_degree_diff_p99": round(float(np.percentile(dd[y == 1], 99)), 1),
                           "ks_D": round(float(ks_2samp(dd[y == 1], dd[y == 0]).statistic), 4)}
         return name, out
@@ -172,17 +334,23 @@ def variant(args):
 
 VARIANTS = ("baseline", "random_negatives", "ppi_all", "inverse_weights", "no_log", "median_sigma",
             "alpha_0.5", "gene_identity", "genetic_other", "genetic_other_no_tong_pairs", "genetic_all", "genetic_other_settings",
-            "weight_scale")
+            "weight_scale", "four_features_methods", "svm_grid_libsvm_guide", "oracle_settings", "convergence",
+            "expression_sets", "gene_identity_sizes", "all_pairs_scored", "binary_medians")
+NEW = VARIANTS[VARIANTS.index("weight_scale"):]
 
 
-def main(inputs: str, features: str, out: str, jobs: str = "4") -> None:
+def main(inputs: str, features: str, out: str, jobs: str = "4", only: str = "") -> None:
     from concurrent.futures import ProcessPoolExecutor
+    names = [v for v in VARIANTS if not only or v in only.split(",")]
     with ProcessPoolExecutor(int(jobs)) as ex:
-        res = dict(ex.map(variant, [(v, inputs, features) for v in VARIANTS]))
+        res = dict(ex.map(variant, [(v, inputs, features) for v in names]))
+    if only:
+        Path(out).write_text(json.dumps({k: res[k] for k in names}, indent=1) + "\n")
+        return
     for k in VARIANTS:
         print(k, res[k], flush=True)
     Path(out).write_text(json.dumps({k: res[k] for k in VARIANTS}, indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])
