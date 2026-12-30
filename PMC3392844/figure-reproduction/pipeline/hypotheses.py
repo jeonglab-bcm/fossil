@@ -49,9 +49,10 @@ def model(name):
 
     return {
         "lr_bias": lambda: LogisticRegression(solver="liblinear", C=10, tol=1),
-        "lr_dual": lambda: LogisticRegression(solver="liblinear", C=10, tol=1, dual=True, fit_intercept=False),
+        # Seed each randomized solver per fit, independently of worker scheduling.
+        "lr_dual": lambda: LogisticRegression(solver="liblinear", C=10, tol=1, dual=True, fit_intercept=False, random_state=0),
         "lr_tight": lambda: LogisticRegression(solver="liblinear", C=10, tol=1e-4, fit_intercept=False),
-        "lr_l1": lambda: LogisticRegression(solver="liblinear", penalty="l1", C=10, tol=1, fit_intercept=False),
+        "lr_l1": lambda: LogisticRegression(solver="liblinear", penalty="l1", C=10, tol=1, fit_intercept=False, random_state=0),
         "nb_multinomial": lambda: MultinomialNB(alpha=1.0),
         "nb_alpha_0.1": lambda: BernoulliNB(alpha=0.1),
     }[name]()
