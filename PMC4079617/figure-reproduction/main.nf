@@ -124,7 +124,10 @@ process PACKAGE {
     output:
     path 'package.json'
     script:
+    // The fresh environment takes the pinned versions too: a newer NumPy warns about the CPU features named in
+    // nextflow.config, and the warning ends up in the tutorial's output.
     """
+    export UV_CONSTRAINT=${projectDir}/requirements.txt PIP_CONSTRAINT=${projectDir}/requirements.txt
     ${params.python} ${params.pipe}/check_package.py ${params.paper}/package --json package.json
     """
 }

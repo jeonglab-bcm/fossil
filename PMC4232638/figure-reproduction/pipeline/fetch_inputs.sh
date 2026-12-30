@@ -52,8 +52,10 @@ declare -A SHA=(
   [supp/13059_2014_484_MOESM26_ESM.pdf]=cb5562c39c97ac9e7b06e02430733904bf6b8863f6a6d11013b16b2dc89bbe52
   [supp/13059_2014_484_MOESM29_ESM.pdf]=f142dd80c17c2d5886ff7401d48527c05798b0d189d29101a4731877af8d1e8e
 )
-# The article XML: the AWS copy, or Europe PMC's rendering of it (both give the same tables).
-XML_SHA=(375ed01447dbc6d3aeb75101ba933dc9a5051ddeddb4d2206fe750fa67f26f29 28950790f17b8b8c817b5644f7c22fe43eaf750066cad87d3ebc8b5d3dbb5891)
+# The article XML is checked by the text of the cells of Tables 1-4, all the pipeline reads from it. PMC and
+# Europe PMC render the file again from time to time (processing instructions, file links), so its bytes
+# change while the article does not.
+TABLES_SHA=b1bf687086f59d59583aafdd7f2bd9dd437dfd8b2d0986f56e0d20b2216dfe43
 
 get() {  # get URL FILE
   curl -sSfL --retry 3 --retry-delay 5 -o "$2" "$1"
@@ -86,7 +88,15 @@ for f in "${!SHA[@]}"; do
   have=$(sha256sum "$out/$f" | cut -d' ' -f1)
   if [[ "$have" != "${SHA[$f]}" ]]; then echo "SHA-256 mismatch: $f ($have)" >&2; fail=1; fi
 done
-have=$(sha256sum "$out/PMC4232638.xml" | cut -d' ' -f1)
-if [[ "$have" != "${XML_SHA[0]}" && "$have" != "${XML_SHA[1]}" ]]; then echo "SHA-256 mismatch: PMC4232638.xml ($have)" >&2; fail=1; fi
+have=$(python3 - "$out/PMC4232638.xml" <<'PY'
+import hashlib, json, sys
+import xml.etree.ElementTree as ET
+tables = {t.get("id"): [["".join(c.itertext()).strip() for c in row] for row in t.iter("tr")]
+          for t in ET.parse(sys.argv[1]).getroot().iter("table-wrap")}
+cells = [tables[k] for k in ("Tab1", "Tab2", "Tab3", "Tab4")]
+print(hashlib.sha256(json.dumps(cells, ensure_ascii=False).encode()).hexdigest())
+PY
+) || have="unreadable"
+if [[ "$have" != "$TABLES_SHA" ]]; then echo "Tables 1-4 of PMC4232638.xml differ ($have)" >&2; fail=1; fi
 [[ $fail == 0 ]] && echo "inputs ok: $((${#SHA[@]} + 1)) files" >&2
 exit $fail

@@ -175,6 +175,9 @@ The whole run takes about 8 minutes on 4 cores, nearly all of it the simulation 
 of processes. `.github/workflows/reproduce-pmc4079617.yml` runs it on
 every pull request that touches this paper.
 
+CI runs it in the repository's image, `ghcr.io/jeonglab-bcm/fossil-ci@`
+`sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb`.
+
 ## Pipeline steps
 
 1. `FETCH`: the article XML and PDF and Additional files 1 and 2 from PMC's open-access bucket (Europe PMC as a fallback), SHA-256 checked.
