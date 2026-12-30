@@ -1,0 +1,163 @@
+{
+ "lede": "We rebuilt the lost program from the paper, put the 2009 yeast data back together and reran every experiment. 56 of the paper's 58 results were attempted: 0 exact, 2 agree, 5 partly, 5 inconclusive, 44 differ. 20 more items rerun Figs 2 to 5 on two networks with genetic interactions added; they are hypothesis tests, not results of the paper, and are not in these counts. The method was rebuilt from the paper's text; its curves did not come back, and we have not found why.",
+ "label_rows": [
+  [
+   "fig-2",
+   "Fig. 2, 20% unlabelled",
+   [
+    "fig2"
+   ]
+  ],
+  [
+   "fig-3",
+   "Fig. 3, 50% unlabelled",
+   [
+    "fig3"
+   ]
+  ],
+  [
+   "fig-4",
+   "Fig. 4, 80% unlabelled",
+   [
+    "fig4"
+   ]
+  ],
+  [
+   "fig-5",
+   "Fig. 5, weighted against binary",
+   [
+    "fig5"
+   ]
+  ],
+  [
+   "fig-6",
+   "Fig. 6, densities",
+   [
+    "fig6.a",
+    "fig6.b",
+    "fig6.c",
+    "fig6.d"
+   ]
+  ],
+  [
+   "items",
+   "Table 1",
+   [
+    "table1"
+   ]
+  ],
+  [
+   "items",
+   "Figs S1-S32",
+   [
+    "figS1",
+    "figS2",
+    "figS3",
+    "figS4",
+    "figS5",
+    "figS6",
+    "figS7",
+    "figS8",
+    "figS9",
+    "figS10",
+    "figS11",
+    "figS12",
+    "figS13",
+    "figS14",
+    "figS15",
+    "figS16",
+    "figS17",
+    "figS18",
+    "figS19",
+    "figS20",
+    "figS21",
+    "figS22",
+    "figS23",
+    "figS24",
+    "figS25",
+    "figS26",
+    "figS27",
+    "figS28",
+    "figS29",
+    "figS30",
+    "figS31",
+    "figS32"
+   ]
+  ]
+ ],
+ "items_caption": "Every figure, table and number in the paper, with the verdict check_results.py computes from our run.",
+ "claims_line": "Main claim, SSL beats SVM and reaches sensitivity 0.92 at 1 minus specificity 0.09: differs with the network the Methods describe. Over the three training sizes the published areas under the curve are 0.23 to 0.29 above ours for SSL and 0.06 to 0.17 for SVM (at 50% unlabelled SSL 0.664, SVM 0.694; published 0.912 and 0.818), and SVM leads. None of the settings we tested closes the gap on the test pairs: alpha and sigma chosen on the test labels give SSL 0.6783, and the highest, random gene pairs as negatives, SSL 0.7249 and SVM 0.7666. The cause is open. The paper's 11 conclusions on our run: holds 1, partly 4, fails 6.",
+ "came_back": [
+  [
+   "Data, in part",
+   "SGD's copy of BioGRID of 2009-12-19: 48129 complex edges and 4747 deletion-array genes are within 5% of the paper's 'about 49,000' and '~4,700' (not equal to them); 3411 Tong SGI pairs (about 4,000), 125 query genes (132) and 3915 PPI proteins (4,478) do not match."
+  ],
+  [
+   "Method",
+   "Rebuilt from the paper's text as the package fgnssl: divisive correlation clustering, eq. 2 weights, the 10 properties and 18 features, label spreading and an RBF SVM. It runs and passes its own tests; no result of the paper confirms it."
+  ],
+  [
+   "The supplement, as numbers",
+   "Additional file 1's 32 figures are vector drawings; every published density and CDF was read exactly and ours drawn on it (Figs S1-S32)."
+  ],
+  [
+   "SGI pairs sit on higher-degree genes",
+   "The SGI pairs' median weighted degree is higher (197.5 against 172.9, P = 1e-24), as the Discussion says."
+  ]
+ ],
+ "buried": [
+  "The ROC curves. With the network the Methods describe, SSL reaches 0.645 to 0.675 under the curve and SVM 0.678 to 0.705; the published SSL curves enclose 0.875 to 0.963.",
+  "SSL over SVM. SVM leads at every training size on every network we ran.",
+  "Weighted over binary. The weighted network is ahead by 0.008 in area where the paper shows 0.15, and behind on both networks with genetic interactions.",
+  "Closeness. The SGI pairs' average closeness is not significantly higher on our run (P = 0.125); the weighted network gives the smaller P in 1 of 8 rows, not in all.",
+  "Table 1, Fig. 6 and Figs S1-S32. None of our KS statistics matches; the paper's P-values imply about 5,531 (weighted) to 5,782 (binary) pairs per test, ours 3,029, and the published weighted degrees are about 2.7 times smaller than ours.",
+  "The paper's protein-interaction filter and release, its pair lists and splits, the SSL alpha and length scale, and the SVM's values: Additional file 1 describes the SVM (RBF kernel, C and gamma by a grid search in geometric steps) without a range, values or folds."
+ ],
+ "matched_intro": "What we fixed to make the run, and where it came from.",
+ "matched": [
+  [
+   "Protein interactions",
+   "Two-hybrid and Affinity Capture-Western, 13007 interactions (paper 12,990), the closest interpretable filter."
+  ],
+  [
+   "Expression",
+   "54 conditions from SGD's processed sets (paper 64; the rest tested as a one-off from Eisen's 1998 file)."
+  ],
+  [
+   "Non-SGI pairs",
+   "Tong query genes by the non-essential deletion array, 586472 tested pairs."
+  ],
+  [
+   "SSL",
+   "alpha 0.99 (Zhou et al.'s value), sigma chosen on the training labels; the paper gives neither."
+  ],
+  [
+   "SVM",
+   "RBF kernel, C and gamma by a grid search on the training folds, as Additional file 1 describes; the range, the steps and the folds are ours, because it gives none."
+  ]
+ ],
+ "closing": "We dug up You et al. 2010 on 13 November 2026. The method was rebuilt from the paper's text; its results did not come back, and the cause is open.",
+ "why_title": "What we tried to explain the gap",
+ "why": [
+  [
+   "Genetic interactions in the network",
+   "A reviewer's hypothesis. With BioGRID's genetic interactions added, the areas rise to SSL 0.849, 0.850, 0.846 and SVM 0.903, 0.900, 0.893 (published SSL 0.963, 0.912, 0.875; SVM 0.878, 0.818, 0.74): SSL stays below the published curves, SVM is above them, and the order is reversed. The paper's own Table 1 speaks against it: its largest KS statistic is 0.0715, and on this network ours reach 0.52. Inconclusive."
+  ],
+  [
+   "Labelled pairs in the ROC",
+   "Scoring all sampled pairs, the labelled ones included, puts SSL ahead as published. In each round, at 20, 50 and 80% unlabelled: SSL 0.8079, 0.8135, 0.7318 at alpha 0.99 and 0.9829, 0.9171, 0.7541 at alpha 0.5, SVM 0.7656, 0.735, 0.6964. With each pair's soft label averaged over the rounds of the cross-validation and alpha 0.9: SSL 0.9567, 0.9154, 0.914 against the published 0.963, 0.912, 0.875, SVM 0.7689, 0.7497, 0.7408 against 0.878, 0.818, 0.74. The nearest any test comes to the paper, and a fit of one setting: alpha 0.85 gives 0.987, 0.9808, 0.9262 and 0.93 gives 0.9152, 0.8944, 0.9017. It does not give Fig. 5's gap (binary 0.9085 against the published 0.759) nor the published SVM at 20 and 50% unlabelled, and the paper's text describes testing on the withheld pairs only. Inconclusive; for a person to judge."
+  ],
+  [
+   "Alpha and the other open settings",
+   "Alpha at 9 values from 0.1 to 0.99 gives SSL 0.6535 (alpha 0.99) and 0.6795 (alpha 0.1) on the test pairs at 50% unlabelled, and at most 0.6936 at any of the three training sizes; alpha and sigma chosen on the test labels, 0.6783; C and gamma chosen on the test labels, SVM 0.6973. Random gene pairs as negatives give the most, SSL 0.7249 and SVM 0.7666. Published: 0.912 and 0.818."
+  ],
+  [
+   "Gene identity",
+   "Under the paper's pair-level cross-validation, gene identity alone, with no network, reaches SSL 0.8124 and SVM 0.8874 at 50% unlabelled (one repeat). The split can leak; our network features do not carry the leak."
+  ],
+  [
+   "Lost inputs",
+   "The authors' page is gone from the web and from the Wayback Machine. BioGRID 2.0.25 of early 2007 gives the paper's protein-interaction counts to within 6, and Eisen's 1998 file gives its 64 expression conditions; neither moves the curves (SSL 0.6511 and 0.6482)."
+  ]
+ ]
+}
