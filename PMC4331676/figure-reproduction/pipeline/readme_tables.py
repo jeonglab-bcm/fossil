@@ -3,8 +3,9 @@
 Usage: readme_tables.py RESULTS_JSON README_MD NOTES_JSON
 
 Replaces everything between each marker comment and the next blank line or heading: the results
-table (check_results.py --markdown), the claims table (the text.* items, paper against our run)
-and the closing line on the claims (results_notes.json, page.claims_line).
+table (check_results.py --markdown), the claims table (the text.* items, paper against our run),
+the paper's conclusions with the result of each test (results.json, claims) and the closing line on
+the claims (results_notes.json, page.claims_line).
 """
 import json
 import re
@@ -36,6 +37,8 @@ def main(results, readme, notes):
     text = Path(readme).read_text()
     text = re.sub(r"<!-- RESULTS TABLE -->\n(?:.*\n)*?(?=\n## )", "<!-- RESULTS TABLE -->\n" + table + "\n", text)
     text = re.sub(r"<!-- CLAIMS TABLE -->\n(?:\|.*\n)*", "<!-- CLAIMS TABLE -->\n" + "\n".join(claims) + "\n", text)
+    concl = [f"| {c['text']} | {c['where']} | {c['test']} | {c['result']} |" for c in R.get("claims", [])]
+    text = re.sub(r"<!-- CONCLUSIONS TABLE -->\n(?:\|.*\n)*", "<!-- CONCLUSIONS TABLE -->\n" + "\n".join(concl) + "\n", text)
     text = re.sub(r"<!-- CLAIMS LINE -->\n(?:.+\n)*", "<!-- CLAIMS LINE -->\n" + N["claims_line"] + "\n", text)
     Path(readme).write_text(text)
     print(f"README tables written ({len(claims)} claim rows)")
