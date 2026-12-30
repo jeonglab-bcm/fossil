@@ -1,0 +1,201 @@
+{
+ "what": "Checks made once, by hand, on 2026-12-29 (Linux aarch64), that the pipeline does not rerun: they need a program built from source, an archived download or a web archive. Each says what was run and what came out. Numbers the pipeline does rerun are in sensitivity.json and run/.",
+ "cd_hit": {
+  "program": "CD-HIT 4.8.1, built from the source of tag V4.8.1 at github.com/weizhongli/cdhit (sha256 of the tarball starts f8bc3cdd, ends b70)",
+  "input": "the benchmark and PDB186 sequences of output/pssm/pssm_uniref100_2014_01.npz, one FASTA per class",
+  "at_25_percent": {
+   "command": "cd-hit-2d -i pdb186_CLASS.fa -i2 benchmark_CLASS.fa -c 0.25 -n 2 (and cd-hit -c 0.25 -n 2)",
+   "result": "Fatal Error: invalid clstr, exit status 1, no output file. The filter the paper describes (CD-HIT, more than 25% identity) does not run."
+  },
+  "at_40_percent": {
+   "command": "cd-hit-2d -i pdb186_CLASS.fa -i2 benchmark_CLASS.fa -c 0.4 -n 2, per class",
+   "removed": {
+    "binders": 78,
+    "non_binders": 1,
+    "kept_of_1075": 996
+   },
+   "pdb186_trained_on_kept": {
+    "log2C 3, log2gamma -9": {
+     "ACC": 67.2,
+     "AUC": 75.84
+    },
+    "log2C 5, log2gamma -9": {
+     "ACC": 72.0,
+     "AUC": 77.79
+    }
+   }
+  },
+  "at_40_percent_s2_0": {
+   "command": "the same with -s2 0 (no length rule)",
+   "removed": 88,
+   "pdb186_trained_on_kept": {
+    "log2C 3": {
+     "AUC": 75.11
+    },
+    "log2C 5": {
+     "AUC": 76.46
+    }
+   }
+  },
+  "at_90_percent": {
+   "command": "the same with -c 0.9 -n 5",
+   "removed": 76,
+   "pdb186_trained_on_kept": {
+    "log2C 3": {
+     "AUC": 75.88
+    },
+    "log2C 5": {
+     "AUC": 77.86
+    }
+   }
+  },
+  "the_other_way": {
+   "command": "cd-hit-2d -i benchmark_CLASS.fa -i2 pdb186_CLASS.fa -c 0.4 -n 2 (which PDB186 chains have a benchmark chain of the same class above 40%)",
+   "result": {
+    "pdb186_binders_with_a_benchmark_homologue": 88,
+    "of": 93,
+    "pdb186_non_binders_with_one": 0,
+    "of_non_binders": 93
+   }
+  },
+  "reading": "With the real program at the lowest threshold it accepts, PDB186 stays at AUC 75 to 78 against the paper's 87.40. 88 of the 93 DNA-binding chains of PDB186 have a benchmark binder above 40% identity, and 75 of the 186 chains have the very sequence of a benchmark chain (run/idna_prot.json)."
+ },
+ "pdb186_curve_without_filter": {
+  "what": "Two-way pixel score at 2 px of the published Fig. 5 PSSM-DT curve against our curve when the model is trained on the whole benchmark (no homology filter)",
+  "scores": {
+   "UniRef100, log2C 5, log2gamma -9": 0.29,
+   "UniRef90, log2C 5, log2gamma -9": 0.36,
+   "main run, with the filter": 0.13
+  },
+  "pass_mark": 0.75,
+  "reading": "Training without the filter gives the paper's AUC (sensitivity.json, pdb186_parameters) but not its curve."
+ },
+ "comparators_with_the_grid_of_lou_2014": {
+  "what": "Lou et al. 2014 state the grid of their own SVM: C and gamma in 2^-3 .. 2^3 (step 1). Each encoding tuned by 5-fold cross validation over that grid, then the jackknife; features scaled to [-1, 1] or not.",
+  "results": {
+   "AvePscore-20 scaled": {
+    "log2C": 1,
+    "log2gamma": -2,
+    "SN": 82.8571,
+    "SP": 76.0,
+    "ACC": 79.3488,
+    "MCC": 0.5893,
+    "AUC": 85.8237
+   },
+   "AvePscore-20 unscaled": {
+    "log2C": 0,
+    "log2gamma": 3,
+    "SN": 82.0952,
+    "SP": 76.0,
+    "ACC": 78.9767,
+    "MCC": 0.5814,
+    "AUC": 85.4965
+   },
+   "AvePscore-400 scaled": {
+    "log2C": 2,
+    "log2gamma": -3,
+    "SN": 86.0952,
+    "SP": 50.0,
+    "ACC": 67.6279,
+    "MCC": 0.3856,
+    "AUC": 75.5048
+   },
+   "AvePscore-400 unscaled": {
+    "log2C": 0,
+    "log2gamma": -3,
+    "SN": 80.381,
+    "SP": 70.1818,
+    "ACC": 75.1628,
+    "MCC": 0.5076,
+    "AUC": 81.8026
+   },
+   "Pscore-100 scaled": {
+    "log2C": 3,
+    "log2gamma": -3,
+    "SN": 77.3333,
+    "SP": 76.9091,
+    "ACC": 77.1163,
+    "MCC": 0.5423,
+    "AUC": 83.9713
+   },
+   "Pscore-100 unscaled": {
+    "log2C": 1,
+    "log2gamma": 1,
+    "SN": 77.1429,
+    "SP": 74.0,
+    "ACC": 75.5349,
+    "MCC": 0.5114,
+    "AUC": 83.9526
+   },
+   "ACC scaled": {
+    "log2C": 1,
+    "log2gamma": -3,
+    "SN": 3.619,
+    "SP": 99.2727,
+    "ACC": 52.5581,
+    "MCC": 0.0999,
+    "AUC": 28.5548
+   },
+   "ACC unscaled": {
+    "log2C": 3,
+    "log2gamma": 1,
+    "SN": 69.1429,
+    "SP": 77.4545,
+    "ACC": 73.3953,
+    "MCC": 0.4679,
+    "AUC": 81.1345
+   },
+   "PSSM-DT scaled": {
+    "log2C": 2,
+    "log2gamma": -3,
+    "SN": 39.619,
+    "SP": 88.7273,
+    "ACC": 64.7442,
+    "MCC": 0.3267,
+    "AUC": 74.729
+   },
+   "PSSM-DT unscaled": {
+    "log2C": 0,
+    "log2gamma": -3,
+    "SN": 1.3333,
+    "SP": 100.0,
+    "ACC": 51.814,
+    "MCC": 0.0829,
+    "AUC": 1.6921
+   }
+  },
+  "paper": {
+   "AvePscore-20": {
+    "ACC": 73.95,
+    "AUC": 81.4
+   },
+   "AvePscore-400": {
+    "ACC": 73.58,
+    "AUC": 81.5
+   },
+   "Pscore-100": {
+    "ACC": 73.12,
+    "AUC": 80.5
+   },
+   "ACC": {
+    "ACC": 73.77,
+    "AUC": 81.9
+   },
+   "PSSM-DT": {
+    "ACC": 79.96,
+    "AUC": 86.5
+   }
+  },
+  "reading": "Unscaled, AvePscore-400 (75.16, 81.80) and ACC (73.40, 81.13) land near the paper's; AvePscore-20 stays at 79, above our PSSM-DT's 78.88 in ACC. That grid is too coarse for the 2,000 PSSM-DT features (gamma no lower than 1/8)."
+ },
+ "web_archive": {
+  "pssm_dt_server": "web.archive.org has one capture of http://bioinformatics.hitsz.edu.cn/PSSM-DT/ (2015-06-29, the home page). readme.jsp, data.jsp, citation.jsp, showformat.jsp and Receive.jsp were never captured; the live server did not answer on 2026-12-29. No code, parameter or data came from it.",
+  "idna_prot_server": "No capture of the iDNA-Prot server (icpr.jci.edu.cn/bioinfo/iDNA-Prot). iDNA-Prot is rebuilt from Lin et al. 2011 (pipeline/idna_prot.py).",
+  "dna_prot": {
+   "page": "http://www3.ntu.edu.sg/home/EPNSugan/index_files/dnaprot.htm, captured in 2023",
+   "standalone": "DNA-Prot.tar.gz, captured 2015-06-19, 1.75 MB, sha256 fcb91f4bec473ff165b42c85ce2426825d4edcb89143becbed4801f3e7a30a3e",
+   "content": "README; DNA-prot.pl; Randomforest.r (randomForest with default settings); train.csv (396 rows: a label and 116 unnamed features, a model trained on another data set); DNA-Prot-feature, a 32-bit i386 ELF program (compiled Perl) that computes the 116 features and calls PSIPRED 2 in single-sequence mode through /bin/csh; PSIPRED 2 programs and weights, whose licence forbids redistribution",
+   "state": "The feature program is not source code, so its 116 features cannot be read; it was not run here. This machine is aarch64 without i386 emulation, and running a downloaded binary under an emulator in a container was refused by the session's permission rules. The DNA-Prot paper (Kumar, Pugalenthi and Suganthan 2009, J Biomol Struct Dyn 26:679) is behind a paywall. A person can run it on an x86 Linux machine: retrain Randomforest.r on the features of the 1,075 benchmark chains."
+  }
+ }
+}
