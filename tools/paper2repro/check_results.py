@@ -24,6 +24,7 @@ import argparse
 import json
 import math
 import os
+import subprocess
 import sys
 
 SCHEMA = "paper2repro/results/v1"
@@ -231,6 +232,10 @@ def main():
 
     with open(args.results, encoding="utf-8") as f:
         data = json.load(f)
+    if data.get("claims"):
+        # Written by the skill's checker 0.9.1 (it carries the paper's claims): that checker decides, unchanged.
+        newer = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_results_v091.py")
+        sys.exit(subprocess.run([sys.executable, newer] + sys.argv[1:]).returncode)
     root = None if args.skip_files else args.root or os.path.dirname(os.path.abspath(args.results))
     errors, stale, rows = [], [], []
 
