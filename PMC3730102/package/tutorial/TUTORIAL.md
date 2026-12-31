@@ -137,7 +137,7 @@ P2	P8	3.16992500144
 
 - **Expression:** one TSV per study, first column the protein (the same identifiers as the network), then one column per sample, on a log scale. Quantile-normalise each study (`cl.quantile_normalize`) and impute genes with under 30% missing values (`cl.knn_impute`).
 - **Network:** a TSV of interacting pairs with a header line.
-- **Whole maps:** build a `cl.Proteome` from accessions, sequences, InterPro motifs, GO function and process terms, known locations (GO cellular component) and links; choose the feature sets of each location with `cl.train` on the gold standard; then, for each condition, weight the links with `cl.condition_link_weights`, rebuild the network feature sets with `cl.network_sets(..., link_weight=...)`, and turn the DC-kNN confidences into degrees of possibility with `cl.possibility_map`.
+- **Whole maps:** build a `cl.Proteome` from accessions, sequences, InterPro motifs, GO function and process terms, known locations (GO cellular component) and links; choose the feature sets of each location with `cl.train` on the gold standard; then, for each condition, weight the links with `cl.condition_link_weights`, rebuild the network feature sets with `cl.network_sets(..., link_weight=...)`, count the neighbours with `cl.knn_counts(..., self_first=True)` so that each gold-standard protein is its own nearest neighbour, and turn the DC-kNN confidences into degrees of possibility with `cl.possibility_map`.
 - **Outputs:** `coherence` is −log2 of an upper-tail share, so 0 is the least coherent link and log2(number of links) the most. A degree of possibility runs from 0 to 1 for each protein, location and condition.
 
 ## 7. The reproduction

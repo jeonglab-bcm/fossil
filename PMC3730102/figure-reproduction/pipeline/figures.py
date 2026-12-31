@@ -1,24 +1,3 @@
-"""Draw every attempted panel from our numbers on the published panel's own layout, and overlay the two.
-
-figures.py PAPER_DIR OUT_DIR RUN_DIR OUTDIR
-
-PAPER_DIR holds PMC's open-access PDF of the paper (PMC3730102.1.pdf). Its pages are rendered at 600 dpi with
-pdftoppm and each published panel is cropped from them (published/fig*.png). Each of our panels
-(fig*_ours.png) has the same pixel size and takes its positions from the published one:
-
-- labels, axes, ticks and legend keys that the PDF holds as vector outlines are drawn from those outlines,
-  so they are the paper's, at the paper's positions;
-- everything that depends on data (bars, curves, heat-map cells, symbols, numbers, surface) is drawn from our
-  numbers on the pixel grid measured on the published panel;
-- labels that exist only inside a raster image (Fig. 6) are set in our font and fitted to the bounding box
-  of the published label.
-
-Rows, columns and dendrograms keep the paper's order; the dendrograms of Fig. 2E are the paper's and are
-drawn grey. The overlay puts the published panel in the red channel and ours in green and blue
-(fig*_overlay.png): cyan is ink only in the paper, red ink only in ours, black both. Because the static
-elements are shared, the overlay shows where the data differ and says nothing independent about layout.
-"""
-
 from __future__ import annotations
 
 import json
@@ -30,29 +9,26 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pdfplumber  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
-from matplotlib.font_manager import FontProperties  # noqa: E402
-from matplotlib.patches import PathPatch, Polygon, Rectangle  # noqa: E402
-from matplotlib.path import Path as MPath  # noqa: E402
-from matplotlib.textpath import TextPath  # noqa: E402
-from matplotlib.transforms import Affine2D  # noqa: E402
-from PIL import Image  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pdfplumber
+from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import PathPatch, Polygon, Rectangle
+from matplotlib.path import Path as MPath
+from matplotlib.textpath import TextPath
+from matplotlib.transforms import Affine2D
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import CONDITIONS, LOCATIONS  # noqa: E402
+from settings import LOCATIONS
 
 Image.MAX_IMAGE_PIXELS = None
 DPI = 600
-S = DPI / 72  # pixels per PDF point
+S = DPI / 72
 JET = plt.get_cmap("jet")
-# Liberation Sans has Arial's metrics (the paper's figures are set in Arial); DejaVu Sans is the fallback.
 FONT = "Liberation Sans" if any(f.name == "Liberation Sans" for f in font_manager.fontManager.ttflist) else "DejaVu Sans"
 
-# Where each figure sits in the PDF: its page and the top-left corner of the figure in the 600 dpi page render.
-# Found once by normalised cross-correlation of PMC's figure JPEG against the render (0.92 to 0.98).
 FIGURES = {
     "fig2": {"page": 4, "x0": 539, "y0": 606},
     "fig3": {"page": 5, "x0": 539, "y0": 580},
@@ -60,7 +36,6 @@ FIGURES = {
     "fig5": {"page": 8, "x0": 1084, "y0": 599},
     "fig6": {"page": 9, "x0": 1068, "y0": 600},
 }
-# Published panels: figure and crop box (left, top, right, bottom) in 600 dpi pixels from the figure's corner.
 PANELS = {
     "fig2a": ("fig2", (0, 0, 1340, 1300)), "fig2b": ("fig2", (1345, 0, 2650, 1300)),
     "fig2c": ("fig2", (0, 1285, 1340, 2550)), "fig2d": ("fig2", (1345, 1310, 2650, 2550)),
@@ -73,7 +48,6 @@ PANELS = {
     "fig6a": ("fig6", (0, 0, 406, 971)), "fig6b": ("fig6", (1131, 0, 1526, 971)),
     "fig6c": ("fig6", (0, 1024, 406, 2152)),
 }
-# Parts of a crop that belong to the neighbouring panel, blanked in the published crop and in ours
 MASKS = {"fig2a": [(0, 1262, 200, 1300)], "fig2c": [(200, 0, 1340, 25)], "fig5a": [(0, 885, 420, 1045)],
          "fig5b": [(340, 0, 537, 55)]}
 CLM_PANELS = {"fig3a": "NKX2-2", "fig3e": "CPB1", "fig4a": "KIF13A", "fig5b": "RNF138", "fig5c": "TLX3",
@@ -87,7 +61,6 @@ def page_box(key):
 
 
 def published_panels(pdf: Path, dest: Path) -> dict[str, tuple[int, int]]:
-    """Render the figure pages at 600 dpi and crop every published panel; returns each panel's pixel size."""
     sizes = {}
     with tempfile.TemporaryDirectory() as tmp:
         for page in sorted({f["page"] for f in FIGURES.values()}):
@@ -106,21 +79,19 @@ def published_panels(pdf: Path, dest: Path) -> dict[str, tuple[int, int]]:
 SIZES: dict[str, tuple[int, int]] = {}
 
 
-# ---------------------------------------------------------------- vector outlines of the PDF
 def _area(p):
     x, y = p[:, 0], p[:, 1]
     return float(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
 
 
 def even_odd(subpaths):
-    """Agg fills by the non-zero rule only: turn each sub-path by its nesting depth so that holes stay open."""
     polys = [np.array([pt for _, pts in sp for pt in pts], float) for sp in subpaths]
     verts, codes = [], []
     for i, (sp, poly) in enumerate(zip(subpaths, polys)):
         depth = sum(1 for j, q in enumerate(polys)
                     if j != i and len(q) > 2 and MPath(q).contains_point(poly[0]))
         segs = list(sp)
-        if len(poly) > 2 and (_area(poly) > 0) == bool(depth % 2):  # reverse this sub-path
+        if len(poly) > 2 and (_area(poly) > 0) == bool(depth % 2):
             flat = [(op, pts) for op, pts in segs]
             start = flat[0][1][0]
             prev_end = [start] + [pts[-1] for _, pts in flat[1:]]
@@ -140,7 +111,6 @@ def contains(a, b):
     return b[0] >= a[0] - 0.2 and b[1] >= a[1] - 0.2 and b[2] <= a[2] + 0.2 and b[3] <= a[3] + 0.2
 
 
-# The PDF's curve colours, as pdftoppm renders them
 RED, GREEN, BLUE = (1.0, 0.0, 0.0), (0.0, 0.69, 0.31), (0.0, 0.0, 1.0)
 
 
@@ -152,7 +122,6 @@ def as_rendered(col):
 
 
 def outlines(pdf: Path) -> dict[str, list]:
-    """Filled vector paths of each panel, in drawing order, in the panel's pixel coordinates."""
     out = {}
     with pdfplumber.open(pdf) as doc:
         layouts = {f["page"]: (doc.pages[f["page"] - 1].height, list(doc.pages[f["page"] - 1].layout))
@@ -182,8 +151,6 @@ def outlines(pdf: Path) -> dict[str, list]:
             col = o.non_stroking_color
             col = tuple(col) if isinstance(col, (list, tuple)) else (col or 0,)
             col = as_rendered(col * 3 if len(col) == 1 else col[:3])
-            # pdfminer splits a PDF path into one object per sub-path, in either order: put a letter's holes
-            # back with its outline so that they stay open
             box = (x0, y0, x1, y1)
             last = items[-1] if items else None
             if last and last["color"] == col and contains(last["box"], box):
@@ -200,7 +167,6 @@ OUTLINES: dict[str, list] = {}
 
 
 class Panel:
-    """A canvas in the published panel's pixel coordinates (origin top left)."""
 
     def __init__(self, key, pub_dir=None):
         self.key = key
@@ -219,7 +185,6 @@ class Panel:
         self.ax.add_patch(patch)
 
     def static(self, is_data=lambda box, color: False, recolor=lambda box, color: None):
-        """Draw the paper's outlines, leaving out those that stand for data; return the boxes left out."""
         left = []
         for o in OUTLINES[self.key]:
             if is_data(o["box"], o["color"]):
@@ -233,20 +198,17 @@ class Panel:
         self.add(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=color, ec="none", lw=0))
 
     def frame(self, x0, y0, x1, y1, width, color):
-        """A square outline drawn inside the given box."""
         for box in ((x0, y0, x1, y0 + width), (x0, y1 - width, x1, y1),
                     (x0, y0, x0 + width, y1), (x1 - width, y0, x1, y1)):
             self.rect(*box, color)
 
     def line(self, x, y, color="black", width=3.0, ls="-"):
-        """A polyline; width and dash lengths are in pixels."""
         self.z += 1
         k = 72 / DPI
         style = ls if isinstance(ls, str) else (0, tuple(v / width for v in ls[1]))
         self.ax.plot(x, y, color=color, lw=width * k, ls=style, zorder=self.z, solid_capstyle="butt")
 
     def text(self, x, y, s, cap, ha="left", color="black", bold=True, italic=False, angle=0.0, halo=False):
-        """Text with capitals `cap` pixels high, baseline at y (before turning by `angle` about (x, y))."""
         prop = FontProperties(family=FONT, weight="bold" if bold else "normal",
                               style="italic" if italic else "normal")
         ref = TextPath((0, 0), "H", size=100, prop=prop).get_extents().height
@@ -255,12 +217,16 @@ class Panel:
         dx = {"left": -ext.x0, "center": -(ext.x0 + ext.x1) / 2, "right": -ext.x1}[ha]
         tr = Affine2D().translate(dx, 0).scale(1, -1).rotate_deg(-angle).translate(x, y)
         path = tr.transform_path(tp)
-        if halo:  # a white edge keeps a label readable where it crosses the surface
+        if halo:
             self.add(PathPatch(path, fc="white", ec="white", lw=8 * 72 / DPI, joinstyle="round"))
         self.add(PathPatch(path, fc=color, ec="none", lw=0))
 
+    def width(self, s, cap, bold=True):
+        prop = FontProperties(family=FONT, weight="bold" if bold else "normal")
+        ref = TextPath((0, 0), "H", size=100, prop=prop).get_extents().height
+        return TextPath((0, 0), s, size=100 * cap / ref, prop=prop).get_extents().width
+
     def fit(self, search, s, italic=False, vertical=False, color="black"):
-        """Set `s` in the bounding box of the published label found inside `search`."""
         x0, y0, x1, y1 = search
         ys, xs = np.nonzero(self.pub[y0:y1, x0:x1] < 120)
         if not len(xs):
@@ -292,7 +258,7 @@ class Panel:
         self.fig.savefig(out / f"{self.key}_ours.png", dpi=DPI, metadata={"Software": None})
         plt.close(self.fig)
         im = Image.open(out / f"{self.key}_ours.png")
-        if im.size != (self.w, self.h):  # rounding of the figure size: pad or crop to the published pixel size
+        if im.size != (self.w, self.h):
             canvas = Image.new("RGBA", (self.w, self.h), "white")
             canvas.paste(im, (0, 0))
             canvas.save(out / f"{self.key}_ours.png", optimize=True)
@@ -327,10 +293,9 @@ def union(boxes):
     return a[:, 0].min(), a[:, 1].min(), a[:, 2].max(), a[:, 3].max()
 
 
-# ---------------------------------------------------------------- Fig. 2
 def fig2a(d, out):
     p = Panel("fig2a")
-    base, unit = 1135.8, 1188.75  # pixel row of 0.0 and pixels per 1.0 on the y axis
+    base, unit = 1135.8, 1188.75
     bars = [(216.1, 311.1), (336.9, 432.2), (457.9, 553.2), (700.0, 795.0), (820.7, 916.0), (941.7, 1037.1),
             (1183.8, 1278.8)]
 
@@ -380,7 +345,7 @@ def fig2b(d, out):
              (fx(2045), fy(845), fx(2480), fy(1110)), legend_keys]
 
     def data(b, c):
-        if inside(b, *values) and (b[2] - b[0]) < 40 and b[0] < fx(2190):  # the four AUC numbers
+        if inside(b, *values) and (b[2] - b[0]) < 40 and b[0] < fx(2190):
             return True
         if inside(b, *legend_keys):
             return False
@@ -390,7 +355,7 @@ def fig2b(d, out):
                        and (b[2] - b[0]) > 3 and (b[3] - b[1]) > 3)
         return curve or black_curve
 
-    left = p.static(data)
+    p.static(data)
     x0, x1 = fx(1540.6), fx(2599.6)
     y0, y1 = fy(1133.2), fy(63.7)
     styles = [("single+physical+correlated", RED, "-"),
@@ -413,7 +378,7 @@ def fig2c(d, out):
     xaxis = min((b for b in ticks if b[2] - b[0] > 700 and b[3] - b[1] < 6), key=lambda b: -b[1])
     ax0, ay0, ay1 = (yaxis[0] + yaxis[2]) / 2, (xaxis[1] + xaxis[3]) / 2, yaxis[1] + 1.3
     xt = sorted((b[0] + b[2]) / 2 for b in ticks if b[2] - b[0] < 5 and 8 < b[3] - b[1] < 20 and b[1] > ay0 - 3)
-    step = float(np.median(np.diff(xt)))  # pixels per decade
+    step = float(np.median(np.diff(xt)))
     X = lambda v: ax0 + (np.log10(v) - 2) * step
     Y = lambda v: ay0 + np.log10(np.asarray(v) / 1e-6) / 6 * (ay1 - ay0)
     legend = (290, 1945 - t, 940, 2250 - t)
@@ -451,7 +416,7 @@ def fig2d(d, out):
         return bar or label
 
     p.static(data)
-    unit = (2372.0 - 1397.0)  # pixels per 1.0
+    unit = (2372.0 - 1397.0)
     for b, k in zip(bars, ["S", "N1", "N2", "L1", "L2", "TR"]):
         top = base - d[k] * unit
         p.rect(b[0], top, b[2], base, "black")
@@ -459,7 +424,6 @@ def fig2d(d, out):
     p.save(out)
 
 
-# Fig. 2E in the paper's order of rows (feature sets) and columns (locations)
 E_ROWS = ["GO", "dAA", "gAA", "cSCM", "cHPo", "cHPi", "pAA", "Motif",
           "N1_dAA", "N1_gAA", "N1_Motif", "N1_GO", "N1_cSCM", "N1_cHPo", "N1_cHPi", "N1_pAA",
           "N2_cSCM", "N2_cHPi", "N2_cHPo", "N2_pAA", "N1_AA", "N2_AA", "N2_dAA", "N2_gAA", "N2_Motif", "N2_GO",
@@ -497,7 +461,6 @@ def fig2e(d, out):
         xc = (gx[j] + gx[j + 1]) / 2
         for y in (61, 2360):
             p.rect(xc - 1.5, y, xc + 1.5, y + 24, "black")
-    # the dendrograms are the paper's clustering, which fixes the order: grey, so they do not read as ours
     dendrogram = lambda b, c: ((0.6, 0.6, 0.6) if (b[0] >= 965 and b[2] <= 1112 and b[1] > 61 and b[3] < 2040)
                                or (b[1] >= 2380 and b[3] <= 2442 and b[2] < 900) else None)
     p.static(lambda b, c: is_white(c), recolor=dendrogram)
@@ -505,12 +468,10 @@ def fig2e(d, out):
     p.save(out)
 
 
-# ---------------------------------------------------------------- location maps
 def edges(first, last, inner):
     return [first, *inner, last]
 
 
-# Pixel edges of the 4 columns and 13 rows of each published map, measured on the published panel
 GRID = {
     "fig3a": ([117, 193, 273, 354, 435], np.linspace(17, 1059, 14)),
     "fig3e": ([117, 192, 273, 354, 435], np.linspace(2, 1044, 14)),
@@ -523,14 +484,11 @@ GRID = {
 }
 CBAR = {"fig3e": (38, 1069, 95, 1212), "fig4a": (526, 993, 582, 1136), "fig5b": (416, 177, 476, 306),
         "fig6c": (66, 970, 116, 1092)}
-# Fig. 6 writes vacuole as VU, the other figures as VO
 FIG6_ROWS = [x for x in LOCATIONS]
 
 
 def clm(P, known, key, out, pub_dir):
-    """Conditional location map: GO and the three conditions (columns) by 13 locations (rows), white grid,
-    H on the location with the highest possibility of each condition."""
-    m = np.column_stack([known.astype(float), P])  # 13 x 4
+    m = np.column_stack([known.astype(float), P])
     p = Panel(key, pub_dir)
     gx, gy = GRID[key]
     for i in range(13):
@@ -557,7 +515,6 @@ def clm(P, known, key, out, pub_dir):
         p.colorbar(*CBAR[key])
     p.static()
     if key.startswith("fig6"):
-        # Fig. 6 is one raster image: its labels are set here, fitted to the published label boxes
         letter, title = {"fig6a": ("A", "GFRA4"), "fig6b": ("B", "PSPN"), "fig6c": ("C", "RET")}[key]
         p.fit((0, 0, gx[0] - 70, int(gy[0]) - 4), letter)
         p.fit((gx[0], 0, gx[-1], int(gy[0]) - 4), title)
@@ -605,7 +562,6 @@ def fig3i(cells, out):
     p.save(out)
 
 
-# ---------------------------------------------------------------- Fig. 5A
 def homography(src, dst):
     rows, rhs = [], []
     for (u, v), (x, y) in zip(src, dst):
@@ -621,18 +577,15 @@ def homography(src, dst):
 
 
 def fig5a(d, out):
-    """The landscape of mislocations: share of each kind (normal-brain location to glioma location) as a surface,
-    with strips for the total share leaving (normal brain) and entering (glioma) each location."""
     n = len(LOCATIONS)
-    m = np.zeros((n, n))  # [from, to]
+    m = np.zeros((n, n))
     tot = max(sum(d["by_kind"].values()), 1)
     for k, v in d["by_kind"].items():
         f, t = k.split(">")
         m[LOCATIONS.index(f), LOCATIONS.index(t)] = 100.0 * v / tot
     p = Panel("fig5a")
-    # the floor's four corners (normal brain index, glioma index) as measured on the published panel
     floor = homography([(0, 0), (12, 0), (0, 12), (12, 12)], [(1392, 909), (487, 692), (2363, 706), (1439, 487)])
-    unit = (692 - 207) / 20.0  # pixels per 1 % on the z axis
+    unit = (692 - 207) / 20.0
     at = lambda u, v, z: floor(u, v) - np.array([0, z * unit])
     grey = (0.86, 0.86, 0.86)
     for i in range(n):
@@ -642,7 +595,7 @@ def fig5a(d, out):
         a, b, c = at(12, 0, z), at(12, 12, z), at(0, 12, z)
         p.line([a[0], b[0], c[0]], [a[1], b[1], c[1]], color=grey, width=3, ls=(0, (6, 10)))
     sub = 8
-    for s in range(22, -1, -1):  # cells from the back to the front
+    for s in range(22, -1, -1):
         for i in range(12):
             j = s - i
             if not 0 <= j < 12:
@@ -655,28 +608,42 @@ def fig5a(d, out):
                     pts = [at(i + x / sub, j + y / sub, z(x / sub, y / sub)) for x, y in q]
                     color = JET(float(np.clip(z((a + 0.5) / sub, (b + 0.5) / sub) / 40, 0, 1)))
                     p.add(Polygon(pts, fc=color, ec=color, lw=0.08))
-    # margin strips: total share leaving (normal brain) and entering (glioma) each location
     for share, ends in ((m.sum(axis=1), ((342, 790), (353, 739), (1338, 985), (1322, 1038))),
                         (m.sum(axis=0), ((1440, 1031), (1431, 978), (2481, 758), (2496, 823)))):
         o0, i0, i1, o1 = (np.array(v, float) for v in ends)
-        # normal brain reads VO..AT from left to right, glioma AT..VO
         values = share[::-1] if ends[0][0] < 1000 else share
         for k in range(n):
             a, b = k / n, (k + 1) / n
             p.add(Polygon([i0 + (i1 - i0) * a, i0 + (i1 - i0) * b, o0 + (o1 - o0) * b, o0 + (o1 - o0) * a],
                           fc=JET(float(np.clip(values[k] / 40, 0, 1))), ec="none"))
-    # the paper's own peak labels are data: everything in the plot area above the axis names
     p.static(lambda b, c: b[0] > 600 and b[2] < 2430 and b[3] < 640)
-    taken: list[tuple[float, float]] = []
+    taken: list[tuple[float, float, float]] = []
+    cos, sin = np.cos(np.radians(13)), np.sin(np.radians(13))
     for k, v in sorted(d["by_kind"].items(), key=lambda t: -t[1])[:7]:
         f, t = k.split(">")
         i, j = LOCATIONS.index(f), LOCATIONS.index(t)
+        label = f"{f} \u2192 {t} ({m[i, j]:.2f})"
+        half = p.width(label, 30) / 2
         x, y = at(i, j, m[i, j])
-        y -= 30
-        while any(abs(x - a) < 390 and abs(y - b) < 52 for a, b in taken):
-            y -= 52
-        taken.append((x, y))
-        p.text(x, y, f"{f} \u2192 {t} ({m[i, j]:.2f})", 30, ha="center", angle=13, halo=True)
+        x = float(np.clip(x, half * cos + 20, p.w - half * cos - 20))
+        top = half * sin + 50
+        y = max(y - 30, top)
+        step = 20 if y == top else -20
+
+        def hits(y):
+            for a, b, h in taken:
+                du = (x - a) * cos - (y - b) * sin
+                dv = (x - a) * sin + (y - b) * cos
+                if abs(du) < half + h + 20 and abs(dv) < 50:
+                    return True
+            return False
+
+        while hits(y):
+            if y + step < top:
+                step = 20
+            y += step
+        taken.append((x, y, half))
+        p.text(x, y, label, 30, ha="center", angle=13, halo=True)
     p.colorbar(2476, 429, 2533, 616)
     p.save(out)
 

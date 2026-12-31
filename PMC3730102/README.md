@@ -32,7 +32,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-7 agrees, 8 partly, 11 differs, 9 not attempted; 19 open causes.
+7 agrees, 9 partly, 10 differs, 9 not attempted; 19 open causes.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
@@ -49,11 +49,11 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | High-confidence locations (text) | differs | 0 of 4 fields as printed |
 | Fig. 3A, NKX2-2 location map | differs | 0 of 3 fields as printed |
 | Fig. 3E, CPB1 location map | differs | 0 of 3 fields as printed |
-| Fig. 4A, KIF13A location map | differs | 0 of 3 fields as printed |
-| Fig. 5B, RNF138 location map | partly | 1 of 3 fields as printed |
+| Fig. 4A, KIF13A location map | partly | 2 of 3 fields as printed |
+| Fig. 5B, RNF138 location map | partly | 2 of 3 fields as printed |
 | Fig. 5C, TLX3 location map | partly | 1 of 3 fields as printed |
 | Fig. 6A, GFRA4 location map | partly | 1 of 3 fields as printed |
-| Fig. 6B, PSPN location map | partly | 2 of 3 fields as printed |
+| Fig. 6B, PSPN location map | partly | 1 of 3 fields as printed |
 | Fig. 6C, RET location map | agrees | 3 of 3 fields as printed |
 | SMAD4 location map (text, Suppl. Fig. S6A) | agrees | 3 of 3 fields as printed |
 | Figs 3B-D and 3F-H | not attempted | not attempted |
@@ -65,19 +65,22 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | Mislocated proteins (text) | differs | 0 of 1 fields as printed |
 | Fig. 5A, kinds of mislocation | differs | 0 of 7 fields as printed |
 | Figs 4E-G, KIF13A neighbourhood | differs | 0 of 3 fields as printed |
-| Blinded candidate test, 10 proteins (text) | partly | 3 of 10 fields as printed |
+| Blinded candidate test, 10 proteins (text) | partly | 4 of 10 fields as printed |
 | 15 validated mislocations (text) | differs | 0 of 15 fields as printed |
 | The paper's own numbers against each other | agrees | Table 1B counts sum to 5,252; the Fig. 3I cells read from the figure give Fig. 3J's 20, 8, 2 and 70 (90 of 100); each Fig. 5A share is a whole number of the 157 mislocations (34, 25, 19, 10, 9, 6, 5) |
 | Random and permuted-expression controls (Suppl. Figs S12, S13, S35) | not attempted | not attempted |
 | Supplemental Tables S1 and S2 (all predictions, 157 mislocations) | not attempted | not attempted |
-| Python package condloc and its tutorial | agrees | condloc 0.1.0: wheel installed in a fresh environment and imported from it; tests 7 passed; tutorial 6 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync |
+| Python package condloc and its tutorial | agrees | condloc 0.1.0: wheel installed in a fresh environment and imported from it; tests 8 passed; tutorial 6 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync |
 <!--/RESULTS-SUMMARY-->
 
 The static part of the method holds: interacting proteins that are co-expressed share a location most often,
-and network features predict GO locations about as well as the paper says. The condition-specific part does
-not come back: our maps move few proteins between normal brain and glioma, and none of the 15 validated
-mislocations. The causes are the settings the unavailable supplement holds (the possibility calibration and the
-mislocation test) and a rebuilt gold standard and network.
+and network features predict GO locations about as well as the paper says. With gold-standard proteins scored
+with themselves in the training set, which the paper's counts imply but its text does not state, the maps are
+mostly zero like the published ones and the high-confidence locations come within 4% of the paper's (31,237
+against 29,999). The condition-specific part does not come back: our maps move few proteins between normal
+brain and glioma, and none of the 15 validated mislocations as published. The causes are the settings the
+unavailable supplement holds (the possibility calibration and the mislocation test) and a rebuilt gold
+standard and network.
 
 ## What is kept local
 

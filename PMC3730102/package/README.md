@@ -60,11 +60,14 @@ The [tutorial](tutorial/TUTORIAL.md) runs the example step by step and checks it
 ## What is from the papers and what is ours
 
 From the papers: the 29 feature sets, w_ki = 1 / (Psi_ki + rho) with rho = 2, the pair-location conditional
-probabilities, the DC-kNN confidence with k = 5 and forward selection on the AUC, the coherence score and the
-degree of possibility. Ours, because the papers do not say: Psi in the coherence is the upper-tail share of
-links; condition weights multiply the path weights and are scaled to a median of 1; studies of one condition
-are averaged with weights equal to their sample counts; Euclidean distance; leave-two-out as two random halves
-of the gold standard.
+probabilities, the DC-kNN confidence with k = 5, weights that sum to 1 and forward selection on the AUC, the
+coherence score and the degree of possibility. Ours, because the papers do not say: Psi in the coherence is the
+upper-tail share of links; condition weights multiply the path weights and are scaled to a median of 1; studies
+of one condition are averaged with weights equal to their sample counts; Euclidean distance; leave-two-out as
+two random halves of the gold standard; for the maps, `knn_counts(..., self_first=True)` scores each
+gold-standard protein with itself as its nearest neighbour (training keeps it out). The 2013 paper does not
+state this, but its counts imply it: 16,022 high-confidence locations for 4,532 annotated proteins over three
+conditions, against 5,252 annotated locations.
 
 ## Licence
 

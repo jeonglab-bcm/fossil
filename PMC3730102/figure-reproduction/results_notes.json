@@ -628,8 +628,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -652,20 +657,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The possibility formula, applied as printed, puts the median possibility at 0.39, so 'possibility 0.40' cannot also mean P < 0.005 as the paper says. Calling locations by P < 0.005 instead gives under half the paper's locations (13,362 against 29,999) and just over half its proteins (5,091 against 9,543). The calibration (Suppl. Fig. S5) is in the unavailable supplement.",
+    "summary": "31,237 locations for 9,889 proteins at possibility 0.40 or more, 4% above the paper's 29,999 and 9,543. Annotated proteins come back at 1.01 calls per annotated location and condition (paper 1.02). The excess is in proteins without a GO location: 18,996 locations for 6,404 proteins against 13,977 for 5,011; our network has 6,854 such proteins, the paper's at most 6,287. At this cut 0.9% of gold-standard negatives are called (under 0.5% in 11 of 13 locations, 5 to 9% for nucleus and plasma membrane) against the paper's P < 0.005. The calibration (Suppl. Fig. S5) is in the unavailable supplement.",
     "evidence": [
-     "figure-reproduction/output/clm.json (literal_040, high_confidence)"
+     "figure-reproduction/output/clm.json (high_confidence, annotated, negatives_called, null_calls)"
     ],
     "hypotheses": [
      {
-      "hypothesis": "Possibility >= 0.40 from the printed formula",
-      "test": "194,855 locations for 10,351 proteins; median possibility 0.39",
+      "hypothesis": "Gold-standard proteins are scored without themselves, as in cross-validation",
+      "test": "Possibility >= 0.40 then gives 194,855 locations for 10,351 proteins; median possibility 0.39",
       "result": "rejected"
      },
      {
-      "hypothesis": "Confidence above 99.5% of gold-standard negatives (P < 0.005)",
-      "test": "Counts in this item",
-      "result": "inconclusive"
+      "hypothesis": "Gold-standard proteins are scored with themselves in the training set",
+      "test": "31,237 locations for 9,889 proteins; 89% of all possibility degrees are 0, as in the published maps",
+      "result": "supported"
+     },
+     {
+      "hypothesis": "High confidence means confidence above 99.5% of gold-standard negatives, not possibility 0.40",
+      "test": "22,729 locations for 7,814 proteins (clm.json, null_calls); the cells Fig. 3I marks follow possibility 0.40",
+      "result": "rejected"
      }
     ],
     "status": "open"
@@ -714,8 +724,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -738,19 +753,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -804,8 +819,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -828,19 +848,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -894,8 +914,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -918,19 +943,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -984,8 +1009,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1008,19 +1038,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1074,8 +1104,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1098,19 +1133,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1164,8 +1199,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1188,19 +1228,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1254,8 +1294,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1278,19 +1323,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1344,8 +1389,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1368,19 +1418,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1434,8 +1484,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1458,19 +1513,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1608,8 +1663,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1636,19 +1696,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Our maps call fewer locations than the paper's (8 of the 28 observed against 20), so true positives fall and false negatives rise; the true negatives come back.",
+    "summary": "Our maps call 14 of the 28 observed locations (paper 20) and 8 of the 72 unobserved (paper 2): 78 of the 100 tests come back against 90.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1690,8 +1750,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1718,24 +1783,24 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The test behind 'P < 0.01' (Suppl. Fig. S15) is in the unavailable supplement. No version of the rule we tried gives 157.",
+    "summary": "Our rule gives 159 proteins against 157, but the kinds differ (Fig. 5A) and of the 15 validated mislocations only AGAP1 is among them, from a different location, so the near-equal count is no evidence that the rule is the paper's. The test behind 'P < 0.01' (Suppl. Fig. S15) is in the unavailable supplement.",
     "evidence": [
      "figure-reproduction/output/clm.json (mislocation_variants)"
     ],
     "hypotheses": [
      {
       "hypothesis": "Any consistent change of the top location",
-      "test": "1,325 proteins",
+      "test": "472 proteins",
       "result": "rejected"
      },
      {
       "hypothesis": "The new location is high-confidence in both gliomas",
-      "test": "117 proteins",
+      "test": "288 proteins",
       "result": "rejected"
      },
      {
       "hypothesis": "... and the old location loses high confidence in both",
-      "test": "7 proteins",
+      "test": "62 proteins",
       "result": "rejected"
      }
     ],
@@ -1801,8 +1866,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1829,19 +1899,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Our mislocations are few and spread over many kinds; the paper's are dominated by moves into and out of the ER, which our maps rarely make.",
+    "summary": "Ours are mostly between nucleus and plasma membrane (NU to PM 37%, PM to NU 21%); the paper's are dominated by moves into and out of the ER, which our maps rarely make.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -1879,8 +1949,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Network sources: HPRD and Reactome complex co-membership from the Pathway Commons 2011 archive, Rual, Stelzl and Ewing from BioGRID (2011) by PubMed ID, Ramani 2005 Additional file 4 without orthology-only links",
@@ -1984,8 +2059,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -2008,19 +2088,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Three of the five proteins predicted stable come back stable in the same location; none of the five predicted mislocations comes back.",
+    "summary": "Four of the five proteins predicted stable come back stable in the same location; none of the five predicted mislocations comes back.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -2118,8 +2198,13 @@
      "source": "our_choice"
     },
     {
-     "what": "High-confidence location: confidence above 99.5% of the gold-standard negatives of that location and condition (the paper's P < 0.005)",
-     "source": "our_choice"
+     "what": "High-confidence location: degree of possibility of 0.40 or more, the paper's cut. In its Fig. 3I the 22 cells marked as predicted read 0.41 or more on the colour scale and the other 78 read 0.40 or less",
+     "source": "paper"
+    },
+    {
+     "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
+     "source": "found_by_search",
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -2142,19 +2227,19 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 1,325; the new location is high-confidence in both gliomas for 117",
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
       "result": "inconclusive"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
-      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and KIF13A, also without one, do not",
+      "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
      }
     ],
@@ -2215,7 +2300,7 @@
   }
  ],
  "page": {
-  "lede": "CoLP mapped where proteins sit in normal brain and in glioma, and which ones move. Its server is gone and its code was never released. We rebuilt it from the paper and its 2008 method paper, reran it on the archived data, and checked {items} results on 2026-11-18: {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted.",
+  "lede": "CoLP mapped where proteins sit in normal brain and in glioma, and which ones move. Its server is gone and its code was never released. We rebuilt it from the paper and its 2008 method paper, reran it on the archived data, and checked {items} results on 2026-12-31: {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted.",
   "label_rows": [
    [
     "fig-fig2a",
@@ -2272,7 +2357,7 @@
    ]
   ],
   "items_caption": "Every figure, table and number of the paper, with the paper's value and ours. Verdicts are computed from results.json.",
-  "claims_line": "The static part of the method holds: interacting proteins that are co-expressed share a location most often, and network features predict GO locations about as well as the paper says. The condition-specific part does not come back: our maps move few proteins between normal brain and glioma, and none of the 15 validated mislocations. The causes are the settings the unavailable supplement holds (the possibility calibration and the mislocation test) and a rebuilt gold standard and network.",
+  "claims_line": "The static part of the method holds: interacting proteins that are co-expressed share a location most often, and network features predict GO locations about as well as the paper says. With gold-standard proteins scored with themselves in the training set, which the paper's counts imply but its text does not state, the maps are mostly zero like the published ones and the high-confidence locations come within 4% of the paper's (31,237 against 29,999). The condition-specific part does not come back: our maps move few proteins between normal brain and glioma, and none of the 15 validated mislocations as published. The causes are the settings the unavailable supplement holds (the possibility calibration and the mislocation test) and a rebuilt gold standard and network.",
   "came_back": [
    [
     "Table 1D",
@@ -2321,11 +2406,11 @@
    ],
    [
     "Classifier",
-    "DC-kNN with k = 5 and 29 feature sets, leave-two-out by halves."
+    "DC-kNN with k = 5, weights that sum to 1 and 29 feature sets, leave-two-out by halves."
    ],
    [
     "Maps",
-    "Coherence-weighted network features per condition, degrees of possibility, P < 0.005 calls."
+    "Coherence-weighted network features per condition, degrees of possibility, calls at 0.40 or more."
    ]
   ],
   "closing": "We dug CoLP back up on 2026-11-18. Its static half came back; its mislocations did not."

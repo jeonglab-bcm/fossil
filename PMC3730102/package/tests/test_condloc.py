@@ -77,6 +77,17 @@ def test_auc_edge_cases():
     assert math.isnan(cl.auc(np.array([0.1, 0.9]), np.array([True, True])))
 
 
+def test_neighbours_self_first():
+    x = np.zeros((8, 3))
+    x[6:] = 1.0
+    own = np.arange(8)
+    without = cl.neighbours(x, x, k=2, self_index=own)
+    first = cl.neighbours(x, x, k=2, self_index=own, self_first=True)
+    assert not (without == own[:, None]).any()
+    assert (first[:, 0] == own).all()
+    assert (first[6:, 1] == [7, 6]).all()
+
+
 def test_bad_distance_raises():
     adj = cl.adjacency(2, np.array([[0, 1]]))
     with pytest.raises(ValueError):

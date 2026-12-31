@@ -1,11 +1,12 @@
 """Divide-and-conquer k-nearest neighbours (DC-kNN, Lee et al. 2008) and the possibility degree (Lee et al. 2013).
 
 Dividing: one kNN per feature set (subvector). Choosing: the k = 5 nearest training
-proteins in that subvector (Euclidean distance; a protein is never its own neighbour).
+proteins in that subvector (Euclidean distance).
 Synthesising: for location l, mu_l = [ (1/k) sum_m n_ml phi_m ]^(1/sqrt(M)), where n_ml is
 the number of the k neighbours in subvector m that have location l, phi_m the AUC of
-subvector m alone, and M the number of selected subvectors. The subvectors for each
-location are chosen by forward selection on the AUC.
+subvector m alone divided by the sum over the selected subvectors (so the phi_m sum to 1
+and mu_l lies between 0 and 1), and M the number of selected subvectors. The subvectors
+for each location are chosen by forward selection on the AUC.
 """
 
 from __future__ import annotations
@@ -42,11 +43,7 @@ def roc_curve(scores: np.ndarray, positive: np.ndarray) -> tuple[np.ndarray, np.
 
 
 def neighbours(query: np.ndarray, train: np.ndarray, k: int = K, self_index: np.ndarray | None = None,
-               chunk: int = 1024) -> np.ndarray:
-    """Indices into train of the k nearest rows to each query row (Euclidean).
-
-    self_index[i] is the train row of query i (or -1); it is never returned as a neighbour.
-    """
+               chunk: int = 1024, self_first: bool = False) -> np.ndarray:
     q = np.asarray(query, dtype=np.float64)
     t = np.asarray(train, dtype=np.float64)
     tn = (t * t).sum(axis=1)
@@ -57,10 +54,9 @@ def neighbours(query: np.ndarray, train: np.ndarray, k: int = K, self_index: np.
         if self_index is not None:
             si = self_index[s:s + chunk]
             rows = np.flatnonzero(si >= 0)
-            d[rows, si[rows]] = np.inf
+            d[rows, si[rows]] = -np.inf if self_first else np.inf
         part = np.argpartition(d, k, axis=1)[:, :k]
         dd = np.take_along_axis(d, part, axis=1)
-        # stable order by distance, then by train index, so ties are reproducible
         o = np.lexsort((part, dd), axis=1)
         out[s:s + chunk] = np.take_along_axis(part, o, axis=1)
     return out
@@ -74,8 +70,8 @@ def label_counts(nbrs: np.ndarray, train_labels: np.ndarray) -> np.ndarray:
 
 def confidence(counts: Mapping[str, np.ndarray], selected: Sequence[str], weights: Mapping[str, float],
                location: int, k: int = K) -> np.ndarray:
-    """mu_l for one location from the selected subvectors."""
-    tot = sum(counts[m][:, location] * weights[m] for m in selected) / k
+    total = sum(weights[m] for m in selected)
+    tot = sum(counts[m][:, location] * weights[m] for m in selected) / (k * total)
     return np.power(tot, 1.0 / np.sqrt(len(selected)))
 
 

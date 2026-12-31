@@ -53,4 +53,4 @@ K = 5
 RHO = 2.0
 SEED = 20130506  # the paper's acceptance date; splits the gold standard for leave-two-out selection
 THRESHOLD = 0.40  # possibility degree of a high-confidence location (paper)
-ALPHA = 0.005  # high-confidence location: confidence above 99.5% of the gold-standard negatives (paper: P < 0.005)
+ALPHA = 0.005

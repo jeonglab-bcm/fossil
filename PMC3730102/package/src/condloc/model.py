@@ -74,15 +74,15 @@ def network_sets(p: Proteome, adj: sparse.csr_matrix | None = None, link_weight:
 
 
 def knn_counts(sets: Mapping[str, np.ndarray], p: Proteome, query: np.ndarray | None = None,
-               train: np.ndarray | None = None, k: int = dcknn.K) -> dict[str, np.ndarray]:
-    """n_ml for the query proteins (default: all) against the training proteins (default: known ones)."""
+               train: np.ndarray | None = None, k: int = dcknn.K, self_first: bool = False
+               ) -> dict[str, np.ndarray]:
     train = np.flatnonzero(p.known) if train is None else train
     query = np.arange(len(p.accessions)) if query is None else query
     pos = np.full(len(p.accessions), -1)
     pos[train] = np.arange(len(train))
     out = {}
     for name, x in sets.items():
-        nb = dcknn.neighbours(x[query], x[train], k, self_index=pos[query])
+        nb = dcknn.neighbours(x[query], x[train], k, self_index=pos[query], self_first=self_first)
         out[name] = dcknn.label_counts(nb, p.labels[train])
     return out
 

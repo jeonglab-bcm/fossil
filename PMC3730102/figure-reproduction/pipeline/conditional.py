@@ -59,9 +59,6 @@ KIF13A_LINKS = ["AP1G1", "COG2", "ATF7IP"]
 
 
 def mislocation(pv: np.ndarray, hv: np.ndarray) -> str | None:
-    """'F>T' when the top location in normal brain (F) differs from the top location in both gliomas (T),
-    and T is a high-confidence location (P < 0.005) in both gliomas but not in normal brain.
-    Stricter and looser variants are counted in mislocation_variants()."""
     top = pv.argmax(axis=0)
     f, t_low, t_high = top
     if t_low != t_high or t_low == f:
@@ -106,24 +103,31 @@ def main(run: Path, out: Path) -> None:
     s_used = [m for m in used if m in p.s]
     net_used = [m for m in used if m not in p.s]
     gold = np.flatnonzero(p.known)
-    s_counts = knn_counts({m: p.s[m] for m in s_used}, p)
+    s_counts = knn_counts({m: p.s[m] for m in s_used}, p, self_first=True)
     studies = load_studies(run)
     n = len(p.accessions)
     P = np.zeros((n, len(LOCATIONS), len(CONDITIONS)))
     H = np.zeros((n, len(LOCATIONS), len(CONDITIONS)), dtype=bool)
+    N = np.zeros((n, len(LOCATIONS), len(CONDITIONS)), dtype=bool)
     thresholds = {}
+    called = {}
     link_w = {}
     for ci, cond in enumerate(CONDITIONS):
         w = condition_link_weights(p, [(g, x) for g, x, _ in studies[cond]])
         link_w[cond] = w
         sets = network_sets(p, link_weight=weighted_adjacency(p, w), rho=RHO)
-        counts = {**s_counts, **knn_counts({m: sets[m] for m in net_used}, p)}
+        counts = {**s_counts, **knn_counts({m: sets[m] for m in net_used}, p, self_first=True)}
         conf = model.confidence(counts)
         P[:, :, ci] = possibility_map(conf, conf[gold], p.labels[gold])
-        thr = [null_threshold(conf[gold][~p.labels[gold][:, loc], loc], ALPHA) for loc in range(len(LOCATIONS))]
-        H[:, :, ci] = conf > np.array(thr)[None, :]
+        H[:, :, ci] = P[:, :, ci] >= THRESHOLD
+        neg = ~p.labels[gold]
+        thr = [null_threshold(conf[gold][neg[:, loc], loc], ALPHA) for loc in range(len(LOCATIONS))]
+        N[:, :, ci] = conf > np.array(thr)[None, :]
         thresholds[cond] = {"confidence": thr, "possibility": [float(P[:, loc, ci][conf[:, loc] > thr[loc]].min())
-                            if (conf[:, loc] > thr[loc]).any() else None for loc, _ in enumerate(LOCATIONS)]}
+                            if (conf[:, loc] > thr[loc]).any() else None for loc, _ in enumerate(LOCATIONS)],
+                            "negatives_called": [float(H[gold][neg[:, loc], loc, ci].mean())
+                                                 for loc, _ in enumerate(LOCATIONS)]}
+        called[cond] = (int(H[gold][:, :, ci][neg].sum()), int(neg.sum()))
         print(f"{cond}: CLM done ({time.time() - t0:.0f} s)", flush=True)
     np.savez_compressed(run / "clm.npz", P=P.astype(np.float32), H=H, accessions=np.array(p.accessions))
 
@@ -145,10 +149,18 @@ def main(run: Path, out: Path) -> None:
         return None if i is None else H[i]
 
     hi = H
-    lit = P >= THRESHOLD
     res = {"threshold": THRESHOLD, "alpha": ALPHA, "thresholds": thresholds, "network_proteins": int(in_net.sum())}
-    res["literal_040"] = {"locations": int(lit[in_net].sum()), "proteins": int(lit[in_net].any(axis=(1, 2)).sum()),
-                          "median_possibility": float(np.median(P[in_net]))}
+    res["possibility"] = {"median": float(np.median(P[in_net])), "share_zero": float((P[in_net] == 0).mean())}
+    res["negatives_called"] = {"share": sum(a for a, _ in called.values()) / sum(b for _, b in called.values()),
+                               "locations_under_alpha": int(sum(
+                                   max(thresholds[c]["negatives_called"][loc] for c in CONDITIONS) < ALPHA
+                                   for loc, _ in enumerate(LOCATIONS)))}
+    known_net = in_net & p.known
+    labelled = int(p.labels[known_net].sum())
+    res["annotated"] = {"labels": labelled, "locations": int(hi[known_net].sum()),
+                        "proteins": int(hi[known_net].any(axis=(1, 2)).sum()),
+                        "per_label_and_condition": float(hi[known_net].sum() / (len(CONDITIONS) * labelled))}
+    res["null_calls"] = {"locations": int(N[in_net].sum()), "proteins": int(N[in_net].any(axis=(1, 2)).sum())}
     res["high_confidence"] = {
         "locations": int(hi[in_net].sum()), "proteins": int(hi[in_net].any(axis=(1, 2)).sum()),
         "locations_unknown": int(hi[in_net & ~p.known].sum()),
