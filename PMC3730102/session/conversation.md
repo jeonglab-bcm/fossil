@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-18T16:14:21+00:00 / 2026-11-18T22:04:40+00:00 |
 | Wall clock | 350.3 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 8 (1 sent mid-turn) |
+| Human prompts | 3 (1 sent mid-turn) |
+| System notifications (not prompts) | 5 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 240 + 0 in subagents |
 | Tool calls | 256 + 0 in subagents |
 | Tokens: input / cache write / cache read / output | 498 / 1,372,876 / 85,531,926 / 209,783 |
@@ -703,7 +705,7 @@ Each of these has its cause and what I ruled out recorded in `results.json`. The
 
 I'll fix anything the CI checks or the reviewer turn up and push it to this pull request, then push the final session record once CI is green.
 
-### User · 2026-11-18 21:29:45
+### System notification · 2026-11-18 21:29:45
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -795,7 +797,7 @@ Nothing was actually unpushed: GitHub already had the latest commit (`f8ec7cd`, 
 
 The main `reproduce` check on [jeonglab-bcm/fossil#99](https://github.com/jeonglab-bcm/fossil/pull/99) is still running. Once it finishes, I'll fix anything it finds, then push the final session record and add the CI run time to the pull request.
 
-### User · 2026-11-18 21:43:01
+### System notification · 2026-11-18 21:43:01
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -866,7 +868,7 @@ A new CI run on that commit is in progress. If it passes, I'll push the final se
 
 The `reproduce` check that just failed ran on the first commit (`4cf37ca`). It failed for the same reason as before, the font differences in the PNG charts, and that is already fixed in `bfee4ff`. The CI run on `bfee4ff` is still going; once it passes I'll push the final session record and add the CI run time to the pull request.
 
-### User · 2026-11-18 21:49:28
+### System notification · 2026-11-18 21:49:28
 
 <task-notification>
 <task-id>bogge75vv</task-id>
@@ -900,7 +902,7 @@ I changed the script (commit `19a4004`) to wait 5 seconds before each GEO downlo
 
 A new CI run on `19a4004` is in progress. It is the first run that downloads the data and then checks against the charts I took from the earlier CI run. If it passes, I'll push the final session record and add the CI run time to the pull request.
 
-### User · 2026-11-18 21:52:04
+### System notification · 2026-11-18 21:52:04
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -915,7 +917,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The failure that just came in is the run on `bfee4ff` that I already traced: GEO refused the CI runner's downloads. The fix (`19a4004`, which paces GEO requests and retries longer) is already pushed. CI is now running on `19a4004`. If that run passes, I'll push the final session record and add the CI run time to the pull request.
 
-### User · 2026-11-18 22:04:24
+### System notification · 2026-11-18 22:04:24
 
 <task-notification>
 <task-id>be0aldcbv</task-id>
