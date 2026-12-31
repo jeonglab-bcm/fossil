@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-20T17:10:54+00:00 / 2026-12-02T20:19:01+00:00 |
 | Wall clock | 17468.1 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 17 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 15 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 321 + 19 in subagents |
 | Tool calls | 313 + 19 in subagents |
 | Tokens: input / cache write / cache read / output | 673 / 5,066,441 / 151,568,530 / 336,508 |
@@ -809,7 +811,7 @@ The work in progress is pushed to `pmc1955447-mlogit-sample-size`. The `site/` c
 
 The `site/` files were committed after all; the status listing was just cut off. Now waiting for the second run to finish.
 
-### User · 2026-11-20 19:07:28
+### System notification · 2026-11-20 19:07:28
 
 <task-notification>
 <task-id>bbuzdc3jm</task-id>
@@ -885,7 +887,7 @@ The earlier watcher (banaenzok) will notify me when the variants finish.
 
 The work in progress is committed and pushed. Three of the five variants are done; the background watcher (banaenzok) will notify me when q1 and q3 finish.
 
-### User · 2026-11-20 22:16:18
+### System notification · 2026-11-20 22:16:18
 
 <task-notification>
 <task-id>banaenzok</task-id>
@@ -1070,7 +1072,7 @@ The fetch refspec only covers `main`, so git won't treat the ref as a tracking b
 
 The branch now tracks its remote, and the remote is level with local (`e2d9e12`); nothing was unpushed. The CI monitor is still watching the PR.
 
-### User · 2026-11-20 22:33:35
+### System notification · 2026-11-20 22:33:35
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1129,7 +1131,7 @@ No markers or duplicate sentences remain, and the front page's version cells che
 
 The merge is pushed and the PR is now mergeable (`clean`), so CI should start. The monitor will report the runs.
 
-### User · 2026-11-20 22:35:01
+### System notification · 2026-11-20 22:35:01
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1206,7 +1208,7 @@ I stopped the old watcher; the new one is following CI on `3aabfa1`. Waiting for
 
 The `skill` check now fails only on the four pages from `main`; PMC1955447 is no longer listed. I already commented on that, so no second comment. Waiting for Reproduce PMC1955447 and the results check.
 
-### User · 2026-11-20 22:38:28
+### System notification · 2026-11-20 22:38:28
 
 <task-notification>
 <task-id>bx4vgievv</task-id>
@@ -1224,7 +1226,7 @@ Reproduce PMC1955447 passed on CI. Getting its run time for the PR description:
 
 Reproduce took about 3 minutes on the standard runner. Waiting for the results check.
 
-### User · 2026-11-20 22:38:36
+### System notification · 2026-11-20 22:38:36
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1308,7 +1310,7 @@ nextflow run PMC1955447/figure-reproduction/main.nf --outdir results
 
 The results-check bot updated its comment for the latest push: all 1,535 results still agree. Nothing to do. The PR stays as summarised above; the only open item is the `skill` job, which fails on four pages from `main` and needs a maintainer's decision.
 
-### User · 2026-12-02 18:09:50
+### System notification · 2026-12-02 18:09:50
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1393,7 +1395,7 @@ Committing and pushing the pipeline changes now. CI will keep failing the same c
 
 Pushed as `1f9f001`. The records are still regenerating; I'll rebuild everything from them when the watcher reports.
 
-### User · 2026-12-02 18:15:37
+### System notification · 2026-12-02 18:15:37
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1408,7 +1410,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 Both notifications concern the old head `34a811b`: the results-check comment still reports all 1,535 values agree, and the `reproduce` failure is the one I diagnosed and commented on. Nothing new to do; the records are still regenerating.
 
-### User · 2026-12-02 18:26:41
+### System notification · 2026-12-02 18:26:41
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1425,7 +1427,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The main grid (the first of ten runs) is still going. The watcher will report when all of them finish.
 
-### User · 2026-12-02 18:29:39
+### System notification · 2026-12-02 18:29:39
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1452,7 +1454,7 @@ The two mismatch lists are identical, line for line, across all 99 differing rep
 
 The results-check bot refreshed its comment for `1f9f001`; it still checks the old committed outputs, and all 1,535 agree. Nothing to act on. The records are still regenerating.
 
-### User · 2026-12-02 20:06:44
+### System notification · 2026-12-02 20:06:44
 
 <task-notification>
 <task-id>bg1llulzn</task-id>
@@ -1534,7 +1536,7 @@ The merge is pushed as `04ef320`, and the index, version, install and skill chec
 
 The watcher is following CI on `04ef320`. Waiting for the checks.
 
-### User · 2026-12-02 20:15:55
+### System notification · 2026-12-02 20:15:55
 
 <task-notification>
 <task-id>bc8ks5vhz</task-id>
@@ -1546,7 +1548,7 @@ The watcher is following CI on `04ef320`. Waiting for the checks.
 
 `skill` now passes, presumably because `main` fixed the four other pages. `reproduce`, `check (PMC1955447)` and the ready gate are still running.
 
-### User · 2026-12-02 20:16:15
+### System notification · 2026-12-02 20:16:15
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1561,7 +1563,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check comment now reflects the regenerated records: all 1,535 results agree with the committed files. Waiting for `reproduce` and the ready gate.
 
-### User · 2026-12-02 20:16:40
+### System notification · 2026-12-02 20:16:40
 
 <task-notification>
 <task-id>bc8ks5vhz</task-id>
@@ -1573,7 +1575,7 @@ The results-check comment now reflects the regenerated records: all 1,535 result
 
 `check (PMC1955447)` and `skill` pass. `reproduce` and the ready gate are still running.
 
-### User · 2026-12-02 20:18:52
+### System notification · 2026-12-02 20:18:52
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

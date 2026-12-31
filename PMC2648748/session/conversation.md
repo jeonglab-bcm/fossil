@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-13T19:06:53+00:00 / 2026-11-15T05:53:14+00:00 |
 | Wall clock | 2086.4 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 12 (0 sent mid-turn) |
+| Human prompts | 3 (0 sent mid-turn) |
+| System notifications (not prompts) | 9 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 375 + 38 in subagents |
 | Tool calls | 400 + 39 in subagents |
 | Tokens: input / cache write / cache read / output | 855 / 2,397,583 / 112,084,104 / 376,394 |
@@ -715,7 +717,7 @@ The 2,400-dataset simulation study (Figs 2 and 3) is still running in the backgr
 - record the session ledger;
 - open one PR that closes issue #60, and get its CI to pass.
 
-### User · 2026-11-13 21:55:48
+### System notification · 2026-11-13 21:55:48
 
 <task-notification>
 <task-id>bzfh1v4j4</task-id>
@@ -738,7 +740,7 @@ The study is about 32% done; the watcher will wake me in 2 hours or when it fini
 - **Model 1:** epiForest and χ² match the published power bars. Logistic regression comes out too high under the stage-2 correction I chose up front. The paper's own Bonferroni form, which corrects over all L(L−1)/2 and L(L−1)(L−2)/6 tests, comes much closer. I'll settle which to use once all 24 settings are in, and record that choice as a fitted assumption with both scores.
 - **Fig. 3:** SWSFS keeps a median of about 33 SNPs against the paper's ~46. The three hypotheses tested so far don't account for it: 2,000 trees, mtry fixed at 31, and the tie rule. That cause will be reported as open with those ruled out.
 
-### User · 2026-11-13 23:53:09
+### System notification · 2026-11-13 23:53:09
 
 <task-notification>
 <task-id>bcboxrlv5</task-id>
@@ -804,7 +806,7 @@ I've restarted it, and it skips the datasets already done. The remaining 539 sho
 
 After that I'll rerun just the logistic-regression comparator on all 2,400 datasets with the interaction-only stage-2 test (about 70 minutes). Then I'll finish the results, causes, docs and site row, and open the single PR for issue #60.
 
-### User · 2026-11-15 03:04:54
+### System notification · 2026-11-15 03:04:54
 
 <task-notification>
 <task-id>bi2dccusu</task-id>
@@ -1412,7 +1414,7 @@ Once CI is green, I'll regenerate the session ledger so it covers the CI work, a
 - PMC2666661's results page has the same verdict-card layout bug I fixed here. Queuing it as a separate task timed out, so it still needs doing.
 - PMC2666661 also has the wrong-DOI finding I mentioned earlier.
 
-### User · 2026-11-15 04:44:28
+### System notification · 2026-11-15 04:44:28
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1439,7 +1441,7 @@ No CI runs have started on the PR yet. I'll schedule a check-in in case no CI ev
 
 No CI runs have started on [jeonglab-bcm/fossil#78](https://github.com/jeonglab-bcm/fossil/pull/78) yet. Workflows may still be queued or waiting for a maintainer's approval. I'm subscribed to the PR, so a CI result or review comment will bring me back. In case nothing arrives, I've set a check-in for 05:35 UTC, about 50 minutes from now. If CI fails, I'll fix it; once it's green, I'll push the final session ledger.
 
-### User · 2026-11-15 05:35:33
+### System notification · 2026-11-15 05:35:33
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1521,7 +1523,7 @@ The front-page counts were already stale on `main`: it said "Eight papers… six
 
 I'll check back around 06:27 UTC, or sooner if a CI event arrives. If anything is red I'll fix it; once it's green I'll push the final session ledger.
 
-### User · 2026-11-15 05:37:59
+### System notification · 2026-11-15 05:37:59
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1536,7 +1538,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 CI has started. The repository's results-check bot reports 100 of 100 results agree with the committed files. The reproduction workflow is still running. I'll act when its result arrives, or at the 06:27 UTC check-in.
 
-### User · 2026-11-15 05:40:55
+### System notification · 2026-11-15 05:40:55
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1615,7 +1617,7 @@ The full pipeline still passes locally, and `results.json` and the results page 
 
 The 06:27 UTC check-in is still scheduled, and a CI event will bring me back sooner. Once CI is green, I'll regenerate the session ledger and push it.
 
-### User · 2026-11-15 05:46:39
+### System notification · 2026-11-15 05:46:39
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1630,7 +1632,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot re-ran on the new commit and still reports 100 of 100 results agreeing. The reproduction workflow on 93e64a2 is still running; I'll act on its result when it arrives.
 
-### User · 2026-11-15 05:52:54
+### System notification · 2026-11-15 05:52:54
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

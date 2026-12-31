@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-20T15:31:28+00:00 / 2026-11-20T16:57:50+00:00 |
 | Wall clock | 86.4 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 6 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 4 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 175 + 32 in subagents |
 | Tool calls | 192 + 32 in subagents |
 | Tokens: input / cache write / cache read / output | 422 / 662,844 / 65,384,408 / 243,880 |
@@ -685,7 +687,7 @@ I've reproduced PMC4079617 and opened one pull request: [jeonglab-bcm/fossil#113
 - **Extra branch:** I first pushed to `pmc4079617-robust-poisson`, the name the skill suggests, before remembering this session's designated branch. The PR is from `claude/ecstatic-pascal-a9tusd`. The other branch holds the same commits minus nothing new; I can delete it if you want.
 - **Not a fresh session:** the skill install ran earlier in this same session, so the ledger counts 2 prompts and is not a clean one-shot measure.
 
-### User · 2026-11-20 16:43:46
+### System notification · 2026-11-20 16:43:46
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -718,7 +720,7 @@ Two jobs have already passed: `skill` (the Paper2Repro version check) and `find`
 
 The CI results will bring me back to the PR. If the reproduction fails, I'll find the cause and push a fix. Once it's green, I'll regenerate the session ledger and push it. I've also set a check-in for 17:34 UTC in case a GitHub notification is lost.
 
-### User · 2026-11-20 16:45:24
+### System notification · 2026-11-20 16:45:24
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -781,7 +783,7 @@ The failed check on [jeonglab-bcm/fossil#113](https://github.com/jeonglab-bcm/fo
 
 CI has restarted on `dfd7b3f`. The full reproduction, the version check and the job that picks which paper to check are running now, and the results check will follow. Locally that commit gives 944 of 944 results against the committed files. The full reproduction takes about 10 minutes, and its result will bring me back.
 
-### User · 2026-11-20 16:48:13
+### System notification · 2026-11-20 16:48:13
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -798,7 +800,7 @@ The results check on [jeonglab-bcm/fossil#113](https://github.com/jeonglab-bcm/f
 
 The full reproduction job (`Reproduce PMC4079617`) is still running on the same commit and takes about 10 minutes. When it finishes I'll fix anything that fails, or, if it's green, regenerate the session ledger and push it.
 
-### User · 2026-11-20 16:57:34
+### System notification · 2026-11-20 16:57:34
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

@@ -171,9 +171,10 @@ def markdown(lines):
 
 # ---------- the session page ----------
 
-TURN = re.compile(r"^### (User \(sent mid-turn\)|User|Claude|System notification) · (.+)$")
+TURN = re.compile(r"^### (User \(sent mid-turn\)|User|Claude|System notification|Session event) · (.+)$")
 ROLE = {"User": ("user", "User"), "User (sent mid-turn)": ("user", "User, sent mid-turn"),
-        "Claude": ("claude", "Claude"), "System notification": ("system", "System notification")}
+        "Claude": ("claude", "Claude"), "System notification": ("system", "System notification"),
+        "Session event": ("system", "Session event")}
 
 
 def turn_html(role, when, lines, tool_names):

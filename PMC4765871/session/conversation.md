@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-06T18:21:14+00:00 / 2026-11-06T20:31:19+00:00 |
 | Wall clock | 130.1 min |
 | Models | claude-haiku-5-5, claude-opus-5-5 |
-| Human prompts | 3 (0 sent mid-turn) |
+| Human prompts | 1 (0 sent mid-turn) |
+| System notifications (not prompts) | 0 |
+| Other session events (not prompts) | 2 |
 | Assistant responses (API calls) | 242 + 19 in subagents |
 | Tool calls | 277 + 19 in subagents |
 | Tokens: input / cache write / cache read / output | 530 / 734,068 / 99,699,497 / 339,076 |
@@ -13,11 +15,11 @@
 
 ## Conversation
 
-### User · 2026-11-06 18:24:01
+### Session event · 2026-11-06 18:24:01
 
 <bash-input>git -C ~/Paper2Repro-installed log --oneline -1.</bash-input>
 
-### User · 2026-11-06 18:24:02
+### Session event · 2026-11-06 18:24:02
 
 <bash-stdout></bash-stdout><bash-stderr>fatal: '1.': not a non-negative integer
 </bash-stderr>
