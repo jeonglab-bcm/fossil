@@ -7,7 +7,7 @@
     "license": "Open Access: verbatim copying and redistribution permitted with the notice and the article's URL (BioMed Central, 2004)"
   },
   "run": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "pipeline": "PMC507881/figure-reproduction/main.nf",
     "command": "nextflow run PMC507881/figure-reproduction/main.nf --outdir results",
     "inputs": [
@@ -58,7 +58,7 @@
       {
         "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
         "source": "paper",
-        "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from {wa_mean} to {h_bg_ge_mean_difference} but lists {h_bg_ge_listed} of 133 printed motifs against {wa_listed}."
+        "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from {wa_mean} to {h_bg_ge_mean_difference} and gives {h_bg_ge_exact} exponents as printed against {wa_exact}; it lists {h_bg_ge_listed} of 133 printed motifs, the main run {wa_listed}. The paper states p > 0.8, and the main run keeps it."
       }
     ],
     "single": [
@@ -70,12 +70,12 @@
       {
         "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
         "source": "found_by_search",
-        "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A ({wa_listed} of 133, with {wa_extra_n} of ours not printed)."
+        "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A ({wa_listed} of 133, with {wa_extra_n} of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
       },
       {
         "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
         "source": "found_by_search",
-        "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+        "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has {regulators_with}."
       }
     ],
     "combinations": [
@@ -92,7 +92,7 @@
       {
         "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set ({phase_asd})",
         "source": "found_by_search",
-        "sensitivity": "With divisor n the score equals the website's to 12 decimals in {asd_hit} of {asd_n} rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+        "sensitivity": "With divisor n the score equals the website's to 12 decimals in {asd_hit} of {asd_n} rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
       }
     ]
   },
@@ -118,12 +118,17 @@
         },
         {
           "hypothesis": "Non-targets include p = 0.8",
-          "test": "Rerun with p >= 0.8: {h_bg_ge_listed} listed, {h_bg_ge_exact} as printed, {h_bg_ge_within_one} within one, mean gap {h_bg_ge_mean_difference}. Closer exponents but fewer printed motifs listed",
+          "test": "Rerun with p >= 0.8: {h_bg_ge_listed} listed, {h_bg_ge_exact} as printed, {h_bg_ge_within_one} within one, mean gap {h_bg_ge_mean_difference} (main run: {wa_listed}, {wa_exact}, {wa_within_one}, {wa_mean}). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
           "result": "inconclusive"
         },
         {
           "hypothesis": "The printed p-values are one-sided",
-          "test": "Halve ours: {h_one_sided_exact} as printed, {h_one_sided_within_one} within one",
+          "test": "Halve ours: {h_one_sided_exact} as printed and {h_one_sided_within_one} within one, against {wa_exact} and {wa_within_one} two-sided. Closer, but most exponents still differ",
+          "result": "inconclusive"
+        },
+        {
+          "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+          "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to {wa_exact}, those within one from 71 to {wa_within_one}, and the motifs listed from 128 to {wa_listed}. The error was ours and is gone; the gap to the printed p-values remains",
           "result": "rejected"
         }
       ],
@@ -160,7 +165,7 @@
         },
         {
           "hypothesis": "A different rule for neighbouring ORFs gives the authors' promoter sets",
-          "test": "The ten target lists under the two other rules: {h_noclip_targets_both} and {h_clip_all_targets_both} of {targets_published} published genes recovered, against {targets_both}",
+          "test": "The ten target lists under the two other rules: {h_noclip_targets_both} and {h_clip_all_targets_both} of {targets_published} published genes recovered, with {h_noclip_targets_ours} and {h_clip_all_targets_ours} genes of ours in all, against {targets_both} and {targets_ours}",
           "result": "rejected"
         }
       ],
@@ -232,9 +237,9 @@
         "sequences",
         "single"
       ],
-      "expect_misses": 2,
+      "expect_misses": 1,
       "cause_from": "sequences",
-      "cause_summary": "{t1_listed} of the {t1_cells} printed motifs are in our lists. The two that are not, ATAAACAA and CGCGTC for Fkh2 over all cell-cycle genes, are printed at -09, the weakest exponent the threshold of 10^-8 lets through; ours are 10^-7.1 and 10^-7.4 and fall just short. The p-values behind them depend on the exact upstream sequences, and ours are not the authors'."
+      "cause_summary": "{t1_listed} of the {t1_cells} printed motifs are in our lists. The one that is not, CGCGTC for Fkh2 over all cell-cycle genes, is printed at -09, the weakest exponent the threshold of 10^-8 lets through; ours is {fkh2_cgcgtc} and falls just short. The p-values behind it depend on the exact upstream sequences, and ours are not the authors'."
     },
     {
       "id": "table1.exponents",
@@ -247,7 +252,7 @@
         "sequences",
         "single"
       ],
-      "expect_misses": 74,
+      "expect_misses": 70,
       "cause_from": "sequences"
     },
     {
@@ -261,29 +266,7 @@
         "sequences",
         "single",
         "combinations"
-      ],
-      "expect_misses": 1,
-      "cause": {
-        "category": "undocumented_setting",
-        "status": "explained",
-        "summary": "{t2_found} of 9 printed combinations come out of our own search, coherent and after merging. The ninth, ATAAACAA in S/G2, is missing because the motif is not in our pool: for Fkh2 over all cell-cycle genes ours is 10^-7.1 where the paper prints -09, short of the 10^-8 threshold of step 1. Given the motif, the combination passes both thresholds of step 2 and the coherence test, and TAAACAA, which contains its core, is kept in S/G2.",
-        "evidence": [
-          "figure-reproduction/output/comparison.json",
-          "figure-reproduction/output/analysis.json"
-        ],
-        "hypotheses": [
-          {
-            "hypothesis": "The combination fails our thresholds of step 2 or the coherence test",
-            "test": "Evaluate ATAAACAA in S/G2 directly (analysis.json, table2): it passes both",
-            "result": "rejected"
-          },
-          {
-            "hypothesis": "It is missing only because step 1 does not put the motif in the pool",
-            "test": "analysis.json, table2: all_in_pool is false for this row and true for the other eight",
-            "result": "supported"
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "table2.exponents",
@@ -297,9 +280,9 @@
         "single",
         "combinations"
       ],
-      "expect_misses": 7,
+      "expect_misses": 6,
       "cause_from": "combinations",
-      "cause_summary": "{t2_exact} of 9 exponents are as printed, {t2_within_one} are within one and the largest gap is {t2_max_gap}. For the two rows printed with a bracketed letter we compare the variant whose p-value in the authors' spreadsheet has the printed exponent, and the S/G2 value is computed with the motif given, since our search does not find it. Ours: {t2_log}. The counts behind each p-value are the promoters with the combination in the phase and in the background of constant genes, and neither set of ours is exactly the authors'."
+      "cause_summary": "{t2_exact} of 9 exponents are as printed, {t2_within_one} are within one and the largest gap is {t2_max_gap} ({t2_max_gap_row}). For the two rows printed with a bracketed letter we compare the variant whose p-value in the authors' spreadsheet has the printed exponent. Ours: {t2_log}. The counts behind each p-value are the promoters with the combination in the phase and in the background of constant genes, and neither set of ours is exactly the authors'."
     },
     {
       "id": "table2.tfs",
@@ -317,7 +300,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "In {t2_tfs} of 9 rows our set is the printed one. In the other three ours holds every printed TF and one more: Mbp1 in the S row, Ste12 in S/G2, Swi6 in the third G1 row. The S/G2 row is computed with its motif given, since our search does not find it. The authors' own spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row, so Table 2 prints fewer TFs than their analysis found. Swi6 in G1 has p = 1.8 x 10^-8, under the stated threshold of 10^-7; the website's G1 lists fit a threshold of 10^-8 better ({h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} rows against {h_g1_tf_threshold_same_set_at_1e_7}).",
+        "summary": "In {t2_tfs} of 9 rows our set is the printed one. In the other three ours holds every printed TF and one more: {t2_tfs_extra}. The authors' own spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row, so Table 2 prints fewer TFs than their analysis found. Swi6 in G1 has p = {g1_swi6_p}, under the stated threshold of 10^-7 and within a factor of ten of it. Whether the threshold in use was stricter cannot be told: with 10^-8 our G1 sets equal the website's in {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} rows of its spreadsheet, with 10^-7 in {h_g1_tf_threshold_same_set_at_1e_7}.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -335,8 +318,8 @@
           },
           {
             "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} at 10^-8, {h_g1_tf_threshold_same_set_at_1e_7} at 10^-7",
-            "result": "supported"
+            "test": "G1 rows of the spreadsheet with the same TF set as ours: {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} at 10^-8, {h_g1_tf_threshold_same_set_at_1e_7} at 10^-7. One row apart, too little to tell",
+            "result": "inconclusive"
           }
         ]
       }
@@ -352,9 +335,9 @@
         "sequences",
         "single"
       ],
-      "expect_misses": 5,
+      "expect_misses": 4,
       "cause_from": "sequences",
-      "cause_summary": "For {t2_chip} of {t2_chip_n} component motifs the regulators whose targets yield the motif are the printed ones. The others differ by one or two regulators: {chip_diffs}. Some of ours are well past the 10^-8 threshold of step 1, so these are not all threshold cases; which of the ten best words a regulator keeps also decides. Those p-values depend on the exact upstream sequences, and ours are not the authors'."
+      "cause_summary": "For {t2_chip} of {t2_chip_n} component motifs the regulators whose targets yield the motif are the printed ones. In the others ours has one regulator more: {chip_diffs}. Each of these is more than an order past the 10^-8 threshold of step 1, so they are not threshold cases; which of the ten best words a regulator keeps also decides. Those p-values depend on the exact upstream sequences, and ours are not the authors'."
     },
     {
       "id": "web.tableA.motifs",
@@ -367,9 +350,9 @@
         "sequences",
         "single"
       ],
-      "expect_misses": 16,
+      "expect_misses": 17,
       "cause_from": "sequences",
-      "cause_summary": "All 33 pairs of a regulator and a gene set with motifs are the website's, and {wa_listed} of its {wa_cells} motifs are in our lists. Not in ours: {wa_not_listed}. The five missing ones are printed at -09 or -10 and ours fall just short of 10^-8. In ours and not printed ({wa_extra_n}): {wa_extra_p}. {wa_extra_near} of these are within one order of the threshold; the other {wa_extra_far} are stronger, so there the rule of the ten best words and the merging decide, and our reading of those rules may differ from the authors'. The p-values depend on the exact upstream sequences, and ours are not the authors'."
+      "cause_summary": "All {pairs_site_n} pairs of a regulator and a gene set that the website lists have motifs in ours ({pairs_site_in_ours} of {pairs_site_n}), and {wa_listed} of its {wa_cells} motifs are in our lists. Ours has {pairs} pairs: the others are {pairs_extra}, whose words rest on one promoter (see the count of regulators with motifs). Not in ours ({wa_not_listed_n}): {wa_not_listed_short_n} are printed at -09 and ours fall short of 10^-8: {wa_not_listed_short}. The other is well past the threshold: {wa_not_listed_past}. In ours and not printed ({wa_extra_n}): {wa_extra_p}. {wa_extra_near} of these are within one order of the threshold and {wa_extra_far} are stronger. {wa_extra_pairs_n} are the words of the pairs the website does not list; for the other {wa_extra_other_n} the rule of the ten best words and the merging decide, and our reading of those rules may differ from the authors'. The p-values depend on the exact upstream sequences, and ours are not the authors'."
     },
     {
       "id": "web.tableA.exponents",
@@ -382,7 +365,7 @@
         "sequences",
         "single"
       ],
-      "expect_misses": 112,
+      "expect_misses": 108,
       "cause_from": "sequences"
     },
     {
@@ -396,7 +379,7 @@
         "sequences",
         "combinations"
       ],
-      "expect_misses": 31,
+      "expect_misses": 30,
       "cause_from": "combinations",
       "cause_summary": "{asd_hit} of {asd_n} scores equal the website's to 12 decimals, which fixes the expression data and the formula. {asd_lists} rows have a published gene list: the score is the website's in all {asd_lists_same_match} whose genes are the same as ours and in {asd_lists_diff_match} of the others. For the other rows no gene list was archived, so that the {miss_web_spreadsheet_asd} misses come from a gene more or less is likely and not shown row by row."
     },
@@ -431,16 +414,21 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "{hit_web_spreadsheet_tfs} of {n_web_spreadsheet_tfs} sets are the website's. Three of the four others are G1 rows where ours adds Stb1 or Swi6 at p between 10^-8 and 10^-7: the stated G1 threshold is 10^-7, and the website's G1 lists fit a threshold of 10^-8 better ({h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} rows against {h_g1_tf_threshold_same_set_at_1e_7}). The fourth is an M/G1 row where Rlm1 has p = 0.011 on our promoters, just above 10^-2.",
+        "summary": "{hit_web_spreadsheet_tfs} of {n_web_spreadsheet_tfs} sets are the website's. In each of the others one TF differs, and its p-value on our promoters is within a factor of ten of the threshold (10^-7 in G1, 10^-2 elsewhere): {sheet_tf_diffs}. Whether the G1 threshold in use was stricter than stated cannot be told: with 10^-8 our G1 sets equal the website's in {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} rows, with 10^-7 in {h_g1_tf_threshold_same_set_at_1e_7}.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} at 10^-8, {h_g1_tf_threshold_same_set_at_1e_7} at 10^-7",
+            "hypothesis": "The sets that differ are threshold cases of step 4",
+            "test": "The p-value of each TF that differs, on our promoters (comparison.json, facts, sheet_tf_diffs): {sheet_tf_diffs}",
             "result": "supported"
+          },
+          {
+            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
+            "test": "G1 rows of the spreadsheet with the same TF set as ours: {h_g1_tf_threshold_same_set_at_1e_8} of {h_g1_tf_threshold_rows} at 10^-8, {h_g1_tf_threshold_same_set_at_1e_7} at 10^-7. One row apart, too little to tell",
+            "result": "inconclusive"
           }
         ]
       }
@@ -455,9 +443,9 @@
       "assumptions_from": [
         "sequences"
       ],
-      "expect_misses": 9,
+      "expect_misses": 7,
       "cause_from": "combinations",
-      "cause_summary": "Ours has {targets_both} of the {targets_published} published genes and {targets_ours} genes in all; {targets_same_lists} of the {targets_lists} lists are the same gene for gene. The {targets_extra_n} extra entries of ours go away when the sequences stop at every ORF of 2001, but then only {h_clip_all_targets_both} of the published genes are recovered. The {targets_missing_n} missing entries ({targets_missing}) come back under no rule we tried, so what the authors' sequences held there is open. The website's lists also hold {targets_outside} genes outside the phase sets it prints, which are left out here."
+      "cause_summary": "Ours has {targets_both} of the {targets_published} published genes and {targets_ours} genes in all; {targets_same_lists} of the {targets_lists} lists are the same gene for gene. The {targets_extra_n} extra entries of ours go away when the sequences stop at every ORF of 2001, but then only {h_clip_all_targets_both} of the published genes are recovered. Missing from ours ({targets_missing_n}): {targets_missing}, in the G2/M list. No rule for neighbouring ORFs that we tried brings it back, so what the authors' sequence held there is open. The website's lists also hold {targets_outside} genes outside the phase sets it prints, which are left out here."
     },
     {
       "id": "text.inputs",
@@ -477,7 +465,45 @@
       "assumptions_from": [
         "sequences",
         "single"
-      ]
+      ],
+      "expect_misses": 1,
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "open",
+        "summary": "Ours gives {regulators_with} regulators with motifs: the website's {regs_site_n} and {regs_extra_n} more, {regs_extra}, each over all cell-cycle genes. Their {h_without_one_promoter_words} words are pieces of the telomeric repeat (CCACAC, ACCCAC and the like), and more than half of the occurrences of each among the regulator's targets lie in one promoter, that of {h_without_one_promoter_gene} (YRF1-6, near the left end of chromosome XIV), whose upstream sequence holds a stretch of that repeat: {h_without_one_promoter_detail}. Step 1 counts occurrences, not promoters. With that one promoter left out, step 1 gives {h_without_one_promoter_regulators} regulators, {h_without_one_promoter_regulators_on_website} of them the website's. So where the three come from in ours is known. Why the authors' run did not list them is not: their sequence for this gene, or their rule against simple repeats, may have differed, and neither can be had. A run of ours of 2026-12-30 gave 21, by an error of ours: it read this gene, and 134 more ORFs with introns, on the wrong strand.",
+        "evidence": [
+          "figure-reproduction/output/comparison.json",
+          "figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The three extra regulators are threshold cases of step 1",
+            "test": "Their words in our lists (comparison.json, facts, wa_extra_p): the strongest of each regulator is 10^-24.2 (Pdr1), 10^-16.5 (Rap1) and 10^-12.5 (Smp1), far past 10^-8",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Another rule for neighbouring ORFs gives the website's regulators",
+            "test": "Never stopping at an ORF: {h_noclip_regulators} regulators with motifs. Stopping at every ORF of 2001: {h_clip_all_regulators}, all of them the website's, but then Ndd1 is lost with the three",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Non-targets include p = 0.8",
+            "test": "Rerun with p >= 0.8: {h_bg_ge_regulators} regulators with motifs",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The three extra regulators rest on one promoter",
+            "test": "Step 1 again without the promoter of {h_without_one_promoter_gene} (analysis.json, single.without_one_promoter): {h_without_one_promoter_regulators} regulators, {h_without_one_promoter_regulators_on_website} of them the website's, in {h_without_one_promoter_pairs} pairs; {h_without_one_promoter_words_mostly_in_the_promoter} of the {h_without_one_promoter_words} words have more than half of their foreground occurrences in that promoter (the least: {h_without_one_promoter_least_share}). This says where ours come from, not why the authors' run lacks them",
+            "result": "supported"
+          }
+        ],
+        "checklist": {
+          "wayback": "The 42 captures of the supplementary site hold no sequence file, so the authors' upstream sequence of YNL339C cannot be read. Web Table A, which was captured, lists no motif for Pdr1, Rap1 or Smp1.",
+          "references": "The methods page names RSA-tools (van Helden 2000) for the upstream sequences; its yeast files of 2003 are no longer served, so whether its sequence for this gene held the repeat cannot be checked. The paper names a filter against simple repeats and does not define it; our reading of it is listed as an assumption.",
+          "leakage": "n/a: nothing is trained or tuned on held-out data. The unstated settings we chose against Web Table A and the archived target lists are listed as assumptions found by search.",
+          "convergence": "n/a: every step is a closed-form test on counts; nothing iterates and nothing is random."
+        }
+      }
     },
     {
       "id": "text.fkh",
@@ -564,7 +590,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Ours lists CGCGTC for eight regulators ({cgcgtc_ours}), the website's nine without {cgcgtc_missing}. For Fkh2 ours is 10^-7.4 where Web Table A prints -09, short of the 10^-8 threshold.",
+        "summary": "Ours lists CGCGTC for eight regulators ({cgcgtc_ours}), the website's nine without {cgcgtc_missing}. For Fkh2 ours is {fkh2_cgcgtc} where Web Table A prints -09, short of the 10^-8 threshold.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -572,7 +598,7 @@
         "hypotheses": [
           {
             "hypothesis": "The one missing regulator is a threshold case of step 1",
-            "test": "Web Table A against ours, cell by cell (comparison.json, web.tableA.exponents): Fkh2, All, CGCGTC is printed at -09 and ours is 10^-7.4",
+            "test": "Web Table A against ours, cell by cell (comparison.json, web.tableA.exponents): Fkh2, All, CGCGTC is printed at -09 and ours is {fkh2_cgcgtc}",
             "result": "supported"
           }
         ]
@@ -599,7 +625,7 @@
         }
       ],
       "cause_from": "sequences",
-      "cause_summary": "CAGCAG is in our list for Mth1 and the seven TFs of the G1 promoters with CGCGTC are the website's. The three p-values are not: ours are 0.6 x 10^-10, 3.2 x 10^-13 and 0.2 x 10^-11 where the website prints 2 x 10^-10, 2 x 10^-13 and 2 x 10^-11. They depend on the exact upstream sequences, and ours are not the authors'."
+      "cause_summary": "CAGCAG is in our list for Mth1 and the seven TFs of the G1 promoters with CGCGTC are the website's. The three p-values are not: ours are {mth1_ps} where the website prints {mth1_ps_site}. They depend on the exact upstream sequences, and ours are not the authors'."
     },
     {
       "id": "text.yox1",
@@ -769,7 +795,7 @@
     }
   ],
   "page": {
-    "lede": "Kato and colleagues asked which transcription factors work together through the yeast cell cycle, and through which DNA motifs. Their program was never released and their website is gone. We rebuilt the method from the paper and the archived site and ran it on the same public data. {t2_found} of the 9 combinations of Table 2 came out of our search again, and {wa_listed} of the website's {wa_cells} motifs. Most p-values did not come back to the printed exponent. The likely reason, not proven, is that the upstream sequences the authors used are no longer served.",
+    "lede": "Kato and colleagues asked which transcription factors work together through the yeast cell cycle, and through which DNA motifs. Their program was never released and their website is gone. We rebuilt the method from the paper and the archived site and ran it on the same public data. {t2_found} of the 9 combinations of Table 2 came out of our search again, and {wa_listed} of the website's {wa_cells} motifs. Most p-values did not come back to the printed exponent, and ours finds motifs for {regulators_with} regulators where the paper counts {regs_site_n}. The likely reason for the p-values, not proven, is that the upstream sequences the authors used are no longer served.",
     "label_rows": [
       [
         "table2",
@@ -812,11 +838,11 @@
       ]
     ],
     "table2_caption": "The motif combinations of each cell-cycle phase. The paper above, ours below; shaded where ours differs.",
-    "table2_note": "{t2_found} of 9 combinations are found by our search, {t2_exact} of 9 exponents are as printed and all are within two. Where ours lists one TF more, the authors' own spreadsheet lists it too, or the TF sits between the stated G1 threshold and a ten times stricter one.",
+    "table2_note": "{t2_found} of 9 combinations are found by our search. {t2_exact} of 9 exponents are as printed, {t2_within_one} are within one and the largest gap is {t2_max_gap}. Where ours lists one TF more, the authors' own spreadsheet lists it too, or the TF sits between the stated G1 threshold and a ten times stricter one.",
     "table1_caption": "The motifs over-represented in each regulator's ChIP targets, with the exponent of the p-value. The paper above, ours below; shaded where the exponent differs.",
-    "table1_note": "{t1_listed} of {t1_cells} printed motifs are in our lists. {t1_exact} exponents are as printed. Ours is weaker more often than stronger. An exponent is the power of ten below the p-value, so the threshold p < 10^-8 lets through -9 and beyond: the two motifs shown at -8 fall short of it and are not in our lists.",
+    "table1_note": "{t1_listed} of {t1_cells} printed motifs are in our lists. {t1_exact} exponents are as printed. Ours is weaker more often than stronger. An exponent is the power of ten below the p-value, so the threshold p < 10^-8 lets through -9 and beyond: the motif shown at -8 falls short of it and is not in our lists ({t1_not_listed}).",
     "scatter_caption": "Every motif of the website's full table: the printed exponent against our p-value. A point in the shaded band has the printed exponent. Open circles are motifs our list does not hold.",
-    "scatter_note": "{wa_listed} of {wa_cells} motifs are in our lists. {wa_exact} have the printed exponent and {wa_within_one} are within one; ours is weaker for {wa_weaker} and stronger for {wa_stronger}. The five open circles fall just short of the threshold of 10^-8.",
+    "scatter_note": "{wa_listed} of {wa_cells} motifs are in our lists. {wa_exact} have the printed exponent and {wa_within_one} are within one; ours is weaker for {wa_weaker} and stronger for {wa_stronger}. Of the {wa_not_listed_n} open circles, {wa_not_listed_short_n} fall just short of the threshold of 10^-8; the other is well past it and weaker than the ten words kept for its regulator.",
     "claims_caption": "Each conclusion of the paper with a test that our code runs on our own results.",
     "items_caption": "Each table and statement of the paper and its website. check_results.py computes every verdict from the numbers.",
     "claims_line": "{claims_hold} of the paper's {claims_n} claims hold on our run. The numbers behind them are not the same as the printed ones; the likely cause, not proven, is the lost sequences: {exact} results are exact, {agrees} agree, {partly} agree in part, {differs} differ and {not_attempted} were not attempted.",
@@ -827,11 +853,11 @@
       ],
       [
         "The motifs",
-        "All 33 pairs of a regulator and a gene set with motifs, the same 21 regulators, and {wa_listed} of {wa_cells} motifs."
+        "All {pairs_site_n} pairs of a regulator and a gene set that the website lists, its {regs_site_n} regulators, and {wa_listed} of its {wa_cells} motifs. Ours lists {regs_extra_n} regulators more ({regs_extra}), on the words of one promoter."
       ],
       [
         "The combinations",
-        "{t2_found} of the 9 rows of Table 2 from our own search, each with every TF the paper prints. The ninth passes the tests once its motif is given."
+        "{t2_found} of the 9 rows of Table 2 from our own search, each with every TF the paper prints."
       ],
       [
         "The coherence score",
@@ -839,7 +865,7 @@
       ],
       [
         "The TFs",
-        "Every TF the paper prints for a row of Table 2 is over-represented in ours; for the S/G2 row that is with the motif given. {hit_web_spreadsheet_tfs} of {n_web_spreadsheet_tfs} TF sets of the authors' spreadsheet are the same as ours."
+        "Every TF the paper prints for a row of Table 2 is over-represented in ours. {hit_web_spreadsheet_tfs} of {n_web_spreadsheet_tfs} TF sets of the authors' spreadsheet are the same as ours."
       ]
     ],
     "buried": [
@@ -892,9 +918,9 @@
       ],
       [
         "Regulators with motifs",
-        "{regulators_with} of 113, as printed"
+        "{regulators_with} of 113; the paper counts {regs_site_n}"
       ]
     ],
-    "closing": "{t2_found} of the nine combinations came back; the exact p-values did not."
+    "closing": "{t2_found} of the 9 combinations came back; most of the exact p-values did not."
   }
 }

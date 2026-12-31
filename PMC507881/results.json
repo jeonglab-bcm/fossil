@@ -8,7 +8,7 @@
     "license": "Open Access: verbatim copying and redistribution permitted with the notice and the article's URL (BioMed Central, 2004)"
   },
   "run": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "pipeline": "PMC507881/figure-reproduction/main.nf",
     "command": "nextflow run PMC507881/figure-reproduction/main.nf --outdir results",
     "inputs": [
@@ -117,33 +117,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "85 of the 87 printed motifs are in our lists. The two that are not, ATAAACAA and CGCGTC for Fkh2 over all cell-cycle genes, are printed at -09, the weakest exponent the threshold of 10^-8 lets through; ours are 10^-7.1 and 10^-7.4 and fall just short. The p-values behind them depend on the exact upstream sequences, and ours are not the authors'.",
+        "summary": "86 of the 87 printed motifs are in our lists. The one that is not, CGCGTC for Fkh2 over all cell-cycle genes, is printed at -09, the weakest exponent the threshold of 10^-8 lets through; ours is 10^-7.1 and falls just short. The p-values behind it depend on the exact upstream sequences, and ours are not the authors'.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -151,22 +151,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -222,7 +227,7 @@
           {
             "name": "Fkh2, All: ATAAACAA",
             "expected": "listed",
-            "observed": "not listed"
+            "observed": "listed"
           },
           {
             "name": "Fkh2, All: CGCGTC",
@@ -631,33 +636,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "The p-values of step 1 depend on the exact upstream sequences and non-target sets, and ours are not the authors'. Over the 133 motifs of Web Table A ours has the printed exponent for 21 and is within one for 71; ours is weaker for 81 and stronger for 31 (mean gap +1.32).",
+        "summary": "The p-values of step 1 depend on the exact upstream sequences and non-target sets, and ours are not the authors'. Over the 133 motifs of Web Table A ours has the printed exponent for 25 and is within one for 80; ours is weaker for 88 and stronger for 20 (mean gap +1.24).",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -665,22 +670,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -696,12 +706,12 @@
           {
             "name": "Fkh1, All: GTAAACA",
             "expected": "-23",
-            "observed": -22
+            "observed": -23
           },
           {
             "name": "Fkh1, All: GTAAACAA",
             "expected": "-23",
-            "observed": -21
+            "observed": -22
           },
           {
             "name": "Fkh1, All: AATAAACA",
@@ -711,7 +721,7 @@
           {
             "name": "Fkh2, S/G2: TAAACAA",
             "expected": "-11",
-            "observed": -10
+            "observed": -11
           },
           {
             "name": "Fkh2, G2/M: GTAAACA",
@@ -726,17 +736,17 @@
           {
             "name": "Fkh2, All: GTAAACAA",
             "expected": "-22",
-            "observed": -23
+            "observed": -24
           },
           {
             "name": "Fkh2, All: AAATAAACA",
             "expected": "-12",
-            "observed": -10
+            "observed": -11
           },
           {
             "name": "Fkh2, All: ATAAACAA",
             "expected": "-9",
-            "observed": -8
+            "observed": -9
           },
           {
             "name": "Fkh2, All: CGCGTC",
@@ -756,12 +766,12 @@
           {
             "name": "Mcm1, G2/M: TTCCTAA",
             "expected": "-11",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, G2/M: TTTCCTA",
             "expected": "-11",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, G2/M: ATTTCC",
@@ -786,17 +796,17 @@
           {
             "name": "Mcm1, All: TTTCCTAA",
             "expected": "-12",
-            "observed": -11
+            "observed": -10
           },
           {
             "name": "Mcm1, All: ATTTCCTA",
             "expected": "-10",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, All: AATTTCCT",
             "expected": "-9",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, M/G1: ATAATTA",
@@ -811,7 +821,7 @@
           {
             "name": "Mbp1, G1: CGCGTC",
             "expected": "-100",
-            "observed": -93
+            "observed": -90
           },
           {
             "name": "Mbp1, G1: AACGCGT",
@@ -831,7 +841,7 @@
           {
             "name": "Mbp1, All: CGCGTC",
             "expected": "-97",
-            "observed": -90
+            "observed": -88
           },
           {
             "name": "Mbp1, All: ACGCGT",
@@ -841,7 +851,7 @@
           {
             "name": "Mbp1, All: AACGCG",
             "expected": "-81",
-            "observed": -76
+            "observed": -78
           },
           {
             "name": "Mbp1, All: AACGCGT",
@@ -856,7 +866,7 @@
           {
             "name": "Swi4, G1: CGCGAA",
             "expected": "-56",
-            "observed": -53
+            "observed": -55
           },
           {
             "name": "Swi4, G1: CGCGAAA",
@@ -871,7 +881,7 @@
           {
             "name": "Swi4, G1: ACGCGA",
             "expected": "-44",
-            "observed": -41
+            "observed": -42
           },
           {
             "name": "Swi4, G1: AACGCG",
@@ -881,7 +891,7 @@
           {
             "name": "Swi4, All: CGCGTC",
             "expected": "-46",
-            "observed": -46
+            "observed": -45
           },
           {
             "name": "Swi4, All: CGCGAAA",
@@ -901,27 +911,27 @@
           {
             "name": "Swi4, All: GACGCGA",
             "expected": "-32",
-            "observed": -34
+            "observed": -33
           },
           {
             "name": "Swi6, G1: ACGCGT",
             "expected": "-75",
-            "observed": -70
+            "observed": -72
           },
           {
             "name": "Swi6, G1: AACGCGT",
             "expected": "-69",
-            "observed": -63
+            "observed": -66
           },
           {
             "name": "Swi6, G1: CGCGTC",
             "expected": "-57",
-            "observed": -59
+            "observed": -54
           },
           {
             "name": "Swi6, G1: ACGCGTC",
             "expected": "-52",
-            "observed": -49
+            "observed": -50
           },
           {
             "name": "Swi6, G1: AAACGCG",
@@ -931,42 +941,42 @@
           {
             "name": "Swi6, All: ACGCGT",
             "expected": "-59",
-            "observed": -54
+            "observed": -56
           },
           {
             "name": "Swi6, All: CGCGTC",
             "expected": "-59",
-            "observed": -59
+            "observed": -55
           },
           {
             "name": "Swi6, All: AACGCGT",
             "expected": "-50",
-            "observed": -45
+            "observed": -48
           },
           {
             "name": "Swi6, All: ACGCGTC",
             "expected": "-45",
-            "observed": -42
+            "observed": -43
           },
           {
             "name": "Swi6, All: CGACGCG",
             "expected": "-37",
-            "observed": -37
+            "observed": -35
           },
           {
             "name": "Stb1, G1: CGCGAAAA",
             "expected": "-50",
-            "observed": -43
+            "observed": -46
           },
           {
             "name": "Stb1, G1: ACGCGA",
             "expected": "-44",
-            "observed": -41
+            "observed": -43
           },
           {
             "name": "Stb1, G1: AACGCG",
             "expected": "-38",
-            "observed": -36
+            "observed": -37
           },
           {
             "name": "Stb1, G1: CGCGTC",
@@ -976,17 +986,17 @@
           {
             "name": "Stb1, G1: AACGCGT",
             "expected": "-33",
-            "observed": -30
+            "observed": -32
           },
           {
             "name": "Stb1, All: CGCGAAAA",
             "expected": "-49",
-            "observed": -43
+            "observed": -45
           },
           {
             "name": "Stb1, All: ACGCGA",
             "expected": "-41",
-            "observed": -39
+            "observed": -40
           },
           {
             "name": "Stb1, All: CGCGTC",
@@ -996,22 +1006,22 @@
           {
             "name": "Stb1, All: AACGCG",
             "expected": "-32",
-            "observed": -30
+            "observed": -31
           },
           {
             "name": "Stb1, All: ACGCGAA",
             "expected": "-30",
-            "observed": -26
+            "observed": -28
           },
           {
             "name": "Ste12, G1: CGCGTC",
             "expected": "-19",
-            "observed": -21
+            "observed": -19
           },
           {
             "name": "Ste12, G1: CGCGAA",
             "expected": "-13",
-            "observed": -12
+            "observed": -11
           },
           {
             "name": "Ste12, G1: ACGCGA",
@@ -1021,12 +1031,12 @@
           {
             "name": "Ste12, All: TGAAACA",
             "expected": "-20",
-            "observed": -21
+            "observed": -20
           },
           {
             "name": "Ste12, All: GACGCGA",
             "expected": "-17",
-            "observed": -19
+            "observed": -18
           },
           {
             "name": "Ste12, All: ATGAAAC",
@@ -1041,32 +1051,32 @@
           {
             "name": "Ste12, All: TGAAACAA",
             "expected": "-10",
-            "observed": -11
+            "observed": -10
           },
           {
             "name": "Dig1, All: TGAAACA",
             "expected": "-22",
-            "observed": -22
+            "observed": -23
           },
           {
             "name": "Dig1, All: ATGAAAC",
             "expected": "-14",
-            "observed": -11
+            "observed": -13
           },
           {
             "name": "Dig1, All: CGCGTC",
             "expected": "-11",
-            "observed": -13
+            "observed": -11
           },
           {
             "name": "Ace2, All: ACCAGCA",
             "expected": "-19",
-            "observed": -20
+            "observed": -19
           },
           {
             "name": "Swi5, G1: ACCAGC",
             "expected": "-11",
-            "observed": -11
+            "observed": -12
           },
           {
             "name": "Swi5, M/G1: CCAGCA",
@@ -1076,7 +1086,7 @@
           {
             "name": "Swi5, All: ACCAGC",
             "expected": "-13",
-            "observed": -14
+            "observed": -15
           },
           {
             "name": "Swi5, All: AACCAGC",
@@ -1106,12 +1116,12 @@
           {
             "name": "Met4, All: CACGTG",
             "expected": "-29",
-            "observed": -30
+            "observed": -29
           },
           {
             "name": "Met4, All: TCACGTG",
             "expected": "-25",
-            "observed": -26
+            "observed": -25
           },
           {
             "name": "Met4, All: ACTGTGG",
@@ -1121,12 +1131,12 @@
           {
             "name": "Met4, All: GTGGCA",
             "expected": "-12",
-            "observed": -12
+            "observed": -13
           },
           {
             "name": "Met31, All: TGTGGC",
             "expected": "-14",
-            "observed": -15
+            "observed": -13
           }
         ],
         "tolerance": {
@@ -1141,67 +1151,46 @@
       "kind": "table",
       "source": "reconstructed",
       "method": "values",
-      "cause": {
-        "category": "undocumented_setting",
-        "status": "explained",
-        "summary": "8 of 9 printed combinations come out of our own search, coherent and after merging. The ninth, ATAAACAA in S/G2, is missing because the motif is not in our pool: for Fkh2 over all cell-cycle genes ours is 10^-7.1 where the paper prints -09, short of the 10^-8 threshold of step 1. Given the motif, the combination passes both thresholds of step 2 and the coherence test, and TAAACAA, which contains its core, is kept in S/G2.",
-        "evidence": [
-          "figure-reproduction/output/comparison.json",
-          "figure-reproduction/output/analysis.json"
-        ],
-        "hypotheses": [
-          {
-            "hypothesis": "The combination fails our thresholds of step 2 or the coherence test",
-            "test": "Evaluate ATAAACAA in S/G2 directly (analysis.json, table2): it passes both",
-            "result": "rejected"
-          },
-          {
-            "hypothesis": "It is missing only because step 1 does not put the motif in the pool",
-            "test": "analysis.json, table2: all_in_pool is false for this row and true for the other eight",
-            "result": "supported"
-          }
-        ]
-      },
       "assumptions": [
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "values": {
@@ -1229,7 +1218,7 @@
           {
             "name": "S/G2: ATAAACAA",
             "expected": "found",
-            "observed": "not found"
+            "observed": "found"
           },
           {
             "name": "G2/M: GTAAACA and TTAGGAA",
@@ -1256,8 +1245,7 @@
           "printed": true
         }
       },
-      "verdict": "agrees",
-      "basis": "claim holds (c3, c5, c7); the numbers alone give partly"
+      "verdict": "agrees"
     },
     {
       "id": "table2.exponents",
@@ -1269,48 +1257,48 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "2 of 9 exponents are as printed, 6 are within one and the largest gap is 2. For the two rows printed with a bracketed letter we compare the variant whose p-value in the authors' spreadsheet has the printed exponent, and the S/G2 value is computed with the motif given, since our search does not find it. Ours: G1: ACGCGT 10^-50.04 (a = 82, c = 17); G1: AAACGCG 10^-35.90 (a = 62, c = 14); G1: ACGCGA and CGCGAA 10^-30.18 (a = 61, c = 21); S: CGCGAA[A] and TAAACAA 10^-8.96 (a = 8, c = 9); S/G2: ATAAACAA 10^-6.05 (a = 19, c = 44); G2/M: GTAAACA and TTAGGAA 10^-6.37 (a = 10, c = 4); M/G1: TTAGGAAA 10^-7.00 (a = 14, c = 25); M/G1: TGAAACA[A] and CCAGCA 10^-8.28 (a = 8, c = 5); M/G1: AAACGC and ATAATTA 10^-5.37 (a = 9, c = 13). The counts behind each p-value are the promoters with the combination in the phase and in the background of constant genes, and neither set of ours is exactly the authors'.",
+        "summary": "3 of 9 exponents are as printed, 5 are within one and the largest gap is 4 (G1: ACGCGA and CGCGAA). For the two rows printed with a bracketed letter we compare the variant whose p-value in the authors' spreadsheet has the printed exponent. Ours: G1: ACGCGT 10^-50.89 (a = 83, c = 17); G1: AAACGCG 10^-36.70 (a = 63, c = 14); G1: ACGCGA and CGCGAA 10^-32.37 (a = 63, c = 20); S: CGCGAA[A] and TAAACAA 10^-8.34 (a = 8, c = 10); S/G2: ATAAACAA 10^-5.53 (a = 19, c = 47); G2/M: GTAAACA and TTAGGAA 10^-6.37 (a = 10, c = 4); M/G1: TTAGGAAA 10^-7.30 (a = 14, c = 24); M/G1: TGAAACA[A] and CCAGCA 10^-8.28 (a = 8, c = 5); M/G1: AAACGC and ATAATTA 10^-5.37 (a = 9, c = 13). The counts behind each p-value are the promoters with the combination in the phase and in the background of constant genes, and neither set of ours is exactly the authors'.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -1318,12 +1306,12 @@
         "hypotheses": [
           {
             "hypothesis": "Only the foreground promoter counts differ",
-            "test": "Table 2 again with the website's promoter counts and our background counts: 2 of 9 exponents as printed, against 2 with ours",
+            "test": "Table 2 again with the website's promoter counts and our background counts: 4 of 9 exponents as printed, against 3 with ours",
             "result": "rejected"
           },
           {
             "hypothesis": "The authors' background has 697 genes and ours 696",
-            "test": "The spreadsheet's p-values with one more background gene and our counts: 14 of 57 to four digits, against 0",
+            "test": "The spreadsheet's p-values with one more background gene and our counts: 11 of 57 to four digits, against 0",
             "result": "supported"
           },
           {
@@ -1333,7 +1321,7 @@
           },
           {
             "hypothesis": "A different rule for neighbouring ORFs gives the authors' promoter sets",
-            "test": "The ten target lists under the two other rules: 297 and 282 of 302 published genes recovered, against 297",
+            "test": "The ten target lists under the two other rules: 301 and 286 of 302 published genes recovered, with 321 and 286 genes of ours in all, against 301 and 309",
             "result": "rejected"
           }
         ],
@@ -1354,12 +1342,12 @@
           {
             "name": "G1: AAACGCG",
             "expected": "-35",
-            "observed": -36
+            "observed": -37
           },
           {
             "name": "G1: ACGCGA and CGCGAA",
             "expected": "-29",
-            "observed": -31
+            "observed": -33
           },
           {
             "name": "S: CGCGAA[A] and TAAACAA",
@@ -1369,7 +1357,7 @@
           {
             "name": "S/G2: ATAAACAA",
             "expected": "-6",
-            "observed": -7
+            "observed": -6
           },
           {
             "name": "G2/M: GTAAACA and TTAGGAA",
@@ -1407,7 +1395,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "In 6 of 9 rows our set is the printed one. In the other three ours holds every printed TF and one more: Mbp1 in the S row, Ste12 in S/G2, Swi6 in the third G1 row. The S/G2 row is computed with its motif given, since our search does not find it. The authors' own spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row, so Table 2 prints fewer TFs than their analysis found. Swi6 in G1 has p = 1.8 x 10^-8, under the stated threshold of 10^-7; the website's G1 lists fit a threshold of 10^-8 better (12 of 13 rows against 10).",
+        "summary": "In 6 of 9 rows our set is the printed one. In the other three ours holds every printed TF and one more: Swi6 in G1: ACGCGA and CGCGAA; Mbp1 in S: CGCGAA[A] and TAAACAA; Ste12 in S/G2: ATAAACAA. The authors' own spreadsheet lists Mbp1 for the S row and Ste12 for the S/G2 row, so Table 2 prints fewer TFs than their analysis found. Swi6 in G1 has p = 2.8 x 10^-8, under the stated threshold of 10^-7 and within a factor of ten of it. Whether the threshold in use was stricter cannot be told: with 10^-8 our G1 sets equal the website's in 11 of 13 rows of its spreadsheet, with 10^-7 in 10.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -1425,8 +1413,8 @@
           },
           {
             "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: 12 of 13 at 10^-8, 10 at 10^-7",
-            "result": "supported"
+            "test": "G1 rows of the spreadsheet with the same TF set as ours: 11 of 13 at 10^-8, 10 at 10^-7. One row apart, too little to tell",
+            "result": "inconclusive"
           }
         ]
       },
@@ -1434,42 +1422,42 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "values": {
@@ -1537,33 +1525,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "For 11 of 16 component motifs the regulators whose targets yield the motif are the printed ones. The others differ by one or two regulators: Ash1 for ACGCGA (G1 row; ours 10^-8.5 in All); Ste12 for ACGCGA (G1 row; ours 10^-10.5 in G1); Ste12 for CGCGAA (G1 row; ours 10^-11.7 in G1); Ste12 for CGCGAA (S row; ours 10^-11.7 in G1); no Fkh2 for ATAAACAA (S/G2 row); Mcm1 for GTAAACA (G2/M row; ours 10^-9.5 in G2/M). Some of ours are well past the 10^-8 threshold of step 1, so these are not all threshold cases; which of the ten best words a regulator keeps also decides. Those p-values depend on the exact upstream sequences, and ours are not the authors'.",
+        "summary": "For 12 of 16 component motifs the regulators whose targets yield the motif are the printed ones. In the others ours has one regulator more: Ste12 for ACGCGA (G1 row; ours 10^-10.6 in G1); Ste12 for CGCGAA (G1 row; ours 10^-10.7 in G1); Ste12 for CGCGAA (S row; ours 10^-10.7 in G1); Mcm1 for GTAAACA (G2/M row; ours 10^-9.6 in G2/M). Each of these is more than an order past the 10^-8 threshold of step 1, so they are not threshold cases; which of the ten best words a regulator keeps also decides. Those p-values depend on the exact upstream sequences, and ours are not the authors'.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -1571,22 +1559,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -1612,7 +1605,7 @@
           {
             "name": "G1: ACGCGA and CGCGAA: ACGCGA",
             "expected": "Mbp1, Stb1, Swi4",
-            "observed": "Ash1, Mbp1, Stb1, Ste12, Swi4"
+            "observed": "Mbp1, Stb1, Ste12, Swi4"
           },
           {
             "name": "G1: ACGCGA and CGCGAA: CGCGAA",
@@ -1637,7 +1630,7 @@
           {
             "name": "S/G2: ATAAACAA: ATAAACAA",
             "expected": "Fkh2",
-            "observed": "none"
+            "observed": "Fkh2"
           },
           {
             "name": "G2/M: GTAAACA and TTAGGAA: GTAAACA",
@@ -1696,33 +1689,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "All 33 pairs of a regulator and a gene set with motifs are the website's, and 128 of its 133 motifs are in our lists. Not in ours: Fkh2 All ATAAACAA (-09, ours 10^-7.1); Fkh2 All CGCGTC (-09, ours 10^-7.4); Ash1 All AGGCAC (-09, ours 10^-7.4); Hsf1 All ACGGAAA (-09, ours 10^-7.9); Reb1 All TGAAACT (-09, ours 10^-7.9). The five missing ones are printed at -09 or -10 and ours fall just short of 10^-8. In ours and not printed (10): Fkh2 G2/M AGAAAAA (10^-8.3); Hsf1 All CGCGGA (10^-8.6); Mbp1 G1 AACGCG (10^-89.0); Mbp1 G1 AAACGCG (10^-49.8); Mcm1 G2/M GTAAACA (10^-9.5); Met4 All GCCACA (10^-9.0); Ste12 All CGCGAA (10^-9.8); Swi4 All CGCGAA (10^-41.9); Swi5 All CCAGCAA (10^-10.1); Swi5 M/G1 CCATTC (10^-8.1). 4 of these are within one order of the threshold; the other 6 are stronger, so there the rule of the ten best words and the merging decide, and our reading of those rules may differ from the authors'. The p-values depend on the exact upstream sequences, and ours are not the authors'.",
+        "summary": "All 33 pairs of a regulator and a gene set that the website lists have motifs in ours (33 of 33), and 127 of its 133 motifs are in our lists. Ours has 36 pairs: the others are Pdr1 All; Rap1 All; Smp1 All, whose words rest on one promoter (see the count of regulators with motifs). Not in ours (6): 5 are printed at -09 and ours fall short of 10^-8: Fkh2 All CGCGTC (-09, ours 10^-7.13); Ash1 All ACGCGA (-09, ours 10^-7.91); Ash1 All AGGCAC (-09, ours 10^-7.41); Hsf1 All ACGGAAA (-09, ours 10^-7.99); Reb1 All TGAAACT (-09, ours 10^-7.98). The other is well past the threshold: Mbp1 G1 GCGACGC (-30, ours 10^-25.2; the 10 words ours lists for the pair are all stronger, the weakest 10^-26.1). In ours and not printed (24): Fkh2 G2/M AGAAAAA (10^-8.1); Hsf1 All CGCGGA (10^-8.6); Mbp1 G1 AACGCG (10^-90.1); Mbp1 G1 AAACGCG (10^-49.8); Mbp1 G1 CGCGTTA (10^-26.1); Mcm1 G2/M GTAAACA (10^-9.6); Met4 All GCCACA (10^-9.0); Met4 All AACTGTG (10^-8.1); Pdr1 All CCACAC (10^-24.2); Pdr1 All ACCCAC (10^-23.7); Pdr1 All CACACC (10^-20.7); Pdr1 All CCCACA (10^-13.2); Pdr1 All CACCCA (10^-11.0); Rap1 All CACACC (10^-16.5); Rap1 All CCACAC (10^-14.8); Rap1 All CACCCA (10^-12.5); Rap1 All ACACCC (10^-12.3); Rap1 All ACCCAC (10^-8.2); Smp1 All ACCCAC (10^-12.5); Smp1 All CACACC (10^-9.4); Smp1 All CCCACA (10^-9.2); Ste12 All CGCGAA (10^-9.0); Swi4 All CGCGAA (10^-43.6); Swi5 All CCAGCAA (10^-9.7). 5 of these are within one order of the threshold and 19 are stronger. 13 are the words of the pairs the website does not list; for the other 11 the rule of the ten best words and the merging decide, and our reading of those rules may differ from the authors'. The p-values depend on the exact upstream sequences, and ours are not the authors'.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -1730,22 +1723,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -1801,7 +1799,7 @@
           {
             "name": "Fkh2, All: ATAAACAA",
             "expected": "listed",
-            "observed": "not listed"
+            "observed": "listed"
           },
           {
             "name": "Fkh2, All: CGCGTC",
@@ -1906,7 +1904,7 @@
           {
             "name": "Mbp1, G1: GCGACGC",
             "expected": "listed",
-            "observed": "listed"
+            "observed": "not listed"
           },
           {
             "name": "Mbp1, All: CGCGTC",
@@ -2356,7 +2354,7 @@
           {
             "name": "Ash1, All: ACGCGA",
             "expected": "listed",
-            "observed": "listed"
+            "observed": "not listed"
           },
           {
             "name": "Ash1, All: AGGCAC",
@@ -2426,7 +2424,7 @@
           {
             "name": "TF and gene-set pairs with at least one motif",
             "expected": "33",
-            "observed": 33
+            "observed": 36
           },
           {
             "name": "Fkh1, All: number of motifs listed",
@@ -2446,7 +2444,7 @@
           {
             "name": "Fkh2, All: number of motifs listed",
             "expected": "5",
-            "observed": 3
+            "observed": 4
           },
           {
             "name": "Ndd1, G2/M: number of motifs listed",
@@ -2541,7 +2539,7 @@
           {
             "name": "Swi5, M/G1: number of motifs listed",
             "expected": "1",
-            "observed": 2
+            "observed": 1
           },
           {
             "name": "Swi5, All: number of motifs listed",
@@ -2556,7 +2554,7 @@
           {
             "name": "Met4, All: number of motifs listed",
             "expected": "4",
-            "observed": 5
+            "observed": 6
           },
           {
             "name": "Met31, All: number of motifs listed",
@@ -2566,7 +2564,7 @@
           {
             "name": "Ash1, All: number of motifs listed",
             "expected": "5",
-            "observed": 4
+            "observed": 3
           },
           {
             "name": "Hsf1, All: number of motifs listed",
@@ -2610,33 +2608,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "The p-values of step 1 depend on the exact upstream sequences and non-target sets, and ours are not the authors'. Over the 133 motifs of Web Table A ours has the printed exponent for 21 and is within one for 71; ours is weaker for 81 and stronger for 31 (mean gap +1.32).",
+        "summary": "The p-values of step 1 depend on the exact upstream sequences and non-target sets, and ours are not the authors'. Over the 133 motifs of Web Table A ours has the printed exponent for 25 and is within one for 80; ours is weaker for 88 and stronger for 20 (mean gap +1.24).",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -2644,22 +2642,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -2675,12 +2678,12 @@
           {
             "name": "Fkh1, All: GTAAACA",
             "expected": "-23",
-            "observed": -22
+            "observed": -23
           },
           {
             "name": "Fkh1, All: GTAAACAA",
             "expected": "-23",
-            "observed": -21
+            "observed": -22
           },
           {
             "name": "Fkh1, All: AATAAACA",
@@ -2690,7 +2693,7 @@
           {
             "name": "Fkh2, S/G2: TAAACAA",
             "expected": "-11",
-            "observed": -10
+            "observed": -11
           },
           {
             "name": "Fkh2, G2/M: GTAAACA",
@@ -2705,17 +2708,17 @@
           {
             "name": "Fkh2, All: GTAAACAA",
             "expected": "-22",
-            "observed": -23
+            "observed": -24
           },
           {
             "name": "Fkh2, All: AAATAAACA",
             "expected": "-12",
-            "observed": -10
+            "observed": -11
           },
           {
             "name": "Fkh2, All: ATAAACAA",
             "expected": "-9",
-            "observed": -8
+            "observed": -9
           },
           {
             "name": "Fkh2, All: CGCGTC",
@@ -2735,12 +2738,12 @@
           {
             "name": "Mcm1, G2/M: TTCCTAA",
             "expected": "-11",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, G2/M: TTTCCTA",
             "expected": "-11",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, G2/M: ATTTCC",
@@ -2765,17 +2768,17 @@
           {
             "name": "Mcm1, All: TTTCCTAA",
             "expected": "-12",
-            "observed": -11
+            "observed": -10
           },
           {
             "name": "Mcm1, All: ATTTCCTA",
             "expected": "-10",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, All: AATTTCCT",
             "expected": "-9",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Mcm1, M/G1: ATAATTA",
@@ -2790,7 +2793,7 @@
           {
             "name": "Mbp1, G1: CGCGTC",
             "expected": "-100",
-            "observed": -93
+            "observed": -90
           },
           {
             "name": "Mbp1, G1: AACGCGT",
@@ -2825,7 +2828,7 @@
           {
             "name": "Mbp1, All: CGCGTC",
             "expected": "-97",
-            "observed": -90
+            "observed": -88
           },
           {
             "name": "Mbp1, All: ACGCGT",
@@ -2835,7 +2838,7 @@
           {
             "name": "Mbp1, All: AACGCG",
             "expected": "-81",
-            "observed": -76
+            "observed": -78
           },
           {
             "name": "Mbp1, All: AACGCGT",
@@ -2850,7 +2853,7 @@
           {
             "name": "Mbp1, All: CGACGCG",
             "expected": "-49",
-            "observed": -45
+            "observed": -46
           },
           {
             "name": "Mbp1, All: AAACGCG",
@@ -2875,7 +2878,7 @@
           {
             "name": "Swi4, G1: CGCGAA",
             "expected": "-56",
-            "observed": -53
+            "observed": -55
           },
           {
             "name": "Swi4, G1: CGCGAAA",
@@ -2890,7 +2893,7 @@
           {
             "name": "Swi4, G1: ACGCGA",
             "expected": "-44",
-            "observed": -41
+            "observed": -42
           },
           {
             "name": "Swi4, G1: AACGCG",
@@ -2900,7 +2903,7 @@
           {
             "name": "Swi4, G1: ACGCGAA",
             "expected": "-41",
-            "observed": -38
+            "observed": -39
           },
           {
             "name": "Swi4, G1: ACGCGAAA",
@@ -2910,7 +2913,7 @@
           {
             "name": "Swi4, G1: GACGCGA",
             "expected": "-34",
-            "observed": -37
+            "observed": -35
           },
           {
             "name": "Swi4, G1: CGCGAAAA",
@@ -2920,12 +2923,12 @@
           {
             "name": "Swi4, G1: AAACGCG",
             "expected": "-27",
-            "observed": -28
+            "observed": -27
           },
           {
             "name": "Swi4, All: CGCGTC",
             "expected": "-46",
-            "observed": -46
+            "observed": -45
           },
           {
             "name": "Swi4, All: CGCGAAA",
@@ -2945,7 +2948,7 @@
           {
             "name": "Swi4, All: GACGCGA",
             "expected": "-32",
-            "observed": -34
+            "observed": -33
           },
           {
             "name": "Swi4, All: CGCGAAAA",
@@ -2970,22 +2973,22 @@
           {
             "name": "Swi6, G1: ACGCGT",
             "expected": "-75",
-            "observed": -70
+            "observed": -72
           },
           {
             "name": "Swi6, G1: AACGCGT",
             "expected": "-69",
-            "observed": -63
+            "observed": -66
           },
           {
             "name": "Swi6, G1: CGCGTC",
             "expected": "-57",
-            "observed": -59
+            "observed": -54
           },
           {
             "name": "Swi6, G1: ACGCGTC",
             "expected": "-52",
-            "observed": -49
+            "observed": -50
           },
           {
             "name": "Swi6, G1: AAACGCG",
@@ -2995,17 +2998,17 @@
           {
             "name": "Swi6, G1: AAACGCGT",
             "expected": "-41",
-            "observed": -37
+            "observed": -39
           },
           {
             "name": "Swi6, G1: CGACGCG",
             "expected": "-35",
-            "observed": -35
+            "observed": -33
           },
           {
             "name": "Swi6, G1: GACGCGA",
             "expected": "-29",
-            "observed": -31
+            "observed": -28
           },
           {
             "name": "Swi6, G1: AACGCGTC",
@@ -3015,42 +3018,42 @@
           {
             "name": "Swi6, All: ACGCGT",
             "expected": "-59",
-            "observed": -54
+            "observed": -56
           },
           {
             "name": "Swi6, All: CGCGTC",
             "expected": "-59",
-            "observed": -59
+            "observed": -55
           },
           {
             "name": "Swi6, All: AACGCGT",
             "expected": "-50",
-            "observed": -45
+            "observed": -48
           },
           {
             "name": "Swi6, All: ACGCGTC",
             "expected": "-45",
-            "observed": -42
+            "observed": -43
           },
           {
             "name": "Swi6, All: CGACGCG",
             "expected": "-37",
-            "observed": -37
+            "observed": -35
           },
           {
             "name": "Swi6, All: AAACGCG",
             "expected": "-35",
-            "observed": -32
+            "observed": -33
           },
           {
             "name": "Swi6, All: GACGCGA",
             "expected": "-34",
-            "observed": -35
+            "observed": -32
           },
           {
             "name": "Swi6, All: AAACGCGT",
             "expected": "-30",
-            "observed": -27
+            "observed": -28
           },
           {
             "name": "Swi6, All: CGCGAA",
@@ -3060,17 +3063,17 @@
           {
             "name": "Stb1, G1: CGCGAAAA",
             "expected": "-50",
-            "observed": -43
+            "observed": -46
           },
           {
             "name": "Stb1, G1: ACGCGA",
             "expected": "-44",
-            "observed": -41
+            "observed": -43
           },
           {
             "name": "Stb1, G1: AACGCG",
             "expected": "-38",
-            "observed": -36
+            "observed": -37
           },
           {
             "name": "Stb1, G1: CGCGTC",
@@ -3080,27 +3083,27 @@
           {
             "name": "Stb1, G1: AACGCGT",
             "expected": "-33",
-            "observed": -30
+            "observed": -32
           },
           {
             "name": "Stb1, G1: ACGCGAA",
             "expected": "-30",
-            "observed": -25
+            "observed": -28
           },
           {
             "name": "Stb1, G1: CACGAAA",
             "expected": "-14",
-            "observed": -13
+            "observed": -14
           },
           {
             "name": "Stb1, All: CGCGAAAA",
             "expected": "-49",
-            "observed": -43
+            "observed": -45
           },
           {
             "name": "Stb1, All: ACGCGA",
             "expected": "-41",
-            "observed": -39
+            "observed": -40
           },
           {
             "name": "Stb1, All: CGCGTC",
@@ -3110,17 +3113,17 @@
           {
             "name": "Stb1, All: AACGCG",
             "expected": "-32",
-            "observed": -30
+            "observed": -31
           },
           {
             "name": "Stb1, All: ACGCGAA",
             "expected": "-30",
-            "observed": -26
+            "observed": -28
           },
           {
             "name": "Stb1, All: AACGCGT",
             "expected": "-28",
-            "observed": -25
+            "observed": -27
           },
           {
             "name": "Stb1, All: AAACGC",
@@ -3130,12 +3133,12 @@
           {
             "name": "Ste12, G1: CGCGTC",
             "expected": "-19",
-            "observed": -21
+            "observed": -19
           },
           {
             "name": "Ste12, G1: CGCGAA",
             "expected": "-13",
-            "observed": -12
+            "observed": -11
           },
           {
             "name": "Ste12, G1: ACGCGA",
@@ -3145,12 +3148,12 @@
           {
             "name": "Ste12, All: TGAAACA",
             "expected": "-20",
-            "observed": -21
+            "observed": -20
           },
           {
             "name": "Ste12, All: GACGCGA",
             "expected": "-17",
-            "observed": -19
+            "observed": -18
           },
           {
             "name": "Ste12, All: ATGAAAC",
@@ -3165,32 +3168,32 @@
           {
             "name": "Ste12, All: TGAAACAA",
             "expected": "-10",
-            "observed": -11
+            "observed": -10
           },
           {
             "name": "Dig1, All: TGAAACA",
             "expected": "-22",
-            "observed": -22
+            "observed": -23
           },
           {
             "name": "Dig1, All: ATGAAAC",
             "expected": "-14",
-            "observed": -11
+            "observed": -13
           },
           {
             "name": "Dig1, All: CGCGTC",
             "expected": "-11",
-            "observed": -13
+            "observed": -11
           },
           {
             "name": "Ace2, All: ACCAGCA",
             "expected": "-19",
-            "observed": -20
+            "observed": -19
           },
           {
             "name": "Swi5, G1: ACCAGC",
             "expected": "-11",
-            "observed": -11
+            "observed": -12
           },
           {
             "name": "Swi5, M/G1: CCAGCA",
@@ -3200,7 +3203,7 @@
           {
             "name": "Swi5, All: ACCAGC",
             "expected": "-13",
-            "observed": -14
+            "observed": -15
           },
           {
             "name": "Swi5, All: AACCAGC",
@@ -3230,12 +3233,12 @@
           {
             "name": "Met4, All: CACGTG",
             "expected": "-29",
-            "observed": -30
+            "observed": -29
           },
           {
             "name": "Met4, All: TCACGTG",
             "expected": "-25",
-            "observed": -26
+            "observed": -25
           },
           {
             "name": "Met4, All: ACTGTGG",
@@ -3245,22 +3248,22 @@
           {
             "name": "Met4, All: GTGGCA",
             "expected": "-12",
-            "observed": -12
+            "observed": -13
           },
           {
             "name": "Met31, All: TGTGGC",
             "expected": "-14",
-            "observed": -15
+            "observed": -13
           },
           {
             "name": "Ash1, All: CGCGTC",
             "expected": "-19",
-            "observed": -17
+            "observed": -18
           },
           {
             "name": "Ash1, All: GCGGCA",
             "expected": "-19",
-            "observed": -19
+            "observed": -18
           },
           {
             "name": "Ash1, All: GGCACC",
@@ -3270,7 +3273,7 @@
           {
             "name": "Ash1, All: ACGCGA",
             "expected": "-9",
-            "observed": -9
+            "observed": -8
           },
           {
             "name": "Ash1, All: AGGCAC",
@@ -3285,17 +3288,17 @@
           {
             "name": "Hsf1, All: AACGCG",
             "expected": "-10",
-            "observed": -11
+            "observed": -10
           },
           {
             "name": "Hsf1, All: AACGGAA",
             "expected": "-9",
-            "observed": -9
+            "observed": -10
           },
           {
             "name": "Hsf1, All: AGGGGC",
             "expected": "-9",
-            "observed": -10
+            "observed": -9
           },
           {
             "name": "Hsf1, All: ACGGAAA",
@@ -3305,12 +3308,12 @@
           {
             "name": "Reb1, All: GGGTAAC",
             "expected": "-38",
-            "observed": -35
+            "observed": -37
           },
           {
             "name": "Reb1, All: CGGGTAA",
             "expected": "-33",
-            "observed": -29
+            "observed": -30
           },
           {
             "name": "Reb1, All: CCGGGT",
@@ -3325,7 +3328,7 @@
           {
             "name": "Cin5, G1: CGCGTC",
             "expected": "-20",
-            "observed": -18
+            "observed": -19
           },
           {
             "name": "Rlm1, G1: AACGCG",
@@ -3354,33 +3357,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "39 of 70 scores equal the website's to 12 decimals, which fixes the expression data and the formula. 9 rows have a published gene list: the score is the website's in all 4 whose genes are the same as ours and in 0 of the others. For the other rows no gene list was archived, so that the 31 misses come from a gene more or less is likely and not shown row by row.",
+        "summary": "40 of 70 scores equal the website's to 12 decimals, which fixes the expression data and the formula. 9 rows have a published gene list: the score is the website's in all 4 whose genes are the same as ours and in 0 of the others. For the other rows no gene list was archived, so that the 30 misses come from a gene more or less is likely and not shown row by row.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -3388,12 +3391,12 @@
         "hypotheses": [
           {
             "hypothesis": "Only the foreground promoter counts differ",
-            "test": "Table 2 again with the website's promoter counts and our background counts: 2 of 9 exponents as printed, against 2 with ours",
+            "test": "Table 2 again with the website's promoter counts and our background counts: 4 of 9 exponents as printed, against 3 with ours",
             "result": "rejected"
           },
           {
             "hypothesis": "The authors' background has 697 genes and ours 696",
-            "test": "The spreadsheet's p-values with one more background gene and our counts: 14 of 57 to four digits, against 0",
+            "test": "The spreadsheet's p-values with one more background gene and our counts: 11 of 57 to four digits, against 0",
             "result": "supported"
           },
           {
@@ -3403,7 +3406,7 @@
           },
           {
             "hypothesis": "A different rule for neighbouring ORFs gives the authors' promoter sets",
-            "test": "The ten target lists under the two other rules: 297 and 282 of 302 published genes recovered, against 297",
+            "test": "The ten target lists under the two other rules: 301 and 286 of 302 published genes recovered, with 321 and 286 genes of ours in all, against 301 and 309",
             "result": "rejected"
           }
         ],
@@ -3419,7 +3422,7 @@
           {
             "name": "row 1, G1: ACGCGT",
             "expected": "0.615074704575836",
-            "observed": 0.6142608475078811,
+            "observed": 0.6125650349078021,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3427,7 +3430,7 @@
           {
             "name": "row 2, G1: ACGCGT and AACGCG",
             "expected": "0.608517240782993",
-            "observed": 0.6074749707197646,
+            "observed": 0.605503450209321,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3435,7 +3438,7 @@
           {
             "name": "row 3, G1: AAACGCG",
             "expected": "0.622778227400294",
-            "observed": 0.6180352287136139,
+            "observed": 0.6154800705026856,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3443,7 +3446,7 @@
           {
             "name": "row 4, G1: AAACGC and AAACGCG",
             "expected": "0.622778227400294",
-            "observed": 0.6180352287136139,
+            "observed": 0.6154800705026856,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3451,7 +3454,7 @@
           {
             "name": "row 5, G1: AACGCG and AAACGCG",
             "expected": "0.622778227400294",
-            "observed": 0.6180352287136139,
+            "observed": 0.6154800705026856,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3459,7 +3462,7 @@
           {
             "name": "row 6, G1: AAACGC and AACGCG and AAACGCG",
             "expected": "0.622778227400294",
-            "observed": 0.6180352287136139,
+            "observed": 0.6154800705026856,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3467,7 +3470,7 @@
           {
             "name": "row 7, G1: AAACGC and AACGCG",
             "expected": "0.642335211777415",
-            "observed": 0.6381400017049661,
+            "observed": 0.6358176844860275,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3475,7 +3478,7 @@
           {
             "name": "row 8, G1: AACGCG and ACGCGA",
             "expected": "0.620566956272906",
-            "observed": 0.6413029724512417,
+            "observed": 0.6394122753222815,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3483,7 +3486,7 @@
           {
             "name": "row 9, G1: CGCGAA",
             "expected": "0.645401998887469",
-            "observed": 0.6398489188212773,
+            "observed": 0.6384236085218442,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3491,7 +3494,7 @@
           {
             "name": "row 10, G1: CGCGTC",
             "expected": "0.622368978760592",
-            "observed": 0.6197000149066789,
+            "observed": 0.6223689787605924,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3499,7 +3502,7 @@
           {
             "name": "row 11, G1: CGCGTT",
             "expected": "0.646814823813296",
-            "observed": 0.6592606487856543,
+            "observed": 0.6582182482790051,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3507,7 +3510,7 @@
           {
             "name": "row 12, G1: ACGCGA",
             "expected": "0.634617239820417",
-            "observed": 0.648914357714081,
+            "observed": 0.6476338139153605,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3515,7 +3518,7 @@
           {
             "name": "row 13, G1: ACGCGA and CGCGAA",
             "expected": "0.609218804759442",
-            "observed": 0.6321770945343479,
+            "observed": 0.6301288659366404,
             "tolerance": {
               "abs": 1e-12
             }
@@ -3993,33 +3996,33 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "No p-value of ours has the spreadsheet's four digits; 24 of 57 have its exponent. The spreadsheet presumably holds half the chi-square p-value (Table 2's exponents fit twice its values in 6 of 6 rows), and its values imply a background of 697 constant genes where ours has 696: with 697 and our promoter counts 14 rows come out to four digits. The rest presumably differ in the promoter counts themselves.",
+        "summary": "No p-value of ours has the spreadsheet's four digits; 24 of 57 have its exponent. The spreadsheet presumably holds half the chi-square p-value (Table 2's exponents fit twice its values in 6 of 6 rows), and its values imply a background of 697 constant genes where ours has 696: with 697 and our promoter counts 11 rows come out to four digits. The rest presumably differ in the promoter counts themselves.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -4027,12 +4030,12 @@
         "hypotheses": [
           {
             "hypothesis": "Only the foreground promoter counts differ",
-            "test": "Table 2 again with the website's promoter counts and our background counts: 2 of 9 exponents as printed, against 2 with ours",
+            "test": "Table 2 again with the website's promoter counts and our background counts: 4 of 9 exponents as printed, against 3 with ours",
             "result": "rejected"
           },
           {
             "hypothesis": "The authors' background has 697 genes and ours 696",
-            "test": "The spreadsheet's p-values with one more background gene and our counts: 14 of 57 to four digits, against 0",
+            "test": "The spreadsheet's p-values with one more background gene and our counts: 11 of 57 to four digits, against 0",
             "result": "supported"
           },
           {
@@ -4042,7 +4045,7 @@
           },
           {
             "hypothesis": "A different rule for neighbouring ORFs gives the authors' promoter sets",
-            "test": "The ten target lists under the two other rules: 297 and 282 of 302 published genes recovered, against 297",
+            "test": "The ten target lists under the two other rules: 301 and 286 of 302 published genes recovered, with 321 and 286 genes of ours in all, against 301 and 309",
             "result": "rejected"
           }
         ],
@@ -4058,7 +4061,7 @@
           {
             "name": "row 14, S: AAACGC and CGCGAA, in units of 10^-8",
             "expected": "7.142",
-            "observed": 18.85
+            "observed": 7.333
           },
           {
             "name": "row 15, S: AAACGC and AACGCG, in units of 10^-7",
@@ -4073,67 +4076,67 @@
           {
             "name": "row 17, S: CGCGAA and TAAACAA and CGCGAAA, in units of 10^-10",
             "expected": "5.306",
-            "observed": 5.481
+            "observed": 22.89
           },
           {
             "name": "row 18, S: TAAACAA and CGCGAAA, in units of 10^-10",
             "expected": "5.306",
-            "observed": 5.481
+            "observed": 22.89
           },
           {
             "name": "row 19, S: CGCGAA and TAAACAA, in units of 10^-13",
             "expected": "7.808",
-            "observed": 2.321
+            "observed": 8.163
           },
           {
             "name": "row 20, S: CGCGAA and ATAAACAA, in units of 10^-12",
             "expected": "5.031",
-            "observed": 5.232
+            "observed": 26.97
           },
           {
             "name": "row 21, S: CGCGAA and TAAACAA and ATAAACAA, in units of 10^-12",
             "expected": "5.031",
-            "observed": 5.232
+            "observed": 26.97
           },
           {
             "name": "row 22, S: AATAAACA and CGCGAA and TAAACAA, in units of 10^-12",
             "expected": "2.117",
-            "observed": 2.202
+            "observed": 17.71
           },
           {
             "name": "row 23, S: AATAAACA and TAAACAA and ATAAACAA, in units of 10^-9",
             "expected": "3.219",
-            "observed": 0.7553
+            "observed": 1.619
           },
           {
             "name": "row 24, S: AAATAAACA and ATAAACAA, in units of 10^-9",
             "expected": "2.219",
-            "observed": 0.1097
+            "observed": 0.5481
           },
           {
             "name": "row 25, S: TAAACAA and AAATAAACA and ATAAACAA, in units of 10^-9",
             "expected": "2.219",
-            "observed": 0.1097
+            "observed": 0.5481
           },
           {
             "name": "row 26, S: AATAAACA and TAAACAA and AAATAAACA, in units of 10^-9",
             "expected": "7.980",
-            "observed": 0.5481
+            "observed": 2.289
           },
           {
             "name": "row 27, S: AATAAACA and AAATAAACA and ATAAACAA, in units of 10^-9",
             "expected": "2.219",
-            "observed": 0.1097
+            "observed": 0.5481
           },
           {
             "name": "row 28, S/G2: ATAAACAA, in units of 10^-6",
             "expected": "2.067",
-            "observed": 0.4494
+            "observed": 1.471
           },
           {
             "name": "row 29, S/G2: TAAACAA and ATAAACAA, in units of 10^-6",
             "expected": "2.067",
-            "observed": 0.4494
+            "observed": 1.471
           },
           {
             "name": "row 30, S/G2: AGGAAAT and ATAATTA, in units of 10^-6",
@@ -4203,7 +4206,7 @@
           {
             "name": "row 43, G2/M: AGGAAAT and TTAGGAA and ATTTCC, in units of 10^-8",
             "expected": "9.982",
-            "observed": 89.03
+            "observed": 31.82
           },
           {
             "name": "row 44, G2/M: TTAGGAAA and ATTTCC, in units of 10^-10",
@@ -4258,27 +4261,27 @@
           {
             "name": "row 54, G2/M: TTAGGAAA and TTAGGAA and TAGGAAA, in units of 10^-7",
             "expected": "1.350",
-            "observed": 9.547
+            "observed": 5.191
           },
           {
             "name": "row 55, M/G1: TTAGGAAA and TTAGGAA, in units of 10^-8",
             "expected": "7.075",
-            "observed": 4.941
+            "observed": 2.521
           },
           {
             "name": "row 56, M/G1: TTAGGAAA and TTAGGAA and TAGGAAA, in units of 10^-8",
             "expected": "7.075",
-            "observed": 4.941
+            "observed": 2.521
           },
           {
             "name": "row 57, M/G1: TTAGGAAA, in units of 10^-8",
             "expected": "7.075",
-            "observed": 4.941
+            "observed": 2.521
           },
           {
             "name": "row 58, M/G1: TTAGGAAA and TAGGAAA, in units of 10^-8",
             "expected": "7.075",
-            "observed": 4.941
+            "observed": 2.521
           },
           {
             "name": "row 59, M/G1: CCAGCA and TGAAACAA, in units of 10^-9",
@@ -4293,7 +4296,7 @@
           {
             "name": "row 61, M/G1: CCAGCA and ATGAAAC, in units of 10^-6",
             "expected": "5.569",
-            "observed": 1.768
+            "observed": 5.499
           },
           {
             "name": "row 62, M/G1: CCAGCA and TAGGAAA, in units of 10^-8",
@@ -4356,16 +4359,21 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "66 of 70 sets are the website's. Three of the four others are G1 rows where ours adds Stb1 or Swi6 at p between 10^-8 and 10^-7: the stated G1 threshold is 10^-7, and the website's G1 lists fit a threshold of 10^-8 better (12 of 13 rows against 10). The fourth is an M/G1 row where Rlm1 has p = 0.011 on our promoters, just above 10^-2.",
+        "summary": "66 of 70 sets are the website's. In each of the others one TF differs, and its p-value on our promoters is within a factor of ten of the threshold (10^-7 in G1, 10^-2 elsewhere): row 7 (G1), Stb1 in ours only, our p = 1.5 x 10^-8; row 8 (G1), Stb1 in ours only, our p = 8.0 x 10^-8; row 13 (G1), Swi6 in ours only, our p = 2.8 x 10^-8; row 62 (M/G1), Rlm1 on the website only, our p = 1.1 x 10^-2. Whether the G1 threshold in use was stricter than stated cannot be told: with 10^-8 our G1 sets equal the website's in 11 of 13 rows, with 10^-7 in 10.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
         ],
         "hypotheses": [
           {
-            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
-            "test": "G1 rows of the spreadsheet with the same TF set as ours: 12 of 13 at 10^-8, 10 at 10^-7",
+            "hypothesis": "The sets that differ are threshold cases of step 4",
+            "test": "The p-value of each TF that differs, on our promoters (comparison.json, facts, sheet_tf_diffs): row 7 (G1), Stb1 in ours only, our p = 1.5 x 10^-8; row 8 (G1), Stb1 in ours only, our p = 8.0 x 10^-8; row 13 (G1), Swi6 in ours only, our p = 2.8 x 10^-8; row 62 (M/G1), Rlm1 on the website only, our p = 1.1 x 10^-2",
             "result": "supported"
+          },
+          {
+            "hypothesis": "The G1 threshold in use was 10^-8, not the stated 10^-7",
+            "test": "G1 rows of the spreadsheet with the same TF set as ours: 11 of 13 at 10^-8, 10 at 10^-7. One row apart, too little to tell",
+            "result": "inconclusive"
           }
         ]
       },
@@ -4373,42 +4381,42 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "values": {
@@ -4781,18 +4789,18 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         }
       ],
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "Ours has 297 of the 302 published genes and 305 genes in all; 4 of the 10 lists are the same gene for gene. The 8 extra entries of ours go away when the sequences stop at every ORF of 2001, but then only 282 of the published genes are recovered. The 5 missing entries (YHL050C, YIL162W, YPL241C) come back under no rule we tried, so what the authors' sequences held there is open. The website's lists also hold 79 genes outside the phase sets it prints, which are left out here.",
+        "summary": "Ours has 301 of the 302 published genes and 309 genes in all; 4 of the 10 lists are the same gene for gene. The 8 extra entries of ours go away when the sequences stop at every ORF of 2001, but then only 286 of the published genes are recovered. Missing from ours (1): YIL162W, in the G2/M list. No rule for neighbouring ORFs that we tried brings it back, so what the authors' sequence held there is open. The website's lists also hold 79 genes outside the phase sets it prints, which are left out here.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -4800,12 +4808,12 @@
         "hypotheses": [
           {
             "hypothesis": "Only the foreground promoter counts differ",
-            "test": "Table 2 again with the website's promoter counts and our background counts: 2 of 9 exponents as printed, against 2 with ours",
+            "test": "Table 2 again with the website's promoter counts and our background counts: 4 of 9 exponents as printed, against 3 with ours",
             "result": "rejected"
           },
           {
             "hypothesis": "The authors' background has 697 genes and ours 696",
-            "test": "The spreadsheet's p-values with one more background gene and our counts: 14 of 57 to four digits, against 0",
+            "test": "The spreadsheet's p-values with one more background gene and our counts: 11 of 57 to four digits, against 0",
             "result": "supported"
           },
           {
@@ -4815,7 +4823,7 @@
           },
           {
             "hypothesis": "A different rule for neighbouring ORFs gives the authors' promoter sets",
-            "test": "The ten target lists under the two other rules: 297 and 282 of 302 published genes recovered, against 297",
+            "test": "The ten target lists under the two other rules: 301 and 286 of 302 published genes recovered, with 321 and 286 genes of ours in all, against 301 and 309",
             "result": "rejected"
           }
         ],
@@ -4831,32 +4839,32 @@
           {
             "name": "G1: ACGCGT, genes with the combination",
             "expected": "82",
-            "observed": 82
+            "observed": 83
           },
           {
             "name": "G1: ACGCGT, published genes also in ours",
             "expected": "82",
-            "observed": 81
+            "observed": 82
           },
           {
             "name": "G1: AAACGCG, genes with the combination",
             "expected": "61",
-            "observed": 62
+            "observed": 63
           },
           {
             "name": "G1: AAACGCG, published genes also in ours",
             "expected": "61",
-            "observed": 60
+            "observed": 61
           },
           {
             "name": "G1: ACGCGA and CGCGAA, genes with the combination",
             "expected": "60",
-            "observed": 61
+            "observed": 63
           },
           {
             "name": "G1: ACGCGA and CGCGAA, published genes also in ours",
             "expected": "60",
-            "observed": 58
+            "observed": 60
           },
           {
             "name": "G1: CGCGTC and TGAAAC, genes with the combination",
@@ -4966,31 +4974,68 @@
       "kind": "value",
       "source": "reconstructed",
       "method": "values",
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "open",
+        "summary": "Ours gives 24 regulators with motifs: the website's 21 and 3 more, Pdr1, Rap1, Smp1, each over all cell-cycle genes. Their 13 words are pieces of the telomeric repeat (CCACAC, ACCCAC and the like), and more than half of the occurrences of each among the regulator's targets lie in one promoter, that of YNL339C (YRF1-6, near the left end of chromosome XIV), whose upstream sequence holds a stretch of that repeat: Pdr1 CCACAC 11 of 14; Pdr1 ACCCAC 10 of 12; Pdr1 CACACC 11 of 12; Pdr1 CCCACA 9 of 11; Pdr1 CACCCA 10 of 10; Rap1 CACACC 11 of 19; Rap1 CCACAC 11 of 20; Rap1 CACCCA 10 of 18; Rap1 ACACCC 9 of 17; Rap1 ACCCAC 10 of 14; Smp1 ACCCAC 10 of 12; Smp1 CACACC 11 of 12; Smp1 CCCACA 9 of 12. Step 1 counts occurrences, not promoters. With that one promoter left out, step 1 gives 21 regulators, 21 of them the website's. So where the three come from in ours is known. Why the authors' run did not list them is not: their sequence for this gene, or their rule against simple repeats, may have differed, and neither can be had. A run of ours of 2026-12-30 gave 21, by an error of ours: it read this gene, and 134 more ORFs with introns, on the wrong strand.",
+        "evidence": [
+          "figure-reproduction/output/comparison.json",
+          "figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The three extra regulators are threshold cases of step 1",
+            "test": "Their words in our lists (comparison.json, facts, wa_extra_p): the strongest of each regulator is 10^-24.2 (Pdr1), 10^-16.5 (Rap1) and 10^-12.5 (Smp1), far past 10^-8",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Another rule for neighbouring ORFs gives the website's regulators",
+            "test": "Never stopping at an ORF: 24 regulators with motifs. Stopping at every ORF of 2001: 20, all of them the website's, but then Ndd1 is lost with the three",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Non-targets include p = 0.8",
+            "test": "Rerun with p >= 0.8: 24 regulators with motifs",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The three extra regulators rest on one promoter",
+            "test": "Step 1 again without the promoter of YNL339C (analysis.json, single.without_one_promoter): 21 regulators, 21 of them the website's, in 33 pairs; 13 of the 13 words have more than half of their foreground occurrences in that promoter (the least: 9 of 17). This says where ours come from, not why the authors' run lacks them",
+            "result": "supported"
+          }
+        ],
+        "checklist": {
+          "wayback": "The 42 captures of the supplementary site hold no sequence file, so the authors' upstream sequence of YNL339C cannot be read. Web Table A, which was captured, lists no motif for Pdr1, Rap1 or Smp1.",
+          "references": "The methods page names RSA-tools (van Helden 2000) for the upstream sequences; its yeast files of 2003 are no longer served, so whether its sequence for this gene held the repeat cannot be checked. The paper names a filter against simple repeats and does not define it; our reading of it is listed as an assumption.",
+          "leakage": "n/a: nothing is trained or tuned on held-out data. The unstated settings we chose against Web Table A and the archived target lists are listed as assumptions found by search.",
+          "convergence": "n/a: every step is a closed-form test on counts; nothing iterates and nothing is random."
+        }
+      },
       "assumptions": [
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "values": {
@@ -4998,14 +5043,14 @@
           {
             "name": "Regulators with at least one over-represented motif",
             "expected": "21",
-            "observed": 21
+            "observed": 24
           }
         ],
         "tolerance": {
           "printed": true
         }
       },
-      "verdict": "agrees"
+      "verdict": "differs"
     },
     {
       "id": "text.fkh",
@@ -5038,42 +5083,42 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         }
       ],
       "values": {
@@ -5111,42 +5156,42 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         },
         {
           "what": "The histone genes are the nine genes of the five histone transcription units; the combination is CGCGAAA and TAAACAA, the variant of the row 'CGCGAA[A]' whose genes the website lists",
@@ -5244,7 +5289,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "explained",
-        "summary": "Ours lists CGCGTC for eight regulators (Ash1, Cin5, Dig1, Mbp1, Stb1, Ste12, Swi4, Swi6), the website's nine without Fkh2. For Fkh2 ours is 10^-7.4 where Web Table A prints -09, short of the 10^-8 threshold.",
+        "summary": "Ours lists CGCGTC for eight regulators (Ash1, Cin5, Dig1, Mbp1, Stb1, Ste12, Swi4, Swi6), the website's nine without Fkh2. For Fkh2 ours is 10^-7.1 where Web Table A prints -09, short of the 10^-8 threshold.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -5252,7 +5297,7 @@
         "hypotheses": [
           {
             "hypothesis": "The one missing regulator is a threshold case of step 1",
-            "test": "Web Table A against ours, cell by cell (comparison.json, web.tableA.exponents): Fkh2, All, CGCGTC is printed at -09 and ours is 10^-7.4",
+            "test": "Web Table A against ours, cell by cell (comparison.json, web.tableA.exponents): Fkh2, All, CGCGTC is printed at -09 and ours is 10^-7.1",
             "result": "supported"
           }
         ]
@@ -5261,27 +5306,27 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         }
       ],
       "values": {
@@ -5314,42 +5359,42 @@
         {
           "what": "Upstream sequences are cut from SGD's genome of 29 June 2001: 600 bp before the start codon, stopped at a neighbouring ORF only if SGD still lists that ORF in October 2003. The authors took theirs from RSA-tools, which no longer serves them",
           "source": "found_by_search",
-          "sensitivity": "Scored on the ten archived target lists: this rule recovers 297 of 302 published genes with 305 of ours. Never stopping at an ORF recovers 297 with 316; stopping at every ORF of 2001 recovers 282 with 282. 109 of the 4,339 genes get no sequence and 1575 the full 600 bp."
+          "sensitivity": "Scored on the ten archived target lists: this rule recovers 301 of 302 published genes with 309 of ours. Never stopping at an ORF recovers 301 with 321; stopping at every ORF of 2001 recovers 286 with 286. 111 of the 4,339 genes get no sequence and 1557 the full 600 bp."
         },
         {
           "what": "The 4,339 promoters are the genes of the website's list all.htm; targets of a regulator have ChIP p < 0.01 and non-targets p > 0.8 in Lee 2002's binding_by_gene.tsv",
           "source": "paper",
-          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.32 to +0.56 but lists 124 of 133 printed motifs against 128."
+          "sensitivity": "Counting p = 0.8 as a non-target moves the mean exponent gap of Web Table A from +1.24 to +0.43 and gives 40 exponents as printed against 25; it lists 127 of 133 printed motifs, the main run 127. The paper states p > 0.8, and the main run keeps it."
         },
         {
           "what": "Step 1 counts every occurrence of a word on both strands (a palindrome once), b and d are all other words of the same length, and the p-value is the two-sided Yates chi-square p",
           "source": "paper",
-          "sensitivity": "Halving the p-values (one-sided) gives 17 of 133 exponents of Web Table A as printed against 21."
+          "sensitivity": "Halving the p-values (one-sided) gives 32 of 133 exponents of Web Table A as printed against 25."
         },
         {
           "what": "Order of the filters: p < 10^-8 and over-represented, at least 10 foreground occurrences, no simple repeat, more than 25 cell-cycle promoters with the word, then the ten best, then merging",
           "source": "found_by_search",
-          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (128 of 133, with 10 of ours not printed)."
+          "sensitivity": "Chosen among the orders the text allows as the one that lists most printed motifs of Web Table A (127 of 133, with 24 of ours not printed). The choice was made on 2026-12-30, on upstream sequences that were wrong for some genes: the reader of SGD's ORF list misread the ORFs with introns. The reader was corrected on 2026-12-31 and the orders were not compared again on the corrected sequences."
         },
         {
           "what": "A simple repeat is a word that repeats a unit of 1 to 3 letters for more than two full units (CAACAAC is one, CAGCAG is not); a motif is merged away when a longer listed motif containing it, or the overlap of two listed motifs, has a larger chi-square",
           "source": "found_by_search",
-          "sensitivity": "Session note, not rerun by the pipeline: a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs instead of 21."
+          "sensitivity": "Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): a stricter repeat rule removed CAGCAG, which the website prints for Mth1, and left 20 regulators with motifs where that run had 21. It was not repeated on the corrected sequences, on which the run has 24."
         },
         {
           "what": "The background of step 2 is the non-cell-cycle genes among the fifth of the array's 6,601 probes with the lowest standard deviation of raw intensity over Cho's 17 time points: 696 genes",
           "source": "found_by_search",
-          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 2."
+          "sensitivity": "The website's p-values imply 697 background genes. The standard deviation of log intensities gives 825 genes and 1 of 9 exponents of Table 2 as printed, against 3."
         },
         {
           "what": "Thresholds of step 2: p < 2 x 10^-5 and at least 8 promoters (G1: 2 x 10^-15 and 60); over-represented TFs at p < 10^-2 (G1: 10^-7), by the hypergeometric tail over the 4,339 promoters",
           "source": "paper",
-          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 12 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
+          "sensitivity": "With 10^-8 in G1 our TF sets equal the website's in 11 of 13 G1 rows of its spreadsheet, against 10 with the stated 10^-7."
         },
         {
           "what": "The ASD score normalizes each gene's 17 raw intensities to mean 0 and SD 1 and averages over time the SD across genes, both SDs with divisor n; a combination is coherent when its score is below that of its phase's gene set (G1 0.730, S 0.793, S/G2 0.830, G2/M 0.790, M/G1 0.791)",
           "source": "found_by_search",
-          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 39 of 70 rows; Session note, not rerun by the pipeline: with n - 1, logs or 15 time points it did in at most 4."
+          "sensitivity": "With divisor n the score equals the website's to 12 decimals in 40 of 70 rows. Session note of 2026-12-30, not rerun by the pipeline and made before the reader of SGD's ORF list was corrected (2026-12-31): with n - 1, logs or 15 time points it did in at most 4."
         },
         {
           "what": "The website's 'lower criterion about foreground occurrences' for CGCGTC is read as no minimum number of occurrences",
@@ -5360,7 +5405,7 @@
       "cause": {
         "category": "undocumented_setting",
         "status": "open",
-        "summary": "CAGCAG is in our list for Mth1 and the seven TFs of the G1 promoters with CGCGTC are the website's. The three p-values are not: ours are 0.6 x 10^-10, 3.2 x 10^-13 and 0.2 x 10^-11 where the website prints 2 x 10^-10, 2 x 10^-13 and 2 x 10^-11. They depend on the exact upstream sequences, and ours are not the authors'.",
+        "summary": "CAGCAG is in our list for Mth1 and the seven TFs of the G1 promoters with CGCGTC are the website's. The three p-values are not: ours are 0.4 x 10^-10, 8.3 x 10^-13, 0.2 x 10^-11 where the website prints 2 x 10^-10, 2 x 10^-13, 2 x 10^-11. They depend on the exact upstream sequences, and ours are not the authors'.",
         "evidence": [
           "figure-reproduction/output/comparison.json",
           "figure-reproduction/output/analysis.json"
@@ -5368,22 +5413,27 @@
         "hypotheses": [
           {
             "hypothesis": "The authors' upstream sequences ran through neighbouring ORFs",
-            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.58 (main run: 128, 21, +1.32)",
+            "test": "Rerun with sequences never stopped at an ORF: 116 of 133 printed motifs listed, 15 exponents as printed, mean gap -2.37 (main run: 127, 25, +1.24)",
             "result": "rejected"
           },
           {
             "hypothesis": "They stopped at every ORF annotated in 2001",
-            "test": "Rerun with that rule: 117 listed, 26 as printed, mean gap +2.68, 20 regulators with motifs",
+            "test": "Rerun with that rule: 119 listed, 25 as printed, mean gap +2.59, 20 regulators with motifs",
             "result": "rejected"
           },
           {
             "hypothesis": "Non-targets include p = 0.8",
-            "test": "Rerun with p >= 0.8: 124 listed, 27 as printed, 91 within one, mean gap +0.56. Closer exponents but fewer printed motifs listed",
+            "test": "Rerun with p >= 0.8: 127 listed, 40 as printed, 102 within one, mean gap +0.43 (main run: 127, 25, 80, +1.24). Closer exponents with as many printed motifs listed, but most exponents still differ; the paper states p > 0.8",
             "result": "inconclusive"
           },
           {
             "hypothesis": "The printed p-values are one-sided",
-            "test": "Halve ours: 17 as printed, 73 within one",
+            "test": "Halve ours: 32 as printed and 89 within one, against 25 and 80 two-sided. Closer, but most exponents still differ",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Our own upstream sequences were wrong for the genes with introns",
+            "test": "Found on 2026-12-31: the reader of SGD's ORF list stopped at the first exon and so read 294 ORFs of the 2001 release short, 135 of them on the wrong strand. Corrected and rerun: over the 133 motifs of Web Table A the exponents as printed went from 21 to 25, those within one from 71 to 80, and the motifs listed from 128 to 127. The error was ours and is gone; the gap to the printed p-values remains",
             "result": "rejected"
           }
         ],
@@ -5399,12 +5449,12 @@
           {
             "name": "Mth1 targets, CAGCAG: p-value, in units of 10^-10",
             "expected": "2",
-            "observed": 0.5842
+            "observed": 0.3605
           },
           {
             "name": "Mth1 targets, CGCGTC: p-value, in units of 10^-13",
             "expected": "2",
-            "observed": 3.163
+            "observed": 8.272
           },
           {
             "name": "G1, CAGCAG and CGCGTC: p-value, in units of 10^-11",
@@ -5617,13 +5667,13 @@
   "summary": {
     "items": 26,
     "exact": 2,
-    "agrees": 9,
+    "agrees": 8,
     "partly": 9,
     "inconclusive": 0,
-    "differs": 1,
+    "differs": 2,
     "not_attempted": 5,
-    "open_causes": 10,
-    "for_review": 10,
+    "open_causes": 11,
+    "for_review": 11,
     "claims": {
       "fails": 0,
       "holds": 9,

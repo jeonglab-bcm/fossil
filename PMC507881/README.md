@@ -47,27 +47,27 @@ Checked on 2026-12-30, before any reproduction work.
 <!-- summary from results.json (check_results.py); the full table, with the causes: figure-reproduction/README.md -->
 
 <!--RESULTS-SUMMARY-->
-2 exact, 9 agrees, 9 partly, 1 differs, 5 not attempted; 10 open causes. 10 results whose claims hold while the cause of their gap is open are left for a person to decide.
+2 exact, 8 agrees, 9 partly, 2 differs, 5 not attempted; 11 open causes. 11 results whose claims hold while the cause of their gap is open are left for a person to decide.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
 | Fig. 1, overview of the method | not attempted | not attempted |
 | Fig. 2, three binding mechanisms | not attempted | not attempted |
 | Fig. 3, the regulatory map of the cell cycle | not attempted | not attempted |
-| Table 1, the motifs listed for each regulator and gene set (27 rows, 87 motifs) | partly | 85 of 87 fields as printed |
-| Table 1, the exponent of each motif's p-value (87 motifs) | partly | 13 of 87 fields as printed |
-| Table 2, each printed combination is found by our search (9 rows) | agrees | 8 of 9 fields as printed; claims hold: c3, c5, c7 |
-| Table 2, the exponent of each combination's p-value (9 rows) | partly | 2 of 9 fields as printed |
+| Table 1, the motifs listed for each regulator and gene set (27 rows, 87 motifs) | partly | 86 of 87 fields as printed |
+| Table 1, the exponent of each motif's p-value (87 motifs) | partly | 17 of 87 fields as printed |
+| Table 2, each printed combination is found by our search (9 rows) | agrees | 9 of 9 fields as printed |
+| Table 2, the exponent of each combination's p-value (9 rows) | partly | 3 of 9 fields as printed |
 | Table 2, the over-represented TFs of each combination (9 rows) | agrees | 6 of 9 fields as printed; claims hold: c3, c5, c7 |
-| Table 2, the ChIP TFs of each component motif (16 motifs) | partly | 11 of 16 fields as printed |
-| Website, Web Table A: the motifs listed for all 21 regulators (33 rows, 133 motifs) | partly | 151 of 167 fields as printed |
-| Website, Web Table A: the exponent of each motif's p-value (133 motifs) | partly | 21 of 133 fields as printed |
-| Website, spreadsheet of combinations: the ASD score (70 rows) | partly | 39 of 70 fields as printed |
+| Table 2, the ChIP TFs of each component motif (16 motifs) | partly | 12 of 16 fields as printed |
+| Website, Web Table A: the motifs listed for all 21 regulators (33 rows, 133 motifs) | partly | 150 of 167 fields as printed |
+| Website, Web Table A: the exponent of each motif's p-value (133 motifs) | partly | 25 of 133 fields as printed |
+| Website, spreadsheet of combinations: the ASD score (70 rows) | partly | 40 of 70 fields as printed |
 | Website, spreadsheet of combinations: the p-value to four digits (57 rows above zero) | differs | 0 of 57 fields as printed |
 | Website, spreadsheet of combinations: the over-represented TFs (70 rows) | agrees | 66 of 70 fields as printed; claims hold: c3 |
-| Website, the genes with each combination of Table 2 (10 lists) | partly | 11 of 20 fields as printed |
+| Website, the genes with each combination of Table 2 (10 lists) | partly | 13 of 20 fields as printed |
 | Text: 113 regulators and 4,339 promoters | exact | 2 of 2 fields as printed |
-| Text: 21 of the 113 regulators have over-represented motifs | agrees | 1 of 1 fields as printed |
+| Text: 21 of the 113 regulators have over-represented motifs | differs | 0 of 1 fields as printed |
 | Text: Fkh2 (5 x 10^-7) is far more significant than Fkh1 (4 x 10^-3) in G2/M | agrees | 1 of 3 fields as printed; claims hold: c6 |
 | Text: in S, the non-histone genes of the SBF and Fkh2 combination have Swi4, Mbp1 and Fkh2 over-represented, not Hir1 | agrees | 6 of 6 fields as printed |
 | Text: Met4, Swi4, Hir1 and Hir2 are over-represented for the histone promoters | exact | 4 of 4 fields as printed |
@@ -80,7 +80,7 @@ Checked on 2026-12-30, before any reproduction work.
 <!--/RESULTS-SUMMARY-->
 
 <!--CLAIMS-LINE-->
-9 of the paper's 9 claims hold on our run. 8 of the 9 combinations of Table 2 come out of our own search and 128 of the 133 motifs of the website's table are in our lists; 21 of those p-values and 2 of Table 2's have the printed exponent. The likely cause, not proven, is that the upstream sequences and the background genes are not exactly the authors'.
+9 of the paper's 9 claims hold on our run. 9 of the 9 combinations of Table 2 come out of our own search and 127 of the 133 motifs of the website's table are in our lists; 25 of those p-values and 3 of Table 2's have the printed exponent. Ours finds motifs for 24 regulators where the paper counts 21. The likely cause of the p-values, not proven, is that the upstream sequences and the background genes are not exactly the authors'.
 <!--/CLAIMS-LINE-->
 
 ## What is kept local

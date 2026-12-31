@@ -76,6 +76,24 @@ def _read_fasta(fh):
         yield name, "".join(buf)
 
 
+# ">ORFN:YAL001C TFC3, Chr I from 147591-147660,147751-151163, reverse complement" (June 2001), and with
+# "SGDID:..." after the gene name and ", intron sequence removed" at the end (October 2003): the name, the
+# chromosome, every interval of the coding sequence, then comma-separated remarks.
+_ORF_HEAD = re.compile(r"ORFN:(\S+)\s.*?,\s*Chr (\S+) from (\d+-\d+(?:,\d+-\d+)*)((?:,\s*[A-Za-z][^,]*)*)\s*$")
+
+
+def parse_orf_header(head):
+    """(name, chromosome number, intervals [(a, b), ...] as listed, strand) from a header of SGD's orf_coding
+    file. An ORF with introns lists one interval for each exon; the strand is "-" when a remark after the
+    intervals says "reverse complement". Raises ValueError for a header that does not have this form."""
+    mm = _ORF_HEAD.match(head.strip())
+    if not mm or mm.group(2) not in ROMAN:
+        raise ValueError(f"ORF header not understood: {head!r}")
+    intervals = [tuple(int(x) for x in part.split("-")) for part in mm.group(3).split(",")]
+    remarks = [r.strip() for r in mm.group(4).split(",") if r.strip()]
+    return mm.group(1).upper(), ROMAN[mm.group(2)], intervals, "-" if "reverse complement" in remarks else "+"
+
+
 def genome(downloads, release="R20-1-1_20010629"):
     """(chromosomes {number: sequence}, ORFs {name: (chromosome, start, end, strand)}) of an SGD release.
     start < end are the outer coordinates of the coding sequence (introns inside)."""
@@ -91,11 +109,9 @@ def genome(downloads, release="R20-1-1_20010629"):
                     chroms[i] = seq.upper()
             elif base.startswith("orf_coding"):
                 for head, _ in _read_fasta(tar.extractfile(m)):
-                    mm = re.match(r"ORFN:(\S+) .*?Chr (\S+) from ([\d,\-]+?),?( reverse complement)?(,.*)?$", head)
-                    if not mm:
-                        continue
-                    nums = [int(x) for x in re.findall(r"\d+", mm.group(3))]
-                    orfs[mm.group(1).upper()] = (ROMAN[mm.group(2)], min(nums), max(nums), "-" if mm.group(4) else "+")
+                    name, chrom, intervals, strand = parse_orf_header(head)
+                    nums = [x for iv in intervals for x in iv]
+                    orfs[name] = (chrom, min(nums), max(nums), strand)
     return chroms, orfs
 
 

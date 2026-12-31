@@ -34,6 +34,7 @@ HISTONES = {"YDR225W": "HTA1", "YDR224C": "HTB1", "YBL003C": "HTA2", "YBL002W": 
             "YBR009C": "HHF1", "YNL031C": "HHT2", "YNL030W": "HHF2", "YPL127C": "HHO1"}
 G1_SETTINGS = {"p_threshold": 2e-15, "min_promoters": 60, "tf_threshold": 1e-7}
 OTHER_SETTINGS = {"p_threshold": 2e-5, "min_promoters": 8, "tf_threshold": 1e-2}
+ONE_PROMOTER = "YNL339C"  # left out in a test of a cause (single.without_one_promoter)
 
 
 def constant_genes(downloads, fraction=0.2, log=False):
@@ -90,28 +91,52 @@ def main():
                       "constant_background": len(background2)}}
 
     # ---- step 1
-    pairs, eligible = [], 0
-    for j, tf in enumerate(tfs):
-        targets = {g for g in universe if pv[g][j] < 1e-2}
-        if v == "bg_ge":
-            non = [g for g in gs["NCC"] if pv[g][j] >= 0.8]
-        else:
-            non = [g for g in gs["NCC"] if pv[g][j] > 0.8]
-        for ph in ["All"] + D.PHASES:
-            fg = [g for g in gs[ph] if g in targets]
-            if len(fg) < 10 or len(non) < 500:
-                continue
-            eligible += 1
-            ms = C.single_motifs(P, fg, non, gs["All"])
-            if ms:
-                pairs.append({"tf": tf, "phase": ph, "foreground": len(fg), "background": len(non),
-                              "motifs": [{k: m[k] for k in ("motif", "a", "b", "c", "d", "chi2", "log10p", "sequences", "rank")} for m in ms]})
+    def step1(P):
+        """(pairs of a regulator and a gene set with motifs, number of pairs with enough targets and non-targets)."""
+        pairs, eligible = [], 0
+        for j, tf in enumerate(tfs):
+            targets = {g for g in universe if pv[g][j] < 1e-2}
+            if v == "bg_ge":
+                non = [g for g in gs["NCC"] if pv[g][j] >= 0.8]
+            else:
+                non = [g for g in gs["NCC"] if pv[g][j] > 0.8]
+            for ph in ["All"] + D.PHASES:
+                fg = [g for g in gs[ph] if g in targets]
+                if len(fg) < 10 or len(non) < 500:
+                    continue
+                eligible += 1
+                ms = C.single_motifs(P, fg, non, gs["All"])
+                if ms:
+                    pairs.append({"tf": tf, "phase": ph, "foreground": len(fg), "background": len(non),
+                                  "motifs": [{k: m[k] for k in ("motif", "a", "b", "c", "d", "chi2", "log10p", "sequences", "rank")} for m in ms]})
+        return pairs, eligible
+
+    pairs, eligible = step1(P)
     pool = {}
     for r in pairs:
         for m in r["motifs"]:
             pool.setdefault(C.canonical(m["motif"]), []).append([r["tf"], r["phase"]])
     out["single"] = {"eligible_pairs": eligible, "pairs": pairs,
                      "tfs_with_motifs": sorted({r["tf"] for r in pairs}), "pool": {m: pool[m] for m in sorted(pool)}}
+
+    # ---- a test of a cause, never a result: step 1 again with one promoter left out. Step 1 counts occurrences,
+    # not promoters, so a promoter that repeats a word many times can carry a regulator's whole list. The upstream
+    # sequence of YNL339C (YRF1-6, at the left end of chromosome XIV) is the telomeric repeat.
+    one = ONE_PROMOTER
+    if up.get(one):
+        without, _ = step1(C.Promoters({g: ("" if g == one else s) for g, s in up.items()}))
+        left = {r["tf"] for r in without}
+        lost = sorted({r["tf"] for r in pairs} - left)
+        words = []
+        for r in pairs:
+            if r["tf"] in lost:
+                for m in r["motifs"]:
+                    k = len(m["motif"])
+                    words.append({"tf": r["tf"], "phase": r["phase"], "motif": m["motif"], "a": m["a"],
+                                  "in_the_promoter": int(P.occurrences([one], k)[C._code_of(C.canonical(m["motif"]))])})
+        out["single"]["without_one_promoter"] = {
+            "gene": one, "upstream_length": len(up[one]), "pairs": len(without), "tfs_with_motifs": sorted(left),
+            "tfs_lost": lost, "tfs_gained": sorted(left - {r["tf"] for r in pairs}), "words_of_the_lost": words}
 
     # ---- every published motif of Web Table A (Table 1 is its first five columns), with our numbers
     if not args.no_published:

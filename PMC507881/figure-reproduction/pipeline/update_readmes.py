@@ -49,8 +49,9 @@ claim_line = (f"{F['claims_hold']} of the paper's {F['claims_n']} claims hold on
               + (": " + "; ".join(f"{c['id']} {WORD[c['result']]}" for c in part) if part else "")
               + f". {F['t2_found']} of the 9 combinations of Table 2 come out of our own search and {F['wa_listed']} of the "
                 f"{F['wa_cells']} motifs of the website's table are in our lists; {F['wa_exact']} of those p-values and "
-                f"{F['t2_exact']} of Table 2's have the printed exponent. The likely cause, not proven, is that the upstream "
-                f"sequences and the background genes are not exactly the authors'.")
+                f"{F['t2_exact']} of Table 2's have the printed exponent. Ours finds motifs for {F['regulators_with']} regulators where "
+                f"the paper counts {F['regs_site_n']}. The likely cause of the p-values, not proven, is that the upstream sequences and the "
+                f"background genes are not exactly the authors'.")
 put(paper / "README.md", "RESULTS-SUMMARY", summary + "\n\n" + "\n".join(short))
 put(paper / "figure-reproduction" / "README.md", "RESULTS-TABLE", summary + "\n\n" + "\n".join(lines))
 put(paper / "figure-reproduction" / "README.md", "CLAIMS-LINE", claim_line)

@@ -296,6 +296,27 @@ def main():
     facts.update({"mth1_fg": m["foreground"], "mth1_cgcgtc_a": m["CGCGTC"]["a"], "mth1_combo_a": m["G1_CAGCAG_CGCGTC"]["a"],
                   "cgcgtc_g1_promoters": T["cgcgtc_g1"]["promoters"], "cgcgtc_g1_tfs": names(g1)})
 
+    # ---- the regulators and pairs with motifs against the website's, and step 1 without one promoter
+    site_regs = {r["tf"] for r in pub["web_table_a"]}
+    site_pairs = {(r["tf"], r["phase"]) for r in pub["web_table_a"]}
+    our_regs, our_pairs = set(S["tfs_with_motifs"]), {(r["tf"], r["phase"]) for r in S["pairs"]}
+    facts.update({"regs_site_n": len(site_regs), "regs_site_in_ours": len(site_regs & our_regs),
+                  "regs_extra_n": len(our_regs - site_regs), "regs_extra": names(our_regs - site_regs),
+                  "regs_missing_n": len(site_regs - our_regs),
+                  "pairs_site_n": len(site_pairs), "pairs_site_in_ours": len(site_pairs & our_pairs),
+                  "pairs_extra": "; ".join(f"{tf.capitalize()} {PHASE_LABEL[ph]}" for tf, ph in sorted(our_pairs - site_pairs)) or "none"})
+    w1 = S.get("without_one_promoter")
+    if w1:
+        left = set(w1["tfs_with_motifs"])
+        lost_words = w1["words_of_the_lost"]
+        hyp["without_one_promoter"] = {
+            "gene": w1["gene"], "regulators": len(left), "pairs": w1["pairs"],
+            "regulators_on_website": len(left & site_regs), "regulators_not_on_website": len(left - site_regs),
+            "lost": names(w1["tfs_lost"]), "lost_n": len(w1["tfs_lost"]), "gained_n": len(w1["tfs_gained"]),
+            "words": len(lost_words), "words_mostly_in_the_promoter": sum(2 * x["in_the_promoter"] > x["a"] for x in lost_words),
+            "least_share": "{in_the_promoter} of {a}".format(**min(lost_words, key=lambda x: x["in_the_promoter"] / x["a"])) if lost_words else "",
+            "detail": "; ".join(f"{x['tf'].capitalize()} {x['motif']} {x['in_the_promoter']} of {x['a']}" for x in lost_words)}
+
     # ---- hypotheses: one setting changed at a time
     main_s = exponent_summary(cells)
     hyp["main"] = {"web_table_a": main_s, "pairs": len(S["pairs"]), "regulators": len(S["tfs_with_motifs"]),
@@ -307,9 +328,11 @@ def main():
                      "regulators": len(v["single"]["tfs_with_motifs"]),
                      "table2_exponents": sum(exponent(r["chosen"]["log10p"]) == int(r["published"]["exponent"]) for r in r2),
                      "targets_both": sum(t["both"] for t in v["targets"]), "targets_ours": sum(t["ours"] for t in v["targets"]),
-                     "constant_background": v["inputs"]["constant_background"]}
+                     "constant_background": v["inputs"]["constant_background"],
+                     "regulators_on_website": len(set(v["single"]["tfs_with_motifs"]) & site_regs)}
     hyp["main"].update({"targets_both": facts["targets_both"], "targets_ours": facts["targets_ours"],
-                        "constant_background": I["constant_background"]})
+                        "constant_background": I["constant_background"],
+                        "regulators_on_website": len(our_regs & site_regs)})
     # Table 2 with the website's promoter counts in place of ours (our background count)
     n_fg = I["gene_sets"]
     swap = []
@@ -383,6 +406,45 @@ def main():
     sc = T["s_phase_cgcgaa"]
     facts.update({"s12_genes": len(sc["all"]["genes"]), "s12_other": len(sc["other"]["genes"]),
                   "s12_other_tfs": ", ".join(f"{k.capitalize()} {v:.4f}" for k, v in sc["other"]["tfs"].items())})
+    # numbers the prose of the notes cites
+    def ten(p, digits=1):
+        e = int(math.floor(math.log10(p)))
+        return f"{p / 10 ** e:.{digits}f} x 10^{e}"
+    missing = [c for c in cells if not c["in_our_list"]]
+    short = [c for c in missing if c["log10p"] > -8]
+    past = []
+    for c in missing:
+        if c["log10p"] <= -8:
+            mine = [m["log10p"] for r in S["pairs"] if (r["tf"], r["phase"]) == (c["tf"], c["phase"]) for m in r["motifs"]]
+            why = (f"the {len(mine)} words ours lists for the pair are all stronger, the weakest 10^{max(mine):.1f}"
+                   if mine and max(mine) < c["log10p"] else "past the threshold, and dropped by the ten-best rule or the merging")
+            past.append(f"{c['tf'].capitalize()} {PHASE_LABEL[c['phase']]} {c['motif']} ({c['published_exponent']}, ours 10^{c['log10p']:.1f}; {why})")
+    facts.update({"wa_not_listed_n": len(missing), "wa_not_listed_short_n": len(short), "wa_not_listed_past_n": len(past),
+                  "wa_not_listed_short": "; ".join(f"{c['tf'].capitalize()} {PHASE_LABEL[c['phase']]} {c['motif']} ({c['published_exponent']}, ours 10^{c['log10p']:.2f})" for c in short),
+                  "wa_not_listed_past": "; ".join(past) or "none",
+                  "t1_not_listed": "; ".join(f["name"] for f in items["table1.motifs"]["fields"] if f["observed"] != "listed") or "none",
+                  "t1_not_listed_n": sum(f["observed"] != "listed" for f in items["table1.motifs"]["fields"])})
+    fc = next(c for c in cells if (c["tf"], c["phase"], c["motif"]) == ("FKH2", "All", "CGCGTC"))
+    facts["fkh2_cgcgtc"] = f"10^{fc['log10p']:.1f}"
+    g1row = next(r for r in rows2 if r["phase"] == "G1" and sorted(r["chosen"]["motifs"]) == ["ACGCGA", "CGCGAA"])
+    facts["g1_swi6_p"] = ten(next(t["p"] for t in g1row["chosen"]["tfs"] if t["tf"] == "SWI6"))
+    facts["mth1_ps"] = ", ".join(f"{f['observed']:.1f} x 10^{f['name'].rsplit('10^', 1)[1]}" for f in items["web.mth1"]["fields"][:3])
+    facts["mth1_ps_site"] = ", ".join(f"{f['expected']} x 10^{f['name'].rsplit('10^', 1)[1]}" for f in items["web.mth1"]["fields"][:3])
+    facts["t2_tfs_extra"] = "; ".join(f"{', '.join(sorted(set(f['observed'].split(', ')) - set(f['expected'].split(', '))))} in {f['name']}"
+                                      for f in f_tfs if f["observed"] != f["expected"])
+    facts["t2_tfs_all_printed_in_ours"] = sum(set(f["expected"].split(", ")) <= set(f["observed"].split(", ")) for f in f_tfs)
+    facts["t2_rows_found_only_given"] = sum(not x["all_in_pool"] for r in rows2 for x in [r["chosen"]])
+    facts["t2_max_gap_row"] = max(f_exp, key=lambda f: abs(f["observed"] - int(f["expected"])))["name"]
+    extra_pairs = our_pairs - site_pairs
+    facts["wa_extra_other_n"] = sum((c["tf"], c["phase"]) not in extra_pairs for c in S["not_published"])
+    facts["wa_extra_pairs_n"] = sum((c["tf"], c["phase"]) in extra_pairs for c in S["not_published"])
+    sd = []
+    for s_, o in zip(pub["spreadsheet"], an["spreadsheet"]):
+        for tf in sorted(set(s_["over_tfs"]) ^ set(o["over_tfs"])):
+            pt = next((t["p"] for t in o["tfs"] if t["tf"] == tf), None)
+            sd.append(f"row {o['row'] + 1} ({PHASE_LABEL[s_['phase']]}), {tf.capitalize()} "
+                      f"{'in ours only' if tf in o['over_tfs'] else 'on the website only'}, our p = {ten(pt) if pt is not None else 'above 0.01'}")
+    facts["sheet_tf_diffs"] = "; ".join(sd)
     wd = [abs(exponent(c["log10p"]) - int(c["published_exponent"])) for c in cells]
     facts.update({"wa_within_two": sum(x <= 2 for x in wd), "wa_off_three": sum(x >= 3 for x in wd), "wa_max_gap": max(wd)})
     t2d = [abs(f["observed"] - int(f["expected"])) for f in f_exp]
