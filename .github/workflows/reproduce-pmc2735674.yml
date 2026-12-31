@@ -36,12 +36,7 @@ permissions:
 
 jobs:
   reproduce:
-    # Unset FOSSIL_LOCAL_CI to send new runs back to GitHub-hosted runners.
-    runs-on: >-
-      ${{ vars.FOSSIL_LOCAL_CI == 'enabled' &&
-          (github.event_name != 'pull_request' ||
-           github.event.pull_request.head.repo.full_name == github.repository) &&
-          'fossil-kvm-arm64' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     # The default run takes about 2 minutes; a full recompute (full = true) takes hours, so the
     # limit is set for that case and the default run never comes near it.
     timeout-minutes: 600

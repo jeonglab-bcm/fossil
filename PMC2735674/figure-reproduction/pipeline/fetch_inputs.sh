@@ -18,8 +18,6 @@ if [ "${2:-}" = "--sources" ]; then SOURCES="${3:?--sources needs a folder}"; fi
 
 KYOTO="http://web.kuicr.kyoto-u.ac.jp/supp/yoshi/drugtarget"
 PMC="https://pmc-oa-opendata.s3.amazonaws.com/PMC2735674.1"
-# A copy of the thirteen Kyoto files in a third-party repository, at a fixed commit (2023-06-21).
-MIRROR="https://raw.githubusercontent.com/ruoneo/GGANDTI/4b02bf2f06be1f1b7ace82e0b2875c374071e677/data/RawData/Yamanishi"
 
 mkdir -p "$DIR"
 cd "$DIR"
@@ -41,11 +39,9 @@ f80e101f284934b85c5dc7601ecaca2cc86c62a946141b2587f3ac8482c9a7c1  nr_simmat_dc.t
 b2c81d3fade1defa1cbeff55c819155ab211370227a58380a28f70f7313a93d5  PMC2735674.1.pdf
 EOF
 
-# The Kyoto page is where the authors serve the benchmark files. Every one of them is also in the
-# Wayback Machine, whose `id_` captures are byte for byte the original, so a capture is the first
-# fallback when the page does not answer. The Wayback Machine turns automated requests away at
-# times (HTTP 429), so the second fallback is the copy in MIRROR. The checksum check at the end
-# covers all three routes. A host that failed once is not asked again for the other files.
+# The Kyoto page is the only place that serves the benchmark files. Every one of them is also in
+# the Wayback Machine, whose `id_` captures are byte for byte the original, so a capture is the
+# fallback when the page does not answer. The checksum check at the end covers both routes.
 wayback() {  # wayback <original url> <file>
   local stamp
   stamp=$(curl -fsS --retry 2 --max-time 60 \
@@ -63,26 +59,12 @@ get() {  # get <url> <file>
     cp "$found" "$2"
     return
   fi
-  if [ "${1#"$KYOTO"/}" = "$1" ]; then  # not a Kyoto file: one source
-    curl -fsSL --retry 3 --retry-delay 5 --max-time 300 -o "$2" "$1"
+  if curl -fsSL --retry 3 --retry-delay 5 --max-time 300 -o "$2" "$1"; then
     return
   fi
-  if [ -z "$kyoto_down" ]; then
-    if curl -fsSL --connect-timeout 30 --retry 3 --retry-delay 5 --max-time 300 -o "$2" "$1"; then return; fi
-    kyoto_down=1
-    echo "the Kyoto page does not answer" >&2
-  fi
-  if [ -z "$wayback_down" ]; then
-    echo "falling back to the Wayback Machine for $2" >&2
-    if wayback "$1" "$2"; then return; fi
-    wayback_down=1
-    echo "the Wayback Machine does not answer" >&2
-  fi
-  echo "falling back to the GitHub copy for $2" >&2
-  curl -fsSL --retry 3 --retry-delay 5 --max-time 300 -o "$2" "$MIRROR/$2"
+  echo "falling back to the Wayback Machine for $2" >&2
+  wayback "$1" "$2"
 }
-kyoto_down=""
-wayback_down=""
 
 for set in e ic gpcr nr; do
   for kind in admat_dgc simmat_dc simmat_dg; do

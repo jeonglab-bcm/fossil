@@ -94,13 +94,6 @@ logistic regression call BLAS, and OpenBLAS's AVX-512 and AVX2 kernels round dif
 pin, a machine with AVX-512 and one without give single-split AUCs up to 0.004 apart and a median
 DeLong P 8e-4 apart, though the same verdicts. `output/hypotheses.json` was made before the pin.
 
-The committed outputs are those of the ARM64 CI runner (`fossil-kvm-arm64`, aarch64). OpenBLAS has no
-Haswell kernel there: it reports "Core not found: Haswell" and falls back to its generic ARMV8 kernel, so
-the pin still gives one kernel on every ARM64 machine. Against the x86-64 run committed before, the ARM64
-run moves the median DeLong P from 0.4676 to 0.4700 (scheme I) and from 0.3468 to 0.3280 (scheme II),
-Table 2's median AUCs by 0.0002 or less and Table 3's medians by 0.0014 or less; no verdict changes. A run
-on x86-64 therefore differs from the committed outputs by more than CHECK's 2e-6.
-
 ## Pipeline steps
 
 1. `FETCH`: the 33 NHANES files from wwwn.cdc.gov, SHA-256 checked.

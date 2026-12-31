@@ -54,16 +54,16 @@
 | Supp. Table 9, GFI1B models (GMP) | differs | 0 of 6 fields as printed | Our best GFI1B model is or(GATA2, GFI1), with only GFI1 effective; the paper finds GATA2 and GFI1 each on their own. |
 | Fig. 8, refined subnetwork | partly | 3 of 7 fields as printed | GFI1 inhibiting GATA2, AND(GFI1, NFE2) on GATA2 and GFI1 inhibiting GFI1B come back; the SCL edge, the GFI1B edge on GFI1 and the GATA2 edge on GFI1B do not. |
 | Fig. 9, GATA2 with input SCL | inconclusive | 6.89% within 2 px (pass 90.0%, best control 7.8%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
-| Fig. 9, GATA2 with input GFI1 | differs | 13.76% within 2 px (pass 90.0%, best control 16.2%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
+| Fig. 9, GATA2 with input GFI1 | inconclusive | 13.76% within 2 px (pass 90.0%, best control 14.7%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
 | Fig. 9, GATA2 with AND(GFI1, NFE2) | partly | 14.87% within 2 px (pass 90.0%, best control 14.4%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
-| Fig. 9, GFI1 with input GFI1B | differs | 3.10% within 2 px (pass 90.0%, best control 3.5%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
-| Fig. 9, GFI1B with input GATA2 | differs | 7.27% within 2 px (pass 90.0%, best control 16.6%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
-| Fig. 9, GFI1B with input GFI1 | differs | 5.98% within 2 px (pass 90.0%, best control 21.2%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
+| Fig. 9, GFI1 with input GFI1B | differs | 3.11% within 2 px (pass 90.0%, best control 3.5%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
+| Fig. 9, GFI1B with input GATA2 | differs | 5.94% within 2 px (pass 90.0%, best control 16.6%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
+| Fig. 9, GFI1B with input GFI1 | differs | 5.80% within 2 px (pass 90.0%, best control 21.2%) | Our series has three times as many cells and a different ordering, so the fitted step sits elsewhere and the curve lies off the published one. |
 | Fig. 9, points per series | differs | 0 of 3 fields as printed | The published series have 102 to 115 points; ours keep all cells of a pathway except the outliers removed (304 of 360 for GATA2 on CLP). |
 | Claims recomputed from the paper's own numbers | agrees | 4 of 4 fields as printed, 3 paper errors | Assumed: Values read off the 600 dpi render of the vector figure |
 
-2 exact, 13 agrees, 13 partly, 5 inconclusive, 18 differs, 6 not attempted; 40 open causes; 16 verdicts set by a reviewer.
-OK results.json: {"items": 57, "exact": 2, "agrees": 13, "partly": 13, "inconclusive": 5, "differs": 18, "not_attempted": 6, "open_causes": 40, "reviewed": 16}
+2 exact, 13 agrees, 13 partly, 6 inconclusive, 17 differs, 6 not attempted; 40 open causes; 16 verdicts set by a reviewer.
+OK results.json: {"items": 57, "exact": 2, "agrees": 11, "partly": 12, "inconclusive": 7, "differs": 19, "not_attempted": 6, "open_causes": 40, "reviewed": 12}
 
 ## Fresh run against the committed outputs
 

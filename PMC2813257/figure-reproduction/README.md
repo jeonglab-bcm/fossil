@@ -11,7 +11,7 @@ The verdicts are computed by `check_results.py` from [`../results.json`](../resu
 [`../README.md`](../README.md). In one line: both findings come back, the recombination rate is 9.8e-06 per
 site and generation against the paper's 1.4e-05 (inside its own standard deviation), and two gaps are open:
 the divisor `<M pA pB>`, which the paper reports as 0.93 and which no averaging convention we tried puts
-below 1.04, and the observation counts behind Figure 4, where our hitch-hiking filter leaves 198 synonymous
+below 1.04, and the observation counts behind Figure 4, where our hitch-hiking filter leaves 195 synonymous
 observations against about 1,850 in the published inset.
 
 ## What the code does against the paper
@@ -24,7 +24,7 @@ observations against about 1,850 in the published inset.
 | "generation time 2 days", "6 month ~ 100 generations" | 365.25 / 24 = 15.22 generations per month. |
 | Pairs of biallelic, gapless sites with three of the four haplotypes at t_i, both alleles seen at least three times; does the fourth haplotype appear at t_{i+1}? | The same, over every pair of consecutive samples of every patient. |
 | Error bars: "the product of the estimated value and 1 +- #counts^-0.5" | The same. |
-| "The fit is done by minimizing the squared deviation, weighted by the relative uncertainty of the data points indicated by the error bars" | We read "relative uncertainty" as 1 / sqrt(counts), not as the error bar p / sqrt(counts). Weighting by the error bar gives a bootstrap spread ten times the paper's; this reading gives 0.50e-05 against its 0.55e-05, and fit parameters that match the published legend. |
+| "The fit is done by minimizing the squared deviation, weighted by the relative uncertainty of the data points indicated by the error bars" | We read "relative uncertainty" as 1 / sqrt(counts), not as the error bar p / sqrt(counts). Weighting by the error bar gives a bootstrap spread ten times the paper's; this reading gives 0.39e-05 against its 0.55e-05, and fit parameters that match the published legend. |
 | `f(d dt) = c0 + c1 (1 - exp(-c2 d dt))`, `rho = c1 c2 / (<M pA pB> - c0)` | The same, with c0 and c1 bounded to [0, 1] (f is a probability) and c2 to non-negative values. |
 | "<M p_A p_B> ~ 0.93 observed in the data", "A and B being the minor alleles" | M at t_{i+1} times the two minor-allele frequencies at t_i, averaged over the contributing pairs: 1.19. Four other conventions give 1.04 to 1.60. |
 | 500 bootstrap resamples of the 11 patients | The same, with numpy's `default_rng(0)`; the paper gives no seed. |

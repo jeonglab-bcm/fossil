@@ -59,12 +59,12 @@ error standard deviation on the natural-log scale, with a 95% interval.
 ci <- gene_sd_ci(breast$expr)
 ci[order(ci$sd), ]
 #>     gene        sd     lower     upper
-#> 1 MRPL19 0.2181668 0.1686603 0.2822047
-#> 4   PUM1 0.2654921 0.2138138 0.3296608
-#> 2  PSMC4 0.2877018 0.2346586 0.3527351
-#> 3  SF3A1 0.3925845 0.3269397 0.4714098
-#> 6   ACTB 0.4476907 0.3762376 0.5327137
-#> 5   GAPD 0.5189303 0.4392508 0.6130635
+#> 1 MRPL19 0.2181662 0.1686598 0.2822040
+#> 4   PUM1 0.2654906 0.2138126 0.3296591
+#> 2  PSMC4 0.2877012 0.2346582 0.3527343
+#> 3  SF3A1 0.3925864 0.3269412 0.4714122
+#> 6   ACTB 0.4476910 0.3762378 0.5327141
+#> 5   GAPD 0.5189317 0.4392519 0.6130654
 ```
 
 The standard deviation of the log geometric mean of the best set of each
@@ -74,12 +74,12 @@ size:
 sets <- best_sets(gene_sd(fit_model1(breast$expr)))
 sets
 #>   size                             genes        sd
-#> 1    1                            MRPL19 0.2181668
-#> 2    2                       MRPL19,PUM1 0.1718159
-#> 3    3                 MRPL19,PSMC4,PUM1 0.1493895
+#> 1    1                            MRPL19 0.2181662
+#> 2    2                       MRPL19,PUM1 0.1718151
+#> 3    3                 MRPL19,PSMC4,PUM1 0.1493890
 #> 4    4           MRPL19,PSMC4,SF3A1,PUM1 0.1489500
-#> 5    5      MRPL19,PSMC4,SF3A1,PUM1,ACTB 0.1490509
-#> 6    6 MRPL19,PSMC4,SF3A1,PUM1,GAPD,ACTB 0.1513544
+#> 5    5      MRPL19,PSMC4,SF3A1,PUM1,ACTB 0.1490510
+#> 6    6 MRPL19,PSMC4,SF3A1,PUM1,GAPD,ACTB 0.1513545
 ```
 
 ``` r
