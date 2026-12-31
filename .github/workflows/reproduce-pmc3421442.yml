@@ -1,0 +1,68 @@
+name: Reproduce PMC3421442
+
+# Reruns the PMC3421442 pipeline (Gottlieb et al. 2012, INDI: similarity-based prediction of drug-drug
+# interactions) and checks it: the paper's supplement is downloaded and its SHA-256 checked; the 49 features
+# of every drug pair are computed; the cross validations of Tables 1, S1 and S4 and Figs S1, S6 and S7, the
+# predictions, the hypothesis variants and the test of the supplement's matrices run again; the published
+# pictures are compared with the PDF's; the package indi-ddi is built and tested in a fresh environment and
+# its tutorial rerun; and the fresh run is compared with the committed outputs, results.json and the page.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "PMC3421442/figure-reproduction/**"
+      - "PMC3421442/package/**"
+      - "PMC3421442/results.json"
+      - "PMC3421442/session/**"
+      - "site/PMC3421442/**"
+      - ".github/workflows/reproduce-pmc3421442.yml"
+  push:
+    branches: [main]
+    paths:
+      - "PMC3421442/figure-reproduction/**"
+      - "PMC3421442/package/**"
+      - "PMC3421442/results.json"
+      - "PMC3421442/session/**"
+      - "site/PMC3421442/**"
+      - ".github/workflows/reproduce-pmc3421442.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    container:  # ci/Dockerfile: Python, Java, Nextflow, uv and poppler (README.md, "The CI image")
+      image: ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner CPU
+        run: grep -m1 "model name" /proc/cpuinfo
+
+      - name: Install Python packages and the package indi-ddi
+        run: pip install -r PMC3421442/figure-reproduction/requirements.txt ./PMC3421442/package
+
+      - name: Run the Nextflow pipeline
+        run: nextflow run PMC3421442/figure-reproduction/main.nf --outdir results -ansi-log false --extract
+
+      - name: Report
+        if: always()
+        run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmc3421442-reproduction
+          path: |
+            results
+            .nextflow.log
+          include-hidden-files: true
