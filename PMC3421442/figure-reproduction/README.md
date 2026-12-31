@@ -165,6 +165,9 @@ the frames are the same picture by construction.
   numbers are reported as they come out, and their verdicts are left as computed.
 - The random negative sets are ours: the paper's seeds and MATLAB's generator are not available. Each
   compared mean carries the spread of our 10 runs.
+- The committed outputs are those of the x86-64 CI run. The same run on aarch64 (an arm64 build of the CI
+  image) gives the same verdicts and differs in one compared number: one run of the NCRD AUC with the
+  side-effect measure alone, 0.567392 against 0.567391. A few values of `figures.json` differ below 1e-9.
 - The published values of the three figures are read from pixels; one pixel is 0.0002 to 0.0007 in data units.
 - The supplement has one scripted source, PMC's open-access copy on AWS. Europe PMC's web service answered
   500 and its archive 403 on 2026-12-30, so `fetch_inputs.sh` has no fallback mirror; `--sources DIR` takes
