@@ -2,15 +2,15 @@
 
 | Measure | Value |
 | --- | --- |
-| Started / ended (UTC) | 2026-12-30T22:32:25+00:00 / 2026-12-31T00:11:04+00:00 |
-| Wall clock | 98.6 min |
+| Started / ended (UTC) | 2026-12-30T22:32:25+00:00 / 2026-12-31T00:40:07+00:00 |
+| Wall clock | 127.7 min |
 | Models | claude-fable-5-2 |
 | Human prompts | 1 (0 sent mid-turn) |
 | System notifications (not prompts) | 0 |
-| Assistant responses (API calls) | 126 + 19 in subagents |
-| Tool calls | 136 + 25 in subagents |
-| Tokens: input / cache write / cache read / output | 290 / 1,841,534 / 25,310,437 / 275,410 |
-| Tokens: total (incl. subagents) | 27,427,671 |
+| Assistant responses (API calls) | 143 + 19 in subagents |
+| Tool calls | 153 + 25 in subagents |
+| Tokens: input / cache write / cache read / output | 324 / 2,443,686 / 29,947,161 / 285,961 |
+| Tokens: total (incl. subagents) | 32,677,132 |
 
 ## Conversation
 
@@ -385,3 +385,57 @@ Fixes applied and the extended alignment test works. Updating the README wording
 Container run passed (14 of 14 outputs and the page agree). Final small wording fix, then ledger, commit and the pull request.
 
 - `Bash` Final sync, rewrite the masked ledger, rebuild the page, run repo checks and stage the files
+
+- `Bash` Commit and push the branch
+
+- `Bash` Write the pull request text from the results and open the draft pull request
+
+- `Bash` List the pull request's checks
+
+### Claude · 2026-12-31 00:12:52
+
+Draft pull request #157 is open; waiting for the x86-64 CI run to compare with the committed aarch64 outputs.
+
+- `Bash` Wait for the pull request's checks to finish
+
+- `Bash` Look at the checks' current state
+
+### Claude · 2026-12-31 00:22:59
+
+CI's "reproduce" job is still pending after 11 minutes; checking whether it is queued or running.
+
+- `Bash` Inspect the CI run's job and step states
+
+- `Bash` Wait for the reproduce run to complete
+
+### Claude · 2026-12-31 00:24:43
+
+CI's reproduce job failed on x86-64; downloading its artifact to see which values differ from the aarch64 outputs.
+
+- `Bash` Download the CI artifact and read the differences
+
+- `Bash` Adopt the x86-64 CI outputs as the committed ones and check what changed
+
+- `Bash` Find the artifact's layout
+
+- `Bash` Adopt the x86-64 CI outputs as the committed ones and check what changed
+
+- `Bash` Note the architecture difference, commit the CI outputs and push
+
+### Claude · 2026-12-31 00:26:06
+
+x86-64 and aarch64 differ in a single sixth-decimal digit; the CI outputs are now the committed ones and CI is rerunning. Waiting for it.
+
+- `Bash` Wait for the second CI run
+
+- `Bash` Check the pull request's checks after a pause
+
+### Claude · 2026-12-31 00:39:35
+
+CI's reproduce job is green on x86-64. Posting the self-review on the pull request, then the final ledger.
+
+- `Bash` See what the ready gate waits for and re-read the self-review rules
+
+- `Bash` Post the self-review comment on the pull request
+
+- `Bash` Write the final masked ledger, rebuild the page, update the PR text and push
