@@ -8,8 +8,13 @@ Proteome-wide discovery of mislocated proteins in cancer. *Genome Research* 23(8
 > publication date the article is available under a Creative Commons License (Attribution-NonCommercial
 > 3.0 Unported), <https://creativecommons.org/licenses/by-nc/3.0/>.
 
-Kept here, unchanged except for cropping, only to compare our figures with them, for non-commercial use,
+Kept here, unchanged except for cropping (and blanking parts of neighbouring panels), only to compare our figures with them, for non-commercial use,
 with this attribution.
+
+Our panels (`../output/fig*_ours.png`) are adaptations under the same licence: they reuse the paper's
+vector outlines for labels, axes, ticks and legend keys, keep its row, column and dendrogram order, and
+replace everything that depends on data with our own numbers. Parts of a neighbouring panel that fall in a
+crop are blanked.
 
 | File | Source |
 | --- | --- |
