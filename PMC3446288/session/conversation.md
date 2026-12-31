@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-18T16:16:29+00:00 / 2026-11-19T15:52:32+00:00 |
 | Wall clock | 1416.1 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 7 (1 sent mid-turn) |
+| Human prompts | 4 (1 sent mid-turn) |
+| System notifications (not prompts) | 3 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 324 + 20 in subagents |
 | Tool calls | 349 + 21 in subagents |
 | Tokens: input / cache write / cache read / output | 699 / 2,318,516 / 141,490,302 / 341,882 |
@@ -720,7 +722,7 @@ I pushed branch `pmc3446288-nmd-splicing` to `jeonglab-bcm/fossil` with the two 
 
 The read mapping is still running from its restart at 21:19 UTC, with about 5 hours to go for all four samples. Once the first sample finishes I'll run the analysis on its real numbers.
 
-### User · 2026-11-18 22:03:22
+### System notification · 2026-11-18 22:03:22
 
 <task-notification>
 <task-id>b9pd0oce9</task-id>
@@ -756,7 +758,7 @@ Everything is now committed and pushed to `pmc3446288-nmd-splicing`, and the wor
 
 The other three samples are still mapping in the background, with about 3.5 hours left. When they finish I'll run the full analysis, write a cause for every result that isn't exact, finish the docs, and open the one pull request.
 
-### User · 2026-11-18 23:45:15
+### System notification · 2026-11-18 23:45:15
 
 <task-notification>
 <task-id>biianlnm8</task-id>
@@ -1024,7 +1026,7 @@ The remote branch already has the latest commit (`af8156e`). The local branch ha
 
 Nothing was missing from GitHub. The branch already had all six commits, up to `af8156e`; the local copy had just lost its tracking link to the remote, and it's set again now. CI is running on that commit, and a separate reviewer is checking every sentence of the write-up against the numbers. I'll fix whatever either turns up, then refresh the session ledger and post the self-review on [jeonglab-bcm/fossil#102](https://github.com/jeonglab-bcm/fossil/pull/102).
 
-### User · 2026-11-19 15:30:49
+### System notification · 2026-11-19 15:30:49
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
