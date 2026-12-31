@@ -37,7 +37,12 @@ permissions:
 
 jobs:
   reproduce:
-    runs-on: ubuntu-24.04
+    # Unset FOSSIL_LOCAL_CI to send new runs back to GitHub-hosted runners.
+    runs-on: >-
+      ${{ vars.FOSSIL_LOCAL_CI == 'enabled' &&
+          (github.event_name != 'pull_request' ||
+           github.event.pull_request.head.repo.full_name == github.repository) &&
+          'fossil-kvm-arm64' || 'ubuntu-24.04' }}
     timeout-minutes: ${{ inputs.full && 360 || 40 }}
     steps:
       - uses: actions/checkout@v4

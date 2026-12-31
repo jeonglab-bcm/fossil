@@ -45,7 +45,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC1955447/>
 | Table 2, the 18 p-values for the effect of each factor on non-coverage, as significant or not at 0.05 | partly | 12 of 18 fields as printed |
 | Table 3, non-coverage in the 19 cells that converged in 98-100% of data sets (114 values) | agrees | 114 of 114 fields as printed |
 | Table 3, non-coverage in the 8 cells that converged in 56-94% of data sets (48 values) | partly | 43 of 48 fields as printed |
-| Table 4, % bias, non-coverage and % converged at prevalence 0.10, 0.34 and 0.45 (54 values) | partly | 33 of 54 fields as printed |
+| Table 4, % bias, non-coverage and % converged at prevalence 0.10, 0.34 and 0.45 (54 values) | partly | 34 of 54 fields as printed |
 | Table 5, % converged of the eight non-normal models in 9 cells each (72 values) | partly | 71 of 72 fields as printed |
 | Table 5, % relative bias (432 values) | partly | 394 of 432 fields as printed |
 | Table 5, % non-coverage (432 values) | partly | 403 of 432 fields as printed |
@@ -72,13 +72,13 @@ combined Monte Carlo standard errors ([figure-reproduction/README.md](figure-rep
 No simulated item can be "exact": the paper gives no seeds, and three of its unstated settings were found by testing
 against its tables.
 
-**What came back.** 1,292 of the 1,395 printed values of Tables 1-5 (all but Table 2's p-values) came back within Monte Carlo error.
+**What came back.** 1,293 of the 1,395 printed values of Tables 1-5 (all but Table 2's p-values) came back within Monte Carlo error.
 In the 19 designs where 98-100% of fits converged, every bias and non-coverage cell of Tables 1 and 3 came back
-(114 of 114 and 114 of 114), and so did 33 of Table 4's 36 biases and non-coverage rates. The
+(114 of 114 and 114 of 114), and so did 34 of Table 4's 36 biases and non-coverage rates. The
 pattern of convergence came back: fits fail with few small groups and a small random intercept.
 
 **What did not.** Which fits count as converged is NLMIXED's verdict. Our NLMIXED-like optimizer converges in
-55, 76, 81% of data sets of 30 groups of 5 (paper 56, 68, 76), so the group-size-5 rows of Tables 1 and 3, Table 4's
+56, 76, 81% of data sets of 30 groups of 5 (paper 56, 68, 76), so the group-size-5 rows of Tables 1 and 3, Table 4's
 convergence and the t3 models of Table 5 differ where they depend on which fits are kept. σ0's interval covers more
 often than the paper's where the random intercept is small. Each gap has its tested hypotheses in `results.json`.
 
