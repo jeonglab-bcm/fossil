@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-20T17:02:50+00:00 / 2026-11-20T18:54:43+00:00 |
 | Wall clock | 111.9 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 6 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 4 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 319 + 26 in subagents |
 | Tool calls | 348 + 27 in subagents |
 | Tokens: input / cache write / cache read / output | 701 / 907,773 / 160,229,142 / 393,449 |
@@ -1076,7 +1078,7 @@ CI is running; I'll be notified when both workflows finish.
 
 The branch was already on GitHub; the shallow clone just lacked the tracking ref, which is now set (local and remote are at the same commit). Waiting for CI.
 
-### User · 2026-11-20 18:36:04
+### System notification · 2026-11-20 18:36:04
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1093,7 +1095,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 Both CI runs are still going. The review notification was the repo's auto-comment about manual reviews, so nothing to act on.
 
-### User · 2026-11-20 18:40:44
+### System notification · 2026-11-20 18:40:44
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1158,7 +1160,7 @@ Pushed. Waiting for CI on the new head.
 
 I'll report once both workflows finish on the new head commit.
 
-### User · 2026-11-20 18:49:23
+### System notification · 2026-11-20 18:49:23
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1173,7 +1175,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 That failure is on the old head (36473fb); the fix is already pushed and CI is rerunning.
 
-### User · 2026-11-20 18:53:49
+### System notification · 2026-11-20 18:53:49
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

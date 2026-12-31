@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-18T16:11:25+00:00 / 2026-11-18T22:38:46+00:00 |
 | Wall clock | 387.4 min |
 | Models | (model), (model) |
-| Human prompts | 5 (1 sent mid-turn) |
+| Human prompts | 4 (1 sent mid-turn) |
+| System notifications (not prompts) | 0 |
+| Other session events (not prompts) | 1 |
 | Assistant responses (API calls) | 237 + 10 in subagents |
 | Tool calls | 246 + 12 in subagents |
 | Tokens: input / cache write / cache read / output | 497 / 985,630 / 83,067,704 / 264,331 |
@@ -538,7 +540,7 @@ Seed spread is measured: AUC/ACC vary ~0.0003 with the Platt seed; precision/rec
 
 You've hit your individual spend limit · ask your admin for a higher limit · your 5-hour limit resets 9:10pm (UTC)
 
-### User · 2026-11-18 19:53:21
+### Session event · 2026-11-18 19:53:21
 
 <command-name>/model</command-name>
             <command-message>model</command-message>

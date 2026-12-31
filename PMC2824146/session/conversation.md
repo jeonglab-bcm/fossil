@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-16T17:43:21+00:00 / 2026-11-17T18:24:07+00:00 |
 | Wall clock | 1480.8 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 18 (0 sent mid-turn) |
+| Human prompts | 3 (0 sent mid-turn) |
+| System notifications (not prompts) | 15 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 305 + 18 in subagents |
 | Tool calls | 311 + 18 in subagents |
 | Tokens: input / cache write / cache read / output | 636 / 8,365,839 / 124,169,098 / 338,646 |
@@ -659,7 +661,7 @@ MAR replicate 1 reproduces exactly from scratch with the current package (all 46
 
 I'll be notified when the MAR study finishes, around 20:30 UTC.
 
-### User · 2026-11-16 19:15:00
+### System notification · 2026-11-16 19:15:00
 
 <task-notification>
 <task-id>bekprbmy4</task-id>
@@ -676,7 +678,7 @@ I'll be notified when the MAR study finishes, around 20:30 UTC.
 
 The 30-minute waiter timed out as expected. A 2-hour waiter is still running. MAR is at 8 of 20 chunks, on track for about 20:30 UTC. I'll pick up when it finishes.
 
-### User · 2026-11-16 20:25:13
+### System notification · 2026-11-16 20:25:13
 
 <task-notification>
 <task-id>briwoaqte</task-id>
@@ -742,7 +744,7 @@ Waiting for MNAR (about 22:40 UTC).
 
 I'll continue when the MNAR study finishes.
 
-### User · 2026-11-16 22:30:48
+### System notification · 2026-11-16 22:30:48
 
 <task-notification>
 <task-id>b4zeohrt3</task-id>
@@ -774,7 +776,7 @@ I'll write the page text with the final numbers. Waiting for the hypotheses run.
 
 I'll pick up when the hypotheses run finishes.
 
-### User · 2026-11-16 22:44:13
+### System notification · 2026-11-16 22:44:13
 
 <task-notification>
 <task-id>b46r2rlac</task-id>
@@ -844,7 +846,7 @@ A restart already cost work once, so I'll commit and push what's done to the bra
 
 The work so far is pushed to `pmc2824146-missing-covariates` (no pull request yet). The combined chunks are still running; I'll finish once they're in.
 
-### User · 2026-11-17 00:48:05
+### System notification · 2026-11-17 00:48:05
 
 <task-notification>
 <task-id>bicjh8kwt</task-id>
@@ -876,7 +878,7 @@ I'll check the run when it finishes.
 
 The last combined-mechanism replicates are committed and pushed. The final pipeline run is still going; I'll pick up when it reports back.
 
-### User · 2026-11-17 01:00:50
+### System notification · 2026-11-17 01:00:50
 
 <task-notification>
 <task-id>bot7wyofc</task-id>
@@ -1065,7 +1067,7 @@ Nothing was actually unpushed. GitHub already had the latest commit (5cc2981); t
 
 CI on [jeonglab-bcm/fossil#87](https://github.com/jeonglab-bcm/fossil/pull/87) is still running. Once it's green I'll push the final session ledger.
 
-### User · 2026-11-17 01:17:20
+### System notification · 2026-11-17 01:17:20
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1134,7 +1136,7 @@ Nothing was unpushed: the branch and GitHub were already at the same commit (e83
 
 CI is still running on that commit, and I'll report back when it finishes.
 
-### User · 2026-11-17 01:19:07
+### System notification · 2026-11-17 01:19:07
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1171,7 +1173,7 @@ The ledger commit retriggered CI, because path filters on a pull request look at
 
 I'll confirm CI on the final commit when it reports.
 
-### User · 2026-11-17 01:35:14
+### System notification · 2026-11-17 01:35:14
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1192,7 +1194,7 @@ That notification covers the previous head (e83665b), which was already green. S
 
 The final commit's CI is still running; I'll report when it finishes.
 
-### User · 2026-11-17 01:45:25
+### System notification · 2026-11-17 01:45:25
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1209,7 +1211,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results check on the final commit is green again: 279 of 279 agree. The reproduce job is still running, and I'll confirm when it finishes.
 
-### User · 2026-11-17 01:46:26
+### System notification · 2026-11-17 01:46:26
 
 <task-notification>
 <task-id>bwk0ue2gc</task-id>
@@ -1259,7 +1261,7 @@ One CI fix was needed after opening. The results check had passed every value bu
 
 I'm still subscribed to the PR and will see any review comments or CI changes.
 
-### User · 2026-11-17 01:46:45
+### System notification · 2026-11-17 01:46:45
 
 <task-notification>
 <task-id>b2ke14a64</task-id>
@@ -1273,7 +1275,7 @@ I'm still subscribed to the PR and will see any review comments or CI changes.
 
 Nothing has changed: CI on [jeonglab-bcm/fossil#87](https://github.com/jeonglab-bcm/fossil/pull/87) is still green and the PR still merges cleanly. That notice was from a background check I'd started before the final results came in.
 
-### User · 2026-11-17 01:48:06
+### System notification · 2026-11-17 01:48:06
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1288,7 +1290,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 Nothing new to do: this was GitHub's own completion notice for the CI run I already reported. All checks are green on the PR's final commit and it merges cleanly ([jeonglab-bcm/fossil#87](https://github.com/jeonglab-bcm/fossil/pull/87)). It's waiting on your review and merge.
 
-### User · 2026-11-17 18:08:10
+### System notification · 2026-11-17 18:08:10
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1397,7 +1399,7 @@ None of the numbers, verdicts or `results.json` changed. Only the render step an
 
 I replied on the review and re-requested review from hyunhwan-bcm. I'll report the CI result when it finishes.
 
-### User · 2026-11-17 18:13:50
+### System notification · 2026-11-17 18:13:50
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

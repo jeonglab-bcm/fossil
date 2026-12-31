@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-11T23:09:35+00:00 / 2026-11-13T22:38:44+00:00 |
 | Wall clock | 2849.1 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 8 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 6 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 250 + 8 in subagents |
 | Tool calls | 254 + 8 in subagents |
 | Tokens: input / cache write / cache read / output | 534 / 2,875,140 / 90,749,435 / 295,794 |
@@ -661,7 +663,7 @@ While CI runs, posting the self-review on the PR, as the skill's publishing rule
 
 The skill and results-check jobs pass; the reproduction job is still running.
 
-### User · 2026-11-12 00:52:30
+### System notification · 2026-11-12 00:52:30
 
 <task-notification>
 <task-id>blxs4270w</task-id>
@@ -674,7 +676,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Results check passes too. Waiting on the reproduction job.
 
-### User · 2026-11-12 00:57:08
+### System notification · 2026-11-12 00:57:08
 
 <task-notification>
 <task-id>blxs4270w</task-id>
@@ -705,7 +707,7 @@ The reproduce job failed. Reading its log.
 
 CI is rerunning on the fixed head.
 
-### User · 2026-11-12 01:03:06
+### System notification · 2026-11-12 01:03:06
 
 <task-notification>
 <task-id>b41myseqi</task-id>
@@ -900,7 +902,7 @@ Now replying to the reviewer on the PR, and watching CI.
 
 CI is running on the new head; I'll report when it finishes.
 
-### User · 2026-11-13 22:32:55
+### System notification · 2026-11-13 22:32:55
 
 <task-notification>
 <task-id>benikn79e</task-id>
@@ -948,7 +950,7 @@ Merged and pushed; the PR should be mergeable again. Watching CI.
 
 CI is running on the merged head.
 
-### User · 2026-11-13 22:37:12
+### System notification · 2026-11-13 22:37:12
 
 <task-notification>
 <task-id>bsnyliqu1</task-id>
@@ -961,7 +963,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Four checks are running.
 
-### User · 2026-11-13 22:38:43
+### System notification · 2026-11-13 22:38:43
 
 <task-notification>
 <task-id>bsnyliqu1</task-id>

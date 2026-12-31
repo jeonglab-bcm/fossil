@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-09T16:04:15+00:00 / 2026-11-09T21:50:14+00:00 |
 | Wall clock | 346.0 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 2 (0 sent mid-turn) |
+| Human prompts | 1 (0 sent mid-turn) |
+| System notifications (not prompts) | 1 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 289 + 16 in subagents |
 | Tool calls | 300 + 17 in subagents |
 | Tokens: input / cache write / cache read / output | 616 / 5,457,220 / 86,367,249 / 257,452 |
@@ -577,7 +579,7 @@ The PSSM-DT curve is the same in Figs 3 and 4 (mean gap 0.2 points); the AvePsco
 
 You've hit your individual spend limit · run /usage-credits to ask your admin for a higher limit · your 5-hour limit resets 1:30pm (America/Chicago)
 
-### User · 2026-11-09 19:16:16
+### System notification · 2026-11-09 19:16:16
 
 <task-notification>
 <task-id>b51cuhw62</task-id>
