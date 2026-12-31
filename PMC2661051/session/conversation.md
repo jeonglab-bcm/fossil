@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-17T14:49:45+00:00 / 2026-11-17T16:35:17+00:00 |
 | Wall clock | 105.5 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 7 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 5 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 263 + 17 in subagents |
 | Tool calls | 287 + 18 in subagents |
 | Tokens: input / cache write / cache read / output | 570 / 1,192,293 / 97,209,998 / 265,675 |
@@ -973,7 +975,7 @@ Every miss has a recorded cause, with the alternatives I tried and ruled out.
   - The session ledger includes your first message (the skill install), so the run counts 2 prompts rather than 1.
 - The pipeline needs R 4.3.3 with fixed Ubuntu 24.04 package versions, installed by `figure-reproduction/pipeline/install_r.sh`.
 
-### User · 2026-11-17 16:15:19
+### System notification · 2026-11-17 16:15:19
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1006,7 +1008,7 @@ The only review so far is an automated notice that code reviews on this reposito
 
 When CI finishes, I'll fix any failure, or, if it's green, push the final session ledger. I've also scheduled a check-in for 17:06 UTC in case GitHub's notification doesn't arrive.
 
-### User · 2026-11-17 16:16:04
+### System notification · 2026-11-17 16:16:04
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1021,7 +1023,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot reports all 477 results in the PR agree with the committed files; nothing to act on. Still waiting on the reproduce and skill jobs.
 
-### User · 2026-11-17 16:21:50
+### System notification · 2026-11-17 16:21:50
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1095,7 +1097,7 @@ The pipeline failed on CI. I've pushed fixes for the two causes I found; CI is r
 
 The pipeline still passes on a clean clone here, so the remaining risk is anything else that differs between this container and the runner. Once CI is green I'll update and push the session ledger.
 
-### User · 2026-11-17 16:28:41
+### System notification · 2026-11-17 16:28:41
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1110,7 +1112,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot still reports 477 of 477 results agree on the new head. Waiting for the reproduce job.
 
-### User · 2026-11-17 16:35:02
+### System notification · 2026-11-17 16:35:02
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

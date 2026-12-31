@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-16T18:04:46+00:00 / 2026-11-16T20:03:43+00:00 |
 | Wall clock | 119.0 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 7 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 5 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 213 + 9 in subagents |
 | Tool calls | 225 + 11 in subagents |
 | Tokens: input / cache write / cache read / output | 467 / 1,596,497 / 66,367,126 / 211,579 |
@@ -407,7 +409,7 @@ The seed spread is running in the background: 6 of 21 populations done, about 35
 
 The work so far is committed and pushed to `pmc2724427-logistic-bias`. No PR yet, and CI only runs on pull requests or main. I'm waiting for the seed-spread run to finish.
 
-### User · 2026-11-16 19:12:45
+### System notification · 2026-11-16 19:12:45
 
 <task-notification>
 <task-id>bxwi7gki6</task-id>
@@ -551,7 +553,7 @@ Both are running: CI on [jeonglab-bcm/fossil#84](https://github.com/jeonglab-bcm
 
 All three commits were already on GitHub (the remote branch is at 59cc464, same as local). The hook flagged them only because the shallow clone's local tracking setup didn't cover this branch, which is now fixed. The branch is up to date with `origin`. I'm still waiting on CI for [jeonglab-bcm/fossil#84](https://github.com/jeonglab-bcm/fossil/pull/84) and on the independent reviewer.
 
-### User · 2026-11-16 19:42:13
+### System notification · 2026-11-16 19:42:13
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -630,7 +632,7 @@ Pushed (5f6419f) and the PR body is updated. Now posting the self-review on the 
 
 The self-review is posted. CI is running on the latest commit. I'll check the reproduce job when it finishes, about 10 minutes.
 
-### User · 2026-11-16 19:49:48
+### System notification · 2026-11-16 19:49:48
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -705,7 +707,7 @@ CI's own outputs now pass every check. Committing and pushing both CI fixes.
 
 Pushed 0e7e58e. CI is rerunning on the new head. The reproduce job for the previous head (5f6419f) will fail the same way, and this commit fixes that.
 
-### User · 2026-11-16 19:54:02
+### System notification · 2026-11-16 19:54:02
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -732,7 +734,7 @@ This failure is on 5f6419f, before the fix. Confirming it's the same package-ins
 
 Confirmed: it's the package check failure that 0e7e58e fixes. On 0e7e58e the results check, skill and find jobs have passed, and the reproduce job is still running.
 
-### User · 2026-11-16 20:03:23
+### System notification · 2026-11-16 20:03:23
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

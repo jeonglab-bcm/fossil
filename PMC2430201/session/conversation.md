@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-18T16:47:53+00:00 / 2026-11-18T17:46:30+00:00 |
 | Wall clock | 58.6 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 5 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 3 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 155 + 38 in subagents |
 | Tool calls | 166 + 39 in subagents |
 | Tokens: input / cache write / cache read / output | 400 / 753,537 / 56,513,294 / 225,826 |
@@ -557,7 +559,7 @@ A separate reviewer checked every sentence of the write-up against the outputs. 
 - **Branch name:** I worked on `claude/tender-tesla-ho56dz`, the branch this environment requires, rather than the skill's `PMC2430201-<name>` convention.
 - **Final ledger:** once CI passes, I'll push the final session ledger.
 
-### User · 2026-11-18 17:40:34
+### System notification · 2026-11-18 17:40:34
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -582,7 +584,7 @@ CI is still running on [jeonglab-bcm/fossil#98](https://github.com/jeonglab-bcm/
 
 I'll be notified when CI finishes, and a check-in is scheduled for 18:31 UTC in case that notification never arrives. Once CI passes, I'll push the final session ledger.
 
-### User · 2026-11-18 17:41:08
+### System notification · 2026-11-18 17:41:08
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -641,7 +643,7 @@ The fix worked: the results-check comment posted, and all 2,325 results agree wi
 
 The results check now passes on [jeonglab-bcm/fossil#98](https://github.com/jeonglab-bcm/fossil/pull/98), and its comment posted: all 2,325 results agree with the committed files. The `skill` and `find` checks pass too. The full reproduction job is still running; I'll be notified when it finishes.
 
-### User · 2026-11-18 17:46:18
+### System notification · 2026-11-18 17:46:18
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

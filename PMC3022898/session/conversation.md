@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-17T14:56:37+00:00 / 2026-11-17T18:08:24+00:00 |
 | Wall clock | 191.8 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 9 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 7 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 218 + 32 in subagents |
 | Tool calls | 238 + 34 in subagents |
 | Tokens: input / cache write / cache read / output | 515 / 1,246,172 / 89,835,968 / 283,063 |
@@ -777,7 +779,7 @@ An independent review of every number in the write-up found 9 unsupported senten
 
 Once CI is green I'll push the final session ledger.
 
-### User · 2026-11-17 15:47:54
+### System notification · 2026-11-17 15:47:54
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -810,7 +812,7 @@ The review the PR received is only the automatic "reviews are manual here" notic
 
 When the checks finish I'll fix anything that fails, or push the final session ledger if they pass. If no update arrives, I'll check the PR again at about 16:39 UTC.
 
-### User · 2026-11-17 15:48:25
+### System notification · 2026-11-17 15:48:25
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -825,7 +827,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The repository's results check passed: 1,177 of 1,177 results agree with the committed outputs. That is two more than the 1,175 in my self-review comment, because the "in most cases" claim item was added afterwards. Still waiting on the `reproduce` job.
 
-### User · 2026-11-17 15:51:25
+### System notification · 2026-11-17 15:51:25
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -872,7 +874,7 @@ Nothing to act on: the automated results-check comment on [jeonglab-bcm/fossil#8
 
 The pull request is green and waiting on your review. I'll check it again at about 16:39 UTC unless something happens on it before then.
 
-### User · 2026-11-17 15:55:54
+### System notification · 2026-11-17 15:55:54
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -887,7 +889,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 CI finished on the new head commit (the final session ledger) of [jeonglab-bcm/fossil#88](https://github.com/jeonglab-bcm/fossil/pull/88), and no check is running or failed. The PR is waiting only on your review. I'll check it again at about 16:39 UTC unless something happens on it before then.
 
-### User · 2026-11-17 16:39:43
+### System notification · 2026-11-17 16:39:43
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -916,7 +918,7 @@ Nothing has changed on [jeonglab-bcm/fossil#88](https://github.com/jeonglab-bcm/
 
 I've stopped the scheduled check-ins. A new comment, review or CI result on the PR, or a message from you, will bring me back to it.
 
-### User · 2026-11-17 18:04:25
+### System notification · 2026-11-17 18:04:25
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -997,7 +999,7 @@ I applied all nine verdict changes from the review on [jeonglab-bcm/fossil#88](h
 
 Once CI is green on this commit I'll push the updated session ledger.
 
-### User · 2026-11-17 18:08:11
+### System notification · 2026-11-17 18:08:11
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

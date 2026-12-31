@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-20T15:33:53+00:00 / 2026-11-20T16:16:42+00:00 |
 | Wall clock | 42.8 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 5 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 3 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 122 + 0 in subagents |
 | Tool calls | 147 + 0 in subagents |
 | Tokens: input / cache write / cache read / output | 255 / 369,518 / 34,121,182 / 150,471 |
@@ -415,7 +417,7 @@ I opened one pull request for issue #77: [jeonglab-bcm/fossil#112](https://githu
 - **Branch:** the work is on `claude/inspiring-heisenberg-8e8kgr`, the branch this session is set to push to, not the `pmc1523355-…` name the skill suggests.
 - **Session ledger:** this session also did the skill install first, so the ledger counts 2 prompts rather than coming from a fresh session. The PR says so.
 
-### User · 2026-11-20 16:11:36
+### System notification · 2026-11-20 16:11:36
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -440,7 +442,7 @@ The only review so far is an automatic Claude Code Review note saying reviews in
 
 When CI finishes I'll be woken. If it's green, I'll rerun the session ledger and push it. If it fails, I'll fix the cause on the branch. As a fallback in case no event arrives, I've scheduled a check-in at 17:02 UTC.
 
-### User · 2026-11-20 16:13:36
+### System notification · 2026-11-20 16:13:36
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -455,7 +457,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot reports **121 of 121 results agree** with the committed outputs. Nothing to act on. Still waiting on the `reproduce` job.
 
-### User · 2026-11-20 16:16:31
+### System notification · 2026-11-20 16:16:31
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

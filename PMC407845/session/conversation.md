@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-13T17:39:25+00:00 / 2026-11-13T18:29:16+00:00 |
 | Wall clock | 49.9 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 5 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 3 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 166 + 0 in subagents |
 | Tool calls | 215 + 0 in subagents |
 | Tokens: input / cache write / cache read / output | 344 / 454,253 / 50,288,334 / 196,088 |
@@ -766,7 +768,7 @@ I've reproduced PMC407845 and opened one pull request: [jeonglab-bcm/fossil#62](
 
 Everything is in `PMC407845/`, plus the CI workflow, front-page row, README row and results page.
 
-### User · 2026-11-13 18:25:38
+### System notification · 2026-11-13 18:25:38
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -802,7 +804,7 @@ The only review so far is the repo bot saying reviews here run on request, so no
 
 I'll be woken when those jobs finish. If they're green, I'll refresh the session ledger and push it; if one fails, I'll fix the cause. In case GitHub's notification never reaches me, I've set one check-in for 19:16 UTC.
 
-### User · 2026-11-13 18:26:02
+### System notification · 2026-11-13 18:26:02
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -817,7 +819,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot reports all 263 of 263 results agree with the committed outputs, so nothing to do there. Still waiting on the two running CI jobs.
 
-### User · 2026-11-13 18:29:01
+### System notification · 2026-11-13 18:29:01
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

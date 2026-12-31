@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-09T16:13:08+00:00 / 2026-11-09T21:37:56+00:00 |
 | Wall clock | 324.8 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 28 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 26 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 356 + 20 in subagents |
 | Tool calls | 351 + 21 in subagents |
 | Tokens: input / cache write / cache read / output | 814 / 4,624,727 / 123,014,263 / 286,547 |
@@ -606,7 +608,7 @@ Waiting on the cluster. Where things stand:
 
 When the timing test reports, I'll decide what CI can rerun, then run the CV and leave-one-out fits on the cluster.
 
-### User · 2026-11-09 17:32:04
+### System notification · 2026-11-09 17:32:04
 
 <task-notification>
 <task-id>b7pda1u7c</task-id>
@@ -624,7 +626,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 The timing test is running now; I'll pick up from its result.
 
-### User · 2026-11-09 17:32:35
+### System notification · 2026-11-09 17:32:35
 
 <task-notification>
 <task-id>be8y8wh2r</task-id>
@@ -652,7 +654,7 @@ About 450 chains left. Meanwhile I'll debug `evaluate.py` on the partial profile
 
 I'll continue when the dev evaluation finishes.
 
-### User · 2026-11-09 17:59:08
+### System notification · 2026-11-09 17:59:08
 
 <task-notification>
 <task-id>bpdndj6eu</task-id>
@@ -705,7 +707,7 @@ All 2,458 PDB profiles are done. Packing them into `output/profiles/pdb_profiles
 
 I'll continue when the CV run finishes.
 
-### User · 2026-11-09 18:08:01
+### System notification · 2026-11-09 18:08:01
 
 <task-notification>
 <task-id>bju9knz6i</task-id>
@@ -769,7 +771,7 @@ Building the package's example data now: the candidate tables exist, and so does
 
 Example data is 0.6 MB, within the 1 MB limit. The package tests are queued; I'll continue when they report.
 
-### User · 2026-11-09 18:27:38
+### System notification · 2026-11-09 18:27:38
 
 <task-notification>
 <task-id>bovccfknr</task-id>
@@ -815,7 +817,7 @@ Launching the full Nextflow pipeline (default mode) on the cluster. On this firs
 
 I'll continue from the pipeline's events.
 
-### User · 2026-11-09 20:17:37
+### System notification · 2026-11-09 20:17:37
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -830,7 +832,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Pipeline started (FETCH, LOO_COMMITTED and PACKAGE submitted). Waiting for further events.
 
-### User · 2026-11-09 20:17:45
+### System notification · 2026-11-09 20:17:45
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -845,7 +847,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 FETCH has finished, and PUBLISHED, STRUCTURES and PREPARE are now queued. Waiting for the next events.
 
-### User · 2026-11-09 20:17:51
+### System notification · 2026-11-09 20:17:51
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -860,7 +862,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Progressing: SITES, PROTEOME and CV are running. Waiting.
 
-### User · 2026-11-09 20:17:59
+### System notification · 2026-11-09 20:17:59
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -873,7 +875,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Both CV processes are submitted. Waiting for the next event.
 
-### User · 2026-11-09 20:18:07
+### System notification · 2026-11-09 20:18:07
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -886,7 +888,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 FIGURES_1_2 is submitted. Waiting.
 
-### User · 2026-11-09 20:18:14
+### System notification · 2026-11-09 20:18:14
 
 <task-notification>
 <task-id>b0pef2p3k</task-id>
@@ -910,7 +912,7 @@ Expected failure: the tutorial notebook has never been executed. I'll run `check
 
 The earlier steps (published figures, structures, sites, Figs 1–2) completed before the stop. I'll rerun once the package tutorial is written.
 
-### User · 2026-11-09 20:18:46
+### System notification · 2026-11-09 20:18:46
 
 <task-notification>
 <task-id>boyaoa94h</task-id>
@@ -934,7 +936,7 @@ The package check passes: the wheel installs fresh, 7 tests pass, the tutorial r
 
 Rerun submitted; waiting for its result.
 
-### User · 2026-11-09 20:23:17
+### System notification · 2026-11-09 20:23:17
 
 <task-notification>
 <task-id>bzps1qxtd</task-id>
@@ -981,7 +983,7 @@ While the refit test runs, I'll check `build_page.py` for every `page` key it ex
 
 I'll write the page text once the refit numbers are in.
 
-### User · 2026-11-09 20:27:32
+### System notification · 2026-11-09 20:27:32
 
 <task-notification>
 <task-id>bdtgqwiae</task-id>
@@ -1024,7 +1026,7 @@ While it runs, I'll look at how the front page lists a paper so I can add this o
 
 I'll wait for the pipeline's result before writing the front-page row.
 
-### User · 2026-11-09 20:34:35
+### System notification · 2026-11-09 20:34:35
 
 <task-notification>
 <task-id>buvfzwkto</task-id>
@@ -1131,7 +1133,7 @@ Now the front-page row. Rows are ordered by publication date, newest first, so t
 
 The reviewer and the verification run are both in progress; I'll continue when they report.
 
-### User · 2026-11-09 20:43:34
+### System notification · 2026-11-09 20:43:34
 
 <task-notification>
 <task-id>bcvaack4g</task-id>
@@ -1203,7 +1205,7 @@ Notes, `results.json` and the page are regenerated; the summary is unchanged. Ch
 
 Waiting for the clean run to finish.
 
-### User · 2026-11-09 20:50:46
+### System notification · 2026-11-09 20:50:46
 
 <task-notification>
 <task-id>bfcdw2il1</task-id>
@@ -1242,7 +1244,7 @@ While it runs, I'll write the session ledger:
 
 I'll write the PR body after the final clean run reports.
 
-### User · 2026-11-09 20:59:21
+### System notification · 2026-11-09 20:59:21
 
 <task-notification>
 <task-id>buvfzwkto</task-id>
@@ -1254,7 +1256,7 @@ I'll write the PR body after the final clean run reports.
 
 Still waiting on the final clean-clone run.
 
-### User · 2026-11-09 21:08:39
+### System notification · 2026-11-09 21:08:39
 
 <task-notification>
 <task-id>bcvaack4g</task-id>
@@ -1298,7 +1300,7 @@ Comment and README changes only; they don't affect anything the clean run checks
 
 Waiting for the clean run to report.
 
-### User · 2026-11-09 21:14:48
+### System notification · 2026-11-09 21:14:48
 
 <task-notification>
 <task-id>bu74um9tb</task-id>
@@ -1338,7 +1340,7 @@ While CI runs, saving the non-obvious findings to memory for future sessions:
 
 Waiting for CI on PR #42.
 
-### User · 2026-11-09 21:16:56
+### System notification · 2026-11-09 21:16:56
 
 <task-notification>
 <task-id>b49oadfw3</task-id>
@@ -1388,7 +1390,7 @@ Conflicts resolved and pushed. Watching CI:
 
 Waiting for CI.
 
-### User · 2026-11-09 21:20:22
+### System notification · 2026-11-09 21:20:22
 
 <task-notification>
 <task-id>bfcdw2il1</task-id>
@@ -1400,7 +1402,7 @@ Waiting for CI.
 
 Still waiting on PR #42's CI.
 
-### User · 2026-11-09 21:21:49
+### System notification · 2026-11-09 21:21:49
 
 <task-notification>
 <task-id>bk3340gzz</task-id>
@@ -1412,7 +1414,7 @@ Still waiting on PR #42's CI.
 
 That was a stale watcher. Still waiting on PR #42's CI.
 
-### User · 2026-11-09 21:24:24
+### System notification · 2026-11-09 21:24:24
 
 <task-notification>
 <task-id>b8p50omo2</task-id>
@@ -1460,7 +1462,7 @@ The repo tool now exits 0 with every entry within tolerance. Committing, then th
 
 The clean-clone check is running (job 1579763). I'll push when it passes.
 
-### User · 2026-11-09 21:31:57
+### System notification · 2026-11-09 21:31:57
 
 <task-notification>
 <task-id>bdo7b8ii8</task-id>
@@ -1481,7 +1483,7 @@ If this event is something the user would act on now, send a PushNotification. R
 
 Pushed after a clean PASS (295 s, no missing or out-of-tolerance entries). Waiting for CI.
 
-### User · 2026-11-09 21:37:37
+### System notification · 2026-11-09 21:37:37
 
 <task-notification>
 <task-id>bxsapnl5y</task-id>
