@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-09T16:06:59+00:00 / 2026-11-16T23:11:39+00:00 |
 | Wall clock | 10504.7 min |
 | Models | claude-haiku-5-5, claude-opus-5-5 |
-| Human prompts | 16 (0 sent mid-turn) |
+| Human prompts | 5 (0 sent mid-turn) |
+| System notifications (not prompts) | 9 |
+| Other session events (not prompts) | 2 |
 | Assistant responses (API calls) | 479 + 24 in subagents |
 | Tool calls | 493 + 24 in subagents |
 | Tokens: input / cache write / cache read / output | 1,030 / 3,207,966 / 139,724,667 / 404,000 |
@@ -929,7 +931,7 @@ Waiting for the verification run. Drafting the pull-request description meanwhil
 
 You've hit your individual spend limit · run /usage-credits to ask your admin for a higher limit · your 5-hour limit resets 1:30pm (America/Chicago)
 
-### User · 2026-11-09 18:31:21
+### System notification · 2026-11-09 18:31:21
 
 <task-notification>
 <task-id>bkkzxxxee</task-id>
@@ -1019,7 +1021,7 @@ CI is running the `reproduce` job. Waiting for it to finish.
 
 I'll report once CI finishes.
 
-### User · 2026-11-09 20:49:53
+### System notification · 2026-11-09 20:49:53
 
 <task-notification>
 <task-id>bb1sh92fl</task-id>
@@ -1082,7 +1084,7 @@ Sources I searched for the Collins data:
 - [Collins et al. 2007 PDF (Duke course copy)](https://courses.cs.duke.edu/spring13/compsci662/pdf/collins.2007.pdf)
 - [PMC3108834](https://pmc.ncbi.nlm.nih.gov/articles/PMC3108834/)
 
-### User · 2026-11-10 19:26:30
+### System notification · 2026-11-10 19:26:30
 
 <task-notification>
 <task-id>bgmem3922</task-id>
@@ -1096,11 +1098,11 @@ Sources I searched for the Collins data:
 
 Nothing has changed since my last update. A leftover CI-watcher task just reported as failed, but only because my own cleanup command stopped it; CI itself passed. PR #38 stands as described.
 
-### User · 2026-11-10 19:33:49
+### Session event · 2026-11-10 19:33:49
 
 /compact
 
-### User · 2026-11-10 19:33:49
+### Session event · 2026-11-10 19:33:49
 
 <command-name>/compact</command-name>
             <command-message>compact</command-message>
@@ -1606,7 +1608,7 @@ While it runs, I'll fix the one-off script's docstring, which repeats the "one d
 
 The light run is on debugq (job 1610164); I'll pick up the Fig. 5 numbers when it finishes.
 
-### User · 2026-11-16 22:54:33
+### System notification · 2026-11-16 22:54:33
 
 <task-notification>
 <task-id>bde26sqey</task-id>
@@ -1678,7 +1680,7 @@ Rerunning the pipeline (resumed, so only the figures and results steps run again
 
 Resumed run submitted (job 1610176); I'll copy its outputs in once it finishes.
 
-### User · 2026-11-16 22:57:23
+### System notification · 2026-11-16 22:57:23
 
 <task-notification>
 <task-id>blkfmcqdm</task-id>
@@ -1708,7 +1710,7 @@ FIGURES was served from cache because Nextflow doesn't hash the script it calls.
 
 Job 1610177 is running with the figures step forced to rerun.
 
-### User · 2026-11-16 22:58:26
+### System notification · 2026-11-16 22:58:26
 
 <task-notification>
 <task-id>b2i9t224j</task-id>
@@ -1758,7 +1760,7 @@ Now a full pipeline rerun from scratch to confirm that a fresh run equals the co
 
 Memory updated; waiting on the clean run before committing.
 
-### User · 2026-11-16 23:03:23
+### System notification · 2026-11-16 23:03:23
 
 <task-notification>
 <task-id>bru7tqxyv</task-id>
@@ -1800,7 +1802,7 @@ Meanwhile, the reply to the review (posted once CI is green):
 
 The reply is drafted; I'll post it once CI finishes.
 
-### User · 2026-11-16 23:04:39
+### System notification · 2026-11-16 23:04:39
 
 <task-notification>
 <task-id>b5vrjjhcs</task-id>
@@ -1846,7 +1848,7 @@ Main's line plus our PMC2711306 sentence, as last time:
 
 Merged main (one README conflict, resolved) and pushed; waiting for CI on f1e8507.
 
-### User · 2026-11-16 23:11:34
+### System notification · 2026-11-16 23:11:34
 
 <task-notification>
 <task-id>bd86thej3</task-id>

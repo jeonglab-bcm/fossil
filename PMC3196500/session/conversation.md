@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-19T02:42:40+00:00 / 2026-11-19T03:56:04+00:00 |
 | Wall clock | 73.4 min |
 | Models | (not recorded) |
-| Human prompts | 6 (0 sent mid-turn) |
+| Human prompts | 2 (0 sent mid-turn) |
+| System notifications (not prompts) | 4 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 178 + 34 in subagents |
 | Tool calls | 185 + 35 in subagents |
 | Tokens: input / cache write / cache read / output | 437 / 625,239 / 63,473,844 / 225,060 |
@@ -576,7 +578,7 @@ An independent reviewer checked every number in the write-up and found 11 proble
 - **Branch name:** I used the session's required branch, `claude/practical-mendel-dzmue6`, not the skill's `pmc3196500-<name>` pattern.
 - **Final session record still to push:** after CI goes green I'll regenerate the session record, strip the model name and private details again, and push it.
 
-### User · 2026-11-19 03:37:22
+### System notification · 2026-11-19 03:37:22
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -599,7 +601,7 @@ CI is running on the PR. The `skill` and `find` checks have passed; the full rep
 
 The results-check bot reports 803 of 803 committed values agree. The `reproduce` job is still running; I'll be woken when it finishes.
 
-### User · 2026-11-19 03:44:04
+### System notification · 2026-11-19 03:44:04
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -678,7 +680,7 @@ When CI goes green I'll regenerate the session record and push it, after removin
 
 The branch history still has the earlier commit `ff1ce2c` with your first name and email domain in the session record, so squash-merge the PR to keep it out of `main`.
 
-### User · 2026-11-19 03:52:40
+### System notification · 2026-11-19 03:52:40
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -693,7 +695,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 The results-check bot finished on the new commit: all 803 committed values in `results.json` agree with the committed outputs. The full reproduction job is still running.
 
-### User · 2026-11-19 03:55:54
+### System notification · 2026-11-19 03:55:54
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

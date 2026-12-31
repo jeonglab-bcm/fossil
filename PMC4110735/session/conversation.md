@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-13T17:33:58+00:00 / 2026-12-02T17:25:58+00:00 |
 | Wall clock | 27352.0 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 14 (0 sent mid-turn) |
+| Human prompts | 3 (0 sent mid-turn) |
+| System notifications (not prompts) | 11 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 348 + 0 in subagents |
 | Tool calls | 355 + 0 in subagents |
 | Tokens: input / cache write / cache read / output | 709 / 4,169,040 / 140,596,362 / 280,234 |
@@ -908,7 +910,7 @@ The hook was misled by the shallow clone. It only tracked `main`, so the local b
 
 [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/61) is unchanged, and CI is still green on that commit.
 
-### User · 2026-11-13 18:54:11
+### System notification · 2026-11-13 18:54:11
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -931,7 +933,7 @@ Nothing on [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/
 
 Merging is your call; I won't merge it.
 
-### User · 2026-11-15 04:36:53
+### System notification · 2026-11-15 04:36:53
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1143,7 +1145,7 @@ The paper now stands at 34 results: 5 exact, 13 agree, 5 partly, 1 inconclusive,
 
 The review also lists "changes outside the paper folder" as not yet decided. That one is for the reviewer, and I left it alone. Merging is your call.
 
-### User · 2026-11-15 05:07:21
+### System notification · 2026-11-15 05:07:21
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1164,7 +1166,7 @@ These three were automated updates from the review fixes I'd already pushed. Non
 
 The PR is waiting on @hyunhwan-bcm's second review.
 
-### User · 2026-11-15 05:09:47
+### System notification · 2026-11-15 05:09:47
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1179,7 +1181,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 That notification confirms CI finished on the latest commit of [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/61), which I'd already confirmed was passing. Nothing changed and nothing needs action. The PR is still waiting on @hyunhwan-bcm's second review.
 
-### User · 2026-11-16 14:44:40
+### System notification · 2026-11-16 14:44:40
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1238,7 +1240,7 @@ So the paper's GeCON scores look like the score of a nearly complete network und
 
 The paper now stands at 5 exact, 14 agree, 4 partly, 1 inconclusive, 8 differ and 2 not attempted; 3 of those verdicts are the reviewer's. Merging is your call.
 
-### User · 2026-11-16 15:02:53
+### System notification · 2026-11-16 15:02:53
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1274,7 +1276,7 @@ The changes from the first review (Tables 4 and 5 set to "Differs", Figs 1 and 6
 
 CI passes on `8f2609a`, the PR has no merge conflict, and nothing new has been posted since my reply. Both of @hyunhwan-bcm's reviews still show "changes requested" until they review again. I've re-requested their review and it is still pending.
 
-### User · 2026-11-19 20:16:27
+### System notification · 2026-11-19 20:16:27
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1311,7 +1313,7 @@ Conflicts resolved. Checking whether `main` changed the shared checker that the 
 - **Checks:** CI passes on the new commit (including the reproduce run), and GitHub reports no merge conflict. The results check reports 189 of 189 results agree, and the shared checker scripts are the same as `main`'s.
 - **Review:** nothing new from @hyunhwan-bcm since 16 Nov. Both of their reviews still show "changes requested" until they review again.
 
-### User · 2026-11-19 20:24:03
+### System notification · 2026-11-19 20:24:03
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1326,7 +1328,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 That notification was the automated results check re-running after my merge commit `f1096f6`: 189 of 189 results still agree, so nothing needs action. [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/61) passes CI, has no merge conflict, and is waiting on @hyunhwan-bcm's next review.
 
-### User · 2026-11-19 20:26:23
+### System notification · 2026-11-19 20:26:23
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1341,7 +1343,7 @@ Notifications are queued for this session (more may arrive before you read them)
 
 That notification only confirms CI finished on `f1096f6`, which I'd already seen pass. [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/61) is still waiting on @hyunhwan-bcm's next review, and nothing else needs action.
 
-### User · 2026-11-20 18:56:05
+### System notification · 2026-11-20 18:56:05
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>
@@ -1360,7 +1362,7 @@ That was the automated results check refreshing its comment again, with 189 of 1
 
 I checked [jeonglab-bcm/fossil#61](https://github.com/jeonglab-bcm/fossil/pull/61) just now. It is still on `f1096f6` with no merge conflict. Nothing new has arrived from @hyunhwan-bcm since their 16 Nov review, so the PR is still waiting on them.
 
-### User · 2026-12-02 17:19:35
+### System notification · 2026-12-02 17:19:35
 
 <task-notification>
 <task-type>queued-remote-notifications</task-type>

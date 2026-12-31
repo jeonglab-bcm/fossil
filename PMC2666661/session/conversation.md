@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-11T16:06:09+00:00 / 2026-11-11T19:02:15+00:00 |
 | Wall clock | 176.1 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 5 (0 sent mid-turn) |
+| Human prompts | 1 (0 sent mid-turn) |
+| System notifications (not prompts) | 0 |
+| Other session events (not prompts) | 4 |
 | Assistant responses (API calls) | 275 + 60 in subagents |
 | Tool calls | 290 + 63 in subagents |
 | Tokens: input / cache write / cache read / output | 676 / 6,819,189 / 105,550,760 / 342,205 |
@@ -13,11 +15,11 @@
 
 ## Conversation
 
-### User · 2026-11-11 16:08:44
+### Session event · 2026-11-11 16:08:44
 
 <bash-input>git -C ~/Paper2Repro-installed log --oneline -1</bash-input>
 
-### User · 2026-11-11 16:08:46
+### Session event · 2026-11-11 16:08:46
 
 <bash-stdout>03efa0f Merge pull request #10 from jeonglab-bcm/claude/blissful-dirac-xdolgc</bash-stdout><bash-stderr></bash-stderr>
 
@@ -33,11 +35,11 @@ git -C ~/Paper2Repro fetch origin && git -C ~/Paper2Repro-installed checkout --d
 ```
 Then start a new session so the updated skills load.
 
-### User · 2026-11-11 16:11:07
+### Session event · 2026-11-11 16:11:07
 
 <bash-input>git fetch; git pull origin</bash-input>
 
-### User · 2026-11-11 16:11:09
+### Session event · 2026-11-11 16:11:09
 
 <bash-stdout>Already up to date.</bash-stdout><bash-stderr></bash-stderr>
 

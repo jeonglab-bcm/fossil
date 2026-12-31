@@ -5,7 +5,9 @@
 | Started / ended (UTC) | 2026-11-12T20:28:04+00:00 / 2026-11-16T17:49:46+00:00 |
 | Wall clock | 5601.7 min |
 | Models | claude-opus-5-5 |
-| Human prompts | 7 (0 sent mid-turn) |
+| Human prompts | 4 (0 sent mid-turn) |
+| System notifications (not prompts) | 3 |
+| Other session events (not prompts) | 0 |
 | Assistant responses (API calls) | 366 + 24 in subagents |
 | Tool calls | 378 + 24 in subagents |
 | Tokens: input / cache write / cache read / output | 792 / 6,579,995 / 156,214,289 / 400,023 |
@@ -1121,7 +1123,7 @@ Merge pushed (GitHub's "CONFLICTING" is likely stale). Waiting for CI on the new
 
 I'm waiting for CI on the merged head; once it's green I'll push the final ledger.
 
-### User · 2026-11-13 18:02:19
+### System notification · 2026-11-13 18:02:19
 
 <task-notification>
 <task-id>ba69zsj55</task-id>
@@ -1436,7 +1438,7 @@ The verification run is in progress. Meanwhile I'll draft the reply to Hwan once
 
 I'm waiting for the verification run to finish; I'll be notified.
 
-### User · 2026-11-16 17:37:08
+### System notification · 2026-11-16 17:37:08
 
 <task-notification>
 <task-id>bbk8oeayg</task-id>
@@ -1470,7 +1472,7 @@ Waiting for CI on the new head before replying to Hwan.
 
 CI is running on the new head. Once it's green I'll reply to Hwan, ask for a re-review, and push the final ledger.
 
-### User · 2026-11-16 17:49:00
+### System notification · 2026-11-16 17:49:00
 
 <task-notification>
 <task-id>b158w10v6</task-id>
