@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from paper2repro.check_results_v091 import check_layout
 
@@ -36,6 +37,25 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
 
 
+def run_checker(path):
+    """Adapt the early claims summary without modifying the paper or the vendored checker."""
+    data = json.loads(path.read_text())
+    cmd = [sys.executable, "-I", str(ROOT / "tools/paper2repro/check_results.py")]
+    if "claims_summary" not in data:
+        return subprocess.run([*cmd, str(path)], capture_output=True, text=True)
+    # PMC1800866 stored these counts beside summary. Move, never recompute,
+    # so stale counts still fail the shared check.
+    for source, target in (("claims_summary", "claims"), ("for_review", "for_review")):
+        if source in data:
+            if target in data["summary"]:
+                raise ValueError(f"{path}: duplicate {target} summary")
+            data["summary"][target] = data.pop(source)
+    with tempfile.TemporaryDirectory() as tmp:
+        adapted = Path(tmp) / f"{path.parent.name}.json"
+        adapted.write_text(json.dumps(data))
+        return subprocess.run([*cmd, str(adapted), "--root", str(path.parent)], capture_output=True, text=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="compare with this commit for pre-existing figure gaps")
@@ -48,8 +68,9 @@ def main():
     for path in files:
         name = path.relative_to(ROOT).as_posix()
         paper = path.parent.name
-        result = subprocess.run([sys.executable, "-I", str(ROOT / "tools/paper2repro/check_results.py"), str(path)])
+        result = run_checker(path)
         if result.returncode:
+            print(f"ERROR {paper}: {result.stderr or result.stdout}", file=sys.stderr)
             failed = True
             continue
         old = {}

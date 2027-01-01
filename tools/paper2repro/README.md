@@ -16,15 +16,8 @@ reviewer, link to the review) sets the item's verdict, and the check fails when 
 verdict than the one reviewed.
 
 A `results.json` that carries the paper's `claims` was written by the skill's newer checker, 0.9.1.
-`check_results.py` hands such a file, with the same arguments, to `check_results_v091.py`, from
-0.9.1 (Paper2Repro commit 6bbac1a) with support for the early top-level `claims_summary` and `for_review`
-counts in PMC1800866. Both formats are checked against the computed counts. The ready gate and
+`check_results.py` hands such a file, with the same arguments, to `check_results_v091.py`, the unchanged file of
+0.9.1 (Paper2Repro commit 6bbac1a). It is the checker those papers' own pipelines copy, so the ready gate and
 the pipeline compute the same verdicts: a field's `noise.runs` counts towards its verdict, a `review` needs a
 `reason {kind, text}`, a figure with a picture of ours needs `layout`, and the summary counts `claims` and
 `for_review`. Files without `claims` are checked exactly as before.
-
-`python3 tools/check_paper_results.py --base origin/main` checks all paper-level results in CI, including
-papers without `figure-reproduction/results.json`. It applies the shared frame rules to legacy figures too.
-An unchanged figure already missing layout or carrying an invalid threshold on the base is reported for
-backfill, not treated as a new failure. Changing the figure evidence or its picture removes that exemption.
-Omit `--base` for a strict inventory. Neither command runs a paper or updates its results.

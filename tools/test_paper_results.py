@@ -1,13 +1,11 @@
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
 
 from check_results import compare, pick
-from check_paper_results import ROOT, figure_errors
+from check_paper_results import ROOT, figure_errors, run_checker
 
 
 class FigureChecks(unittest.TestCase):
@@ -60,13 +58,13 @@ class FigureChecks(unittest.TestCase):
             data["for_review"] = data["summary"].pop("for_review", 0)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "results.json"
-            cmd = [sys.executable, str(ROOT / "tools/paper2repro/check_results.py"),
-                   str(path), "--root", str(paper)]
+            (path.parent / "figure-reproduction").symlink_to(paper / "figure-reproduction")
+            path.write_text(json.dumps(data))
+            self.assertEqual(run_checker(path).returncode, 0)
             for field in ("claims_summary", "for_review"):
                 bad = dict(data, **{field: -1})
                 path.write_text(json.dumps(bad))
-                result = subprocess.run(cmd, capture_output=True, text=True)
+                result = run_checker(path)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn(f"{field} is out of date", result.stderr)
-                subprocess.run(cmd + ["--write"], check=True, capture_output=True)
-                self.assertEqual(json.loads(path.read_text()), data)
+                self.assertIn("STALE summary", result.stderr)
+                self.assertEqual(json.loads(path.read_text()), bad)
