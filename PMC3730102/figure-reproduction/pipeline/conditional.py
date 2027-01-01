@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import dump, load_proteome, load_studies  # noqa: E402
+from common import dump, go_priority, load_proteome, load_studies  # noqa: E402
 from settings import ALPHA, CONDITIONS, K, LOCATIONS, RHO, THRESHOLD, TIES  # noqa: E402
 
 from condloc.dcknn import null_threshold  # noqa: E402
@@ -103,7 +103,7 @@ def main(run: Path, out: Path) -> None:
     s_used = [m for m in used if m in p.s]
     net_used = [m for m in used if m not in p.s]
     gold = np.flatnonzero(p.known)
-    s_counts = knn_counts({m: p.s[m] for m in s_used}, p, self_first=True, ties=TIES)
+    s_counts = knn_counts({m: p.s[m] for m in s_used}, p, self_first=True, ties=TIES, priority=go_priority(p, gold))
     studies = load_studies(run)
     n = len(p.accessions)
     P = np.zeros((n, len(LOCATIONS), len(CONDITIONS)))

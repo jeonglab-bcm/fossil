@@ -53,5 +53,6 @@ K = 5
 RHO = 2.0
 SEED = 20130506  # the paper's acceptance date; splits the gold standard for leave-two-out selection
 THRESHOLD = 0.40  # possibility degree of a high-confidence location (paper)
-TIES = "last"
+TIES = "first"
+GO_TIES = ["ER", "ER", "NU", "PM", "CY"]
 ALPHA = 0.005

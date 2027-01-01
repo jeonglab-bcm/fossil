@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import CONDITIONS, STUDIES  # noqa: E402
+from settings import CONDITIONS, GO_TIES, LOCATIONS, STUDIES  # noqa: E402
 
 from condloc.model import Proteome  # noqa: E402
 
@@ -25,6 +25,18 @@ def load_proteome(run: Path) -> tuple[Proteome, dict[str, str]]:
     p = Proteome.build(acc, [seq[a] for a in acc], [ann[a]["motif"] for a in acc], [ann[a]["go"] for a in acc],
                        locs, links)
     return p, symbol
+
+
+def go_priority(p: Proteome, gold: np.ndarray) -> dict[str, np.ndarray]:
+    size = np.asarray(p.s["GO"][gold].sum(axis=1)).ravel()
+    need = {loc: GO_TIES.count(loc) for loc in set(GO_TIES)}
+    pr = np.ones(len(gold), dtype=np.int64)
+    for i in np.flatnonzero(size == size.min()):
+        own = np.flatnonzero(p.labels[gold[i]])
+        if len(own) == 1 and need.get(LOCATIONS[own[0]], 0) > 0:
+            need[LOCATIONS[own[0]]] -= 1
+            pr[i] = 0
+    return {"GO": pr}
 
 
 def load_studies(run: Path) -> dict[str, list[tuple[list[str], np.ndarray, str]]]:

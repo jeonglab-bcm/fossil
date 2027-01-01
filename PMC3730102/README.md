@@ -32,7 +32,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 
 <!-- summary and table from results.json (check_results.py --markdown); do not edit by hand -->
 <!--RESULTS-SUMMARY-->
-7 agrees, 9 partly, 10 differs, 9 not attempted; 19 open causes.
+7 agrees, 8 partly, 11 differs, 9 not attempted; 19 open causes.
 
 | Item | Verdict | Measure |
 | --- | --- | --- |
@@ -44,15 +44,15 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | Fig. 2A, location sharing by expression correlation | agrees | 4 of 4 fields as printed |
 | Fig. 2B, AUC of static and network features | partly | 2 of 5 fields as printed |
 | Fig. 2C, known links among the most correlated pairs | differs | 0 of 2 fields as printed |
-| Fig. 2D, average AUC by kind of feature | partly | 1 of 6 fields as printed |
+| Fig. 2D, average AUC by kind of feature | differs | 0 of 6 fields as printed |
 | Fig. 2E, selected feature sets | agrees | 2 of 2 fields as printed |
 | High-confidence locations (text) | differs | 0 of 4 fields as printed |
 | Fig. 3A, NKX2-2 location map | differs | 0 of 3 fields as printed |
-| Fig. 3E, CPB1 location map | differs | 0 of 3 fields as printed |
-| Fig. 4A, KIF13A location map | partly | 2 of 3 fields as printed |
+| Fig. 3E, CPB1 location map | partly | 1 of 3 fields as printed |
+| Fig. 4A, KIF13A location map | differs | 0 of 3 fields as printed |
 | Fig. 5B, RNF138 location map | partly | 2 of 3 fields as printed |
 | Fig. 5C, TLX3 location map | partly | 1 of 3 fields as printed |
-| Fig. 6A, GFRA4 location map | partly | 2 of 3 fields as printed |
+| Fig. 6A, GFRA4 location map | partly | 1 of 3 fields as printed |
 | Fig. 6B, PSPN location map | partly | 1 of 3 fields as printed |
 | Fig. 6C, RET location map | agrees | 3 of 3 fields as printed |
 | SMAD4 location map (text, Suppl. Fig. S6A) | agrees | 3 of 3 fields as printed |
@@ -75,15 +75,17 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 
 The static part of the method comes back: interacting proteins that are co-expressed share a location most
 often, and the selected models predict GO locations with an AUC of 0.94 in leave-two-out cross-validation
-(paper 0.93). Three settings the paper does not state were found from its figures and counts: the GO feature
-set includes cellular-component terms (Fig. 2E), gold-standard proteins are scored with themselves in the
-training set for the maps, and tied neighbours are taken from the end of the gene-symbol order. With them the
-calibration the paper describes comes back (0.5% of gold-standard negatives called at possibility 0.40) and
-moves between ER and nucleus lead the mislocations, as published. The maps themselves do not: 33,436
-high-confidence locations against 29,999, 230 mislocated proteins against 157, and none of the 15 validated
-mislocations as published. Most validated proteins have no GO term in the 2007 data, so their maps hang on the
-order of tied neighbours, on the network (BIND and DIP are not available) and on the settings in the unavailable
-supplement (the calibration and the mislocation test).
+(paper 0.93). Four settings the paper does not state were recovered. The confidences the authors published in
+2008 for 3,767 human proteins (Lee et al. 2008, Table S15) decode exactly into neighbour votes: they fix the
+confidence formula, show that the GO feature set holds cellular-component terms and no electronic annotations,
+and give the five neighbours a protein without GO terms is assigned (2 ER, 1 nucleus, 1 plasma membrane,
+1 cytosol). The paper's counts imply that gold-standard proteins are scored with themselves for the maps. With
+these the calibration the paper describes comes back (0.5% of gold-standard negatives called at possibility
+0.40) and moves from the ER to the nucleus are the largest class of mislocation, as published. The maps
+themselves do not: 36,365 high-confidence locations against 29,999, 338 mislocated proteins against 157, and
+none of the 15 validated mislocations as published. Most validated proteins have no GO term in the 2007 data,
+so their maps hang on tied neighbours in the other feature sets, on the network (BIND and DIP are not
+available) and on the settings in the unavailable supplement (the calibration and the mislocation test).
 
 ## What is kept local
 

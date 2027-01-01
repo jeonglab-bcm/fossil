@@ -312,7 +312,7 @@ def main(src: Path, out: Path) -> None:
         in_net[b] += 1
     counts, per_condition = expression(src, out, res)
 
-    used = sorted(res.seq, key=lambda a: (res.symbol[a].upper(), a))
+    used = sorted(res.seq)
     with open(out / "proteins.tsv", "w") as h:
         h.write("accession\tsymbol\tlocations\tdegree\tlength\n")
         for a in used:

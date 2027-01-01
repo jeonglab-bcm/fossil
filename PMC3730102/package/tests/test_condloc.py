@@ -98,6 +98,10 @@ def test_neighbours_ties():
     first = cl.neighbours(x, x, k=2, self_index=own, self_first=True, ties="last")
     assert (first[:, 0] == own).all()
     assert first[0, 1] == 4 and first[4, 1] == 3
+    pr = np.array([1, 1, 0, 1, 0, 0])
+    assert cl.neighbours(q, x, k=3, priority=pr).tolist() == [[2, 4, 0]]
+    held = cl.neighbours(x, x, k=2, self_index=own, priority=pr)
+    assert held[2].tolist() == [4, 0] and held[0].tolist() == [2, 4]
 
 
 def test_bad_distance_raises():

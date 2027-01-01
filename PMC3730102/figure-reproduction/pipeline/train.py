@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import dump, load_proteome, load_studies  # noqa: E402
+from common import dump, go_priority, load_proteome, load_studies  # noqa: E402
 from settings import K, LOCATIONS, RHO, SEED, TIES  # noqa: E402
 
 from condloc import dcknn, features, network  # noqa: E402
@@ -182,7 +182,7 @@ def main(run: Path, out: Path) -> None:
     names = S_NAMES + [f"N1_{x}" for x in S_NAMES] + [f"N2_{x}" for x in S_NAMES] + ["L1", "L2"]
     gold = np.flatnonzero(p.known)
     labels = p.labels[gold]
-    counts = knn_counts({m: sets[m] for m in names}, p, query=gold, train=gold, ties=TIES)
+    counts = knn_counts({m: sets[m] for m in names}, p, query=gold, train=gold, ties=TIES, priority=go_priority(p, gold))
     print(f"29 feature sets and kNN ({time.time() - t0:.0f} s)", flush=True)
 
     # Fig. 2D: single-set AUC averaged over locations and over the sets of each kind; TR = selected models (LTOCV)

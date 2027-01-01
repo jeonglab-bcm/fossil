@@ -2,12 +2,14 @@
 
 Dividing: one kNN per feature set (subvector). Choosing: the k = 5 nearest training
 proteins in that subvector (Euclidean distance; equal distances go to the first or the last
-proteins of the training set).
-Synthesising: for location l, mu_l = [ (1/k) sum_m n_ml phi_m ]^(1/sqrt(M)), where n_ml is
+proteins of the training set, or to those with the lowest priority value).
+Synthesising: for location l, mu_l = [ (1/(kM)) sum_m n_ml phi_m ]^(1/sqrt(M)), where n_ml is
 the number of the k neighbours in subvector m that have location l, phi_m the AUC of
-subvector m alone divided by the sum over the selected subvectors (so the phi_m sum to 1
-and mu_l lies between 0 and 1), and M the number of selected subvectors. The subvectors
-for each location are chosen by forward selection on the AUC.
+subvector m alone divided by the sum over the selected subvectors (so the phi_m sum to 1),
+and M the number of selected subvectors. The division by M is not in the printed formula:
+the confidences Lee et al. 2008 published for 3,767 human proteins (Table S15) are exactly
+of this form, with a largest value of M^(-1/sqrt(M)). The subvectors for each location are
+chosen by forward selection on the AUC.
 """
 
 from __future__ import annotations
@@ -44,7 +46,14 @@ def roc_curve(scores: np.ndarray, positive: np.ndarray) -> tuple[np.ndarray, np.
 
 
 def neighbours(query: np.ndarray, train: np.ndarray, k: int = K, self_index: np.ndarray | None = None,
-               chunk: int = 1024, self_first: bool = False, ties: str = "first") -> np.ndarray:
+               chunk: int = 1024, self_first: bool = False, ties: str = "first",
+               priority: np.ndarray | None = None) -> np.ndarray:
+    if priority is not None:
+        perm = np.argsort(np.asarray(priority), kind="stable")
+        inv = np.empty(len(perm), dtype=np.int64)
+        inv[perm] = np.arange(len(perm))
+        si = None if self_index is None else np.where(self_index >= 0, inv[np.maximum(self_index, 0)], -1)
+        return perm[neighbours(query, np.asarray(train)[perm], k, si, chunk, self_first, ties)]
     q = np.asarray(query, dtype=np.float64)
     t = np.asarray(train, dtype=np.float64)
     tn = (t * t).sum(axis=1)
@@ -78,7 +87,7 @@ def label_counts(nbrs: np.ndarray, train_labels: np.ndarray) -> np.ndarray:
 def confidence(counts: Mapping[str, np.ndarray], selected: Sequence[str], weights: Mapping[str, float],
                location: int, k: int = K) -> np.ndarray:
     total = sum(weights[m] for m in selected)
-    tot = sum(counts[m][:, location] * weights[m] for m in selected) / (k * total)
+    tot = sum(counts[m][:, location] * weights[m] for m in selected) / (k * total * len(selected))
     return np.power(tot, 1.0 / np.sqrt(len(selected)))
 
 

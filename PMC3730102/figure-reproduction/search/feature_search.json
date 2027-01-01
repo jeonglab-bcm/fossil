@@ -1,5 +1,5 @@
 {
- "note": "One-off searches for two settings the paper does not state. Single-set AUCs are leave-one-out on the gold standard with the first tied proteins in accession order; the end-to-end runs are the whole pipeline.",
+ "note": "One-off searches for settings the paper does not state. Single-set AUCs are leave-one-out on the gold standard with the first tied proteins in accession order; the end-to-end runs are the whole pipeline. lee2008_predictions decodes the confidences Lee et al. 2008 published for 3,767 human proteins without a GO location (NAR 36:e136, Supplementary Table S15).",
  "go_feature_set": {
   "published": {
    "lee2013_fig2e_read": {
@@ -162,8 +162,36 @@
   ]
  },
  "tie_order": {
-  "note": "A protein without a GO term is equally near each of the 219 gold-standard proteins with one term. Locations of the five taken as its neighbours, by order of the training set.",
-  "neighbours_of_a_protein_without_go_terms": {
+  "note": "A protein without a GO term is equally near every gold-standard protein with one term. In the 2007 annotation file, before mapping to current UniProt, these are 256 of the 4,597 gold-standard proteins; locations_of_the_256 counts them. Below, the locations of the five taken as neighbours under ten orders of that file. The authors' five are 2 ER, 1 NU, 1 PM, 1 CY (lee2008_predictions); no order gives them.",
+  "locations_of_the_256": {
+   "PM": 71,
+   "NU": 63,
+   "ER": 42,
+   "MT": 41,
+   "GL": 18,
+   "NO": 8,
+   "PX": 5,
+   "AT": 5,
+   "CT": 4,
+   "CY": 4,
+   "VU": 3,
+   "LS": 2
+  },
+  "neighbours_by_order_of_the_2007_annotation_file": {
+   "file order, first": [
+    "NU",
+    "MT",
+    "GL",
+    "PM",
+    "NU"
+   ],
+   "file order, last": [
+    "NU",
+    "NU",
+    "GL",
+    "GL",
+    "NU"
+   ],
    "accession, first": [
     "NU",
     "PM",
@@ -173,38 +201,52 @@
    ],
    "accession, last": [
     "MT",
-    "MT",
     "NO,NU",
     "PM",
-    "ER"
-   ],
-   "gene symbol, first": [
-    "MT",
-    "PX",
     "PM",
-    "MT",
     "ER"
-   ],
-   "gene symbol, last": [
-    "ER",
-    "NU",
-    "ER",
-    "ER",
-    "NO,NU"
    ],
    "entry name, first": [
     "PM",
-    "MT",
-    "PX",
     "PM",
-    "MT"
+    "LS,VU",
+    "PM",
+    "NU"
    ],
    "entry name, last": [
     "NU",
     "ER",
     "ER",
-    "NO,NU",
-    "GL"
+    "MT",
+    "NO,NU"
+   ],
+   "gene symbol, first": [
+    "NU",
+    "MT",
+    "PX",
+    "PM",
+    "MT"
+   ],
+   "gene symbol, last": [
+    "MT",
+    "PM",
+    "PM",
+    "ER",
+    "NU"
+   ],
+   "IPI, first": [
+    "NU",
+    "ER",
+    "MT",
+    "PM",
+    "PM"
+   ],
+   "IPI, last": [
+    "PM",
+    "MT",
+    "GL",
+    "MT",
+    "MT"
    ]
   },
   "published": {
@@ -218,7 +260,8 @@
   },
   "runs": [
    {
-    "order": "accession, first",
+    "rule": "first in accession order",
+    "tied_five": "NU 1, PM 4",
     "fig5a_share_of_the_five_er_moves": 9.2,
     "fig2d_l1": 0.667,
     "fig2d_l2": 0.657,
@@ -230,7 +273,8 @@
     "published_maps_top_location": "10 of 24"
    },
    {
-    "order": "gene symbol, last",
+    "rule": "last in gene-symbol order",
+    "tied_five": "ER 3, NU 2",
     "fig5a_share_of_the_five_er_moves": 46.1,
     "fig2d_l1": 0.647,
     "fig2d_l2": 0.638,
@@ -240,7 +284,102 @@
     "fig3j_correct": 80,
     "published_maps_mean_abs_difference": 0.069,
     "published_maps_top_location": "11 of 24"
+   },
+   {
+    "rule": "first in accession order, the authors' five tied GO neighbours first (as run)",
+    "tied_five": "ER 2, NU 1, PM 1, CY 1",
+    "fig5a_share_of_the_five_er_moves": 55.6,
+    "fig2d_l1": 0.667,
+    "fig2d_l2": 0.661,
+    "locations": 36365,
+    "proteins": 10205,
+    "mislocations": 338,
+    "fig3j_correct": 79,
+    "published_maps_mean_abs_difference": 0.063,
+    "published_maps_top_location": "9 of 24"
    }
   ]
+ },
+ "lee2008_predictions": {
+  "form": "confidence = [ sum_m n_m phi_m / (k M) ] ^ (1 / sqrt(M)), k = 5, n_m the votes of set m (0 to 5), phi_m summing to 1",
+  "decoded": {
+   "nucleus": {
+    "sets": 4,
+    "weights": [
+     0.2256,
+     0.242,
+     0.2654,
+     0.2671
+    ],
+    "confidences": 1699,
+    "exact": 1699,
+    "largest": 0.5
+   },
+   "plasma membrane": {
+    "sets": 3,
+    "weights": [
+     0.3162,
+     0.3399,
+     0.3439
+    ],
+    "confidences": 1137,
+    "exact": 1137,
+    "largest": 0.5303
+   },
+   "cytosol": {
+    "sets": 5,
+    "weights": [
+     0.1482,
+     0.1807,
+     0.1886,
+     0.2234,
+     0.2592
+    ],
+    "confidences": 319,
+    "exact": 319
+   },
+   "ER": {
+    "sets": 7,
+    "weights": [
+     0.1159,
+     0.1193,
+     0.1258,
+     0.1366,
+     0.1406,
+     0.1777,
+     0.184
+    ],
+    "confidences": 619,
+    "exact": 619
+   }
+  },
+  "not_decoded": "the nine other locations: too few published confidences to find the weights",
+  "go_set": "the set of largest weight in each location (nucleus 0.97 and ER 0.89 of Table D3 follow from the weights)",
+  "go_votes_of_proteins_without_a_go_term": {
+   "nucleus": {
+    "votes": 1,
+    "share": "390 of 491"
+   },
+   "plasma membrane": {
+    "votes": 1,
+    "share": "123 of 198"
+   },
+   "cytosol": {
+    "votes": 1,
+    "share": "74 of 89"
+   },
+   "ER": {
+    "votes": 2,
+    "share": "146 of 187"
+   }
+  },
+  "share_at_those_votes_by_annotation_in_the_2007_file": {
+   "no term outside electronic annotation": "733 of 965",
+   "electronic annotations only": "602 of 787",
+   "no term of any evidence code": "131 of 178",
+   "cellular-component terms only, not electronic": "38 of 81",
+   "function or process terms, not electronic": "824 of 2688"
+  },
+  "reading": "Electronic annotations are not in the GO set (proteins that have only those vote like proteins with no term); cellular-component terms are (proteins that have only those do not). The five tied neighbours of a protein without a GO term are 2 ER, 1 nucleus, 1 plasma membrane and 1 cytosol."
  }
 }
