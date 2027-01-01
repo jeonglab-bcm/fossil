@@ -532,6 +532,17 @@ def main():
         summary["for_review"] = len(for_review)
     if data.get("claims"):
         summary["claims"] = {r: sum(c.get("result") == r for c in data["claims"]) for r in sorted(CLAIM_RESULTS)}
+    # The early claims format (PMC1800866) stored these two counts at the
+    # top level. Validate the counts and preserve the format on --write.
+    if "claims_summary" in data:
+        for field, key in (("claims_summary", "claims"), ("for_review", "for_review")):
+            expected = summary.pop(key, None)
+            if data.get(field) != expected:
+                stale.append(f"{field} is out of date")
+                if expected is None:
+                    data.pop(field, None)
+                else:
+                    data[field] = expected
     if data.get("summary") != summary:
         stale.append("summary is out of date")
         data["summary"] = summary
