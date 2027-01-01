@@ -5,7 +5,7 @@ prepare.py SOURCES OUTDIR
 Writes to OUTDIR:
   proteins.tsv      accession, symbol, gold-standard locations, in network, sequence length
   edges.tsv         the pooled interaction network (accession pairs and their sources)
-  annotations.json  InterPro motifs and GO function/process terms per protein (S_Motif, S_GO)
+  annotations.json  InterPro motifs and GO terms of all three branches, electronic annotations left out (S_Motif, S_GO)
   sequences.tsv     accession and sequence for every protein used
   expr_<study>.npz  log2, quantile-normalised, gene-level expression of each study's selected samples
   prepare.json      the counts behind Table 1B, 1C and 1D
@@ -114,16 +114,15 @@ def gold_standard(src: Path, res: Resolver):
             if line.startswith("!"):
                 continue
             p = line.rstrip("\n").split("\t")
-            if not p[0].startswith("UniProt") or "NOT" in p[3] or "taxon:9606" not in p[12]:
+            if not p[0].startswith("UniProt") or "NOT" in p[3] or "taxon:9606" not in p[12] or p[6] not in CODES_GOLD:
                 continue
             acc = res.acc(accession=p[1], symbol=p[2], synonyms=p[10].split("|"))
             if acc is None:
                 unresolved.add(p[1])
                 continue
             term = alt.get(p[4], p[4])
-            if p[8] in ("F", "P"):
-                fn[acc].add(term)  # GO function and process terms (S_GO); cellular component left out
-            elif p[8] == "C" and p[6] in CODES_GOLD:
+            fn[acc].add(term)
+            if p[8] == "C":
                 anc = ancestors(term, parents, memo)
                 for loc, go in LOC_TERMS.items():
                     if go in anc:
@@ -313,7 +312,7 @@ def main(src: Path, out: Path) -> None:
         in_net[b] += 1
     counts, per_condition = expression(src, out, res)
 
-    used = sorted(res.seq)  # every human Swiss-Prot protein; those outside the network keep self-only network sets
+    used = sorted(res.seq, key=lambda a: (res.symbol[a].upper(), a))
     with open(out / "proteins.tsv", "w") as h:
         h.write("accession\tsymbol\tlocations\tdegree\tlength\n")
         for a in used:

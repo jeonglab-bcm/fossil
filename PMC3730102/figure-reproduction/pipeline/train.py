@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import dump, load_proteome, load_studies  # noqa: E402
-from settings import K, LOCATIONS, RHO, SEED  # noqa: E402
+from settings import K, LOCATIONS, RHO, SEED, TIES  # noqa: E402
 
 from condloc import dcknn, features, network  # noqa: E402
 from condloc.model import knn_counts, leave_two_out, network_sets, train  # noqa: E402
@@ -182,7 +182,7 @@ def main(run: Path, out: Path) -> None:
     names = S_NAMES + [f"N1_{x}" for x in S_NAMES] + [f"N2_{x}" for x in S_NAMES] + ["L1", "L2"]
     gold = np.flatnonzero(p.known)
     labels = p.labels[gold]
-    counts = knn_counts({m: sets[m] for m in names}, p, query=gold, train=gold)
+    counts = knn_counts({m: sets[m] for m in names}, p, query=gold, train=gold, ties=TIES)
     print(f"29 feature sets and kNN ({time.time() - t0:.0f} s)", flush=True)
 
     # Fig. 2D: single-set AUC averaged over locations and over the sets of each kind; TR = selected models (LTOCV)
@@ -209,7 +209,7 @@ def main(run: Path, out: Path) -> None:
     corr = correlated_adjacency(p, studies["normal"], len(p.edges))
     csets = network_sets(p, adj=corr, rho=RHO, prefix="C", plcp_adj=corr)
     cnames = list(csets)
-    ccounts = knn_counts(csets, p, query=gold, train=gold)
+    ccounts = knn_counts(csets, p, query=gold, train=gold, ties=TIES)
     allc = {**counts, **ccounts}
     pnames = [m for m in names if m not in S_NAMES]
     configs = {"single+physical+correlated": names + cnames, "physical+correlated": pnames + cnames,

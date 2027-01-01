@@ -319,8 +319,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -353,20 +363,20 @@
     "figure-reproduction/output/fig2b_overlay.png"
    ],
    "cause": {
-    "category": "data_differs",
-    "summary": "The four configurations come back in the paper's order, 0.03 to 0.08 lower; the gaps between them differ (ours 0.02, 0.02 and 0.08 against the paper's 0.04, 0.05 and 0.07). The gold standard (4,269 against 4,570 proteins) and the network are rebuilt, and how leave-two-out was run is not stated.",
+    "category": "undocumented_setting",
+    "summary": "Three of the four configurations round to within 0.01 of the paper (0.94, 0.92 and 0.86 against 0.95, 0.91 and 0.86), in the paper's order. Correlated pairs alone score 0.86 against 0.79: how many correlated pairs the paper took, and from which condition, is not stated; ours are as many as the physical links, from normal brain. Our curves rise faster at low false-positive rates than the published ones.",
     "evidence": [
      "figure-reproduction/output/fig2.json"
     ],
     "hypotheses": [
      {
-      "hypothesis": "Fewer gold-standard proteins lower every AUC",
-      "test": "Compare Fig. 2D's single-set AUCs, which need no selection: S 0.63 as published, network sets 0.02 to 0.03 higher than published",
+      "hypothesis": "The GO set holds function and process terms only, as Lee et al. 2008 describe",
+      "test": "0.867, 0.845, 0.826 and 0.743: every configuration below the paper, by 0.03 to 0.08",
       "result": "rejected"
      },
      {
-      "hypothesis": "Our leave-two-out is stricter than the paper's (selection and report on disjoint halves)",
-      "test": "TR in Fig. 2D: 0.86 against 0.93 with the same split; the paper's selection details are in the unavailable supplement",
+      "hypothesis": "The paper's correlated network is sparser than ours",
+      "test": "The number of correlated pairs is not printed; with 84,309 pairs, as many as the physical links, the correlated sets alone reach 0.862",
       "result": "inconclusive"
      }
     ],
@@ -477,8 +487,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -504,20 +524,20 @@
    ],
    "cause": {
     "category": "data_differs",
-    "summary": "S comes back at 0.63. The network kinds are 0.02 to 0.03 higher (our network and gold standard are rebuilt) and the selected models (TR) are 0.07 lower.",
+    "summary": "The selected models (TR) reach 0.94 against 0.93, and L1 and L2 come back at 0.65 and 0.64 against 0.64 and 0.64. S, N1 and N2 are 0.02 to 0.04 higher than published; the gold standard (4,269 against 4,570 proteins) and the network are rebuilt.",
     "evidence": [
      "figure-reproduction/output/fig2.json"
     ],
     "hypotheses": [
      {
-      "hypothesis": "Single-protein features are computed as in the paper",
-      "test": "S averaged over 9 sets and 13 locations: 0.632 against 0.63",
-      "result": "supported"
+      "hypothesis": "The GO set holds function and process terms only, as Lee et al. 2008 describe",
+      "test": "S then averages 0.632, the printed 0.63, but the GO set alone scores 0.73 against 0.85 read from Fig. 2E, and TR falls to 0.865",
+      "result": "rejected"
      },
      {
-      "hypothesis": "The TR gap is our stricter leave-two-out",
-      "test": "Forward selection on the same rows it is scored on gives a higher TR (in-sample), but that is not what the paper describes; the paper's protocol is in the unavailable supplement",
-      "result": "inconclusive"
+      "hypothesis": "Ties go to the first proteins in accession order",
+      "test": "L1 0.667 and L2 0.657 instead of 0.647 and 0.638 (paper 0.64 and 0.64)",
+      "result": "rejected"
      },
      {
       "hypothesis": "The network kinds are higher because our network is denser around gold-standard proteins",
@@ -555,8 +575,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -616,8 +646,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -634,7 +674,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -657,25 +697,30 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "31,237 locations for 9,889 proteins at possibility 0.40 or more, 4% above the paper's 29,999 and 9,543. Annotated proteins come back at 1.01 calls per annotated location and condition (paper 1.02). The excess is in proteins without a GO location: 18,996 locations for 6,404 proteins against 13,977 for 5,011; our network has 6,854 such proteins, the paper's at most 6,287. At this cut 0.9% of gold-standard negatives are called (under 0.5% in 11 of 13 locations, 5 to 9% for nucleus and plasma membrane) against the paper's P < 0.005. The calibration (Suppl. Fig. S5) is in the unavailable supplement.",
+    "summary": "33,436 locations for 10,097 proteins at possibility 0.40 or more, 11% and 6% above the paper's 29,999 and 9,543. The calibration the paper describes comes back: at this cut 0.50% of gold-standard negatives are called (paper P < 0.005; under 0.5% in 11 of 13 locations, 5.5% for nucleus and 2.4% for plasma membrane) and annotated proteins get 1.02 calls per annotated location and condition (paper 1.02). The excess is in proteins without a GO location: 21,113 locations for 6,603 proteins against 13,977 for 5,011. Our network holds 6,854 such proteins and 96% of them get a call; the paper's holds at most 6,287. The calibration figure (Suppl. Fig. S5) is in the unavailable supplement.",
     "evidence": [
      "figure-reproduction/output/clm.json (high_confidence, annotated, negatives_called, null_calls)"
     ],
     "hypotheses": [
      {
       "hypothesis": "Gold-standard proteins are scored without themselves, as in cross-validation",
-      "test": "Possibility >= 0.40 then gives 194,855 locations for 10,351 proteins; median possibility 0.39",
+      "test": "Possibility >= 0.40 then gives 240,947 locations for 10,351 proteins; median possibility 0.43",
       "result": "rejected"
      },
      {
       "hypothesis": "Gold-standard proteins are scored with themselves in the training set",
-      "test": "31,237 locations for 9,889 proteins; 89% of all possibility degrees are 0, as in the published maps",
+      "test": "33,436 locations for 10,097 proteins; 88% of all possibility degrees are 0, as in the published maps",
       "result": "supported"
      },
      {
       "hypothesis": "High confidence means confidence above 99.5% of gold-standard negatives, not possibility 0.40",
-      "test": "22,729 locations for 7,814 proteins (clm.json, null_calls); the cells Fig. 3I marks follow possibility 0.40",
-      "result": "rejected"
+      "test": "28,898 locations for 9,242 proteins (clm.json, null_calls), 4% and 3% below the paper; the cells Fig. 3I marks follow possibility 0.40, and the paper equates the two cuts",
+      "result": "inconclusive"
+     },
+     {
+      "hypothesis": "Ties go to the first proteins in accession order",
+      "test": "30,955 locations for 9,989 proteins, 3% and 5% above the paper, but ER moves then all but vanish from the mislocations (Fig. 5A)",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -712,8 +757,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -730,7 +785,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -753,20 +808,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -807,8 +867,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -825,7 +895,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -848,20 +918,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -902,8 +977,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -920,7 +1005,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -943,20 +1028,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -997,8 +1087,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1015,7 +1115,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1038,20 +1138,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1092,8 +1197,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1110,7 +1225,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1133,20 +1248,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1187,8 +1307,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1205,7 +1335,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1228,20 +1358,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1282,8 +1417,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1300,7 +1445,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1323,20 +1468,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1377,8 +1527,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1395,7 +1555,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1418,20 +1578,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1472,8 +1637,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1490,7 +1665,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1513,20 +1688,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1651,8 +1831,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1669,7 +1859,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1696,20 +1886,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Our maps call 14 of the 28 observed locations (paper 20) and 8 of the 72 unobserved (paper 2): 78 of the 100 tests come back against 90.",
+    "summary": "Our maps call 17 of the 28 observed locations (paper 20) and 9 of the 72 unobserved (paper 2): 80 of the 100 tests come back against 90.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1738,8 +1933,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1756,7 +1961,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1783,24 +1988,24 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Our rule gives 159 proteins against 157, but the kinds differ (Fig. 5A) and of the 15 validated mislocations only AGAP1 is among them, from a different location, so the near-equal count is no evidence that the rule is the paper's. The test behind 'P < 0.01' (Suppl. Fig. S15) is in the unavailable supplement.",
+    "summary": "Our rule gives 230 proteins against 157. Moves between ER and nucleus lead, as in the paper (Fig. 5A), but none of the 15 validated mislocations is among the 230. The test behind 'P < 0.01' (Suppl. Fig. S15) is in the unavailable supplement.",
     "evidence": [
      "figure-reproduction/output/clm.json (mislocation_variants)"
     ],
     "hypotheses": [
      {
       "hypothesis": "Any consistent change of the top location",
-      "test": "472 proteins",
+      "test": "619 proteins",
       "result": "rejected"
      },
      {
       "hypothesis": "The new location is high-confidence in both gliomas",
-      "test": "288 proteins",
+      "test": "429 proteins",
       "result": "rejected"
      },
      {
       "hypothesis": "... and the old location loses high confidence in both",
-      "test": "62 proteins",
+      "test": "82 proteins",
       "result": "rejected"
      }
     ],
@@ -1854,8 +2059,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -1872,7 +2087,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -1899,20 +2114,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "Ours are mostly between nucleus and plasma membrane (NU to PM 37%, PM to NU 21%); the paper's are dominated by moves into and out of the ER, which our maps rarely make.",
+    "summary": "Nucleus to ER (24.8%) and ER to nucleus (12.6%) lead, as in the paper (15.92% and 21.66%); the five published ER moves make up 46% of ours against 62%. Plasma membrane to nucleus (20.4%) and nucleus to plasma membrane (19.6%) are as common here; the paper has 3.82% for the first and does not label the second.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -1955,7 +2175,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Network sources: HPRD and Reactome complex co-membership from the Pathway Commons 2011 archive, Rual, Stelzl and Ewing from BioGRID (2011) by PubMed ID, Ramani 2005 Additional file 4 without orthology-only links",
@@ -2047,8 +2267,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -2065,7 +2295,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -2095,13 +2325,18 @@
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -2186,8 +2421,18 @@
      "source": "our_choice"
     },
     {
-     "what": "Euclidean distance for every kNN; ties broken by gold-standard order",
-     "source": "our_choice"
+     "source": "found_by_search",
+     "what": "The GO feature set holds the terms of all three GO branches annotated without electronic evidence (IEA) in the 2007-01 file, the annotations the gold standard is drawn from",
+     "sensitivity": "Lee et al. 2008 say cellular-component terms were left out of the GO set. Without them the GO set alone scores a mean AUC of 0.73 over the 13 locations, against 0.85 read from the paper's Fig. 2E and 0.87 for the best single-protein set in Lee et al. 2008's Table D3; with the three branches 0.86 with electronic annotations and 0.90 without. Leave-two-out AUC of the selected models (TR, paper 0.93): 0.865, 0.917 and 0.945; first-chosen feature set as in Fig. 2E for 4, 9 and 12 of 13 locations."
+    },
+    {
+     "source": "our_choice",
+     "what": "Euclidean distance for every kNN"
+    },
+    {
+     "source": "found_by_search",
+     "what": "Proteins at equal distance: the last in gene-symbol order are taken as neighbours",
+     "sensitivity": "The paper gives no tie rule. 2,899 network proteins have no GO term outside electronic annotation, so every gold-standard protein with one term is equally near them. Of six orders (accession, gene symbol or entry name; first or last) the last in gene-symbol order puts the most ER and nucleus proteins among those five neighbours (ER 3, nucleus 2; entry-name order ER 2, nucleus 2; the others at most one of each), the two locations every published map of such a protein shows. Two were run end to end. First in accession order: the five published ER moves make up 9% of mislocations (paper 62%), L1 0.667 and L2 0.657 in Fig. 2D (paper 0.64 and 0.64), 30,955 locations for 9,989 proteins, 250 mislocations. Last in gene-symbol order, as run: 46%, 0.647 and 0.638, 33,436 for 10,097, 230."
     },
     {
      "what": "Forward selection stops when no set raises the AUC",
@@ -2204,7 +2449,7 @@
     {
      "what": "For the maps and their calibration, every gold-standard protein is scored with itself in the training set, as its own nearest neighbour; feature selection and Fig. 2 keep it out",
      "source": "found_by_search",
-     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 194,855 locations for 10,351 proteins (median possibility 0.39); with itself but ties left to the sort order, 32,628 for 10,007; as run, 31,237 for 9,889."
+     "sensitivity": "The paper does not say how gold-standard proteins are scored. Its counts imply this reading: 29,999 - 13,977 = 16,022 high-confidence locations for 9,543 - 5,011 = 4,532 annotated proteins over three conditions is 1.02 calls per annotated location (5,252) and condition, and P < 0.005 on the gold-standard negatives leaves about 812 false calls, 5% of 16,022, the FDR the paper states. Scored without itself, possibility 0.40 or more gives 240,947 locations for 10,351 proteins (median possibility 0.43) and calls 45% of gold-standard negatives; as run, 33,436 for 10,097, 0.50% of negatives and 1.02 calls per annotated location and condition."
     },
     {
      "what": "Gold standard from the GO release of 2007-01-01 with every evidence code except IEA",
@@ -2227,20 +2472,25 @@
    ],
    "cause": {
     "category": "undocumented_setting",
-    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Static locations come back more often than condition changes: our condition weights move few maps, and nucleus or plasma membrane is the top location of 86% of network proteins.",
+    "summary": "The top location of each condition comes from the whole rebuilt chain (gold standard, network, feature sets, coherence weights). Read cell by cell, the eight published maps differ from ours by 0.07 on average, and the top location is the same in 11 of 24 cases. Eight of the 15 validated proteins carry no GO term outside electronic annotation in the 2007 file and three carry one, so their GO neighbours are ties among gold-standard proteins with a single term; which five are taken depends on the order of the training set, which the paper does not give. In normal brain, nucleus is the top location of 63% of our network proteins without a GO location.",
     "evidence": [
      "figure-reproduction/output/clm.json"
     ],
     "hypotheses": [
      {
       "hypothesis": "Our condition weights are too weak to move locations",
-      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 472; the new location is high-confidence in both gliomas for 288",
-      "result": "inconclusive"
+      "test": "Across the 10,351 network proteins the top location changes between normal brain and both gliomas for 619; the new location is high-confidence in both gliomas for 429",
+      "result": "rejected"
      },
      {
       "hypothesis": "Only proteins with a GO location come back",
       "test": "SMAD4 (GO location NU) comes back in all three conditions, but so does RET, which has no GO location in the 2007 gold standard; NKX2-2 and CPB1, also without one, do not",
       "result": "rejected"
+     },
+     {
+      "hypothesis": "The order of tied neighbours decides the maps of proteins without GO terms",
+      "test": "First tied proteins in accession order: the five published ER moves make up 9% of mislocations and the top location of the eight published maps agrees in 10 of 24 cases; last in gene-symbol order, as run: 46% (paper 62%) and 11 of 24. The order the paper used is not stated",
+      "result": "inconclusive"
      }
     ],
     "status": "open"
@@ -2300,7 +2550,7 @@
   }
  ],
  "page": {
-  "lede": "CoLP mapped where proteins sit in normal brain and in glioma, and which ones move. Its server is gone and its code was never released. We rebuilt it from the paper and its 2008 method paper, reran it on the archived data, and checked {items} results on 2026-12-31: {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted.",
+  "lede": "CoLP mapped where proteins sit in normal brain and in glioma, and which ones move. Its server is gone and its code was never released. We rebuilt it from the paper and its 2008 method paper, reran it on the archived data, and checked {items} results on 2027-01-01: {agrees} agree, {partly} partly agree, {differs} differ and {not_attempted} were not attempted.",
   "label_rows": [
    [
     "fig-fig2a",
@@ -2357,7 +2607,7 @@
    ]
   ],
   "items_caption": "Every figure, table and number of the paper, with the paper's value and ours. Verdicts are computed from results.json.",
-  "claims_line": "The static part of the method holds: interacting proteins that are co-expressed share a location most often, and network features predict GO locations about as well as the paper says. With gold-standard proteins scored with themselves in the training set, which the paper's counts imply but its text does not state, the maps are mostly zero like the published ones and the high-confidence locations come within 4% of the paper's (31,237 against 29,999). The condition-specific part does not come back: our maps move few proteins between normal brain and glioma, and none of the 15 validated mislocations as published. The causes are the settings the unavailable supplement holds (the possibility calibration and the mislocation test) and a rebuilt gold standard and network.",
+  "claims_line": "The static part of the method comes back: interacting proteins that are co-expressed share a location most often, and the selected models predict GO locations with an AUC of 0.94 in leave-two-out cross-validation (paper 0.93). Three settings the paper does not state were found from its figures and counts: the GO feature set includes cellular-component terms (Fig. 2E), gold-standard proteins are scored with themselves in the training set for the maps, and tied neighbours are taken from the end of the gene-symbol order. With them the calibration the paper describes comes back (0.5% of gold-standard negatives called at possibility 0.40) and moves between ER and nucleus lead the mislocations, as published. The maps themselves do not: 33,436 high-confidence locations against 29,999, 230 mislocated proteins against 157, and none of the 15 validated mislocations as published. Most validated proteins have no GO term in the 2007 data, so their maps hang on the order of tied neighbours, on the network (BIND and DIP are not available) and on the settings in the unavailable supplement (the calibration and the mislocation test).",
   "came_back": [
    [
     "Table 1D",
@@ -2368,12 +2618,24 @@
     "Interacting pairs with correlated expression share a location 80% of the time, 0.08 more than pairs with opposed expression (paper 0.1)."
    ],
    [
-    "Fig. 2D",
-    "Single-protein features average an AUC of 0.63, as published."
+    "Fig. 2B",
+    "Three of the four feature configurations round to within 0.01 of the paper (0.94, 0.92 and 0.86 against 0.95, 0.91 and 0.86), in its order."
    ],
    [
-    "Fig. 2B",
-    "The four feature configurations rank as in the paper, 0.03 to 0.08 lower."
+    "Fig. 2D",
+    "The selected models reach an AUC of 0.94 (paper 0.93); L1 and L2 average 0.65 and 0.64 (paper 0.64 and 0.64)."
+   ],
+   [
+    "Fig. 2E",
+    "The first feature set chosen is the paper's for 11 of 13 locations, GO in each."
+   ],
+   [
+    "Calibration",
+    "At possibility 0.40, 0.5% of gold-standard negatives are called (paper P < 0.005) and annotated proteins get 1.02 calls per annotated location and condition (paper 1.02)."
+   ],
+   [
+    "Fig. 5A",
+    "Moves between ER and nucleus lead the mislocations, as published."
    ],
    [
     "Location maps",
@@ -2406,7 +2668,7 @@
    ],
    [
     "Classifier",
-    "DC-kNN with k = 5, weights that sum to 1 and 29 feature sets, leave-two-out by halves."
+    "DC-kNN with k = 5, weights that sum to 1 and 29 feature sets (GO terms of all three branches, no electronic annotations), ties to the last proteins in gene-symbol order, leave-two-out by halves."
    ],
    [
     "Maps",

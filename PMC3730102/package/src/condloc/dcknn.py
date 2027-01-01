@@ -1,7 +1,8 @@
 """Divide-and-conquer k-nearest neighbours (DC-kNN, Lee et al. 2008) and the possibility degree (Lee et al. 2013).
 
 Dividing: one kNN per feature set (subvector). Choosing: the k = 5 nearest training
-proteins in that subvector (Euclidean distance).
+proteins in that subvector (Euclidean distance; equal distances go to the first or the last
+proteins of the training set).
 Synthesising: for location l, mu_l = [ (1/k) sum_m n_ml phi_m ]^(1/sqrt(M)), where n_ml is
 the number of the k neighbours in subvector m that have location l, phi_m the AUC of
 subvector m alone divided by the sum over the selected subvectors (so the phi_m sum to 1
@@ -43,11 +44,12 @@ def roc_curve(scores: np.ndarray, positive: np.ndarray) -> tuple[np.ndarray, np.
 
 
 def neighbours(query: np.ndarray, train: np.ndarray, k: int = K, self_index: np.ndarray | None = None,
-               chunk: int = 1024, self_first: bool = False) -> np.ndarray:
+               chunk: int = 1024, self_first: bool = False, ties: str = "first") -> np.ndarray:
     q = np.asarray(query, dtype=np.float64)
     t = np.asarray(train, dtype=np.float64)
     tn = (t * t).sum(axis=1)
     out = np.empty((len(q), k), dtype=np.int64)
+    last = ties == "last"
     for s in range(0, len(q), chunk):
         qq = q[s:s + chunk]
         d = tn[None, :] - 2.0 * (qq @ t.T)
@@ -55,9 +57,14 @@ def neighbours(query: np.ndarray, train: np.ndarray, k: int = K, self_index: np.
             si = self_index[s:s + chunk]
             rows = np.flatnonzero(si >= 0)
             d[rows, si[rows]] = -np.inf if self_first else np.inf
-        part = np.argpartition(d, k, axis=1)[:, :k]
+        kth = np.partition(d, k - 1, axis=1)[:, k - 1][:, None]
+        less = d < kth
+        equal = d == kth
+        need = k - less.sum(axis=1)[:, None]
+        rank = np.cumsum(equal[:, ::-1], axis=1)[:, ::-1] if last else np.cumsum(equal, axis=1)
+        part = np.nonzero(less | (equal & (rank <= need)))[1].reshape(len(qq), k)
         dd = np.take_along_axis(d, part, axis=1)
-        o = np.lexsort((part, dd), axis=1)
+        o = np.lexsort((-part if last else part, dd), axis=1)
         out[s:s + chunk] = np.take_along_axis(part, o, axis=1)
     return out
 

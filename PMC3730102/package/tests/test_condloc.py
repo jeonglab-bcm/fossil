@@ -88,6 +88,18 @@ def test_neighbours_self_first():
     assert (first[6:, 1] == [7, 6]).all()
 
 
+def test_neighbours_ties():
+    x = np.zeros((6, 2))
+    x[5] = 3.0
+    q = np.zeros((1, 2))
+    assert cl.neighbours(q, x, k=2).tolist() == [[0, 1]]
+    assert cl.neighbours(q, x, k=2, ties="last").tolist() == [[4, 3]]
+    own = np.arange(6)
+    first = cl.neighbours(x, x, k=2, self_index=own, self_first=True, ties="last")
+    assert (first[:, 0] == own).all()
+    assert first[0, 1] == 4 and first[4, 1] == 3
+
+
 def test_bad_distance_raises():
     adj = cl.adjacency(2, np.array([[0, 1]]))
     with pytest.raises(ValueError):

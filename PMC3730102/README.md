@@ -42,7 +42,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | Table 1D, expression samples | agrees | 3 of 3 fields as printed |
 | Fig. 1 | not attempted | not attempted |
 | Fig. 2A, location sharing by expression correlation | agrees | 4 of 4 fields as printed |
-| Fig. 2B, AUC of static and network features | partly | 1 of 5 fields as printed |
+| Fig. 2B, AUC of static and network features | partly | 2 of 5 fields as printed |
 | Fig. 2C, known links among the most correlated pairs | differs | 0 of 2 fields as printed |
 | Fig. 2D, average AUC by kind of feature | partly | 1 of 6 fields as printed |
 | Fig. 2E, selected feature sets | agrees | 2 of 2 fields as printed |
@@ -52,7 +52,7 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | Fig. 4A, KIF13A location map | partly | 2 of 3 fields as printed |
 | Fig. 5B, RNF138 location map | partly | 2 of 3 fields as printed |
 | Fig. 5C, TLX3 location map | partly | 1 of 3 fields as printed |
-| Fig. 6A, GFRA4 location map | partly | 1 of 3 fields as printed |
+| Fig. 6A, GFRA4 location map | partly | 2 of 3 fields as printed |
 | Fig. 6B, PSPN location map | partly | 1 of 3 fields as printed |
 | Fig. 6C, RET location map | agrees | 3 of 3 fields as printed |
 | SMAD4 location map (text, Suppl. Fig. S6A) | agrees | 3 of 3 fields as printed |
@@ -70,17 +70,20 @@ Results page: <https://jeonglab-bcm.github.io/fossil/PMC3730102/>
 | The paper's own numbers against each other | agrees | Table 1B counts sum to 5,252; the Fig. 3I cells read from the figure give Fig. 3J's 20, 8, 2 and 70 (90 of 100); each Fig. 5A share is a whole number of the 157 mislocations (34, 25, 19, 10, 9, 6, 5) |
 | Random and permuted-expression controls (Suppl. Figs S12, S13, S35) | not attempted | not attempted |
 | Supplemental Tables S1 and S2 (all predictions, 157 mislocations) | not attempted | not attempted |
-| Python package condloc and its tutorial | agrees | condloc 0.1.0: wheel installed in a fresh environment and imported from it; tests 8 passed; tutorial 6 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync |
+| Python package condloc and its tutorial | agrees | condloc 0.1.0: wheel installed in a fresh environment and imported from it; tests 9 passed; tutorial 6 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync |
 <!--/RESULTS-SUMMARY-->
 
-The static part of the method holds: interacting proteins that are co-expressed share a location most often,
-and network features predict GO locations about as well as the paper says. With gold-standard proteins scored
-with themselves in the training set, which the paper's counts imply but its text does not state, the maps are
-mostly zero like the published ones and the high-confidence locations come within 4% of the paper's (31,237
-against 29,999). The condition-specific part does not come back: our maps move few proteins between normal
-brain and glioma, and none of the 15 validated mislocations as published. The causes are the settings the
-unavailable supplement holds (the possibility calibration and the mislocation test) and a rebuilt gold
-standard and network.
+The static part of the method comes back: interacting proteins that are co-expressed share a location most
+often, and the selected models predict GO locations with an AUC of 0.94 in leave-two-out cross-validation
+(paper 0.93). Three settings the paper does not state were found from its figures and counts: the GO feature
+set includes cellular-component terms (Fig. 2E), gold-standard proteins are scored with themselves in the
+training set for the maps, and tied neighbours are taken from the end of the gene-symbol order. With them the
+calibration the paper describes comes back (0.5% of gold-standard negatives called at possibility 0.40) and
+moves between ER and nucleus lead the mislocations, as published. The maps themselves do not: 33,436
+high-confidence locations against 29,999, 230 mislocated proteins against 157, and none of the 15 validated
+mislocations as published. Most validated proteins have no GO term in the 2007 data, so their maps hang on the
+order of tied neighbours, on the network (BIND and DIP are not available) and on the settings in the unavailable
+supplement (the calibration and the mislocation test).
 
 ## What is kept local
 

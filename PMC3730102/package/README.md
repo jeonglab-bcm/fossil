@@ -67,7 +67,9 @@ of one condition are averaged with weights equal to their sample counts; Euclide
 two random halves of the gold standard; for the maps, `knn_counts(..., self_first=True)` scores each
 gold-standard protein with itself as its nearest neighbour (training keeps it out). The 2013 paper does not
 state this, but its counts imply it: 16,022 high-confidence locations for 4,532 annotated proteins over three
-conditions, against 5,252 annotated locations.
+conditions, against 5,252 annotated locations. Proteins at equal distance go to the first of the training set,
+or with `ties="last"` to the last; the order matters for proteins whose feature set is empty (no GO terms, no
+neighbours), because every training protein with one term is then equally near.
 
 ## Licence
 

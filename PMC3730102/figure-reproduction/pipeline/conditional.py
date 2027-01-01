@@ -18,7 +18,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import dump, load_proteome, load_studies  # noqa: E402
-from settings import ALPHA, CONDITIONS, K, LOCATIONS, RHO, THRESHOLD  # noqa: E402
+from settings import ALPHA, CONDITIONS, K, LOCATIONS, RHO, THRESHOLD, TIES  # noqa: E402
 
 from condloc.dcknn import null_threshold  # noqa: E402
 from condloc.model import (Model, condition_link_weights, knn_counts, network_sets,  # noqa: E402
@@ -103,7 +103,7 @@ def main(run: Path, out: Path) -> None:
     s_used = [m for m in used if m in p.s]
     net_used = [m for m in used if m not in p.s]
     gold = np.flatnonzero(p.known)
-    s_counts = knn_counts({m: p.s[m] for m in s_used}, p, self_first=True)
+    s_counts = knn_counts({m: p.s[m] for m in s_used}, p, self_first=True, ties=TIES)
     studies = load_studies(run)
     n = len(p.accessions)
     P = np.zeros((n, len(LOCATIONS), len(CONDITIONS)))
@@ -116,7 +116,7 @@ def main(run: Path, out: Path) -> None:
         w = condition_link_weights(p, [(g, x) for g, x, _ in studies[cond]])
         link_w[cond] = w
         sets = network_sets(p, link_weight=weighted_adjacency(p, w), rho=RHO)
-        counts = {**s_counts, **knn_counts({m: sets[m] for m in net_used}, p, self_first=True)}
+        counts = {**s_counts, **knn_counts({m: sets[m] for m in net_used}, p, self_first=True, ties=TIES)}
         conf = model.confidence(counts)
         P[:, :, ci] = possibility_map(conf, conf[gold], p.labels[gold])
         H[:, :, ci] = P[:, :, ci] >= THRESHOLD
