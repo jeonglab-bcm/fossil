@@ -18,6 +18,10 @@ on:
     paths:
       - "PMC*/**"
       - "tools/check_skill.py"
+      - "tools/check_paper_results.py"
+      - "tools/test_paper_results.py"
+      - "tools/check_results.py"
+      - "tools/paper2repro/check_results*.py"
       - "tools/build_index.py"
       - "tools/site_versions.py"
       - "tools/check_index_links.py"
@@ -37,6 +41,24 @@ permissions:
   pull-requests: write   # the comment
 
 jobs:
+  paper-results:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    needs: find
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.find.outputs.ref }}
+      - name: Check paper-level results and figure frames
+        env:
+          BASE: ${{ needs.find.outputs.base }}
+        run: |
+          python3 -m unittest discover -s tools -p test_paper_results.py
+          python3 tools/check_paper_results.py --base "origin/$BASE"
+
   skill:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
