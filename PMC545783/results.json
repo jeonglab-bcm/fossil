@@ -1,0 +1,3176 @@
+{
+  "schema": "paper2repro/results/v1",
+  "paper": {
+    "id": "PMC545783",
+    "title": "Sparse graphical Gaussian modeling of the isoprenoid gene network in Arabidopsis thaliana",
+    "citation": "Wille A, Zimmermann P, Vranova E, Furholz A, Laule O, Bleuler S, Hennig L, Prelic A, von Rohr P, Thiele L, Zitzler E, Gruissem W, Buhlmann P. Genome Biology 5:R92 (2004).",
+    "doi": "10.1186/gb-2004-5-11-r92",
+    "license": "CC BY 2.0"
+  },
+  "run": {
+    "date": "2026-12-30",
+    "pipeline": "PMC545783/figure-reproduction/main.nf",
+    "command": "nextflow run PMC545783/figure-reproduction/main.nf --outdir results",
+    "inputs": [
+      {
+        "name": "PMC545783.1.pdf (the paper; its figures are vector drawings)",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC545783.1/PMC545783.1.pdf",
+        "sha256": "72ba6b393f1c00a0236b68190096a7aebf22b6e2cde58c25de32a2da42a51aa9"
+      },
+      {
+        "name": "gb-2004-5-11-r92-s1.txt (Additional data file 1, 39 isoprenoid genes by 118 arrays)",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC545783.1/gb-2004-5-11-r92-s1.txt",
+        "sha256": "d4ce7f64c1884e9f13af24b0929fca1d0ecbf602e5c4c3b161e08e9ac021e540"
+      },
+      {
+        "name": "gb-2004-5-11-r92-s2.txt (Additional data file 2, 795 genes of 56 pathways)",
+        "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC545783.1/gb-2004-5-11-r92-s2.txt",
+        "sha256": "2f59117d0b0df95255d6aa2dc753cdf692d6c67a7c08c9a87d1bae3baf585d2c"
+      },
+      {
+        "name": "gal.5936x20.mrna (Ideker et al. 2001, yeast galactose data, from Cytoscape 2.6.3 test data)",
+        "url": "https://raw.githubusercontent.com/svn2github/cytoscape/a3df8f63dba4ec49942027c91ecac6efa920c195/cytoscape/tags/Cyto-2.6.3/testData/gal.5936x20.mrna",
+        "sha256": "753beaf35aa9365858247385c5959d47b394f805021e4f7521461d5661f210fc"
+      }
+    ],
+    "environment": {
+      "python": "3.12",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "numba": "0.68.1",
+      "llvmlite": "0.50.0",
+      "pillow": "11.2.1",
+      "pymupdf": "2.3",
+      "nextflow": "26.04.3",
+      "java": "21 (Temurin)",
+      "machine": "aarch64 Linux for the committed outputs; CI reruns them on x86-64"
+    }
+  },
+  "session": {
+    "ledger": "session/ledger.json"
+  },
+  "skill": {
+    "name": "paper2repro",
+    "version": "0.9.1",
+    "tag": "paper2repro-v0.9.1",
+    "commit": null,
+    "modified": null
+  },
+  "items": [
+    {
+      "id": "table1",
+      "label": "Table 1, the genes and their AGI numbers",
+      "kind": "table",
+      "source": "papers_data",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "AACT1",
+            "expected": "At5g47720",
+            "observed": "At5g47720"
+          },
+          {
+            "name": "AACT2",
+            "expected": "At5g48230",
+            "observed": "At5g48230"
+          },
+          {
+            "name": "CMK",
+            "expected": "At2g26930",
+            "observed": "At2g26930"
+          },
+          {
+            "name": "DPPS1",
+            "expected": "At2g23410",
+            "observed": "At2g23410"
+          },
+          {
+            "name": "DPPS2",
+            "expected": "At5g58770",
+            "observed": "At5g58770"
+          },
+          {
+            "name": "DPPS3",
+            "expected": "At5g58780",
+            "observed": "At5g58780"
+          },
+          {
+            "name": "DXPS1",
+            "expected": "At3g21500",
+            "observed": "At3g21500"
+          },
+          {
+            "name": "DXPS2",
+            "expected": "At4g15560",
+            "observed": "At4g15560"
+          },
+          {
+            "name": "DXPS3",
+            "expected": "At5g11380",
+            "observed": "At5g11380"
+          },
+          {
+            "name": "DXR",
+            "expected": "At5g62790",
+            "observed": "At5g62790"
+          },
+          {
+            "name": "FPPS1",
+            "expected": "At4g17190",
+            "observed": "At4g17190"
+          },
+          {
+            "name": "FPPS2",
+            "expected": "At5g47770",
+            "observed": "At5g47770"
+          },
+          {
+            "name": "GGPPS1",
+            "expected": "At1g49530",
+            "observed": "At1g49530"
+          },
+          {
+            "name": "GGPPS2",
+            "expected": "At2g18620",
+            "observed": "At2g18620"
+          },
+          {
+            "name": "GGPPS3",
+            "expected": "At2g18640",
+            "observed": "At2g18640"
+          },
+          {
+            "name": "GGPPS4",
+            "expected": "At2g23800",
+            "observed": "At2g23800"
+          },
+          {
+            "name": "GGPPS5",
+            "expected": "At3g14510",
+            "observed": "At3g14510"
+          },
+          {
+            "name": "GGPPS6",
+            "expected": "At3g14530",
+            "observed": "At3g14530"
+          },
+          {
+            "name": "GGPPS7",
+            "expected": "At3g14550",
+            "observed": "not in the file"
+          },
+          {
+            "name": "GGPPS8",
+            "expected": "At3g20160",
+            "observed": "At3g20160"
+          },
+          {
+            "name": "GGPPS9",
+            "expected": "At3g29430",
+            "observed": "At3g29430"
+          },
+          {
+            "name": "GGPPS10",
+            "expected": "At3g32040",
+            "observed": "At3g32040"
+          },
+          {
+            "name": "GGPPS11",
+            "expected": "At4g36810",
+            "observed": "At4g36810"
+          },
+          {
+            "name": "GGPPS12",
+            "expected": "At4g38460",
+            "observed": "At4g38460"
+          },
+          {
+            "name": "GPPS",
+            "expected": "At2g34630",
+            "observed": "At2g34630"
+          },
+          {
+            "name": "HDR",
+            "expected": "At4g34350",
+            "observed": "At4g34350"
+          },
+          {
+            "name": "HDS",
+            "expected": "At5g60600",
+            "observed": "At5g60600"
+          },
+          {
+            "name": "HMGR1",
+            "expected": "At1g76490",
+            "observed": "At1g76490"
+          },
+          {
+            "name": "HMGR2",
+            "expected": "At2g17370",
+            "observed": "At2g17370"
+          },
+          {
+            "name": "HMGS",
+            "expected": "At4g11820",
+            "observed": "At4g11820"
+          },
+          {
+            "name": "IPPI1",
+            "expected": "At3g02780",
+            "observed": "At3g02780"
+          },
+          {
+            "name": "IPPI2",
+            "expected": "At5g16440",
+            "observed": "At5g16440"
+          },
+          {
+            "name": "MCT",
+            "expected": "At2g02500",
+            "observed": "At2g02500"
+          },
+          {
+            "name": "MECPS",
+            "expected": "At1g63970",
+            "observed": "At1g63970"
+          },
+          {
+            "name": "MK",
+            "expected": "At5g27450",
+            "observed": "At5g27450"
+          },
+          {
+            "name": "MPDC1",
+            "expected": "At2g38700",
+            "observed": "At2g38700"
+          },
+          {
+            "name": "MPDC2",
+            "expected": "At3g54250",
+            "observed": "At3g54250"
+          },
+          {
+            "name": "PPDS1",
+            "expected": "At1g17050",
+            "observed": "At1g17050"
+          },
+          {
+            "name": "PPDS2",
+            "expected": "At1g78510",
+            "observed": "At1g78510"
+          },
+          {
+            "name": "UPPS1",
+            "expected": "At2g17570",
+            "observed": "At2g17570"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "GGPPS7 (At3g14550) is in Table 1 and not in Additional data file 1, which has 39 genes. The other 39 names and AGI numbers agree.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "https://pmc-oa-opendata.s3.amazonaws.com/PMC545783.1/gb-2004-5-11-r92-s1.txt"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The gene is in the file under another name.",
+            "test": "Searched Additional data files 1 and 2 for At3g14550 and for GGPPS7: not there.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The supplement holds fewer genes than the paper used.",
+            "test": "Counted the genes of Additional data file 1: 39. Counted the points of Figs 1 and 4: 903, the pairs of 43 genes. The 40 labels of Additional data file 4 are our 39 genes and UPPS2; GGPPS7 is not among them.",
+            "result": "supported"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "text.data",
+      "label": "Text: 118 arrays, 795 additional genes, 56 pathways",
+      "kind": "value",
+      "source": "papers_data",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "GeneChip arrays",
+            "expected": "118",
+            "observed": 118
+          },
+          {
+            "name": "additional genes",
+            "expected": "795",
+            "observed": 795
+          },
+          {
+            "name": "pathways of the additional genes",
+            "expected": "56",
+            "observed": 56
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "verdict": "exact"
+    },
+    {
+      "id": "fig1.a",
+      "label": "Fig. 1a",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Backward selection under BIC that may remove any edge, each model fitted by iterative proportional fitting.",
+          "source": "our_choice",
+          "sensitivity": "Restricted to decomposable models it keeps 326 edges, not 183."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.9878,
+        "ours_near_published": 0.9717,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "edges shuffled over the gene pairs",
+            "kind": "wrong_input",
+            "score": 0.9582
+          },
+          {
+            "name": "frequentist modified GGM edges",
+            "kind": "wrong_input",
+            "score": 0.8372
+          },
+          {
+            "name": "no edge at all",
+            "kind": "wrong_input",
+            "score": 0.8029
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig1a_ours.png",
+        "figure-reproduction/output/figures/fig1a_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "proprietary_software",
+        "summary": "The paper fitted the conventional model with MIM 3.1, a Windows program that is not open. Its text gives 178 of 780 edges; its Fig. 1a holds 903 points, the pairs of 43 genes, 178 of them at 1. Ours is our own backward selection under BIC on the 39 genes of the supplement: 183 of 741 edges (24.7%) against 178 of the 903 drawn (19.7%). The bootstrap seed is not given either. The program and the genes cannot be told apart as the cause.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/bootstrap.json",
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "MIM 3.1 removes only edges that keep the model decomposable.",
+            "test": "Backward selection under BIC restricted to decomposable models keeps 326 of 741 edges, against 183 without the restriction and the paper's 178.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The selection used AIC, not BIC.",
+            "test": "AIC (decomposable models) keeps 551 edges.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four genes missing from the supplement explain the gap.",
+            "test": "Left four of our 39 genes out at random, four times, and refitted: 52 to 71 of 595 edge calls change, and the 35-gene panel scores 97.7% to 98.7% in 4 runs against the 39-gene one, where ours scores 97.2% against the paper. Four genes fewer move the panel less than ours differs from the paper's, so the genes alone do not explain the gap; the paper's genes are not available to test it.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Refs 23 and 24 (Schwarz 1978; MIM 3.1) give the criterion and the program. Edwards' book (ref. 5) describes MIM's backward selection with and without the restriction to decomposable models; both were run (H1).",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "The iterative fit of each model stops at a change of 1e-10. With 1e-8 the selected model has 183 edges and 0 edge calls change."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig1.b",
+      "label": "Fig. 1b",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Backward selection under BIC that may remove any edge, each model fitted by iterative proportional fitting.",
+          "source": "our_choice",
+          "sensitivity": "Restricted to decomposable models it keeps 326 edges, not 183."
+        },
+        {
+          "what": "100 bootstrap samples (the published probabilities are multiples of 0.01), random streams [1, b].",
+          "source": "read_from_figure",
+          "sensitivity": "One standard error of a probability near 0.5 from 100 samples is 0.05, which is 24 px on the panel."
+        },
+        {
+          "what": "The bar heights are read from the vector figure and compared as shares of the gene pairs (903 in the paper, 741 in ours).",
+          "source": "read_from_figure",
+          "sensitivity": "Bars closed on the left give [12, 148, 193, 124, 72, 80, 40, 22, 22, 28] pairs, closed on the right (as drawn) [19, 163, 171, 131, 72, 73, 40, 25, 22, 25]."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/figures/fig1b_ours.png",
+        "figure-reproduction/output/figures/fig1b_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "values": {
+        "fields": [
+          {
+            "name": "share of pairs with probability in [0, 0.1]",
+            "expected": "0.07",
+            "observed": 0.03
+          },
+          {
+            "name": "share of pairs with probability in (0.1, 0.2]",
+            "expected": "0.22",
+            "observed": 0.22
+          },
+          {
+            "name": "share of pairs with probability in (0.2, 0.3]",
+            "expected": "0.18",
+            "observed": 0.23
+          },
+          {
+            "name": "share of pairs with probability in (0.3, 0.4]",
+            "expected": "0.13",
+            "observed": 0.18
+          },
+          {
+            "name": "share of pairs with probability in (0.4, 0.5]",
+            "expected": "0.14",
+            "observed": 0.1
+          },
+          {
+            "name": "share of pairs with probability in (0.5, 0.6]",
+            "expected": "0.10",
+            "observed": 0.1
+          },
+          {
+            "name": "share of pairs with probability in (0.6, 0.7]",
+            "expected": "0.09",
+            "observed": 0.05
+          },
+          {
+            "name": "share of pairs with probability in (0.7, 0.8]",
+            "expected": "0.04",
+            "observed": 0.03
+          },
+          {
+            "name": "share of pairs with probability in (0.8, 0.9]",
+            "expected": "0.02",
+            "observed": 0.03
+          },
+          {
+            "name": "share of pairs with probability in (0.9, 1.0]",
+            "expected": "0.02",
+            "observed": 0.03
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "proprietary_software",
+        "summary": "The paper fitted the conventional model with MIM 3.1, a Windows program that is not open. Its text gives 178 of 780 edges; its Fig. 1a holds 903 points, the pairs of 43 genes, 178 of them at 1. Ours is our own backward selection under BIC on the 39 genes of the supplement: 183 of 741 edges (24.7%) against 178 of the 903 drawn (19.7%). The bootstrap seed is not given either. The program and the genes cannot be told apart as the cause.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/bootstrap.json",
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "MIM 3.1 removes only edges that keep the model decomposable.",
+            "test": "Backward selection under BIC restricted to decomposable models keeps 326 of 741 edges, against 183 without the restriction and the paper's 178.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The selection used AIC, not BIC.",
+            "test": "AIC (decomposable models) keeps 551 edges.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four genes missing from the supplement explain the gap.",
+            "test": "Left four of our 39 genes out at random, four times, and refitted: 52 to 71 of 595 edge calls change, and the 35-gene panel scores 97.7% to 98.7% in 4 runs against the 39-gene one, where ours scores 97.2% against the paper. Four genes fewer move the panel less than ours differs from the paper's, so the genes alone do not explain the gap; the paper's genes are not available to test it.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Refs 23 and 24 (Schwarz 1978; MIM 3.1) give the criterion and the program. Edwards' book (ref. 5) describes MIM's backward selection with and without the restriction to decomposable models; both were run (H1).",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "The iterative fit of each model stops at a change of 1e-10. With 1e-8 the selected model has 183 edges and 0 edge calls change."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig1.c",
+      "label": "Fig. 1c",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Backward selection under BIC that may remove any edge, each model fitted by iterative proportional fitting.",
+          "source": "our_choice",
+          "sensitivity": "Restricted to decomposable models it keeps 326 edges, not 183."
+        },
+        {
+          "what": "100 bootstrap samples (the published probabilities are multiples of 0.01), random streams [1, b].",
+          "source": "read_from_figure",
+          "sensitivity": "One standard error of a probability near 0.5 from 100 samples is 0.05, which is 24 px on the panel."
+        },
+        {
+          "what": "A point counts when one of the other picture is within 2 px along the correlation axis and 24 px along the probability axis.",
+          "source": "our_choice",
+          "sensitivity": "24 px is close to one standard error of a bootstrap probability near 0.5 (0.05, which is 25 px)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 24.0,
+        "dpi": 300,
+        "published_near_ours": 0.7386,
+        "ours_near_published": 0.7638,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "estimates shuffled over the gene pairs",
+            "kind": "wrong_input",
+            "score": 0.6478
+          },
+          {
+            "name": "theta of the latent random graph",
+            "kind": "wrong_input",
+            "score": 0.0831
+          },
+          {
+            "name": "estimates times 0.8",
+            "kind": "near_miss",
+            "score": 0.7065
+          },
+          {
+            "name": "estimates times 1.2, capped at 1",
+            "kind": "near_miss",
+            "score": 0.6899
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig1c_ours.png",
+        "figure-reproduction/output/figures/fig1c_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "proprietary_software",
+        "summary": "The paper fitted the conventional model with MIM 3.1, a Windows program that is not open. Its text gives 178 of 780 edges; its Fig. 1a holds 903 points, the pairs of 43 genes, 178 of them at 1. Ours is our own backward selection under BIC on the 39 genes of the supplement: 183 of 741 edges (24.7%) against 178 of the 903 drawn (19.7%). The bootstrap seed is not given either. The program and the genes cannot be told apart as the cause.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/bootstrap.json",
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "MIM 3.1 removes only edges that keep the model decomposable.",
+            "test": "Backward selection under BIC restricted to decomposable models keeps 326 of 741 edges, against 183 without the restriction and the paper's 178.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The selection used AIC, not BIC.",
+            "test": "AIC (decomposable models) keeps 551 edges.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four genes missing from the supplement explain the gap.",
+            "test": "Left four of our 39 genes out at random, four times, and refitted: 52 to 71 of 595 edge calls change, and the 35-gene panel scores 97.7% to 98.7% in 4 runs against the 39-gene one, where ours scores 97.2% against the paper. Four genes fewer move the panel less than ours differs from the paper's, so the genes alone do not explain the gap; the paper's genes are not available to test it.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Refs 23 and 24 (Schwarz 1978; MIM 3.1) give the criterion and the program. Edwards' book (ref. 5) describes MIM's backward selection with and without the restriction to decomposable models; both were run (H1).",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "The iterative fit of each model stops at a change of 1e-10. With 1e-8 the selected model has 183 edges and 0 edge calls change."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig2",
+      "label": "Fig. 2, edges at a bootstrap probability of 0.8",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Backward selection under BIC that may remove any edge, each model fitted by iterative proportional fitting.",
+          "source": "our_choice",
+          "sensitivity": "Restricted to decomposable models it keeps 326 edges, not 183."
+        },
+        {
+          "what": "100 bootstrap samples (the published probabilities are multiples of 0.01), random streams [1, b].",
+          "source": "read_from_figure",
+          "sensitivity": "One standard error of a probability near 0.5 from 100 samples is 0.05, which is 24 px on the panel."
+        },
+        {
+          "what": "The edges are read from the vector drawing, between its 30 boxes; some boxes hold several genes.",
+          "source": "read_from_figure",
+          "sensitivity": "An edge between two genes of one box cannot be seen in the drawing and is not counted."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/figures/fig2_ours.png",
+        "figure-reproduction/output/figures/fig2_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "values": {
+        "fields": [
+          {
+            "name": "AACT1 - HDR",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "CMK - MCT",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DPPS2 - HMGS",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "DPPS2 - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXPS1 - DXR",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXPS1 - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXPS3 - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - FPPS2",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "DXR - GGPPS2,6,8,10,11,12",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "DXR - GPPS",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "DXR - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - IPPI1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MCT",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MPDC1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - HMGR1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GPPS - PPDS1",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "HDR - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDR - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDS - IPPI2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDS - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDS - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "IPPI1 - IPPI2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "IPPI2 - PPDS1",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "MCT - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "PPDS1 - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "box pairs joined in ours and not in Fig. 2",
+            "expected": "0",
+            "observed": 24
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "proprietary_software",
+        "summary": "The paper fitted the conventional model with MIM 3.1, a Windows program that is not open. Its text gives 178 of 780 edges; its Fig. 1a holds 903 points, the pairs of 43 genes, 178 of them at 1. Ours is our own backward selection under BIC on the 39 genes of the supplement: 183 of 741 edges (24.7%) against 178 of the 903 drawn (19.7%). The bootstrap seed is not given either. The program and the genes cannot be told apart as the cause.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/bootstrap.json",
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "MIM 3.1 removes only edges that keep the model decomposable.",
+            "test": "Backward selection under BIC restricted to decomposable models keeps 326 of 741 edges, against 183 without the restriction and the paper's 178.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The selection used AIC, not BIC.",
+            "test": "AIC (decomposable models) keeps 551 edges.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four genes missing from the supplement explain the gap.",
+            "test": "Left four of our 39 genes out at random, four times, and refitted: 52 to 71 of 595 edge calls change, and the 35-gene panel scores 97.7% to 98.7% in 4 runs against the 39-gene one, where ours scores 97.2% against the paper. Four genes fewer move the panel less than ours differs from the paper's, so the genes alone do not explain the gap; the paper's genes are not available to test it.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Refs 23 and 24 (Schwarz 1978; MIM 3.1) give the criterion and the program. Edwards' book (ref. 5) describes MIM's backward selection with and without the restriction to decomposable models; both were run (H1).",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "The iterative fit of each model stops at a change of 1e-10. With 1e-8 the selected model has 183 edges and 0 edge calls change."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "text.standard",
+      "label": "Text: 178 edges in the conventional GGM, 31 at a bootstrap probability of 0.8",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Backward selection under BIC that may remove any edge, each model fitted by iterative proportional fitting.",
+          "source": "our_choice",
+          "sensitivity": "Restricted to decomposable models it keeps 326 edges, not 183."
+        },
+        {
+          "what": "100 bootstrap samples (the published probabilities are multiples of 0.01), random streams [1, b].",
+          "source": "read_from_figure",
+          "sensitivity": "One standard error of a probability near 0.5 from 100 samples is 0.05, which is 24 px on the panel."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "edges of the conventional GGM",
+            "expected": "178",
+            "observed": 183
+          },
+          {
+            "name": "possible edges",
+            "expected": "780",
+            "observed": 741
+          },
+          {
+            "name": "edges with a bootstrap probability of at least 0.8",
+            "expected": "31",
+            "observed": 50
+          },
+          {
+            "name": "AACT2 has no edge at that cutoff",
+            "expected": "yes",
+            "observed": "no"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "proprietary_software",
+        "summary": "The paper fitted the conventional model with MIM 3.1, a Windows program that is not open. Its text gives 178 of 780 edges; its Fig. 1a holds 903 points, the pairs of 43 genes, 178 of them at 1. Ours is our own backward selection under BIC on the 39 genes of the supplement: 183 of 741 edges (24.7%) against 178 of the 903 drawn (19.7%). The bootstrap seed is not given either. The program and the genes cannot be told apart as the cause.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/bootstrap.json",
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "MIM 3.1 removes only edges that keep the model decomposable.",
+            "test": "Backward selection under BIC restricted to decomposable models keeps 326 of 741 edges, against 183 without the restriction and the paper's 178.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The selection used AIC, not BIC.",
+            "test": "AIC (decomposable models) keeps 551 edges.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four genes missing from the supplement explain the gap.",
+            "test": "Left four of our 39 genes out at random, four times, and refitted: 52 to 71 of 595 edge calls change, and the 35-gene panel scores 97.7% to 98.7% in 4 runs against the 39-gene one, where ours scores 97.2% against the paper. Four genes fewer move the panel less than ours differs from the paper's, so the genes alone do not explain the gap; the paper's genes are not available to test it.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Refs 23 and 24 (Schwarz 1978; MIM 3.1) give the criterion and the program. Edwards' book (ref. 5) describes MIM's backward selection with and without the restriction to decomposable models; both were run (H1).",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "The iterative fit of each model stops at a change of 1e-10. With 1e-8 the selected model has 183 edges and 0 edge calls change."
+        }
+      },
+      "verdict": "differs"
+    },
+    {
+      "id": "fig3.a",
+      "label": "Fig. 3a, edges of the MEP module",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The adjustment over the 741 pairs is the false discovery rate of Benjamini and Hochberg at 0.05.",
+          "source": "paper",
+          "sensitivity": "Bonferroni gives 26 edges; the pairwise test put into the maximum gives 48; adjusting for 903 pairs gives 44; ours has 48."
+        },
+        {
+          "what": "The edges are read from the vector drawing, between its boxes.",
+          "source": "read_from_figure",
+          "sensitivity": "Which edges the paper put into which panel is its own choice; ours draws every edge of the frequentist graph on both panels."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/figures/fig3a_ours.png",
+        "figure-reproduction/output/figures/fig3a_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "values": {
+        "fields": [
+          {
+            "name": "AACT1 - HMGR1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "AACT1 - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "CMK - HMGR1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "CMK - MCT",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "CMK - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "CMK - UPPS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DPPS2 - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DPPS2 - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXPS2 - HDR",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - HDS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - MCT",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXR - UPPS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - MCT",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GPPS - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDR - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HDS - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HMGR2 - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "MCT - MECPS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "PPDS1 - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig3.b",
+      "label": "Fig. 3b, edges of the MVA module",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The adjustment over the 741 pairs is the false discovery rate of Benjamini and Hochberg at 0.05.",
+          "source": "paper",
+          "sensitivity": "Bonferroni gives 26 edges; the pairwise test put into the maximum gives 48; adjusting for 903 pairs gives 44; ours has 48."
+        }
+      ],
+      "outputs": [
+        "figure-reproduction/output/figures/fig3b_ours.png",
+        "figure-reproduction/output/figures/fig3b_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "values": {
+        "fields": [
+          {
+            "name": "AACT2 - FPPS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "AACT2 - HMGR2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "AACT2 - IPPI1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "AACT2 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "AACT2 - MPDC1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "DXPS3 - MPDC2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - FPPS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - HMGS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - IPPI2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - MPDC2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS1 - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - HMGS",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - IPPI1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MPDC1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "FPPS2 - MPDC2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - HMGR2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "GGPPS2,6,8,10,11,12 - PPDS1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HMGR2 - MK",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "HMGR2 - PPDS2",
+            "expected": "edge",
+            "observed": "no edge"
+          },
+          {
+            "name": "HMGS - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "MK - MPDC1",
+            "expected": "edge",
+            "observed": "edge"
+          },
+          {
+            "name": "PPDS1 - PPDS2",
+            "expected": "edge",
+            "observed": "edge"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "The published panels show 903 gene pairs, the pairs of 43 genes. Additional data file 1 has 39 genes: GGPPS7 of Table 1 is not in it. Additional data file 4 labels 40 genes, our 39 and UPPS2, which is in neither Table 1 nor the data files; the other genes behind the 903 points are not named. Every one of our correlations lies on a published point. A further gene can only raise the largest p-value of a pair and adds factors to the product of Equation 5, so the published points include pairs and effects that our 39 genes cannot give. Leaving four of our own genes out moves the panels of Fig. 4 by as much as ours differ from the published ones.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/published_values.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "Four genes fewer move a panel by as much as ours differs from the published one.",
+            "test": "Left four of our 39 genes out at random, ten times, and scored the 35-gene result against the 39-gene one with the same code and tolerance: Fig. 4a 97.8% to 99.7% in 10 runs (ours against the paper 99.8%), Fig. 4b 81.9% to 95.7% in 10 runs (94.5%), Fig. 4c 93.2% to 98.9% in 10 runs (99.3%). The 35-gene graphs have 0 to 5 edges that the 39-gene graph does not have and lack 0 to 1 that it has (the adjustment over fewer pairs can take an edge away).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "agrees",
+      "basis": "claim holds (c3); the numbers alone give partly"
+    },
+    {
+      "id": "fig3.count",
+      "label": "Figs 3 and 4a, number of edges of the frequentist graph",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The adjustment over the 741 pairs is the false discovery rate of Benjamini and Hochberg at 0.05.",
+          "source": "paper",
+          "sensitivity": "Bonferroni gives 26 edges; the pairwise test put into the maximum gives 48; adjusting for 903 pairs gives 44; ours has 48."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "box pairs joined by an edge, both panels together",
+            "expected": "44",
+            "observed": 47
+          },
+          {
+            "name": "edges of Fig. 4a (points at 1)",
+            "expected": "49",
+            "observed": 48
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "The published panels show 903 gene pairs, the pairs of 43 genes. Additional data file 1 has 39 genes: GGPPS7 of Table 1 is not in it. Additional data file 4 labels 40 genes, our 39 and UPPS2, which is in neither Table 1 nor the data files; the other genes behind the 903 points are not named. Every one of our correlations lies on a published point. A further gene can only raise the largest p-value of a pair and adds factors to the product of Equation 5, so the published points include pairs and effects that our 39 genes cannot give. Leaving four of our own genes out moves the panels of Fig. 4 by as much as ours differ from the published ones.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/published_values.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "Four genes fewer move a panel by as much as ours differs from the published one.",
+            "test": "Left four of our 39 genes out at random, ten times, and scored the 35-gene result against the 39-gene one with the same code and tolerance: Fig. 4a 97.8% to 99.7% in 10 runs (ours against the paper 99.8%), Fig. 4b 81.9% to 95.7% in 10 runs (94.5%), Fig. 4c 93.2% to 98.9% in 10 runs (99.3%). The 35-gene graphs have 0 to 5 edges that the 39-gene graph does not have and lack 0 to 1 that it has (the adjustment over fewer pairs can take an edge away).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "differs"
+    },
+    {
+      "id": "text.modules",
+      "label": "Text: the two modules and their cross-talk candidates",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The adjustment over the 741 pairs is the false discovery rate of Benjamini and Hochberg at 0.05.",
+          "source": "paper",
+          "sensitivity": "Bonferroni gives 26 edges; the pairwise test put into the maximum gives 48; adjusting for 903 pairs gives 44; ours has 48."
+        },
+        {
+          "what": "The number of edges among the seven MVA genes is counted in Fig. 3b.",
+          "source": "read_from_figure",
+          "sensitivity": "The text says only that they share many edges."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "DXR, MCT, CMK and MECPS nearly fully connected (at least 4 of 6 pairs)",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "AACT1 and HMGR1 joined to that module",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "AACT1 and HMGR1 have no other edge into the MVA pathway",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "their correlations with the four genes are all negative",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "edges among AACT2, HMGS, HMGR2, MK, MPDC1, FPPS1 and FPPS2 (as drawn in Fig. 3b)",
+            "expected": "11",
+            "observed": 11
+          },
+          {
+            "name": "AACT2, MK, MPDC1 and FPPS2 completely interconnected (pairs joined, of 6)",
+            "expected": "6",
+            "observed": 6
+          },
+          {
+            "name": "edges from those four to IPPI1 and to GGPPS12",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "IPPI1 positively correlated with the four",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "GGPPS12 negatively correlated with the four",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "AACT2 joined to MK, MPDC1 and FPPS2",
+            "expected": "yes",
+            "observed": "yes"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig4.a",
+      "label": "Fig. 4a",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The adjustment over the 741 pairs is the false discovery rate of Benjamini and Hochberg at 0.05.",
+          "source": "paper",
+          "sensitivity": "Bonferroni gives 26 edges; the pairwise test put into the maximum gives 48; adjusting for 903 pairs gives 44; ours has 48."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.9978,
+        "ours_near_published": 1.0,
+        "threshold": 0.9967,
+        "controls": [
+          {
+            "name": "edges shuffled over the gene pairs",
+            "kind": "wrong_input",
+            "score": 0.8947
+          },
+          {
+            "name": "conventional GGM edges",
+            "kind": "wrong_input",
+            "score": 0.8016
+          },
+          {
+            "name": "level 0.01 instead of 0.05",
+            "kind": "near_miss",
+            "score": 0.9879
+          },
+          {
+            "name": "level 0.10 instead of 0.05",
+            "kind": "near_miss",
+            "score": 0.9933
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig4a_ours.png",
+        "figure-reproduction/output/figures/fig4a_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "The published panels show 903 gene pairs, the pairs of 43 genes. Additional data file 1 has 39 genes: GGPPS7 of Table 1 is not in it. Additional data file 4 labels 40 genes, our 39 and UPPS2, which is in neither Table 1 nor the data files; the other genes behind the 903 points are not named. Every one of our correlations lies on a published point. A further gene can only raise the largest p-value of a pair and adds factors to the product of Equation 5, so the published points include pairs and effects that our 39 genes cannot give. Leaving four of our own genes out moves the panels of Fig. 4 by as much as ours differ from the published ones.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/published_values.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "Four genes fewer move a panel by as much as ours differs from the published one.",
+            "test": "Left four of our 39 genes out at random, ten times, and scored the 35-gene result against the 39-gene one with the same code and tolerance: Fig. 4a 97.8% to 99.7% in 10 runs (ours against the paper 99.8%), Fig. 4b 81.9% to 95.7% in 10 runs (94.5%), Fig. 4c 93.2% to 98.9% in 10 runs (99.3%). The 35-gene graphs have 0 to 5 edges that the 39-gene graph does not have and lack 0 to 1 that it has (the adjustment over fewer pairs can take an edge away).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "fig4.b",
+      "label": "Fig. 4b",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "Before attaching, the 795 genes are in the product of Equation 5 as non-neighbours (theta 0), so each adds the pairwise test.",
+          "source": "found_by_search",
+          "sensitivity": "With the 39 genes alone the panel scores 65.2%, with the 795 genes at theta 0.1 80.7%, with theta 0 94.5%."
+        },
+        {
+          "what": "theta starts at 0.5 (our choice) and stops at a change of 1e-6 (the paper's example).",
+          "source": "our_choice",
+          "sensitivity": "Other starts and 1e-7 change theta by at most 9.4e-08."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.9468,
+        "ours_near_published": 0.9447,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "theta shuffled over the gene pairs",
+            "kind": "wrong_input",
+            "score": 0.4507
+          },
+          {
+            "name": "theta after attaching (panel c)",
+            "kind": "wrong_input",
+            "score": 0.7004
+          },
+          {
+            "name": "the 39 genes alone, no candidate genes",
+            "kind": "near_miss",
+            "score": 0.6518
+          },
+          {
+            "name": "candidate genes with theta 0.1",
+            "kind": "near_miss",
+            "score": 0.807
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig4b_ours.png",
+        "figure-reproduction/output/figures/fig4b_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "The published panels show 903 gene pairs, the pairs of 43 genes. Additional data file 1 has 39 genes: GGPPS7 of Table 1 is not in it. Additional data file 4 labels 40 genes, our 39 and UPPS2, which is in neither Table 1 nor the data files; the other genes behind the 903 points are not named. Every one of our correlations lies on a published point. A further gene can only raise the largest p-value of a pair and adds factors to the product of Equation 5, so the published points include pairs and effects that our 39 genes cannot give. Leaving four of our own genes out moves the panels of Fig. 4 by as much as ours differ from the published ones.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/published_values.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "Four genes fewer move a panel by as much as ours differs from the published one.",
+            "test": "Left four of our 39 genes out at random, ten times, and scored the 35-gene result against the 39-gene one with the same code and tolerance: Fig. 4a 97.8% to 99.7% in 10 runs (ours against the paper 99.8%), Fig. 4b 81.9% to 95.7% in 10 runs (94.5%), Fig. 4c 93.2% to 98.9% in 10 runs (99.3%). The 35-gene graphs have 0 to 5 edges that the 39-gene graph does not have and lack 0 to 1 that it has (the adjustment over fewer pairs can take an edge away).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "agrees",
+      "basis": "claim holds (c1); the numbers alone give partly"
+    },
+    {
+      "id": "fig4.c",
+      "label": "Fig. 4c",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "The test of a (partial) correlation is the likelihood ratio test with deviance -n log(1 - r^2) on 1 degree of freedom (Edwards, the paper's ref. 5).",
+          "source": "our_choice",
+          "sensitivity": "One-off runs with n - 1, Fisher's z and the t test for the pairwise test change the share of Fig. 4b's published points with one of ours within 2 px from 94.7% to 95.6%, 96.5% and 92.7%; for the partial test any other choice lowers Fig. 4c to 97% or less (output/searches.json)."
+        },
+        {
+          "what": "The 795 attached genes have theta fixed at 1, the value the paper gives as an example.",
+          "source": "paper",
+          "sensitivity": "With 0.9 the panel scores 87.5%, with 1 99.3%."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.9934,
+        "ours_near_published": 1.0,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "theta shuffled over the gene pairs",
+            "kind": "wrong_input",
+            "score": 0.7733
+          },
+          {
+            "name": "theta before attaching (panel b)",
+            "kind": "wrong_input",
+            "score": 0.7031
+          },
+          {
+            "name": "candidate genes with theta 0.9",
+            "kind": "near_miss",
+            "score": 0.8745
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig4c_ours.png",
+        "figure-reproduction/output/figures/fig4c_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "data_differs",
+        "summary": "The published panels show 903 gene pairs, the pairs of 43 genes. Additional data file 1 has 39 genes: GGPPS7 of Table 1 is not in it. Additional data file 4 labels 40 genes, our 39 and UPPS2, which is in neither Table 1 nor the data files; the other genes behind the 903 points are not named. Every one of our correlations lies on a published point. A further gene can only raise the largest p-value of a pair and adds factors to the product of Equation 5, so the published points include pairs and effects that our 39 genes cannot give. Leaving four of our own genes out moves the panels of Fig. 4 by as much as ours differ from the published ones.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/analysis.json",
+          "PMC545783/figure-reproduction/output/published_values.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "Four genes fewer move a panel by as much as ours differs from the published one.",
+            "test": "Left four of our 39 genes out at random, ten times, and scored the 35-gene result against the 39-gene one with the same code and tolerance: Fig. 4a 97.8% to 99.7% in 10 runs (ours against the paper 99.8%), Fig. 4b 81.9% to 95.7% in 10 runs (94.5%), Fig. 4c 93.2% to 98.9% in 10 runs (99.3%). The 35-gene graphs have 0 to 5 edges that the 39-gene graph does not have and lack 0 to 1 that it has (the adjustment over fewer pairs can take an edge away).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "explained"
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "text.theta",
+      "label": "Text: theta decreases when the 795 genes are attached",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "values": {
+        "fields": [
+          {
+            "name": "theta decreases when the 795 genes are attached (no pair rises by more than 0.05)",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "some pairs drop by more than 0.3",
+            "expected": "yes",
+            "observed": "yes"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "verdict": "exact"
+    },
+    {
+      "id": "table2",
+      "label": "Table 2, pathways that attach to the MVA pathway, the MEP pathway or both",
+      "kind": "table",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Statistic, level and pairs of each column (see the cause); 100 random lists, seed 7.",
+          "source": "our_choice",
+          "sensitivity": "Four other seeds, another statistic and a stricter level are in analysis.json (table2)."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "MVA pathway: Plastoquinone",
+            "expected": "attaches",
+            "observed": "does not attach"
+          },
+          {
+            "name": "MVA pathway: Phytosterol",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "MVA pathway: other pathways that attach",
+            "expected": "0",
+            "observed": 3
+          },
+          {
+            "name": "Non-mevalonate pathway: Plastoquinone",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Non-mevalonate pathway: Carotenoid",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Non-mevalonate pathway: Porphyrin/chlorophyll",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Non-mevalonate pathway: One carbon pool",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Non-mevalonate pathway: Calvin cycle",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Non-mevalonate pathway: other pathways that attach",
+            "expected": "0",
+            "observed": 2
+          },
+          {
+            "name": "Both pathways: Plastoquinone",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Both pathways: Carotenoid",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Both pathways: Calvin cycle",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Both pathways: Histidine",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Both pathways: One carbon pool",
+            "expected": "attaches",
+            "observed": "does not attach"
+          },
+          {
+            "name": "Both pathways: Tocopherol",
+            "expected": "attaches",
+            "observed": "does not attach"
+          },
+          {
+            "name": "Both pathways: Porphyrin/chlorophyll",
+            "expected": "attaches",
+            "observed": "attaches"
+          },
+          {
+            "name": "Both pathways: other pathways that attach",
+            "expected": "0",
+            "observed": 5
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper says that the portion of genes of each pathway was summed over the gene pairs and compared with 100 random sets. It does not say whether the portion is of the list or of the pathway, the level, or the pairs behind each column. Ours: the share of a pathway in each pair's list, summed over the pairs, above the 95% point of 100 random lists; the MEP and MVA columns use the pairs inside each pathway. All five pathways of the paper's MEP column come back; plastoquinone does not come back for MVA, and 4 pathways attach in a column of ours that the paper lists in none (Abscisicacidbiosynthesis, Asparaginemetabolism, GlycolysisGluconeogenesis, Purinemetabolism).",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The statistic is the share of the pathway's genes, not the share of the list.",
+            "test": "With that statistic the columns hold 15, 10 and 7 pathways (both, MEP, MVA), further from the paper's 7, 5 and 2.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "A pathway attaches only when its sum is above all 100 random sums.",
+            "test": "That rule gives 8, 6 and 2 pathways; plastoquinone for MVA is still missing and histidine drops out.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The difference is the noise of the 100 random lists.",
+            "test": "Repeated with four other seeds: one or two pathways at the limit change; the pathways the paper lists and ours misses stay missing.",
+            "result": "rejected"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The methods cite no paper for this step. Ref. 32 (Benjamini and Hochberg) is cited for the edge test only.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "theta converged in 11 and 6 iterations at 1e-6; at 1e-7 and from other starting values it changes by at most 9.4e-08."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "text.attach_genes",
+      "label": "Text: the genes each of four pathways attaches to",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The rank of the genes (see the cause).",
+          "source": "our_choice",
+          "sensitivity": "By share of the list instead of count: see the cause."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "Plastoquinone: genes the paper names among our top 8",
+            "expected": "8",
+            "observed": 5
+          },
+          {
+            "name": "Carotenoid: genes the paper names among our top 6",
+            "expected": "6",
+            "observed": 6
+          },
+          {
+            "name": "Porphyrin/chlorophyll: genes the paper names among our top 9",
+            "expected": "9",
+            "observed": 8
+          },
+          {
+            "name": "Phytosterol: genes the paper names among our top 5",
+            "expected": "5",
+            "observed": 3
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper names the genes each of four pathways is 'predominantly linked' to and gives no rule. Ours ranks the isoprenoid genes by the number of the pathway's genes in the lists of their pairs and takes as many as the paper names.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The rank uses the share of each list, not the count.",
+            "test": "By share the genes in common are 4 of 8, 6 of 6, 6 of 9, 4 of 5 (plastoquinone, carotenoid, chlorophyll, phytosterol), against 5, 6, 8, 3 by count.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Every named gene has at least one gene of the pathway in its lists.",
+            "test": "True for 8 of 8, 6 of 6, 9 of 9, 5 of 5 named genes, but so have 21, 24, 27, 27 of our 39 genes, so this is no rule.",
+            "result": "rejected"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The methods cite no paper for this step. Ref. 32 (Benjamini and Hochberg) is cited for the edge test only.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "theta converged in 11 and 6 iterations at 1e-6; at 1e-7 and from other starting values it changes by at most 9.4e-08."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig5",
+      "label": "Fig. 5, heat map of the hierarchical clustering",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "A heat map of 835 genes by 118 arrays in the order of a clustering whose linkage the paper does not give, with one isoprenoid gene more than the supplement holds. Any other linkage or gene set changes the order of the rows, so the picture cannot be laid over ours. The statement the paper draws from it is tested as its own item.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The result depends on the linkage.",
+            "test": "Average, complete and single linkage: on the MEP side the share of 1,000 random sets that are as near is 0.000, 0.000, 0.000; on the MVA side 0.899, 0.229, 0.160.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes change the picture.",
+            "test": "Not testable: the genes are not in the supplement. Four of 834 leaves cannot move the mean distance of 37 genes by much.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper cites no method for the clustering; the distance 1 - |correlation| is from its text.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "n/a: hierarchical clustering does not iterate"
+        }
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "text.clustering",
+      "label": "Text: hierarchical clustering shows no association of isoprenoid and downstream genes",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Average linkage on 1 - |correlation|; the statistic is the mean distance in leaves to the nearest isoprenoid gene, against 1,000 random gene sets, at 0.05.",
+          "source": "our_choice",
+          "sensitivity": "Complete and single linkage give the same two answers."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "downstream genes of the MEP side no nearer to the isoprenoid genes than random genes (average linkage)",
+            "expected": "yes",
+            "observed": "no"
+          },
+          {
+            "name": "downstream genes of the MVA side no nearer to the isoprenoid genes than random genes (average linkage)",
+            "expected": "yes",
+            "observed": "yes"
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper judged the heat map of Fig. 5 by eye and gives no linkage. Ours measures how far, in leaves of the dendrogram, each downstream gene is from the nearest isoprenoid gene of its side, against random genes. On the MVA side there is no association, as the paper says. On the MEP side the downstream genes are nearer than random genes with every linkage tried.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/analysis.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The result depends on the linkage.",
+            "test": "Average, complete and single linkage: on the MEP side the share of 1,000 random sets that are as near is 0.000, 0.000, 0.000; on the MVA side 0.899, 0.229, 0.160.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes change the picture.",
+            "test": "Not testable: the genes are not in the supplement. Four of 834 leaves cannot move the mean distance of 37 genes by much.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper cites no method for the clustering; the distance 1 - |correlation| is from its text.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "n/a: hierarchical clustering does not iterate"
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.a.g25",
+      "label": "Fig. 6a, ROC curves, gamma = 2.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.4276,
+        "ours_near_published": 0.4006,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 1.5",
+            "kind": "wrong_input",
+            "score": 0.2317
+          },
+          {
+            "name": "our curves for gamma = 0.5",
+            "kind": "wrong_input",
+            "score": 0.1096
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.3559
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.2869
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6a25_ours.png",
+        "figure-reproduction/output/figures/fig6a25_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.a.g15",
+      "label": "Fig. 6a, ROC curves, gamma = 1.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.4596,
+        "ours_near_published": 0.4649,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 2.5",
+            "kind": "wrong_input",
+            "score": 0.182
+          },
+          {
+            "name": "our curves for gamma = 0.5",
+            "kind": "wrong_input",
+            "score": 0.121
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.2892
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.1898
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6a15_ours.png",
+        "figure-reproduction/output/figures/fig6a15_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.a.g05",
+      "label": "Fig. 6a, ROC curves, gamma = 0.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.6078,
+        "ours_near_published": 0.6105,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 2.5",
+            "kind": "wrong_input",
+            "score": 0.0851
+          },
+          {
+            "name": "our curves for gamma = 1.5",
+            "kind": "wrong_input",
+            "score": 0.1202
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.4885
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.1743
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6a05_ours.png",
+        "figure-reproduction/output/figures/fig6a05_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.b.g25",
+      "label": "Fig. 6b, proportion of true edges, gamma = 2.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.1332,
+        "ours_near_published": 0.1305,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 1.5",
+            "kind": "wrong_input",
+            "score": 0.1221
+          },
+          {
+            "name": "our curves for gamma = 0.5",
+            "kind": "wrong_input",
+            "score": 0.0766
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.2176
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.0221
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6b25_ours.png",
+        "figure-reproduction/output/figures/fig6b25_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "inconclusive"
+    },
+    {
+      "id": "fig6.b.g15",
+      "label": "Fig. 6b, proportion of true edges, gamma = 1.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.1547,
+        "ours_near_published": 0.1596,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 2.5",
+            "kind": "wrong_input",
+            "score": 0.0912
+          },
+          {
+            "name": "our curves for gamma = 0.5",
+            "kind": "wrong_input",
+            "score": 0.0899
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.0699
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.0149
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6b15_ours.png",
+        "figure-reproduction/output/figures/fig6b15_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.b.g05",
+      "label": "Fig. 6b, proportion of true edges, gamma = 0.5",
+      "kind": "figure",
+      "source": "reconstructed",
+      "method": "pixels",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        }
+      ],
+      "pixels": {
+        "tolerance_px": 2.0,
+        "dpi": 300,
+        "published_near_ours": 0.3624,
+        "ours_near_published": 0.3638,
+        "threshold": 0.99,
+        "controls": [
+          {
+            "name": "our curves for gamma = 2.5",
+            "kind": "wrong_input",
+            "score": 0.071
+          },
+          {
+            "name": "our curves for gamma = 1.5",
+            "kind": "wrong_input",
+            "score": 0.1047
+          },
+          {
+            "name": "conventional and frequentist curves exchanged",
+            "kind": "near_miss",
+            "score": 0.2351
+          },
+          {
+            "name": "our curves times 0.95",
+            "kind": "near_miss",
+            "score": 0.0727
+          }
+        ]
+      },
+      "outputs": [
+        "figure-reproduction/output/figures/fig6b05_ours.png",
+        "figure-reproduction/output/figures/fig6b05_overlay.png"
+      ],
+      "layout": {
+        "drawn_on_published": true
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "fig6.auc",
+      "label": "Fig. 6a, area under each ROC curve",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        },
+        {
+          "what": "Concentration matrix of Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170: a latent variable for each edge with two coefficients uniform on (-100, 100).",
+          "source": "found_by_search",
+          "sensitivity": "The 2006 study uses 1, 5 and 100. Mean distance of the three fast methods' ROC curves from the published ones: 0.239, 0.052 and 0.015."
+        },
+        {
+          "what": "The conventional model ranks the pairs by the order in which backward selection removes their edges, run on to the empty graph, as the paper says.",
+          "source": "paper",
+          "sensitivity": "With these weights some genes are nearly collinear (correlations up to 0.9999) and the sweeps of the fit converge slowly, so the search uses Newton steps and bounds from the Newton decrement (newton=True in ggm3). On the three graphs where both searches were run to the end (two of gamma 0.5, one of gamma 1.5; none of gamma 2.5, where the default search is too slow) the order of removal is the same (output/searches.json)."
+        },
+        {
+          "what": "100 graphs for each gamma, 40 genes, 100 observations, seed 2004.",
+          "source": "paper",
+          "sensitivity": "The seed is ours. A second seed is scored against the first in comparison.json (other_seed)."
+        },
+        {
+          "what": "The published areas are computed from the vector curves of the PDF.",
+          "source": "read_from_figure",
+          "sensitivity": "The axis fit has a residual below 1e-4."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "gamma 2.5, standard",
+            "expected": "0.93",
+            "observed": 0.92,
+            "noise": {
+              "mc_se": 0.005504
+            }
+          },
+          {
+            "name": "gamma 2.5, pairwise",
+            "expected": "0.97",
+            "observed": 0.96,
+            "noise": {
+              "mc_se": 0.003226
+            }
+          },
+          {
+            "name": "gamma 2.5, frequentist",
+            "expected": "0.97",
+            "observed": 0.96,
+            "noise": {
+              "mc_se": 0.003427
+            }
+          },
+          {
+            "name": "gamma 2.5, latent",
+            "expected": "0.99",
+            "observed": 0.97,
+            "noise": {
+              "mc_se": 0.003104
+            }
+          },
+          {
+            "name": "gamma 1.5, standard",
+            "expected": "0.81",
+            "observed": 0.81,
+            "noise": {
+              "mc_se": 0.004728
+            }
+          },
+          {
+            "name": "gamma 1.5, pairwise",
+            "expected": "0.85",
+            "observed": 0.86,
+            "noise": {
+              "mc_se": 0.004164
+            }
+          },
+          {
+            "name": "gamma 1.5, frequentist",
+            "expected": "0.89",
+            "observed": 0.87,
+            "noise": {
+              "mc_se": 0.004387
+            }
+          },
+          {
+            "name": "gamma 1.5, latent",
+            "expected": "0.88",
+            "observed": 0.87,
+            "noise": {
+              "mc_se": 0.004502
+            }
+          },
+          {
+            "name": "gamma 0.5, standard",
+            "expected": "0.69",
+            "observed": 0.7,
+            "noise": {
+              "mc_se": 0.003424
+            }
+          },
+          {
+            "name": "gamma 0.5, pairwise",
+            "expected": "0.74",
+            "observed": 0.74,
+            "noise": {
+              "mc_se": 0.003577
+            }
+          },
+          {
+            "name": "gamma 0.5, frequentist",
+            "expected": "0.75",
+            "observed": 0.74,
+            "noise": {
+              "mc_se": 0.003532
+            }
+          },
+          {
+            "name": "gamma 0.5, latent",
+            "expected": "0.74",
+            "observed": 0.74,
+            "noise": {
+              "mc_se": 0.003602
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "text.simulation",
+      "label": "Text: mean number of edges of the simulated graphs",
+      "kind": "value",
+      "source": "reconstructed",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "Degrees from the power law on 1 to 10; stubs joined at random into a simple graph.",
+          "source": "found_by_search",
+          "sensitivity": "Of the largest degrees tried (8, 9, 10, 12, 15, 39), 10 gives expected numbers of edges nearest to the paper's: 30.2, 50.3 and 89.5 against 30.5, 49.7 and 88.3 (output/searches.json)."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "mean number of edges, gamma 0.5",
+            "expected": "88.3",
+            "observed": 89.8,
+            "noise": {
+              "mc_se": 0.933
+            }
+          },
+          {
+            "name": "mean number of edges, gamma 1.5",
+            "expected": "49.7",
+            "observed": 49.0,
+            "noise": {
+              "mc_se": 0.652
+            }
+          },
+          {
+            "name": "mean number of edges, gamma 2.5",
+            "expected": "30.5",
+            "observed": 29.5,
+            "noise": {
+              "mc_se": 0.426
+            }
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper omits the details of its simulation. They are in the study it announces (Wille and Buhlmann 2006), whose Table 1 has the same mean numbers of edges. With that model the conventional model is last for every gamma, as published, and each area under a curve is within 0.02 of the published one; the order of the other three methods is not the published one. The curves are not the published areas, but averages over 100 random graphs do not fall within 2 px of the averages over another 100: our own curves from a second seed do not either. The seed, the largest degree and the weight range are not stated.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/simulation.json",
+          "PMC545783/figure-reproduction/output/comparison.json",
+          "PMC545783/figure-reproduction/output/searches.json",
+          "https://doi.org/10.2202/1544-6115.1170"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The difference is the draw of the 100 random graphs.",
+            "test": "Ran the three fast methods with a second seed and scored those curves against ours with the same code: 27% to 97% of the curve points within 2 px over the six panels. Ours against the published curves of the same methods: 14% to 63%. Two seeds of ours differ at this tolerance too, but in every panel less than ours differs from the paper, so the draw alone does not explain the gap.",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Figure 6 used one of the other two weight ranges of the 2006 study (beta_max 1 or 5).",
+            "test": "Mean distance of our frequentist, latent and pairwise curves from the published ROC curves, 60 graphs each: 0.239 for beta_max 1, 0.052 for 5, 0.015 for 100 (output/searches.json).",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The largest degree of a node is not 10.",
+            "test": "Expected numbers of edges for gamma 2.5, 1.5, 0.5: 30.2, 50.3, 89.5 with a largest degree of 10; 29.8, 47.9, 82.1 with 9; 30.9, 54.8, 104.3 with 12. The paper has 30.5, 49.7, 88.3.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The conventional model of the paper (MIM 3.1) ranks the edges as our backward selection does.",
+            "test": "Not testable without MIM. The conventional curve is the one furthest from the published one in 1 of the 6 panels.",
+            "result": "inconclusive"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The paper says a full simulation study will be presented elsewhere. That study (Wille and Buhlmann, Stat Appl Genet Mol Biol 5:1 (2006), doi:10.2202/1544-6115.1170) gives the latent-variable model, the three weight ranges and, in its Table 1, the paper's mean numbers of edges. All three ranges were tried (H2). Ref. 31 (Spirtes, Glymour and Scheines) gives no weights.",
+          "leakage": "n/a: every method ranks the pairs of each simulated data set without seeing the true graph",
+          "convergence": "The iterative fit of the conventional model stops at a change of 1e-10 of a fitted covariance, or when a Newton step can raise the log determinant by less than 1e-14; fits by sweeps and by Newton steps agree to 1e-9 (package test). Curves are means over 100 graphs for each gamma, as in the paper. The standard error of each area under the curve is in simulation.json (at most 0.006)."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "text.galactose",
+      "label": "Text: 13 yeast genes attach to the galactose network",
+      "kind": "value",
+      "source": "public_data",
+      "method": "values",
+      "assumptions": [
+        {
+          "what": "The nine deletion experiments without galactose (columns *R.sam2) are put on the reference of the others by adding the ratios of the wild type without galactose (wtR) to them.",
+          "source": "found_by_search",
+          "sensitivity": "As distributed, 3 genes attach and none of the named ones."
+        },
+        {
+          "what": "A gene attaches when the exact probability of being in as many random lists, adjusted by the false discovery rate over all genes, is below 0.05. Here that is two lists or more.",
+          "source": "found_by_search",
+          "sensitivity": "The comparison with the most frequent gene of the random sets gives 3 genes."
+        },
+        {
+          "what": "The data are the 5,934-gene file of Cytoscape's test data, 20 experiments.",
+          "source": "our_choice",
+          "sensitivity": "The supplement at Science refuses scripted downloads."
+        }
+      ],
+      "values": {
+        "fields": [
+          {
+            "name": "genes that attach significantly well",
+            "expected": "13",
+            "observed": 13
+          },
+          {
+            "name": "GCY1 among them",
+            "expected": "yes",
+            "observed": "yes"
+          },
+          {
+            "name": "PCL10 among them",
+            "expected": "yes",
+            "observed": "no"
+          },
+          {
+            "name": "of MLF3, YEL057C and YPL066W among them",
+            "expected": "3",
+            "observed": 2
+          }
+        ],
+        "tolerance": {
+          "printed": true
+        }
+      },
+      "cause": {
+        "category": "undocumented_setting",
+        "summary": "The paper says only that 13 genes attach significantly well. The reference of the ratios, the rule for significance and the starting network (theta before attaching, with all genes in the product as non-neighbours, as for Fig. 4b) were chosen here among the readings tried, because they give 13 genes. GCY1, MLF3 and YPL066W are among them. PCL10 and YEL057C are in one list each, one short of the rule.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/galactose.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The ratios are used as the public file gives them.",
+            "test": "As distributed, 3 pairs drop, 3 genes attach and none of the five named genes is among them.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "A gene attaches when it is in more lists than the most frequent gene of 95% of the random sets.",
+            "test": "That rule gives 3 genes on the common reference.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Only the genes Ideker et al. call significant are candidates.",
+            "test": "With the 963 candidate genes whose largest lambda is at least 45 (the paper says 997 significant genes; the file has 972), 9 genes attach.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Theta before attaching comes from the nine genes alone.",
+            "test": "That gives 18 genes, GCY1, MLF3 and YPL066W among them.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The lists use the test at level 0.01.",
+            "test": "That gives 48 genes, all five named genes among them.",
+            "result": "rejected"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "Ref. 14 (Ideker et al. 2001) describes every experiment against the wild type with galactose and calls a gene significant at lambda of 45 or more; both were tried (the main run and H3). The lists of genes with GAL4p-binding sites (refs 33 and 34) are not needed for the count.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 20 experiments",
+          "convergence": "theta converged in 9 and 5 iterations at 1e-6."
+        }
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sfig4",
+      "label": "Additional data file 4, picture of the correlation matrix",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "data_differs",
+        "summary": "A picture of the correlation matrix of 40 genes (a corrgram), ordered by the first two principal components. One of its 40 genes, UPPS2, is in neither Table 1 nor the data files, so the picture cannot be redrawn as published. Its numbers are the correlations on the x axes of Figs 1 and 4, which are compared there: all of ours lie on a published point. The order of our 39 genes was not compared with the printed one.",
+        "evidence": [
+          "PMC545783/figure-reproduction/output/comparison.json"
+        ],
+        "hypotheses": [
+          {
+            "hypothesis": "The published figures were drawn from more genes than the supplement holds.",
+            "test": "Counted the points of the vector panels of Figs 1 and 4: 903 in each, the pairs of 43 genes. Additional data file 1 has 39 genes, 741 pairs. On the log scale 100% of our correlations lie within 0.25 px of a published point's x position (largest distance 0.221 px).",
+            "result": "supported"
+          },
+          {
+            "hypothesis": "The correlations of the figures are on the raw scale, not the log scale.",
+            "test": "The same count on the raw scale: 73.6% of our correlations lie on a published point.",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The four missing genes are among the 795 genes of Additional data file 2.",
+            "test": "For each of the 795 genes, counted how many of its 39 correlations with our genes lie on published points that none of our pairs explains. The best gene reaches 90%; none reaches all 39 (one-off search, output/searches.json).",
+            "result": "rejected"
+          }
+        ],
+        "status": "open",
+        "checklist": {
+          "wayback": "Not searched. The Wayback Machine answered HTTP 429 (too many requests) to every query from this session on 2026-12-30. The paper links no code or data page of its own. The pages to look up are http://www.hypergraph.dk (MIM 3.1), the authors' group pages at ETH Zurich and the supplement of Ideker et al. 2001 at Science. Someone with access should search them.",
+          "references": "The supplement cites Friendly 2002 (corrgrams) for the order by principal components; not tried, because the picture is not compared.",
+          "leakage": "n/a: nothing is trained, tuned or cross-validated; every model is fitted once to all 118 arrays",
+          "convergence": "n/a: a correlation matrix does not iterate"
+        }
+      },
+      "verdict": "not_attempted"
+    },
+    {
+      "id": "text.arithmetic",
+      "label": "Arithmetic check: the text's numbers from the paper's own table and figures",
+      "kind": "code_check",
+      "source": "papers_data",
+      "method": "check",
+      "check": {
+        "passed": true,
+        "detail": "3 of 3 numbers of the text come back from the paper's own table and figures: possible edges among the 40 genes of Table 1 780 (text 780); edges of the conventional GGM, counted in Fig. 1a 178 (text 178); edges at a bootstrap probability of 0.8, counted in Fig. 1c 31 (text 31). The panels of Figs 1 and 4 each hold 903 points, which is the number of pairs of 43 genes, not the 780 the caption gives; Fig. 2 draws 30 edges between its boxes."
+      },
+      "verdict": "agrees"
+    },
+    {
+      "id": "package",
+      "label": "Python package ggm3 and its tutorial",
+      "kind": "code_check",
+      "source": "reconstructed",
+      "method": "check",
+      "outputs": [
+        "package/tutorial/TUTORIAL.md"
+      ],
+      "check": {
+        "passed": true,
+        "detail": "ggm3 0.1.0: wheel installed in a fresh environment and imported from it; tests 9 passed; tutorial 6 cells compared, 0 skipped (nondeterministic); TUTORIAL.md in sync"
+      },
+      "verdict": "agrees"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "The modified GGM agrees better with the absolute pairwise correlation than the conventional GGM does.",
+      "where": "Results, 'Application to isoprenoid biosynthesis'; Figs 1 and 4",
+      "items": [
+        "fig1.a",
+        "fig1.c",
+        "fig4.a",
+        "fig4.b"
+      ],
+      "test": "The absolute correlation separates the frequentist edges better than the conventional edges (area under the curve), and follows theta more closely than the bootstrap probability (rank correlation).",
+      "result": "holds",
+      "detail": "area under the curve of |correlation| for the edges: frequentist 0.988, conventional 0.681; rank correlation with |correlation|: theta 0.867, bootstrap probability 0.333"
+    },
+    {
+      "id": "c2",
+      "text": "The conventional GGM has too many edges, and at a bootstrap cutoff of 0.8 it misses the links of AACT2 to MK, MPDC1 and FPPS2 that the modified GGM finds.",
+      "where": "Results; Figs 1 to 3",
+      "items": [
+        "text.standard",
+        "fig1.b",
+        "fig2"
+      ],
+      "test": "The conventional model has more than three times the edges of the frequentist graph; AACT2 has no edge at 0.8; the frequentist graph joins AACT2 to all three.",
+      "result": "partly",
+      "detail": "conventional GGM 183 edges, frequentist 48; AACT2 has 2 edges at a bootstrap probability of 0.8 and all three of MK, MPDC1 and FPPS2 in the frequentist graph: yes"
+    },
+    {
+      "id": "c3",
+      "text": "The frequentist graph has a module in each pathway (DXR, MCT, CMK, MECPS; AACT2, MK, MPDC1, FPPS2) with AACT1, HMGR1, IPPI1 and GGPPS12 as candidates for cross-talk.",
+      "where": "Results; Fig. 3; Discussion",
+      "items": [
+        "fig3.a",
+        "fig3.b",
+        "text.modules"
+      ],
+      "test": "All statements of the text about the two modules, as fields of text.modules, hold on our graph.",
+      "result": "holds",
+      "detail": "10 of 10 statements about the two modules hold on our graph"
+    },
+    {
+      "id": "c4",
+      "text": "The edge probabilities theta decrease when additional genes are attached.",
+      "where": "Results, 'Attaching additional pathway genes'; Fig. 4b and 4c",
+      "items": [
+        "fig4.c",
+        "text.theta"
+      ],
+      "test": "No pair rises by more than 0.05 and some pairs drop by more than 0.3.",
+      "result": "holds",
+      "detail": "0 of 741 pairs rise by more than 0.05; 107 drop by more than 0.3"
+    },
+    {
+      "id": "c5",
+      "text": "Genes of downstream pathways attach to the isoprenoid network: plastoquinone, carotenoid and chlorophyll to the MEP pathway, plastoquinone and phytosterol to the MVA pathway.",
+      "where": "Abstract; Results, Table 2; Discussion",
+      "items": [
+        "table2",
+        "text.attach_genes"
+      ],
+      "test": "The five pathway links of the text are significant in our randomization.",
+      "result": "partly",
+      "detail": "4 of 5 pathway links of the text are significant on our run: Plastoquinone to MEP yes, Carotenoid to MEP yes, Porphyrin/chlorophyll to MEP yes, Plastoquinone to MVA no, Phytosterol to MVA yes"
+    },
+    {
+      "id": "c6",
+      "text": "In simulations the modified GGM approaches recover the graph better than the conventional GGM, and the two perform alike.",
+      "where": "Results, 'Simulation study'; Fig. 6; Discussion",
+      "items": [
+        "fig6.a.g25",
+        "fig6.a.g15",
+        "fig6.a.g05",
+        "fig6.b.g25",
+        "fig6.b.g15",
+        "fig6.b.g05",
+        "fig6.auc"
+      ],
+      "test": "For each gamma the area under the ROC curve of the frequentist and of the latent approach is above that of the conventional GGM, and the two differ by less than 0.02.",
+      "result": "holds",
+      "detail": "area under the ROC curve (conventional, pairwise, frequentist, latent): gamma 2.5: 0.917, 0.964, 0.961, 0.973; gamma 1.5: 0.811, 0.859, 0.866, 0.867; gamma 0.5: 0.697, 0.739, 0.740, 0.741"
+    },
+    {
+      "id": "c7",
+      "text": "Applied to the yeast galactose data, the approach finds genes with GAL4p-binding sites: GCY1, PCL10, MLF3, YEL057C and YPL066W are among the 13 genes that attach.",
+      "where": "Results, 'Application to galactose utilization'",
+      "items": [
+        "text.galactose"
+      ],
+      "test": "How many of the five named genes are among the genes that attach on our run: all five holds, some partly, none fails.",
+      "result": "partly",
+      "detail": "13 genes attach; of GCY1, PCL10, MLF3, YEL057C and YPL066W, ours has GCY1, MLF3, YPL066W"
+    },
+    {
+      "id": "c8",
+      "text": "Hierarchical clustering does not show the association between isoprenoid genes and their downstream pathways.",
+      "where": "Results, Fig. 5; Discussion",
+      "items": [
+        "text.clustering"
+      ],
+      "test": "On neither side are the downstream genes nearer to the isoprenoid genes in the dendrogram than random genes (permutation p above 0.05).",
+      "result": "partly",
+      "detail": "share of 1,000 random gene sets at least as near to the isoprenoid genes as the downstream genes: average linkage MEP 0.000, MVA 0.899; complete linkage MEP 0.000, MVA 0.229; single linkage MEP 0.000, MVA 0.160"
+    }
+  ],
+  "summary": {
+    "items": 31,
+    "exact": 2,
+    "agrees": 8,
+    "partly": 16,
+    "inconclusive": 1,
+    "differs": 2,
+    "not_attempted": 2,
+    "open_causes": 19,
+    "for_review": 9,
+    "claims": {
+      "fails": 0,
+      "holds": 4,
+      "partly": 4
+    }
+  }
+}

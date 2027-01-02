@@ -1,0 +1,120 @@
+{
+ "note": "One-off searches made while the reproduction was built. The pipeline does not rerun them; check_reproduction.py leaves this file out of the comparison. Each entry says what was run and what it gave.",
+ "date": "2026-12-30",
+ "missing_genes_among_the_795": {
+  "question": "Are the four genes that the published figures hold and Additional data file 1 lacks among the 795 genes of Additional data file 2?",
+  "method": "For each of the 795 genes, the share of its 39 absolute correlations with our genes (log scale) that lie within 0.0004 of the x position of a published point of Fig. 4a that none of our 741 pairs accounts for.",
+  "result": "The best gene reaches 90% of its 39 correlations. No gene reaches 100%."
+ },
+ "tests_behind_fig4": {
+  "question": "Which test of a (partial) correlation gives the published theta?",
+  "method": "Share of points within 0.5 pt (2 px at 300 dpi), both ways, for Fig. 4b with the pairwise test replaced; the partial test kept as the likelihood ratio test with n.",
+  "result": {
+   "likelihood ratio, n (used)": 0.9474,
+   "likelihood ratio, n - 1": 0.9555,
+   "Fisher z": 0.9649,
+   "t test": 0.927
+  },
+  "partial_test": "Replacing the partial test by any of the three others lowers Fig. 4c from 0.993 to 0.97 or less.",
+  "candidates_before_attaching": {
+   "theta 0 (used)": 0.947,
+   "theta 0.05": 0.89,
+   "theta 0.1": 0.84,
+   "39 genes alone": 0.66,
+   "note": "With m extra pairwise factors in place of the 795 candidate genes the score peaks near m = 850."
+  }
+ },
+ "largest_degree_of_the_simulated_graphs": {
+  "question": "Which largest degree gives the paper's mean numbers of edges (30.5, 49.7 and 88.3 for gamma 2.5, 1.5, 0.5; 30.45, 49.70, 88.34 in Table 1 of Wille and Buhlmann 2006)?",
+  "method": "Expected number of edges of 40 nodes, 40 E[k] / 2, for degrees drawn from k^-gamma on 1..kmax.",
+  "result": {
+   "8": {
+    "2.5": 29.3,
+    "1.5": 45.4,
+    "0.5": 74.6
+   },
+   "9": {
+    "2.5": 29.8,
+    "1.5": 47.9,
+    "0.5": 82.1
+   },
+   "10": {
+    "2.5": 30.2,
+    "1.5": 50.3,
+    "0.5": 89.5
+   },
+   "12": {
+    "2.5": 30.9,
+    "1.5": 54.8,
+    "0.5": 104.3
+   },
+   "15": {
+    "2.5": 31.6,
+    "1.5": 61.0,
+    "0.5": 126.2
+   },
+   "39": {
+    "2.5": 34.3,
+    "1.5": 96.9,
+    "0.5": 297.6
+   }
+  }
+ },
+ "beta_max_of_the_simulation": {
+  "question": "Which of the three ranges of the latent-variable coefficients of Wille and Buhlmann 2006 (beta_max = 1, 5, 100) did Figure 6 use?",
+  "method": "simulate.py OUT --graphs 60 --no-standard --beta-max B; mean absolute distance of our frequentist, latent and pairwise curves from the published ones, in data units, over the three gammas.",
+  "result": {
+   "1": {
+    "roc": 0.2386,
+    "proportion_true": 0.1601
+   },
+   "5": {
+    "roc": 0.0521,
+    "proportion_true": 0.0319
+   },
+   "100": {
+    "roc": 0.015,
+    "proportion_true": 0.017
+   }
+  },
+  "chosen": 100,
+  "note": "Figure 8 of the 2006 paper also shows beta_max = 100 for 40 nodes."
+ },
+ "earlier_parametrization": {
+  "note": "Before the 2006 paper was read, the concentration matrix was built as d I + sum of u^p (e_i +- e_j)(e_i +- e_j)' and 36 settings of d and p were scanned (d in 1, 0.3, 0.2, 0.1, 0.03, 0.01; p in 0.5, 1, 1.5, 2, 3, 4; 20 graphs each). The mean distance from the published curves stayed between 0.064 and 0.32. That parametrization is not used."
+ },
+ "galactose_readings": {
+  "note": "Every reading tried is rerun by galactose.py and is in galactose.json (variants)."
+ },
+ "backward_selection_search": {
+  "what": "The backward selection of the simulation with newton=True (Newton steps and bounds from the Newton decrement) against the default search (sweeps), both run to the empty graph on the same simulated data set (seed 2004, beta_max 100). One-off runs on 2026-12-30, one core, aarch64.",
+  "runs": [
+   {
+    "gamma": 0.5,
+    "graph": 0,
+    "same_removal_order": true,
+    "largest_deviance_difference": 2.8e-12,
+    "seconds_sweeps": 29,
+    "seconds_newton": 9
+   },
+   {
+    "gamma": 1.5,
+    "graph": 1,
+    "same_removal_order": true,
+    "largest_deviance_difference": 8.5e-10,
+    "seconds_sweeps": 1889,
+    "seconds_newton": 125
+   },
+   {
+    "gamma": 0.5,
+    "graph": 1,
+    "same_removal_order": true,
+    "largest_deviance_difference": 3e-09,
+    "seconds_sweeps": 884,
+    "seconds_newton": 111
+   }
+  ],
+  "not_finished": "Graph 0 of gamma 2.5 (largest correlation 0.99987): the default search was stopped after 10 minutes, a version that changed to Newton steps without the bounds after 12 minutes; with newton=True it takes 176 s.",
+  "fit": "On a 10-variable example with two nearly collinear columns, 10,000 sweeps leave the log determinant 1.7e-5 from the converged value (reached after more sweeps, up to 1,000,000 allowed) and the Newton steps reach it to 10 digits."
+ }
+}

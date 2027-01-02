@@ -1,0 +1,62 @@
+{
+  "schema": "paper2repro/session-ledger/v1",
+  "session_id": "e3a0683b-3fcd-4647-90f8-f4d0f17bacf8",
+  "transcript": "e3a0683b-3fcd-4647-90f8-f4d0f17bacf8.jsonl",
+  "generated_at": "2026-12-30T20:10:26+00:00",
+  "started_at": "2026-12-30T13:51:35+00:00",
+  "ended_at": "2026-12-30T20:10:24+00:00",
+  "wall_clock_minutes": 378.8,
+  "models": [
+    "claude-fable-5-2",
+    "claude-haiku-5-5"
+  ],
+  "human_prompts": 1,
+  "mid_turn_prompts": 0,
+  "system_notifications": 0,
+  "assistant_responses": 325,
+  "tool_calls": 344,
+  "tool_calls_by_name": {
+    "Bash": 319,
+    "Read": 16,
+    "WebSearch": 3,
+    "Agent": 3,
+    "Write": 2,
+    "ToolSearch": 1
+  },
+  "tokens": {
+    "input": 652,
+    "cache_creation": 1050785,
+    "cache_read": 71698263,
+    "output": 415148,
+    "thinking": 140324,
+    "total": 73164848
+  },
+  "subagents": {
+    "transcripts": 3,
+    "assistant_responses": 49,
+    "tool_calls": 60,
+    "tokens": {
+      "input": 98,
+      "cache_creation": 429298,
+      "cache_read": 7242153,
+      "output": 70292,
+      "thinking": 37393,
+      "total": 7741841
+    }
+  },
+  "tokens_all": {
+    "input": 750,
+    "cache_creation": 1480083,
+    "cache_read": 78940416,
+    "output": 485440,
+    "thinking": 177717,
+    "total": 80906689
+  },
+  "prompts": [
+    {
+      "at": "2026-12-30T13:51:36.837Z",
+      "text": "Reproduce PMC545783 (https://doi.org/10.1186/gb-2004-5-11-r92) with the paper2repro skill (component of the installed paper2agent skill, ~/.claude/skills/paper2agent/paper2repro/SKILL.md). Follow its definition of done.\nWork on branch pmc545783-sparse-ggm and open one pull request at the end.\n\nYou are already in a dedicated git worktree on that branch, cut from origin/main. Stay in it: other papers are being reproduced at the same time in sibling worktrees.\n\nAlready known (checked 2026-12-29, verify before relying on it):\n- The paper gives no code link; earlier GitHub hits only cite the paper. Expression data are PMC supplements s1 and s2 (txt). The paper also uses a yeast galactose-utilization dataset, whose availability has not been checked.\n- The paper is CC BY 2.0. fossil had no folder, issue or pull request for it.\n\nBefore phase 1, finish the check that the software is lost, following ../paper2fossil/references/software-search.md in the skill (authors' current lab pages, successor tools, supplement, later papers). If the authors' own runnable code turns up publicly, stop there and report where, without starting the reproduction.\n\nLimits:\n- This is a non-interactive run (claude -p): nobody can answer questions, and the process exits when you end your turn. Do not end it while background work, subagents or CI you still need are running; wait for them.\n- Open the pull request as a draft and do not mark it ready or merge it. Do not open or comment on GitHub issues; the user approves issues separately, so do not cite an issue number in the pull request.\n- This machine is aarch64 with 20 cores and about 96 GB of available memory shared by four reproductions: use at most 4 cores and 20 GB. CI runs on x86-64, so check numerical differences between the two.\n- Nextflow, R and Octave are not installed on the host; Java, Docker and uv are. Do not use sudo. Install what you need in user space inside this worktree (git-ignored) or run it in Docker, and remove only containers you started.\n- Before committing the session ledger, mask the user's git name, email and GitHub handle with --redact, as the skill describes.\n- Do not send the user's name, email or project details to outside services such as data hosts.\n",
+      "mid_turn": false
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+name: Reproduce PMC545783
+
+# Reruns the PMC545783 pipeline (sparse graphical Gaussian modelling of the isoprenoid gene network,
+# Wille et al. 2004) and checks it: the paper's PDF, its two expression files and the yeast galactose
+# data are fetched again, the published points, curves and edges are read from the PDF's vector
+# figures, the three models and the galactose application are run, every panel is drawn on the
+# published one and scored, results.json is rebuilt and checked, the package is installed and its
+# tutorial rerun, and the fresh run is compared with the committed output/ (compare_runs.py).
+#
+# The two long computations are rerun in part on a pull request: the first 3 of the 100 bootstrap
+# replicates of the conventional model and the first 2 of the 100 simulated graphs of each gamma,
+# each compared with the committed full run. Start the workflow by hand with full = true to
+# recompute all of them (about 4 hours on the runner).
+#
+# The committed outputs were made on aarch64; the runner is x86-64, so every run is also a check
+# of the numbers between the two.
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Recompute all bootstrap replicates and simulated graphs"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - "PMC545783/figure-reproduction/**"
+      - "PMC545783/package/**"
+      - "PMC545783/results.json"
+      - "site/PMC545783/**"
+      - ".github/workflows/reproduce-pmc545783.yml"
+  push:
+    branches: [main]
+    paths:
+      - "PMC545783/figure-reproduction/**"
+      - "PMC545783/package/**"
+      - "PMC545783/results.json"
+      - "site/PMC545783/**"
+      - ".github/workflows/reproduce-pmc545783.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    container:  # ci/Dockerfile: Python 3.12, Java 21, Nextflow 26.04.3 and uv (README.md, "The CI image")
+      image: ghcr.io/jeonglab-bcm/fossil-ci@sha256:6a087f7cba05f4cb7b5e2a9f4ffe978ebb11e6dc9e9618ca0ce828eb4f1460fb
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: ${{ inputs.full && 350 || 45 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner CPU
+        run: grep -m1 "model name" /proc/cpuinfo
+
+      - name: Install Python packages
+        run: pip install -r PMC545783/figure-reproduction/requirements.txt
+
+      - name: Run the Nextflow pipeline
+        run: >
+          nextflow run PMC545783/figure-reproduction/main.nf --outdir results -ansi-log false
+          ${{ inputs.full && '--full' || '' }}
+
+      - name: Report
+        if: always()
+        run: cat results/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Differences between this processor and the committed run
+        if: always()
+        run: grep -h -E "replicates 0 to|largest difference" work/*/*/.command.log >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pmc545783-reproduction
+          path: |
+            results
+            .nextflow.log
+          include-hidden-files: true
