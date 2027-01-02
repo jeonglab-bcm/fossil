@@ -1,0 +1,1310 @@
+{
+  "paper": {
+    "id": "PMC1257471",
+    "title": "Searching for differentially expressed gene combinations",
+    "citation": "Dettling M, Gabrielson E, Parmigiani G. Searching for differentially expressed gene combinations. Genome Biol 6(10):R88 (2005).",
+    "doi": "10.1186/gb-2005-6-10-r88",
+    "license": "CC BY 2.0"
+  },
+  "run": {
+    "pipeline": "PMC1257471/figure-reproduction/main.nf",
+    "command": "nextflow run PMC1257471/figure-reproduction/main.nf --outdir results"
+  },
+  "session": {
+    "ledger": "session/ledger.json"
+  },
+  "skill": {
+    "name": "paper2repro",
+    "version": "0.9.1",
+    "tag": "paper2repro-v0.9.1",
+    "commit": null,
+    "modified": null
+  },
+  "shared_assumptions": {
+    "colon_prep": {
+      "what": "Colon data: the 2,000 x 62 intensities of the Princeton page, log10, each array to mean 0 and variance 1 across genes",
+      "source": "paper",
+      "sensitivity": "Stated in the paper. Our matrix equals the first author's own prepared file (colon.rda) within {d:colon.dettling_file.max_abs_difference|p} (check.colon_data)."
+    },
+    "brca1_genes": {
+      "what": "BRCA1 data: the 3,226 released ratios of Hedenfalk et al., clones with the same name averaged and unnamed clones averaged by gene symbol, which gives the paper's 2,654 genes; no log, no standardization",
+      "source": "found_by_search",
+      "sensitivity": "The paper says only '2,654 genes'. Averaging by name alone gives {d:brca1.genes_by_rule.by_name|d} genes, by clone id {d:brca1.genes_by_rule.by_clone|d}, no averaging {d:brca1.genes_by_rule.none|d}. With this rule and the raw ratios every value of Tables 1 and 2 comes back as printed."
+    },
+    "perm": {
+      "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1, 2 and 3 (the first is the value of ours, the three give the noise)",
+      "source": "our_choice",
+      "sensitivity": "The paper gives the 100 permutations and the average within rank, not the seed, whether class sizes are kept, or the quantile rule. Labels drawn freely, a pooled null and 10 or 1,000 permutations are in experiments/ (table3_hypotheses.json, null_variants.txt)."
+    },
+    "perm_golub": {
+      "what": "Null distribution: 100 permutations of the class labels with the class sizes kept, all pairs scored, sorted scores averaged within rank; quantiles by R's default rule; seeds 1 and 2 (the first is the value of ours, the two give the noise)",
+      "source": "our_choice",
+      "sensitivity": "The additional file gives no setting. Labels drawn freely and a pooled null are in experiments/golub_null_variants.txt."
+    },
+    "axis_order": {
+      "what": "Scatterplots: the second gene of a pair goes on the horizontal axis; for {x:scatter_axes_swapped_text|s} the published panel has the other order and ours follows it",
+      "source": "read_from_figure",
+      "sensitivity": "The paper does not say which gene goes on which axis. Our rule gives the published panel for 10 of the 12 pairs. The order changes no number: the dashed line is a principal axis, the same line with the axes exchanged."
+    },
+    "heat_order": {
+      "what": "Heat maps: the first 50 genes of the best pairs; rows ordered by average-linkage clustering on sqrt(2(1 - r)), r the correlation between rows of the score matrix with 0.5 on the diagonal, in hclust's order; grey = 0.1 + 0.9 x score / largest score",
+      "source": "found_by_search",
+      "sensitivity": "The paper says only 'a hierarchical clustering'. 432 variants of distance, linkage, diagonal and leaf order were tried against the published row labels; this one puts 50 of 50 rows in place on both data sets. Average linkage on 1 - r: {x:fig3_colon_order_average_one_minus_r|d} of 50 (colon) and {x:fig3_brca1_order_average_one_minus_r|d} (BRCA1); Euclidean distance with complete linkage: {x:fig3_colon_order_euclidean_complete|d} and {x:fig3_brca1_order_euclidean_complete|d}. The grey scale was fitted to the published cells (largest residual {x:fig3_colon_grey_max_diff|f3} of the grey range)."
+    },
+    "link": {
+      "what": "Predictive scores: logistic regressions as stats::glm of R 2.1.1 fits them (25 iterations at most, eta cut at -log(eps) = 36.04 in the logit link); fits that do not converge are kept",
+      "source": "found_by_search",
+      "sensitivity": "The paper names R and no version; R 2.1.1 was current when the paper was revised (June 2005). With the link of R 2.2.0 and later (cut at 30) the BRCA1 on/off correlation is {x:cor30_brca1_onoff|f4} instead of {x:cor_brca1_onoff|f4} (printed 0.29; the first rounds to {x:cor_brca1_onoff|f2}, the second to {x:cor30_brca1_onoff|f2}); the other three correlations are the same to four decimals. Without the {x:notconv_brca1_onoff|d} fits that do not converge the BRCA1 on/off correlation is {x:cor_valid_brca1_onoff|f2}."
+    },
+    "sim": {
+      "what": "Simulation: 22 + 40 samples, 100 pairs per level, bivariate normal with unit variances; gap/substitution: correlation 0.6 in both classes, class 1 moved by +level and class 0 by -level standard deviations, in opposite directions on the two genes, levels 1/10 to 5/10; on/off: correlations +level and -level in the two classes, no shift; seed 1 for the value, seeds 1 to 20 for the noise",
+      "source": "found_by_search",
+      "sensitivity": "The level formulas are pictures in the text and were read from the PDF. The paper says 'a shift in the means on both axes', not which class moves or in which direction. The published curves of Fig. 7 were read (area under each): with one class moved the areas for CorScor are {x:gap_shift_one.corscor.0|f2} to {x:gap_shift_one.corscor.4|f2}, with both classes moved along the common axis {x:gap_shift_along.corscor.0|f2} to {x:gap_shift_along.corscor.4|f2}; the published curves have 0.56 to 1.00, which only the setting used gives ({x:mean_auc.gap.corscor.0|f2} to {x:mean_auc.gap.corscor.4|f2} on average)."
+    },
+    "golub_file": {
+      "what": "Golub data: the first author's own prepared file (leukemia.rda: 72 x 3,571, thresholded, filtered, log10, standardized), found on a public mirror of his data sets; the gene numbers of the additional file are its columns",
+      "source": "found_by_search",
+      "sensitivity": "The paper gives 3,571 genes and 47 + 25 samples, which the file has. The 12 gap/substitution pairs of the additional file are the 12 best pairs of this file, with the printed scores."
+    },
+    "fig7_curve": {
+      "what": "Fig. 7 is compared by the area under each published curve, read from the vector figure, against the area of our run with seed 1, within 0.005 or the spread of 20 seeds",
+      "source": "our_choice",
+      "sensitivity": "The paper shows one simulation and gives no seed; one draw of 100 + 100 pairs moves the area by up to 0.14 at the weak levels."
+    },
+    "fig5_bars": {
+      "what": "Fig. 5 is compared by the heights of the published bars (read from the vector figure) against our counts in the same bins, within 2 or the spread of 3 seeds, and by the three dashed lines and tail.p values",
+      "source": "our_choice",
+      "sensitivity": "The published bins are kept; ours are counted in them."
+    },
+    "fig6_grid": {
+      "what": "Fig. 6 is compared by the correlation in each panel title and the last tick label of each axis (the largest score); the density picture is drawn anew on the published grid of 50 x 50 cells with a log grey scale of ours",
+      "source": "our_choice",
+      "sensitivity": "The published grey scale and smoothing are not given, so cells are not compared one by one. Rank correlation of our cell counts with the published greys: {x:fig6_colon_gap_rank_correlation|f2}, {x:fig6_colon_onoff_rank_correlation|f2}, {x:fig6_brca1_gap_rank_correlation|f2} and {x:fig6_brca1_onoff_rank_correlation|f2} (colon G/S, colon O/O, BRCA1 G/S, BRCA1 O/O), for information only."
+    }
+  },
+  "shared_checklists": {
+    "permutation": {
+      "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+      "references": "The paper's 'Permutation analysis' gives the scheme (100 data sets with scrambled labels, all pairs scored, scores averaged within rank) and cites Efron et al. (ref. 2) for the idea; neither says whether the class sizes are kept, which quantile rule is used or which random numbers.",
+      "leakage": "n/a: counts of scores against a permutation null; no model is fitted and tested.",
+      "convergence": "n/a: nothing iterates. The null is a mean of sorted scores; seeds 1, 2 and 3 give the spread of our counts."
+    },
+    "drawing": {
+      "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+      "references": "The paper says the dashed lines are the first principal components of each class; no cited reference adds a setting.",
+      "leakage": "n/a: a line through plotted samples; no model is tested.",
+      "convergence": "n/a: an eigenvector of a 2 x 2 covariance matrix; nothing iterates."
+    },
+    "predictive": {
+      "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read.",
+      "references": "The paper gives Equations (3) to (5) and names R (ref. 20); R 2.1.1 of June 2005 was read for its logit link (eta cut at -log(eps)), R 2.2.0 moved the link to compiled code with a cut at 30.",
+      "leakage": "n/a: the scores are in-sample log-likelihoods by the paper's own definition; nothing is tested on held-out samples.",
+      "convergence": "Checked. {x:notconv_brca1_gap|d} gap/substitution and {x:notconv_brca1_onoff|d} on/off fits of the BRCA1 data do not converge (classes separate perfectly); they are kept as glm returns them, and 4,400 of 4,400 sampled scores equal stats::glm (check.glm)."
+    },
+    "golub": {
+      "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data file is the first author's own (leukemia.rda), so no archive was needed for the data.",
+      "references": "Additional data file 3 gives only the pictures, the gene indices and the table; Golub et al. (ref. 31) and Dudoit et al.'s preprocessing (thresholds 100 and 16,000, fold 5, difference 500, log10, standardized), which gives the 3,571 genes of the file, were read. No setting for ties is given anywhere.",
+      "leakage": "n/a: scores and permutation counts; no model is tested.",
+      "convergence": "n/a: nothing iterates."
+    },
+    "normalization": {
+      "wayback": "Queried on 2026-12-30. The Wayback Machine has the authors' supplementary page (stat.ethz.ch/~dettling/jde.html, capture of 2006), which lists corscor_1.0-2.tar.gz and corscor.zip; neither file was captured, so the authors' code could not be read. The data were found elsewhere (the DBC repository copies of the two public data sets), so no archive was queried for them.",
+      "references": "Armstrong et al. (ref. 27) and Bhattacharjee et al. (ref. 29) were read for their filters; the additional file says only 'after our normalization'. Dettling's own later papers give threshold 100 and 16,000, fold 5 and difference 500 for the Golub data, the rule tried first here.",
+      "leakage": "n/a: nothing was fitted.",
+      "convergence": "n/a: nothing was run."
+    },
+    "gruvberger": {
+      "wayback": "Queried on 2026-12-30. The availability API reports a capture of the data file (web.archive.org/web/20041021200129/http://research.nhgri.nih.gov/microarray/ER_data.txt). Downloading it was answered with HTTP 429 twice, about 25 minutes apart. The block was not worked around, so this check is not done: the capture exists but its content was not read.",
+      "references": "Gruvberger et al. (ref. 33) and the paper's ref. 34 (the NHGRI supplement page, now gone) were read; the paper gives 3,389 genes and 30 + 28 samples and no other setting.",
+      "leakage": "n/a: nothing was fitted.",
+      "convergence": "n/a: nothing was run."
+    }
+  },
+  "items": [
+    {
+      "id": "fig1",
+      "label": "Fig. 1, the two kinds of gene pairs (artificial examples)",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "not_a_result",
+        "summary": "Two drawings of made-up points that explain the gap/substitution and the on/off case; the paper gives no data or rule for them. The package's simulate_pairs() makes such pairs.",
+        "status": "explained",
+        "evidence": [
+          "PMC1257471/package/R/simulate.R"
+        ]
+      }
+    },
+    {
+      "id": "table1.colon",
+      "label": "Table 1, colon: correlations and score of the three best gap/substitution pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep"
+      ]
+    },
+    {
+      "id": "table1.brca1",
+      "label": "Table 1, BRCA1: correlations and score of the three best gap/substitution pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes"
+      ]
+    },
+    {
+      "id": "table2.colon",
+      "label": "Table 2, colon: correlations and score of the three best on/off pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep"
+      ]
+    },
+    {
+      "id": "table2.brca1",
+      "label": "Table 2, BRCA1: correlations and score of the three best on/off pairs",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes"
+      ]
+    },
+    {
+      "id": "fig2.colon",
+      "label": "Fig. 2, colon: the three best gap/substitution pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep"
+      ]
+    },
+    {
+      "id": "fig2.brca1",
+      "label": "Fig. 2, BRCA1: the three best gap/substitution pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "axis_order"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "All 66 samples of the three panels are at the published positions and five of the six dashed lines have the published slope. The line of the BRCA1 carriers in pair 3 does not: the published line has slope -0.988 and ours, the first principal component of the same seven points, -1.027. Both pass through the class mean. The paper's line is not the principal component of the points it is drawn on, and we did not find what it is.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The published line is a least-squares line",
+            "test": "y on x: -0.798; x on y: -1.306",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The published line is the principal component of standardized values",
+            "test": "slope -1.021 on the plot (minus the ratio of the two standard deviations)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The positions read from the figure are too coarse",
+            "test": "principal component of the seven published points as read: -1.027, the same as ours; the published line is one straight segment in the PDF, its slope is exact",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "One of the seven samples was left out of the line",
+            "test": "leaving out each sample in turn: -1.163, -0.857, -0.829, -1.020, -1.431, -1.097, -1.015",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "drawing",
+        "evidence": [
+          "PMC1257471/figure-reproduction/output/brca1.json",
+          "PMC1257471/figure-reproduction/output/published_values.json"
+        ]
+      }
+    },
+    {
+      "id": "fig4.colon",
+      "label": "Fig. 4, colon: the three best on/off pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep"
+      ]
+    },
+    {
+      "id": "fig4.brca1",
+      "label": "Fig. 4, BRCA1: the three best on/off pairs",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "axis_order"
+      ]
+    },
+    {
+      "id": "fig3.colon",
+      "label": "Fig. 3, colon: heat map of the gap/substitution scores of 50 genes",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "heat_order"
+      ]
+    },
+    {
+      "id": "fig3.brca1",
+      "label": "Fig. 3, BRCA1: heat map of the gap/substitution scores of 50 genes",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "heat_order"
+      ]
+    },
+    {
+      "id": "text.heatmap_block",
+      "label": "Text, the group of six genes at positions 39 to 45 of the colon heat map",
+      "kind": "value",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "heat_order"
+      ],
+      "exceptions": [
+        {
+          "field": "last row of the group",
+          "category": "paper_error",
+          "evidence": "The text says positions 39 to 45, seven rows, and names six genes. In the published Fig. 3 itself the six genes are rows 39 to 44 and row 45 is MCP, which the text does not name."
+        }
+      ]
+    },
+    {
+      "id": "fig5.colon_gap",
+      "label": "Fig. 5, colon gap/substitution: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "perm",
+        "fig5_bars"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The three dashed lines and tail.p values are as printed. The published histogram starts at 0.301 and ours at {x:colon_q95_gap|f3}, and the published first bar is higher (44,145 against 41,187): the same gap as in Table 3's column for this score.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_colon_gap.1.0|d}, {x:n_colon_gap.1.1|d}, {x:n_colon_gap.1.2|d} pairs beyond the 1e-6 quantile (paper 2,204) and {x:n_colon_gap.4.0|d}, {x:n_colon_gap.4.1|d}, {x:n_colon_gap.4.2|d} beyond 1e-3 (paper 22,701); 1,000 permutations: 1498 2714 5987 13060 28985",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 1474 2518 5234 11398 26097 against the paper's 1446 2204 5917 11260 22701",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 226 1496 4288 11593 27383 (20 permutations pooled)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The data were prepared differently for this table (raw intensities, log10 without standardization, standardization without log)",
+            "test": "counts 346 654 1336 4118 19635; 5154 7784 13991 27024 51910; 34 54 188 1307 13944",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Spearman correlations were used for the gap/substitution score",
+            "test": "counts 5881 8927 15124 25529 46000",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ]
+      }
+    },
+    {
+      "id": "table3.colon_gap",
+      "label": "Table 3, colon gap/substitution: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "perm"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the colon gap/substitution score we count more pairs than the paper beyond three of the five quantiles (28,767 against 22,701 at 1e-3) and fewer beyond two, and no reading of the permutation scheme or of the data preparation that we tried gives the printed column. Five of the nine values pass the noise band, which is the range of our three seeds added to the tolerance, although at 1e-6 all three seeds are above the paper.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_colon_gap.1.0|d}, {x:n_colon_gap.1.1|d}, {x:n_colon_gap.1.2|d} pairs beyond the 1e-6 quantile (paper 2,204) and {x:n_colon_gap.4.0|d}, {x:n_colon_gap.4.1|d}, {x:n_colon_gap.4.2|d} beyond 1e-3 (paper 22,701); 1,000 permutations: 1498 2714 5987 13060 28985",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 1474 2518 5234 11398 26097 against the paper's 1446 2204 5917 11260 22701",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 226 1496 4288 11593 27383 (20 permutations pooled)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The data were prepared differently for this table (raw intensities, log10 without standardization, standardization without log)",
+            "test": "counts 346 654 1336 4118 19635; 5154 7784 13991 27024 51910; 34 54 188 1307 13944",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Spearman correlations were used for the gap/substitution score",
+            "test": "counts 5881 8927 15124 25529 46000",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ]
+      }
+    },
+    {
+      "id": "fig5.colon_onoff",
+      "label": "Fig. 5, colon on/off: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "perm",
+        "fig5_bars"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The dashed lines are as printed. The three tail.p values are not: the paper prints 2.5e-07, 7.5e-07 and 2e-06, which are 1, 3 and 8 parts of 4,000,000 (the square of 2,000 genes); ours are {x:tail_k_colon_onoff.0|d}, {x:tail_k_colon_onoff.1|d} and {x:tail_k_colon_onoff.2|d} null scores of the 1,999,000 pairs. Divided by 4,000,000 the first two of ours would be the printed ones. Most bars are 2 to 10% lower than published.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The paper divided the number of null scores above each pair by p squared (4,000,000), not by the number of pairs",
+            "test": "the three printed values are whole multiples of 1/4,000,000 and not of 1/1,999,000; our counts 1, 3 and 6 give 2.5e-07, 7.5e-07 and 1.5e-06 that way: two of three as printed",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 1 11 167 1948 against the paper's 0 1 11 167 1924: four of five as printed. The same scheme on the gap/substitution score gives 226 1496 4288 11593 27383, far from the printed column, so it is not the paper's scheme for the table as a whole",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 0 1 11 163 1894: three of five as printed, the others closer than ours",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_colon_onoff.2.0|d}, {x:n_colon_onoff.2.1|d}, {x:n_colon_onoff.2.2|d} beyond 1e-5 (paper 11) and {x:n_colon_onoff.3.0|d}, {x:n_colon_onoff.3.1|d}, {x:n_colon_onoff.3.2|d} beyond 1e-4 (paper 167)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Pearson correlations were used for the on/off score",
+            "test": "counts 2 4 27 226 2412",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ]
+      }
+    },
+    {
+      "id": "table3.colon_onoff",
+      "label": "Table 3, colon on/off: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "perm"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the colon on/off score two counts are as printed (0 and 1) and three are above the paper's (18, 202 and 2,095 against 11, 167 and 1,924). A null pooled over permutations gives four of the five printed counts, and labels drawn freely three, but neither gives the gap/substitution column, so the paper's scheme is not identified.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 1 11 167 1948 against the paper's 0 1 11 167 1924: four of five as printed. The same scheme on the gap/substitution score gives 226 1496 4288 11593 27383, far from the printed column, so it is not the paper's scheme for the table as a whole",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 0 1 11 163 1894: three of five as printed, the others closer than ours",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_colon_onoff.2.0|d}, {x:n_colon_onoff.2.1|d}, {x:n_colon_onoff.2.2|d} beyond 1e-5 (paper 11) and {x:n_colon_onoff.3.0|d}, {x:n_colon_onoff.3.1|d}, {x:n_colon_onoff.3.2|d} beyond 1e-4 (paper 167)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Pearson correlations were used for the on/off score",
+            "test": "counts 2 4 27 226 2412",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/experiments/table3_hypotheses.json",
+          "PMC1257471/figure-reproduction/output/colon.json"
+        ]
+      }
+    },
+    {
+      "id": "fig5.brca1_gap",
+      "label": "Fig. 5, BRCA1 gap/substitution: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "perm",
+        "fig5_bars"
+      ]
+    },
+    {
+      "id": "table3.brca1_gap",
+      "label": "Table 3, BRCA1 gap/substitution: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "perm"
+      ]
+    },
+    {
+      "id": "fig5.brca1_onoff",
+      "label": "Fig. 5, BRCA1 on/off: tail of the null distribution, dashed lines and tail.p",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "perm",
+        "fig5_bars"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. The dashed lines and tail.p values are as printed. The published histogram starts at 0.926 and ours at {x:brca1_q95_onoff|f3}; the first bar of ours is 12% lower than published and most others are 2 to 8% higher.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_brca1_onoff.3.0|d}, {x:n_brca1_onoff.3.1|d}, {x:n_brca1_onoff.3.2|d} beyond 1e-4 (paper 584) and {x:n_brca1_onoff.4.0|d}, {x:n_brca1_onoff.4.1|d}, {x:n_brca1_onoff.4.2|d} beyond 1e-3 (paper 5,063); the spread is a fifth to a half of the gap, and all three seeds are below the paper",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 2 6 51 434 3931 against the paper's 4 8 69 584 5063",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 5 56 462 4230 (20 permutations pooled)",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/brca1.json"
+        ]
+      }
+    },
+    {
+      "id": "table3.brca1_onoff",
+      "label": "Table 3, BRCA1 on/off: pairs beyond the null quantiles, observed over expected",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "perm"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (Tables 1 and 2 and the dashed lines come back as printed), so the gap is in the permutations. For the BRCA1 on/off score one count is as printed, one is inside the spread of our seeds, and three are below the paper's (3, 541 and 4,668 against 4, 584 and 5,063).",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1, 2 and 3: {x:n_brca1_onoff.3.0|d}, {x:n_brca1_onoff.3.1|d}, {x:n_brca1_onoff.3.2|d} beyond 1e-4 (paper 584) and {x:n_brca1_onoff.4.0|d}, {x:n_brca1_onoff.4.1|d}, {x:n_brca1_onoff.4.2|d} beyond 1e-3 (paper 5,063); the spread is a fifth to a half of the gap, and all three seeds are below the paper",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "counts 2 6 51 434 3931 against the paper's 4 8 69 584 5063",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "counts 0 5 56 462 4230 (20 permutations pooled)",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/null_variants.txt",
+          "PMC1257471/figure-reproduction/output/brca1.json"
+        ]
+      }
+    },
+    {
+      "id": "fig6.colon_gap",
+      "label": "Fig. 6, colon gap/substitution: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "link",
+        "fig6_grid"
+      ]
+    },
+    {
+      "id": "fig6.colon_onoff",
+      "label": "Fig. 6, colon on/off: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "link",
+        "fig6_grid"
+      ]
+    },
+    {
+      "id": "fig6.brca1_gap",
+      "label": "Fig. 6, BRCA1 gap/substitution: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "link",
+        "fig6_grid"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "The correlation and the largest CorScor score are as printed. The vertical axis of the published panel ends at 12.71; our largest predictive score is {x:pmax_brca1_gap|f3} (genes 1462 and 2431) and our second largest 12.711 (from experiments/glm_link.txt, which was run with the link cut at 30; the largest score is the same under both links). The published axis ends at our second pair: one pair of ours scores higher than any of the paper's, and we did not find why.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The logit link of a later R changes the largest score",
+            "test": "with the cut at 30 the largest score is the same, 12.807",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The pair is one whose fit did not converge",
+            "test": "the fit of genes 1462 and 2431 separates the classes (log-likelihood 0) and the score is the single-gene term alone, a valid value; the four fits that do not converge have negative scores and are not near the top",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The paper's 2,654 genes are not exactly ours",
+            "test": "averaging by name alone (2,660 genes) or by clone (3,056) changes the gene count away from the printed one; Tables 1 and 2 come back only with ours; not tested pair by pair",
+            "result": "inconclusive"
+          }
+        ],
+        "checklist_ref": "predictive",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/glm_link.txt",
+          "PMC1257471/figure-reproduction/output/pred_brca1.json"
+        ]
+      }
+    },
+    {
+      "id": "fig6.brca1_onoff",
+      "label": "Fig. 6, BRCA1 on/off: CorScor against predictive modelling",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "brca1_genes",
+        "link",
+        "fig6_grid"
+      ]
+    },
+    {
+      "id": "text.fig6_correlations",
+      "label": "Text, correlations of CorScor with the predictive scores (0.39, 0.54, 0.30, 0.29)",
+      "kind": "value",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "colon_prep",
+        "brca1_genes",
+        "link"
+      ]
+    },
+    {
+      "id": "fig7.gap",
+      "label": "Fig. 7, simulation of the gap/substitution case: area under the ROC curves",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "sim",
+        "fig7_curve"
+      ]
+    },
+    {
+      "id": "fig7.onoff",
+      "label": "Fig. 7, simulation of the on/off case: area under the ROC curves",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "sim",
+        "fig7_curve"
+      ]
+    },
+    {
+      "id": "text.timing",
+      "label": "Text, CorScor takes seconds and predictive modelling far longer",
+      "kind": "value",
+      "source": "reconstructed",
+      "assumptions": [
+        {
+          "what": "Compared as statements, not as times: CorScor with stats::cor (as the paper computed it) under a minute for all pairs, and the logistic regressions slower than CorScor; times are of the machine of the run",
+          "source": "our_choice",
+          "sensitivity": "The paper's 5 seconds and two weeks are for hardware of 2005 and interpreted R; our logistic regressions are compiled C, which is why they take seconds, not weeks."
+        }
+      ]
+    },
+    {
+      "id": "text.sample_size",
+      "label": "Text, the BRCA1 null scores are higher because of sample size (data not shown)",
+      "kind": "value",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "perm"
+      ],
+      "assumptions": [
+        {
+          "what": "'In the same range' is tested as: the 95% point of the null of the colon data cut to 15 + 7 random samples is within 15% of BRCA1's, in each of 3 draws",
+          "source": "our_choice",
+          "sensitivity": "The paper shows no data for this. Ours: gap/substitution {x:small_q95_gap.0|f3}, {x:small_q95_gap.1|f3}, {x:small_q95_gap.2|f3} against {x:brca1_q95_gap|f3}; on/off {x:small_q95_onoff.0|f3}, {x:small_q95_onoff.1|f3}, {x:small_q95_onoff.2|f3} against {x:brca1_q95_onoff|f3}; the full colon data {x:colon_q95_gap|f3} and {x:colon_q95_onoff|f3}."
+        }
+      ]
+    },
+    {
+      "id": "text.arithmetic",
+      "label": "The paper's numbers against each other (scores from correlations, ratios from counts)",
+      "kind": "code_check",
+      "source": "none",
+      "cause": {
+        "category": "paper_error",
+        "status": "explained",
+        "summary": "{x:arith_ok|d} of {x:arith_n|d} printed values follow from the paper's other printed values. One does not: Table 3, BRCA1 gap/substitution at 1e-3, 12,488 pairs over 3,520.5 expected is 3.547, and the paper prints 3.6.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/pipeline/paper_values.json",
+          "PMC1257471/figure-reproduction/pipeline/compare.py"
+        ]
+      }
+    },
+    {
+      "id": "s3.gap_pairs",
+      "label": "Additional file 3 (Golub), the 12 best gap/substitution pairs and their scores",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "golub_file"
+      ]
+    },
+    {
+      "id": "s3.gap_table",
+      "label": "Additional file 3 (Golub), gap/substitution: pairs beyond the null quantiles",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "golub_file",
+        "perm_golub"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "Our null distribution is close to the paper's but not the same: the scores of the real pairs are the paper's (the 12 best pairs and their scores come back as printed), so the gap is in the permutations. Two of the five counts are inside the spread of our two seeds; beyond the 1e-3 quantile we count 133,242 pairs against 106,948.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1 and 2: see the two runs of each field; for the gap/substitution score two of five counts fall between or next to our two seeds, at 1e-3 both are above (133,242 and 127,522 against 106,948)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "gap/substitution 188 368 1050 14208 128598 (paper 194 395 1077 14370 106948); on/off 164 520 1681 6506 30745 (paper 136 476 1566 6342 30017): closer to the paper than ours at most quantiles, as printed at none",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "gap/substitution 27 308 792 13599 128269; on/off 73 432 1535 6123 29487",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "permutation",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_null_variants.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ]
+      }
+    },
+    {
+      "id": "s3.onoff_pairs",
+      "label": "Additional file 3 (Golub), the 12 best on/off pairs and their scores",
+      "kind": "figure",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "golub_file"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "The 12 published pairs have the printed scores in our run, all 12 to two decimals. But they are not our 12 best: {x:s3_onoff_higher|d} pairs score higher than the published first pair in ours (our best: {x:golub_onoff_top.0|f2}, genes {x:golub_onoff_top.1|d} and {x:golub_onoff_top.2|d}), and the published pairs have ranks 34 to 204. The genes of our 8 best pairs all have many floor values (20 to 71 of 72 samples, so tied ranks); the other pairs above the published ones were not checked. The paper's search left such pairs out or ranked them otherwise, and we did not find the rule.",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The paper used Pearson or Kendall correlations for this file",
+            "test": "published pairs among the 12 best: Spearman 0 of 12 (best score 1.511), Pearson 0 of 12 (best score 1.477), Kendall 0 of 12 (best score 1.277); the printed scores are the Spearman scores of the published pairs to both decimals",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "The floor values of the thresholded data (many equal values in a gene) were treated differently, for example ranked apart",
+            "test": "with the floor values set far apart from the rest, 4 of our 5 best pairs are published ones (ranks 2, 3, 11 and 12 of the published list), but the published first pair is not among our best 14, and one of the four scores changes (genes 3081 and 1030: 1.27, printed 1.24)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Genes with floor values were left out",
+            "test": "without the 2,564 genes that have a floor value none of our 14 best pairs is a published one, and 12 of the 21 published genes have floor values (9 have none)",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "golub",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_onoff.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ]
+      }
+    },
+    {
+      "id": "s3.onoff_table",
+      "label": "Additional file 3 (Golub), on/off: pairs beyond the null quantiles",
+      "kind": "table",
+      "source": "reconstructed",
+      "assumptions_ref": [
+        "golub_file",
+        "perm_golub"
+      ],
+      "cause": {
+        "category": "unknown",
+        "summary": "All five counts of ours are above the paper's (179 against 136 beyond the largest null score, 32,540 against 30,017 at 1e-3). It follows from the on/off scores themselves: our run has high-scoring pairs that the paper's list does not have, the best of them of genes with many tied floor values (see the pairs).",
+        "status": "open",
+        "hypotheses": [
+          {
+            "hypothesis": "The floor values of the thresholded data (many equal values in a gene) were treated differently, for example ranked apart",
+            "test": "with the floor values set far apart from the rest, 4 of our 5 best pairs are published ones (ranks 2, 3, 11 and 12 of the published list), but the published first pair is not among our best 14, and one of the four scores changes (genes 3081 and 1030: 1.27, printed 1.24)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "Genes with floor values were left out",
+            "test": "without the 2,564 genes that have a floor value none of our 14 best pairs is a published one, and 12 of the 21 published genes have floor values (9 have none)",
+            "result": "rejected"
+          },
+          {
+            "hypothesis": "Other random permutations give the paper's counts",
+            "test": "seeds 1 and 2: see the two runs of each field; for the gap/substitution score two of five counts fall between or next to our two seeds, at 1e-3 both are above (133,242 and 127,522 against 106,948)",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The labels were drawn freely, class sizes not kept",
+            "test": "gap/substitution 188 368 1050 14208 128598 (paper 194 395 1077 14370 106948); on/off 164 520 1681 6506 30745 (paper 136 476 1566 6342 30017): closer to the paper than ours at most quantiles, as printed at none",
+            "result": "inconclusive"
+          },
+          {
+            "hypothesis": "The null scores were pooled over permutations, not averaged within rank",
+            "test": "gap/substitution 27 308 792 13599 128269; on/off 73 432 1535 6123 29487",
+            "result": "rejected"
+          }
+        ],
+        "checklist_ref": "golub",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/golub_onoff.txt",
+          "PMC1257471/figure-reproduction/experiments/golub_null_variants.txt",
+          "PMC1257471/figure-reproduction/output/golub.json"
+        ]
+      }
+    },
+    {
+      "id": "s1",
+      "label": "Additional file 1 (Armstrong leukemia, ALL against AML): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "explained",
+        "checklist_ref": "normalization",
+        "summary": "The additional file says the data have 6,177 genes 'after our normalization' and gives no rule. The public data have 12,582 and 12,600 probe sets. Thresholds (floors 1 to 100, ceilings 16,000 or 45,000) with fold and difference filters (fold 3 to 10, difference 100 to 1,000), on all samples or on the two classes, give 5,888 to 11,628 genes, never 6,177. The gene numbers of the file's pictures and its table cannot be matched to genes without the paper's gene list, so nothing could be compared.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/filter_search_mll.txt",
+          "PMC1257471/figure-reproduction/experiments/filter_search.py"
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "label": "Additional file 2 (Bhattacharjee lung, carcinoid against normal): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "undocumented_setting",
+        "status": "explained",
+        "checklist_ref": "normalization",
+        "summary": "The additional file says the data have 3,171 genes 'after our normalization' and gives no rule. The public data have 12,582 and 12,600 probe sets. Thresholds (floors 1 to 100, ceilings 16,000 or 45,000) with fold and difference filters (fold 3 to 10, difference 100 to 1,000), on all samples or on the two classes, give 303 to 8,486 genes, never 3,171. The gene numbers of the file's pictures and its table cannot be matched to genes without the paper's gene list, so nothing could be compared.",
+        "evidence": [
+          "PMC1257471/figure-reproduction/experiments/filter_search_lung.txt",
+          "PMC1257471/figure-reproduction/experiments/filter_search.py"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "label": "Additional file 4 (Gruvberger breast, ER negative against positive): best pairs and permutation table",
+      "kind": "figure",
+      "source": "none",
+      "method": "none",
+      "cause": {
+        "category": "data_unavailable",
+        "status": "explained",
+        "checklist_ref": "gruvberger",
+        "summary": "The data file of Gruvberger et al. (ER_data.txt on research.nhgri.nih.gov) is gone from its site. The Wayback Machine lists a capture of 2004, but it answered our two download tries with HTTP 429 on 2026-12-30 and we did not work around the block. Someone with access to the capture can add this file to fetch_inputs.sh and run the same steps as for the Golub data.",
+        "evidence": [
+          "http://web.archive.org/web/20041021200129/http://research.nhgri.nih.gov/microarray/ER_data.txt"
+        ]
+      }
+    },
+    {
+      "id": "check.glm",
+      "label": "Check: the package's logistic-regression scores against stats::glm",
+      "kind": "code_check",
+      "source": "reconstructed"
+    },
+    {
+      "id": "check.colon_data",
+      "label": "Check: our colon matrix against the first author's own prepared file",
+      "kind": "code_check",
+      "source": "public_data"
+    },
+    {
+      "id": "check.fast_scores",
+      "label": "Check: the package's matrix-product scores against stats::cor, all pairs",
+      "kind": "code_check",
+      "source": "reconstructed"
+    },
+    {
+      "id": "package",
+      "label": "The method as the R package corscor (R CMD check, tests, tutorial)",
+      "kind": "code_check",
+      "source": "reconstructed"
+    }
+  ],
+  "page": {
+    "lede": "The R package corscor is gone from its page and was never archived. We rebuilt the method from the paper and reran it on the public data. Of {items} results, {attempted} were attempted: {exact} came back exact, {agrees} agree, {partly} partly, {inconclusive} inconclusive and {differs} differ.",
+    "label_rows": [
+      [
+        "tables",
+        "Tables 1 and 2, best pairs",
+        [
+          "table1.colon",
+          "table1.brca1",
+          "table2.colon",
+          "table2.brca1"
+        ]
+      ],
+      [
+        "fig-2",
+        "Fig. 2, gap/substitution pairs",
+        [
+          "fig2.colon",
+          "fig2.brca1"
+        ]
+      ],
+      [
+        "fig-3",
+        "Fig. 3, heat maps",
+        [
+          "fig3.colon",
+          "fig3.brca1",
+          "text.heatmap_block"
+        ]
+      ],
+      [
+        "fig-4",
+        "Fig. 4, on/off pairs",
+        [
+          "fig4.colon",
+          "fig4.brca1"
+        ]
+      ],
+      [
+        "fig-5",
+        "Fig. 5, permutation null",
+        [
+          "fig5.colon_gap",
+          "fig5.colon_onoff",
+          "fig5.brca1_gap",
+          "fig5.brca1_onoff"
+        ]
+      ],
+      [
+        "table3",
+        "Table 3, pairs beyond the null",
+        [
+          "table3.colon_gap",
+          "table3.colon_onoff",
+          "table3.brca1_gap",
+          "table3.brca1_onoff"
+        ]
+      ],
+      [
+        "fig-6",
+        "Fig. 6, predictive modelling",
+        [
+          "fig6.colon_gap",
+          "fig6.colon_onoff",
+          "fig6.brca1_gap",
+          "fig6.brca1_onoff",
+          "text.fig6_correlations"
+        ]
+      ],
+      [
+        "fig-7",
+        "Fig. 7, simulation",
+        [
+          "fig7.gap",
+          "fig7.onoff"
+        ]
+      ],
+      [
+        "supp",
+        "Additional files 1 to 4",
+        [
+          "s3.gap_pairs",
+          "s3.gap_table",
+          "s3.onoff_pairs",
+          "s3.onoff_table",
+          "s1",
+          "s2",
+          "s4"
+        ]
+      ]
+    ],
+    "stations": [
+      {
+        "id": "tables",
+        "title": "Tables 1 and 2",
+        "caption": "Correlations and scores of the three best pairs of each kind, colon and BRCA1 data. Compared at the printed two decimals.",
+        "items": [
+          "table1.colon",
+          "table1.brca1",
+          "table2.colon",
+          "table2.brca1"
+        ]
+      },
+      {
+        "id": "fig-2",
+        "figure": "2",
+        "title": "Fig. 2",
+        "caption": "The three best gap/substitution pairs of each data set, with each class's first principal component (dashed) and every sample again in the two margin strips. Compared by the position of every sample and the slope of every line. In our picture the frame, the axes and every label are the published ones; only the marks inside each panel are ours. The strips of ours have no jitter.",
+        "items": [
+          "fig2.colon",
+          "fig2.brca1"
+        ]
+      },
+      {
+        "id": "fig-3",
+        "figure": "3",
+        "title": "Fig. 3",
+        "caption": "Scores of all pairs among the first 50 genes of the best pairs, clustered. Compared by the 50 genes, their order and the grey of each cell. In our picture the frame, the axes and every label are the published ones; only the marks inside each panel are ours.",
+        "items": [
+          "fig3.colon",
+          "fig3.brca1",
+          "text.heatmap_block"
+        ]
+      },
+      {
+        "id": "fig-4",
+        "figure": "4",
+        "title": "Fig. 4",
+        "caption": "The three best on/off pairs of each data set. Compared as Fig. 2. In our picture the frame, the axes and every label are the published ones; only the marks inside each panel are ours.",
+        "items": [
+          "fig4.colon",
+          "fig4.brca1"
+        ]
+      },
+      {
+        "id": "fig-5",
+        "figure": "5",
+        "title": "Fig. 5",
+        "caption": "Right tail of the permutation null beyond its 95% point, with the scores of the three best pairs (dashed). Compared by the bar heights in the published bins, the dashed lines and the tail.p values. In our picture the frame, the axes and every label are the published ones; only the marks inside each panel are ours. The legends with the published tail.p are left out of ours; our values are in the tables below.",
+        "items": [
+          "fig5.colon_gap",
+          "fig5.colon_onoff",
+          "fig5.brca1_gap",
+          "fig5.brca1_onoff"
+        ]
+      },
+      {
+        "id": "table3",
+        "title": "Table 3",
+        "caption": "Pairs whose score is beyond a quantile of the null distribution, and observed over expected. The first of our three seeds is the value; a count inside the spread of the three counts as agreeing.",
+        "items": [
+          "table3.colon_gap",
+          "table3.colon_onoff",
+          "table3.brca1_gap",
+          "table3.brca1_onoff"
+        ]
+      },
+      {
+        "id": "fig-6",
+        "figure": "6",
+        "title": "Fig. 6",
+        "caption": "CorScor against the logistic-regression scores for every pair. Compared by the correlation in each title and the largest score on each axis; the density is drawn on the published 50 x 50 grid with a grey scale of ours, and is not compared cell by cell.",
+        "items": [
+          "fig6.colon_gap",
+          "fig6.colon_onoff",
+          "fig6.brca1_gap",
+          "fig6.brca1_onoff",
+          "text.fig6_correlations"
+        ]
+      },
+      {
+        "id": "fig-7",
+        "figure": "7",
+        "title": "Fig. 7",
+        "caption": "ROC curves of CorScor (solid) and logistic regression (dashed) on simulated pairs at five levels. The paper shows one simulation without a seed; compared by the area under each curve, within the spread of 20 seeds. In our picture the frame, the axes and every label are the published ones; only the marks inside each panel are ours.",
+        "items": [
+          "fig7.gap",
+          "fig7.onoff"
+        ]
+      },
+      {
+        "id": "text",
+        "title": "Statements of the text",
+        "caption": "Timing, sample size, and the paper's numbers against each other.",
+        "items": [
+          "text.timing",
+          "text.sample_size",
+          "text.arithmetic"
+        ]
+      },
+      {
+        "id": "supp",
+        "title": "Additional data files",
+        "caption": "File 3 (Golub leukemia) was run on the first author's own prepared data. Files 1, 2 and 4 were not attempted.",
+        "items": [
+          "s3.gap_pairs",
+          "s3.gap_table",
+          "s3.onoff_pairs",
+          "s3.onoff_table",
+          "s1",
+          "s2",
+          "s4"
+        ]
+      }
+    ],
+    "items_caption": "Every figure panel, table and number of the paper, with our value and the verdict computed from results.json.",
+    "claims_caption": "{x:claims_n|d} conclusions the paper draws, each with a test computed on our run and the numbers behind it.",
+    "claims_line": "The paper's conclusions on our run (holds: {x:claims_holds|d}; holds in part: {x:claims_partly|d}; does not hold: {x:claims_fails|d}). In one line: the main claim, that the two correlation scores find gene pairs with joint differential expression far beyond chance in seconds, holds on our run; the one conclusion that holds only in part is the one about the four additional data sets, because only one of them could be run (two have an undocumented gene filter, one has data we could not download).",
+    "came_back": [
+      [
+        "The method",
+        "Both scores for all pairs, the permutation null averaged within rank, the counts beyond its quantiles, the logistic-regression scores of Equations (4) and (5), the simulation and the plots, as the R package corscor."
+      ],
+      [
+        "Tables 1 and 2",
+        "Every printed correlation and score of the best pairs, for both data sets. For BRCA1 the paper's 2,654 genes had to be found: clones averaged by name, unnamed clones by gene symbol."
+      ],
+      [
+        "Figs 2 and 4",
+        "All 504 samples of the 12 panels at the published positions, and 23 of the 24 dashed lines at the published slope."
+      ],
+      [
+        "Fig. 3",
+        "The same 50 genes, in the same order, with the same grey in all 5,000 cells, once the clustering was found by search."
+      ],
+      [
+        "Fig. 6",
+        "The four correlations as printed (0.39, 0.54, 0.30, 0.29), with the logit link of the R of 2005."
+      ],
+      [
+        "Fig. 7",
+        "The areas under all 20 published ROC curves inside the spread of our 20 seeds."
+      ],
+      [
+        "Golub data",
+        "The 12 best gap/substitution pairs of Additional data file 3 and their scores."
+      ]
+    ],
+    "buried": [
+      "The authors' package corscor: its page is gone, and the Wayback Machine's capture of the page lists the two files but has neither.",
+      "The permutation counts of Table 3 for three of the four columns. Ours are close (28,767 against 22,701 pairs at 1e-3 for colon gap/substitution, 202 against 167 at 1e-4 for colon on/off) and not inside the spread of our seeds; no reading of the scheme we tried gives all columns.",
+      "The tail.p values of the colon on/off pairs: the printed ones are parts of 4,000,000, ours of 1,999,000 pairs.",
+      "One dashed line of Fig. 2 (BRCA1, pair 3, carriers): slope -0.988 published, -1.027 ours, on the same seven points.",
+      "The on/off pairs of the Golub data: the 12 published pairs have the printed scores in our run, but 33 other pairs score higher.",
+      "Additional data files 1 and 2: the gene filter ('after our normalization') is not given and no filter we tried gives the gene counts.",
+      "Additional data file 4: the data file exists only as a Wayback Machine capture, which answered our downloads with HTTP 429."
+    ],
+    "matched_intro": "What we compared, and how.",
+    "matched": [
+      [
+        "Printed numbers",
+        "At their printed digits. A count or area that depends on random draws the paper does not give also passes inside the spread of our own seeds (3 for the permutation null, 20 for the simulation)."
+      ],
+      [
+        "Vector figures",
+        "The published PDF holds every point, line and bar of Figs 2 to 7. We read them out and compared positions and heights, not pixels."
+      ],
+      [
+        "Pictures",
+        "Ours are drawn on a copy of the published figure: its frame, axes and labels stay, the marks inside each panel are ours."
+      ],
+      [
+        "Found by search",
+        "The BRCA1 gene rule, the heat map's clustering, the logit link and the simulation's shift were found by trying variants against the paper. Items that rest on them can agree but are never marked exact."
+      ]
+    ],
+    "closing": "We dug up Dettling, Gabrielson and Parmigiani 2005 on 30 Dec 2026.",
+    "readme_summary": [
+      "**As printed.** Tables 1 and 2 (all 42 values); all 504 samples of Figs 2 and 4 and 23 of their 24 dashed lines; the 50 genes, their order and the greys of both heat maps of Fig. 3; the four correlations of Fig. 6; the dashed lines of Fig. 5; BRCA1's gap/substitution column of Table 3 and the areas under Fig. 7's 20 curves, no further from the paper than our seeds are from each other; the 12 gap/substitution pairs of the Golub data. Settings behind these were found by search and are recorded as such in `results.json`: the rule that gives BRCA1's 2,654 genes, the heat map's clustering, the logit link of R 2.1.1 and the direction of the simulation's shift.",
+      "**Close, not as printed.** The permutation null. Three of Table 3's four columns and the bars of Fig. 5 differ from ours by more than our seeds do (colon gap/substitution at 1e-3: {x:n_colon_gap.4.0|d} pairs against 22,701; colon on/off at 1e-4: {x:n_colon_onoff.3.0|d} against 167; BRCA1 on/off at 1e-3: {x:n_brca1_onoff.4.0|d} against 5,063). The cause is open: a pooled null gives four of five colon on/off counts and nothing else (`figure-reproduction/experiments/`).",
+      "**Not as printed.** The on/off pairs of the Golub data: the published pairs have the printed scores, but {x:s3_onoff_higher|d} pairs score higher in our run. One dashed line of Fig. 2. The largest predictive score of BRCA1 gap/substitution ({x:pmax_brca1_gap|f2} against an axis that ends at 12.71).",
+      "**Not attempted.** Additional data files 1 and 2 (gene filter not given), file 4 (data only in a Wayback Machine capture that answered HTTP 429), Fig. 1 (a drawing).",
+      "**The paper's conclusions on our run** (`claims` in `results.json`; holds: {x:claims_holds|d}, holds in part: {x:claims_partly|d}, does not hold: {x:claims_fails|d}). In one line: the main claim, that the two correlation scores find gene pairs with joint differential expression far beyond chance in seconds, holds on our run; the conclusion about the four additional data sets holds in part, because only one of them could be run."
+    ],
+    "readme_findings": [
+      "The paper's conclusions on our run (holds: {x:claims_holds|d}; holds in part: {x:claims_partly|d}; does not hold: {x:claims_fails|d}). Same signs in the best gap/substitution pairs and opposite signs in the best on/off pairs: yes, in all 12 pairs. More pairs than chance: yes; observed over expected is above 1 at every quantile for the three columns where the paper has it above 1, and for colon on/off it is 0.50 to 1.05 (paper 0.50 to 0.96). Sample size explains the higher BRCA1 null: yes; the colon data cut to 15 + 7 samples have a 95% point of {x:small_q95_gap.0|f2} against BRCA1's {x:brca1_q95_gap|f2} (gap/substitution) and {x:small_q95_onoff.0|f2} against {x:brca1_q95_onoff|f2} (on/off). CorScor and predictive modelling find different pairs: yes; correlations {x:cor_colon_gap|f2}, {x:cor_colon_onoff|f2}, {x:cor_brca1_gap|f2} and {x:cor_brca1_onoff|f2}. Logistic regression is ahead only at slight shifts: yes. CorScor is far faster: yes, by a factor above 10 even against compiled logistic regressions. The group of six genes in the heat map: yes, rows 39 to 44 (the text says 39 to 45). The additional data sets: in part; the Golub data show it, files 1, 2 and 4 were not run. In one line: the main claim, that the two correlation scores find gene pairs with joint differential expression far beyond chance in seconds, holds on our run; the conclusion about the four additional data sets holds in part, because only one of them could be run (two have an undocumented gene filter, one has data we could not download)."
+    ],
+    "readme_limits": [
+      "**The permutation null is ours, not the paper's.** 100 permutations with class sizes kept, seeds 1 to 3 (1 and 2 for the Golub data), R's default quantile rule. The paper gives none of the three. Three of Table 3's four columns differ from ours by more than the seeds do, and no variant in `experiments/` (labels drawn freely, pooled null, 10 or 1,000 permutations, other data preparations, the other correlation) gives all of them.",
+      "**BRCA1's 2,654 genes were found by search.** The rule (clones averaged by name, unnamed clones by gene symbol, on the released ratios) gives the count and every value of Tables 1 and 2; the paper does not state it.",
+      "**Gene symbols are not compared.** The symbols on the published axes are of 2005. Ours come from `pipeline/annotation/` (GenBank accession or clone id to current symbol) and are used only to find the heat map's rows by name; the pictures keep the published labels.",
+      "**Two scatter panels have the axes exchanged** against our rule (BRCA1 gap/substitution pair 2 and on/off pair 1); ours follow the published panel.",
+      "**The heat map's clustering was found by search** over 432 variants; average linkage on 1 - r, the usual choice, gives the BRCA1 order and only 26 of 50 colon rows.",
+      "**Predictive scores of fits that do not converge are kept**, as glm returns them. {x:notconv_brca1_onoff|d} BRCA1 on/off pairs have such fits and scores outside the possible range; without them the correlation would be {x:cor_valid_brca1_onoff|f2}, not the printed 0.29. The printed value comes back with them, and to two decimals only with the link of R 2.1.1.",
+      "**Fig. 6's density is not compared cell by cell**: the published grey scale and smoothing are not given.",
+      "**Fig. 7 is one random draw in the paper.** We compare areas under the curves inside the spread of 20 seeds. The direction of the gap/substitution shift (both classes, opposite signs on the two genes) was found by search against the published curves.",
+      "**Timing** is of the machine of the run and is not compared between runs. The paper's two weeks for predictive modelling were interpreted R in 2005; our logistic regressions are C and take seconds.",
+      "**Additional data files.** Only file 3 (Golub) was run, on the first author's own prepared file. Its on/off list does not come back ({x:s3_onoff_higher|d} other pairs score higher in ours; the best of them are of genes with many tied floor values). Its nulls use seeds 1 and 2. Files 1 and 2 need a gene filter the paper does not give; file 4 needs a data file that we could not download (Wayback Machine, HTTP 429 on 2026-12-30).",
+      "**Renders.** `fig*_ours.png` and the overlays are drawn with Pillow on a copy of the published figure; frames, axes, titles and gene labels are the published ones. In the overlays our marks are green on the published picture.",
+      "**Platform.** The committed outputs come from aarch64 Linux. CI runs on x86-64 and compares its run with them: on 2026-12-30 every number of the x86-64 run was within 1e-9 of the aarch64 one and every picture equal pixel for pixel (`compare_runs.py`); only the measured seconds differ and they are left out of the check. The first CI run found one difference, a rank correlation of Fig. 6 (for information only) whose sort ordered ties by machine; it now uses mean ranks."
+    ],
+    "pr_platform_note": "The committed outputs come from aarch64 Linux. CI runs on x86-64 and compares its run with them: on 2026-12-30 every number of the x86-64 run was within 1e-9 of the aarch64 one and every picture equal pixel for pixel (`compare_runs.py`); only the measured seconds differ and they are left out of the check. The first CI run found one difference, a rank correlation of Fig. 6 (for information only) whose sort ordered ties by machine; it now uses mean ranks."
+  },
+  "site_note": "Best pairs, scatterplots and heat maps come back as printed; the permutation counts are close, not the same",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "As expected, the class-conditional correlations rho0 and rho1 tend to be high in absolute value and concordant in their signs, whereas the overall correlation is low, and sometimes even has a discordant sign.",
+      "where": "Results, 'Gap/substitution scenario'; Table 1; Fig. 2",
+      "items": [
+        "table1.colon",
+        "table1.brca1",
+        "fig2.colon",
+        "fig2.brca1"
+      ]
+    },
+    {
+      "id": "c2",
+      "text": "Joint differential expression is clearly present [in the best on/off pairs]: for the wild-type samples there is a high positive correlation [...]; for the BRCA1 mutant samples, the situation is reversed.",
+      "where": "Results, 'On/off scenario'; Table 2; Fig. 4",
+      "items": [
+        "table2.colon",
+        "table2.brca1",
+        "fig4.colon",
+        "fig4.brca1"
+      ]
+    },
+    {
+      "id": "c3",
+      "text": "We observe that in the gap/substitution scenario, more gene pairs reach very high significance levels. In general, our results confirm that it is unlikely that the gene pairs we report have their joint differential expression due to chance alone.",
+      "where": "Results, 'Permutation analysis'; Table 3; Fig. 5",
+      "items": [
+        "table3.colon_gap",
+        "table3.colon_onoff",
+        "table3.brca1_gap",
+        "table3.brca1_onoff",
+        "fig5.colon_gap",
+        "fig5.colon_onoff",
+        "fig5.brca1_gap",
+        "fig5.brca1_onoff"
+      ]
+    },
+    {
+      "id": "c4",
+      "text": "When comparing the colon and BRCA1 permutation scores, we observe that the latter have higher values. This is caused by the difference in sample size. When we arbitrarily restricted the colon dataset to the same size as the BRCA1 dataset, the score values were in the same range (data not shown).",
+      "where": "Results, 'Permutation analysis'",
+      "items": [
+        "text.sample_size"
+      ]
+    },
+    {
+      "id": "c5",
+      "text": "We observe a correlation of 0.54 in the colon data and 0.29 in the BRCA1 data, but many of CorScor's top-scoring gene pairs are not identified by predictive modeling.",
+      "where": "Results, 'Comparison with predictive modeling'; Fig. 6",
+      "items": [
+        "fig6.colon_gap",
+        "fig6.colon_onoff",
+        "fig6.brca1_gap",
+        "fig6.brca1_onoff",
+        "text.fig6_correlations"
+      ]
+    },
+    {
+      "id": "c6",
+      "text": "We observe that logistic regression does better for the slight mean shifts, but for a moderate to large amount of joint differential expression, the two methods perform equally well. [On/off:] We observe only slight differences between logistic regression and CorScor.",
+      "where": "Results, simulation study; Fig. 7",
+      "items": [
+        "fig7.gap",
+        "fig7.onoff"
+      ]
+    },
+    {
+      "id": "c7",
+      "text": "A full search with predictive modeling on the colon or the BRCA1 data with less than 3,000 genes each requires about two weeks of central processing unit time, whereas CorScor needs only about 5 seconds.",
+      "where": "Discussion",
+      "items": [
+        "text.timing"
+      ]
+    },
+    {
+      "id": "c8",
+      "text": "The most prominent feature is a group of genes that can be found at positions 39 to 45. It consists of the genes with HUGO symbols GSN, ACTN1, SPARCL1, ITGA7, TPM1, and COL6A2.",
+      "where": "Results, heat map; Fig. 3",
+      "items": [
+        "fig3.colon",
+        "text.heatmap_block"
+      ]
+    },
+    {
+      "id": "c9",
+      "text": "The scatterplots in the additional data files clearly show the presence of joint differential expression for the gap/substitution situation in all four datasets. [...] They confirm that there are gene pairs with reverse correlation in the case and control samples. [The permutation tables] are qualitatively similar to the ones from the colon and BRCA1 data shown in Table 3.",
+      "where": "Additional data files 1 to 4",
+      "items": [
+        "s3.gap_pairs",
+        "s3.gap_table",
+        "s3.onoff_pairs",
+        "s3.onoff_table",
+        "s1",
+        "s2",
+        "s4"
+      ]
+    }
+  ]
+}
